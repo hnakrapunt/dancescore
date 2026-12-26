@@ -585,6 +585,24 @@ def test_floor_zoom_preserves_controls_and_timing(tmp_path):
             dancer = page.locator(".dancer-label").first
             width = dancer.bounding_box()["width"]
             assert width >= 15
+            assert page.evaluate("""() => {
+                const rim=document.querySelector('#rim').getBoundingClientRect();
+                const zoom=document.querySelector('#zoom').getBoundingClientRect();
+                return zoom.left>rim.right && Math.abs(zoom.bottom-rim.bottom)<12;
+            }""")
+            # A close pass must not change the size of either dancer.
+            assert (
+                page.evaluate("""() => {
+                const sizes=new Set();
+                for(const frame of dance.frames){
+                    drawDancers(frame);
+                    for(const {g} of nodes)sizes.add(g.transform.baseVal.getItem(1).matrix.a);
+                }
+                draw();
+                return sizes.size;
+            }""")
+                == 1
+            )
             zoom.tap()
             expect(zoom).to_have_text("2×")
             assert dancer.bounding_box()["width"] == pytest.approx(width * 2, abs=0.05)

@@ -78,7 +78,7 @@ def preview_image(browser, dance, slug):
         page.set_content(html_player(dance))
         page.add_style_tag(
             content="""
-            header,.instructions,.controls,.stage::before {display:none}
+            header,.instructions,.controls,.stage::before,#zoom {display:none}
             main {grid-template-rows:1fr;padding:24px}
             .floor {grid-template-columns:1fr;grid-template-areas:"stage";padding:0}
             #floor {margin:auto}

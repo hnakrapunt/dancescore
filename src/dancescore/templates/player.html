@@ -179,7 +179,8 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 #speed{appearance:none;min-height:40px;padding:0 12px;background:var(--wash);border:0;
   border-radius:22px;font-variant-numeric:tabular-nums;color:var(--accent);text-align:center}
 #speed option,#theme option{background:var(--card);color:var(--ink)}
-#zoom{position:absolute;right:var(--gap);top:8px;z-index:2;cursor:ns-resize;
+#zoom{position:absolute;grid-area:stage;left:calc(50% + var(--zoom-x));top:calc(50% + var(--zoom-y));
+  translate:-50% -50%;z-index:2;cursor:ns-resize;border:1px solid var(--edge);
   width:40px;height:40px;font:700 12px system-ui;font-variant-numeric:tabular-nums;
   color:var(--accent);background:color-mix(in srgb,var(--bg) 86%,var(--accent))}
 #zoom svg{width:20px;height:20px}
@@ -242,12 +243,10 @@ button[hidden]{display:none}
   .instructions{font-size:16px}
 }
 @media(orientation:portrait) and (max-width:960px), (min-height:541px) and (max-width:960px){
-  .instructions{position:relative;--target:32px;--reach:6px;--rise:calc(2.2em + 76px);
-    --movement-height:calc(var(--rise) - 24px);margin:6px auto 4px}
-  .movement{height:var(--movement-height);padding-bottom:0}
+  .instructions{--target:32px;--reach:6px;--rise:calc(2.2em + 76px);margin:6px auto 4px}
+  .movement{height:calc(var(--rise) - 24px);padding-bottom:0}
   #teaching{font-size:13px;max-width:48ch;margin:3px auto 0;text-wrap:balance}
   .cue{position:relative;grid-template-rows:40px var(--call-height) 8px}
-  #zoom{top:var(--movement-height);right:0}
   #cue-label{align-self:center}
   .cue[data-phase] #cue-label{opacity:0}
   #beat{grid-row:1;align-self:start;top:4px}
@@ -255,7 +254,7 @@ button[hidden]{display:none}
   #beats span{height:4px}
 }
 @media(orientation:landscape) and (max-height:540px){
-  #zoom{top:0;right:-44px}
+  .stage{margin-inline:max(0px,36px - var(--gap))}
   #meta{display:none}
   h1{font-size:16px}
   header,.controls{padding:2px 8px}
@@ -269,7 +268,7 @@ button[hidden]{display:none}
   .controls{grid-template-areas:"scrub scrub scrub" "timing transport options"}
   #play{width:40px;height:40px}
   .instructions{--target:34px;--reach:6px;--rise:0px;
-    position:relative;display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:5px auto 0;width:min(100% - 64px,720px);
+    position:relative;display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:5px auto 0;width:min(100%,720px);
     font-size:clamp(14px,2.4vw,18px)}
   .movement{height:auto;min-height:0;padding:0}
   .cue{grid-template-rows:16px var(--call-height) 6px}
@@ -316,16 +315,16 @@ button[hidden]{display:none}
   <div class="stage">
     <svg id="floor" role="img" aria-label="Dancers viewed from above, band at the top"></svg>
   </div>
-  <div class="instructions">
-  <section class="movement">
-    <h2 id="progress"></h2>
-    <p class="instruction" id="figure"></p><p class="explain" id="teaching"></p>
-  </section>
   <button id="zoom" type="button" aria-label="Zoom dance floor" aria-pressed="false"
     title="Zoom dance floor · Tap for 2× or fit · Drag up or down" aria-keyshortcuts="+ - 0">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
     <span hidden>2×</span>
   </button>
+  <div class="instructions">
+  <section class="movement">
+    <h2 id="progress"></h2>
+    <p class="instruction" id="figure"></p><p class="explain" id="teaching"></p>
+  </section>
   <section class="cue">
     <h2 id="cue-label">Call now</h2>
     <p class="instruction" id="cue" aria-live="polite"></p>
@@ -492,6 +491,19 @@ function sizeRing(z){
   bounds.ringHeight=h;
   if(left)stage.style.setProperty('--band-x',`${stage.clientWidth/2-(w+8)*scale-10}px`);
   const radius=longways?54:w;
+  // Sit just outside the lower-right arc. Follow the rim as it expands at 2×.
+  const cornerX=(w-radius)*scale,cornerY=(h-radius)*scale+(left?3:12);
+  const half=zoomButton.offsetWidth/2;
+  const distance=radius*scale+half+10;
+  let dy=Math.min(distance/Math.SQRT2,stage.clientHeight/2-half-2-cornerY);
+  let dx=Math.sqrt(distance**2-Math.max(0,dy)**2);
+  const room=innerWidth/2-half-6-cornerX;
+  if(dx>room){
+    dx=room;
+    dy=Math.sqrt(distance**2-dx**2);
+  }
+  zoomButton.style.setProperty('--zoom-x',`${cornerX+dx}px`);
+  zoomButton.style.setProperty('--zoom-y',`${cornerY+dy}px`);
   const arc=`A${radius} ${radius} 0 0 1`;
   const d=`M0 ${-h} H${w-radius} ${arc} ${w} ${radius-h}
     V${h-radius} ${arc} ${w-radius} ${h} H${radius-w} ${arc} ${-w} ${h-radius}
@@ -990,15 +1002,7 @@ function drawDancers(frame){
   nodes.forEach(({g,body},i)=>{
     if(!included(i))return;
     const [x,y,angle]=frame.poses[i];
-    // Only the dancers making a close pass need to give up the extra size.
-    // A pair of rotated bodies fits within 44 units at the original scale.
-    let size=bounds.dancerScale;
-    for(let j=0;size>1 && j<frame.poses.length;j++){
-      if(i===j || !included(j))continue;
-      const [u,v]=frame.poses[j];
-      size=Math.min(size,Math.hypot(u-x,v-y)/46);
-    }
-    g.setAttribute('transform',`translate(${x} ${y}) scale(${Math.max(1,size)})`);
+    g.setAttribute('transform',`translate(${x} ${y}) scale(${bounds.dancerScale})`);
     body.setAttribute('transform',`rotate(${angle})`);
   });
   hands.replaceChildren();
