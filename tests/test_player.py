@@ -333,6 +333,10 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert title.bounding_box()["y"] == pytest.approx(top, abs=0.1)
             assert opacity(card) == pytest.approx(0.5)
             assert meter_at(1) == []
+            assert opacity(card) == 0
+            assert page.locator("#zoom").evaluate(
+                "el => el.checkVisibility({opacityProperty:true, visibilityProperty:true})"
+            )
             assert card.get_attribute("data-phase") is None
             assert not page.locator("#cue-time").is_visible()
             assert page.locator("#cue-label").inner_text().lower() == "next call"
@@ -617,6 +621,9 @@ def test_floor_zoom_preserves_controls_and_timing(tmp_path):
             for key, value in [("=", 2), ("-", 1), ("-", 1), ("=", 2), ("0", 1)]:
                 page.keyboard.press(key)
                 assert page.evaluate("zoom") == value
+            page.set_viewport_size({"width": 1440, "height": 900})
+            page.wait_for_function("bounds.scale > 0.6", timeout=3000)
+            assert dancer.bounding_box()["width"] > width * 1.5
             page.goto((tmp_path / "index.html").as_uri() + "?count=6&zoom=4.7")
             page.reload()
             expect(zoom).to_have_attribute("aria-pressed", "true")
@@ -815,6 +822,15 @@ def test_hosted_library_url_and_local_selection():
             expect(player.locator(".dancer-label:visible")).to_have_count(6)
             expect(player.locator("#theme")).to_have_value("dark")
             assert dict(parse_qsl(urlsplit(page.url).query))["count"] == "34"
+            page.route(
+                base + "orchard-lane?**",
+                lambda route: route.fulfill(path=site / "orchard-lane.html"),
+            )
+            page.goto(base + "orchard-lane?count=22&zoom=2")
+            expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
+            assert urlsplit(page.url).path == "/dancescore/orchard-lane"
+            assert page.frames[1].evaluate("dancescore.time") == 22
+            expect(player.locator("#zoom")).to_have_attribute("aria-pressed", "true")
             player.locator("#browse").click()
             search = page.get_by_role("searchbox", name="Search dances")
             search.fill("improper 6")

@@ -335,7 +335,9 @@ function savedDance(name, selection) {
 function setSource(key,value){
   const url=new URL(location.href);
   const libraryDance=hosted && key==='score';
-  if(url.searchParams.get(key)!==value && !(libraryDance && url.pathname===scorePath(value))){
+  // GitHub Pages also serves each dance at its extensionless path.
+  const samePage=libraryDance && [url.pathname,url.pathname+'.html'].includes(scorePath(value));
+  if(url.searchParams.get(key)!==value && !samePage){
     url.searchParams.delete('count');
     url.searchParams.delete('tick');
     url.searchParams.delete('play');
@@ -343,7 +345,7 @@ function setSource(key,value){
     url.searchParams.delete('pan');
   }
   for(const param of ['score','url','dance'])url.searchParams.delete(param);
-  if(hosted)url.pathname=libraryDance?scorePath(value):libraryPath;
+  if(hosted && !samePage)url.pathname=libraryDance?scorePath(value):libraryPath;
   if(!libraryDance)url.searchParams.set(key,value);
   history.replaceState(null,'',url);
 }

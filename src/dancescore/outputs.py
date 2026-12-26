@@ -457,11 +457,7 @@ def write_video(compiled, destination, fps=24):
                 elapsed = count - (event["round"] - 1) * cycle
                 total = ceil(cycle)
                 current = min(total, 1 + int(elapsed))
-                counter = (
-                    f"Lead-in {ceil(-count)}"
-                    if count < 0
-                    else f"{current} / {total}"
-                )
+                counter = f"Lead-in {ceil(-count)}" if count < 0 else f"{current} / {total}"
                 draw.text(
                     (160, 675),
                     counter,

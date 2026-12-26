@@ -21,7 +21,7 @@ sequence:
 
 Search the [dance library](https://hnakrapunt.github.io/dancescore/) by title, alternate name, tune, formation or number of couples. Try “Gay Gordons” for La Chapelloise. Select a title to play it, or use the download arrows for its YAML and any figure library. During playback, the book reopens the library and the folder opens a local file. The hosted player compiles in your browser and keeps local YAML on your device.
 
-Each hosted library dance has a shareable page such as [Orchard Lane](https://hnakrapunt.github.io/dancescore/orchard-lane.html). Its title and diagram are available to link preview services before the player loads. Older `?score=orchard-lane` links still open the dance, but preview services see only the library title. For a dance preview, share the `.html` address from the player or copy the title link in the library. The offline file keeps using `?score=`.
+Each hosted library dance has a shareable page such as [Orchard Lane](https://hnakrapunt.github.io/dancescore/orchard-lane). GitHub Pages accepts the address with or without `.html`. Both forms include the title and diagram for link previews. Older `?score=orchard-lane` links still open the dance, but preview services see only the library title. Share the address from the player or copy the title link in the library. The offline file keeps using `?score=`.
 
 To play a dance from another server, paste a public HTTPS link to the raw YAML into **Open URL**. The server must allow cross-origin reads (CORS). A `.dance.yaml` file can refer to up to eight sibling YAML libraries by simple filename. The player puts the source link in `?url=`, so avoid secrets or private access tokens.
 

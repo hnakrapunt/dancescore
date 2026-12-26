@@ -179,7 +179,7 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 #speed{appearance:none;min-height:40px;padding:0 12px;background:var(--wash);border:0;
   border-radius:22px;font-variant-numeric:tabular-nums;color:var(--accent);text-align:center}
 #speed option,#theme option{background:var(--card);color:var(--ink)}
-#zoom{position:absolute;right:var(--gap);top:8px;z-index:2;visibility:visible;cursor:ns-resize;
+#zoom{position:absolute;right:var(--gap);top:8px;z-index:2;cursor:ns-resize;
   width:40px;height:40px;font:700 12px system-ui;font-variant-numeric:tabular-nums;
   color:var(--accent);background:color-mix(in srgb,var(--bg) 86%,var(--accent))}
 #zoom svg{width:20px;height:20px}
@@ -242,11 +242,12 @@ button[hidden]{display:none}
   .instructions{font-size:16px}
 }
 @media(orientation:portrait) and (max-width:960px), (min-height:541px) and (max-width:960px){
-  .instructions{--target:32px;--reach:6px;--rise:calc(2.2em + 76px);margin:6px auto 4px}
-  .movement{height:calc(var(--rise) - 24px);padding-bottom:0}
+  .instructions{position:relative;--target:32px;--reach:6px;--rise:calc(2.2em + 76px);
+    --movement-height:calc(var(--rise) - 24px);margin:6px auto 4px}
+  .movement{height:var(--movement-height);padding-bottom:0}
   #teaching{font-size:13px;max-width:48ch;margin:3px auto 0;text-wrap:balance}
   .cue{position:relative;grid-template-rows:40px var(--call-height) 8px}
-  #zoom{top:0;right:0}
+  #zoom{top:var(--movement-height);right:0}
   #cue-label{align-self:center}
   .cue[data-phase] #cue-label{opacity:0}
   #beat{grid-row:1;align-self:start;top:4px}
@@ -320,12 +321,12 @@ button[hidden]{display:none}
     <h2 id="progress"></h2>
     <p class="instruction" id="figure"></p><p class="explain" id="teaching"></p>
   </section>
+  <button id="zoom" type="button" aria-label="Zoom dance floor" aria-pressed="false"
+    title="Zoom dance floor · Tap for 2× or fit · Drag up or down" aria-keyshortcuts="+ - 0">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+    <span hidden>2×</span>
+  </button>
   <section class="cue">
-    <button id="zoom" type="button" aria-label="Zoom dance floor" aria-pressed="false"
-      title="Zoom dance floor · Tap for 2× or fit · Drag up or down" aria-keyshortcuts="+ - 0">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
-      <span hidden>2×</span>
-    </button>
     <h2 id="cue-label">Call now</h2>
     <p class="instruction" id="cue" aria-live="polite"></p>
     <div id="cue-time" role="timer" aria-label="Counts until movement" hidden>
@@ -475,8 +476,10 @@ function layoutFloor(){
   bounds.maxH=longways?Math.max(h,(height-(left?6:24))/2/scale-8):h;
   bounds.left=left;
   bounds.scale=scale;
-  // Aim for a readable 32px body even when fitting a long set on a phone.
-  bounds.dancerScale=Math.max(1,Math.min(2,32/(36*scale)));
+  // Aim for one tenth of the floor's long side, with a 32px target on small screens.
+  // The 2× limit keeps even rotated shoulders inside the 54-unit rim margin.
+  const bodyWidth=Math.max(32,2*Math.max(w,h)*scale/10);
+  bounds.dancerScale=Math.max(1,Math.min(2,bodyWidth/(36*scale)));
   bounds.ringWidth=0;
   setCamera(zoom,panX,panY);
 }
