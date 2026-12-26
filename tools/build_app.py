@@ -64,6 +64,8 @@ def publish(worker):
         }
 
     def page(compiler):
+        version = hashlib.sha256(worker).hexdigest()[:16]
+        source = "" if compiler else f' data-src="compiler.gz?v={version}"'
         data = (
             json.dumps({"scores": catalog, "files": sources}).replace("<", "\\u003c")
             if compiler
@@ -75,7 +77,7 @@ def publish(worker):
             .replace(
                 "<!-- offline -->",
                 f'<script id="catalog" type="application/json">{data}</script>'
-                f'<script id="offline" type="application/octet-stream">{compiler}</script>',
+                f'<script id="offline" type="application/octet-stream"{source}>{compiler}</script>',
             )
         )
 
@@ -130,7 +132,8 @@ def build():
             "data/english-country.yaml",
             "templates/player.html",
         ):
-            app.writestr("dancescore/" + name, (SOURCE / name).read_bytes())
+            # Keep the cache key independent of the build time.
+            app.writestr(zipfile.ZipInfo("dancescore/" + name), (SOURCE / name).read_bytes())
     scripts.extend(
         [
             f"const assets = {json.dumps(assets)};",

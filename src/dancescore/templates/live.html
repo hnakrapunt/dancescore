@@ -157,7 +157,7 @@ function previewTitle(text) {
 async function localCompiler() {
   let compressed;
   if(hosted){
-    const response=await fetch('compiler.gz');
+    const response=await fetch(offline.dataset.src);
     if(!response.ok)throw Error('Could not load the dance compiler. Reload to try again.');
     compressed=response.body;
   }else{
