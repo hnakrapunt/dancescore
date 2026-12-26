@@ -58,6 +58,8 @@ def publish(worker):
             "title": dance["title"],
             "formation": dance["formation"],
             "couples": len(dance["dancers"]) // 2,
+            "aliases": dance["source"].get("aliases", []),
+            "tune": dance["source"].get("tune", ""),
             "files": filenames,
         }
 
@@ -121,6 +123,7 @@ def build():
             "__init__.py",
             "preview.py",
             "compiler.py",
+            "patterns.py",
             "library.py",
             "schema.py",
             "outputs.py",

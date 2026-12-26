@@ -36,10 +36,30 @@ def parse_yaml(text, path):
 
 IDENTIFIER = r"^[a-z][a-z0-9-]*$"
 CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16}
+DIAGONAL = {"enum": ["first", "second"]}
+ROWS = {"enum": ["top", "bottom"]}
 # Primitive contracts also constrain custom libraries. Defaults must satisfy these.
 CONTRACTS = {
     "cast": {"direction": {"enum": ["down", "up"]}, "return": {"type": "boolean"}},
-    "corner-cross": {"corners": {"enum": ["first", "second"]}},
+    "corner-cross": {"corners": DIAGONAL},
+    "corner-turn": {"corners": DIAGONAL, "turns": {"enum": [1, 2]}},
+    "corner-set": {"corners": DIAGONAL},
+    "down-and-back": {"style": {"enum": ["lead", "slip"]}},
+    "clap": {},
+    "double-and-back": {"direction": {"enum": ["up", "down"]}},
+    "half-star": {"hand": {"enum": ["right", "left"]}},
+    "turn-single": {"direction": {"enum": ["left", "right"]}},
+    "line-around": {"line": {"enum": ["women", "men"]}},
+    "half-poussette": {"rows": ROWS, "top-man": {"enum": ["forward", "back"]}},
+    "cross-and-cast": {"rows": ROWS},
+    "lead-up-and-cast": {},
+    "branle-double": {"direction": {"enum": ["left", "right"]}},
+    "six-singles": {},
+    "pass-in-front": {},
+    "promenade-turn": {"direction": {"enum": ["out", "back"]}},
+    "balance": {},
+    "trade-sides": {},
+    "turn-under": {},
     "circle": {
         "turns": {"type": "number", "enum": [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]},
         "direction": {"enum": ["left", "right"]},

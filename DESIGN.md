@@ -6,9 +6,9 @@ A general choreography solver or a second custom schema language would add compl
 
 ## Current boundary
 
-The player supports proper and improper two-couple sets, progressive duple-minor sets in either arrangement, and single circles. Figures use the current minor sets, circle, defined corners or original partners. Arbitrary participant selectors, other relationships and concurrent sequences remain future work. Partners stay fixed.
+The player supports proper and improper two-couple sets, progressive duple-minor sets in either arrangement, proper three-couple sets, single circles and two types of circle mixers. Arbitrary participant selectors and concurrent sequences remain future work.
 
-A fixed-set cycle must end in its starting positions. A progressive cycle must swap the two couples’ rows and preserve individual sides. Those are intentionally narrow, checked formation policies, not a claim that every historical dance progresses this way. Becket, triple minor, three-couple dances, squares, mixers, multi-part sequences with different progression policies, and alternative endings need their own policies before they can compile.
+Fixed sets return to place. Duple-minor couples trade rows and keep sides. Three-couple sets progress to 2, 3, 1. Mixers check the next partner’s physical place after allowing for a common rotation around the circle. Other progression patterns need their own checks.
 
 The positional timeline is sampled at eight frames per count and interpolated by players. Library primitives compute their positions analytically, including exact intended endpoints. Heading follows the relevant figure with a short transition into its facing. Hand links illustrate the connection; they do not constrain arm length or model limbs. Setting is represented by a small side-to-side displacement, not detailed footwork. Each artifact is silent unless it only contains text; audio is not part of the first implementation.
 
@@ -23,7 +23,7 @@ Use a small representative set of real dances to drive each extension. For each 
 5. Verify endpoints, timing, facing, partners, and progression against the source animation/instructions. Review the spoken prompts independently with a caller.
 6. Count a dance as converted only after its complete artifacts pass those checks. A source record, a YAML skeleton, or a low-level path transcription is not a verified concise conversion.
 
-Initial additions should follow actual corpus frequency. Likely early needs include turn-single, siding, arming, casts, leads, stars, partner/neighbor swing, heys, and participant subsets such as ones, twos, and corners. Do not infer that ordering from this list alone; collect the site’s figure/formation metadata first.
+Further additions should follow actual corpus frequency. Likely needs include siding, arming, partner and neighbor swings, and additional heys. Collect the site’s figure and formation metadata before prioritizing them.
 
 ## Import and coverage
 

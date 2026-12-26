@@ -104,7 +104,7 @@
   <span id="requested"></span>
   <p id="hint">Drop a dance YAML file here. Include any local figure libraries.</p>
   <section id="library" hidden>
-    <input id="filter" type="search" placeholder="Search dances or formations" aria-label="Search dances" autocomplete="off">
+    <input id="filter" type="search" placeholder="Search dances, tunes or formations" aria-label="Search dances" autocomplete="off">
     <div id="status" role="status">Loading library…</div>
     <div id="scores"></div>
     <form id="remote">
@@ -420,6 +420,7 @@ async function setupLibrary(){
     return;
   }
   const entries=Object.entries(catalog).sort((a,b)=>a[1].title.localeCompare(b[1].title));
+  const searchable=text=>text.toLowerCase().replaceAll("’","'");
   for(const [slug,entry] of entries){
     const row=document.createElement('div');
     const play=document.createElement('a');
@@ -428,7 +429,7 @@ async function setupLibrary(){
     const detail=document.createElement('small');
     detail.textContent=`${entry.formation.replaceAll('-',' ')} · ${entry.couples} couples`;
     play.append(detail);
-    row.dataset.search=[slug,entry.title,detail.textContent].join(' ').toLowerCase();
+    row.dataset.search=searchable([slug,entry.title,detail.textContent,entry.tune,...(entry.aliases||[])].join(' '));
     play.href='?score='+encodeURIComponent(slug);
     play.onclick=event=>{
       if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -448,7 +449,7 @@ async function setupLibrary(){
     $('scores').append(row);
   }
   function filterScores(){
-    const words=$('filter').value.toLowerCase().trim().split(/\s+/);
+    const words=searchable($('filter').value).trim().split(/\s+/);
     const rows=$('scores').children;
     for(const row of rows)row.hidden=!words.every(word=>row.dataset.search.includes(word));
     $('status').textContent=[...rows].some(row=>!row.hidden)?'':'No matching dances.';

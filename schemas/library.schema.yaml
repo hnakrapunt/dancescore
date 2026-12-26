@@ -32,6 +32,24 @@ properties:
             enum:
               - cast
               - corner-cross
+              - corner-turn
+              - corner-set
+              - down-and-back
+              - clap
+              - double-and-back
+              - half-star
+              - turn-single
+              - line-around
+              - half-poussette
+              - cross-and-cast
+              - lead-up-and-cast
+              - branle-double
+              - six-singles
+              - pass-in-front
+              - promenade-turn
+              - balance
+              - trade-sides
+              - turn-under
               - circle
               - turn
               - back-to-back

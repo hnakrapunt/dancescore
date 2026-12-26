@@ -509,8 +509,23 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 assert all(layout == layouts[0] for layout in layouts)
                 cue, movement, floor = layouts[0]
                 assert floor[1] + floor[2] / 2 == pytest.approx(width / 2, abs=1)
-                assert cue[1] == movement[1]
-                assert cue[0] == pytest.approx(movement[0] + movement[3], abs=1)
+                play = page.locator("#play").bounding_box()
+                assert play["x"] + play["width"] / 2 == pytest.approx(width / 2, abs=1)
+                if height >= width and width <= 960:
+                    page.evaluate("dancescore.seek(-1)")
+                    for selector in ("#figure", "#cue", "#beat"):
+                        box = page.locator(selector).bounding_box()
+                        assert box["x"] + box["width"] / 2 == pytest.approx(width / 2, abs=1)
+                    badge = page.locator("#beat").bounding_box()
+                    assert badge["y"] + badge["height"] <= page.locator("#cue").bounding_box()["y"]
+                if width <= 960 or height <= 540:
+                    assert min(cue[0], movement[0]) >= floor[0] + floor[3] - 1
+                if height <= 540 and width > height:
+                    assert cue[1] >= movement[1] + movement[2]
+                    assert cue[0] == movement[0]
+                else:
+                    assert cue[1] == movement[1]
+                    assert cue[0] == pytest.approx(movement[0] + movement[3], abs=1)
                 for top, left, w, h in (cue, movement):
                     assert (
                         top + h <= floor[0]
@@ -686,6 +701,14 @@ def test_hosted_library_url_and_local_selection():
             expect(page.locator("#scores div:visible")).to_contain_text("Orchard Lane")
             search.fill("unlisted")
             expect(page.locator("#status")).to_have_text("No matching dances.")
+            for term, title in [
+                ("gay gordons", "La Chapelloise"),
+                ("O’Carolan’s Welcome", "March of the Three Kings"),
+                ("Ding Dong", "Toss the Duchess"),
+            ]:
+                search.fill(term)
+                expect(page.locator("#scores div:visible")).to_have_count(1)
+                expect(page.locator("#scores div:visible")).to_contain_text(title)
             search.clear()
             page.get_by_role("link", name="Library Example", exact=True).click()
             expect(player.locator("h1")).to_have_text("Library Example")

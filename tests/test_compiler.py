@@ -17,7 +17,20 @@ from dancescore.schema import dance_schema
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("name", ["hole-in-the-wall", "lantern-ring", "orchard-lane"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "hole-in-the-wall",
+        "lantern-ring",
+        "orchard-lane",
+        "yellow-stockings",
+        "physical-snob",
+        "comical-fellow",
+        "toss-the-duchess",
+        "march-of-the-three-kings",
+        "la-chapelloise",
+    ],
+)
 def test_new_dances_have_clear_tracks_and_no_call_warnings(name):
     result = compile_file(ROOT / f"examples/{name}.dance.yaml")
     assert not result.warnings
@@ -25,6 +38,69 @@ def test_new_dances_have_clear_tracks_and_no_call_warnings(name):
     for frame in result.data["frames"]:
         for a, b in combinations(frame["poses"], 2):
             assert dist(a[:2], b[:2]) >= 44
+
+
+def test_physical_snob_three_couple_order():
+    data = compile_file(ROOT / "examples/physical-snob.dance.yaml").data
+    assert data["cycle-counts"] == 72
+    positions = {f["count"]: f["poses"] for f in data["frames"]}
+    for count, order in [
+        (24, "123"),
+        (30, "213"),
+        (36, "231"),
+        (42, "213"),
+        (48, "123"),
+        (54, "213"),
+        (60, "231"),
+        (72, "231"),
+        (144, "312"),
+        (216, "123"),
+    ]:
+        for row, couple in enumerate(order):
+            man = 2 * (int(couple) - 1)
+            side = 80 if count == 54 and couple == "1" else -80
+            assert positions[count][man][:2] == [side, 160 * row]
+            assert positions[count][man + 1][:2] == [-side, 160 * row]
+
+
+@pytest.mark.parametrize("name", ["la-chapelloise", "toss-the-duchess"])
+@pytest.mark.parametrize("couples", [2, 6, 16])
+def test_mixers_progress_without_reset(name, couples):
+    doc = load_yaml(ROOT / f"examples/{name}.dance.yaml")
+    doc.update(couples=couples, repeats=3)
+    data = compile_document(doc, Library()).data
+    assert data["cycle-counts"] == 32
+    for n, pairs in enumerate(data["mixer-pairs"]):
+        assert pairs == [[2 * i, 2 * ((i + n) % couples) + 1] for i in range(couples)]
+        frame = next(f for f in data["frames"] if f["count"] == n * 32 + 1)
+        assert all(any({a, b} == {m, w} for a, b, *_ in frame["hands"]) for m, w in pairs)
+    for frame in data["frames"]:
+        assert all(dist(a[:2], b[:2]) >= 44 for a, b in combinations(frame["poses"], 2))
+    doc["sections"][-1]["sequence"].pop()
+    del doc["sections"][-1]["counts"]
+    with pytest.raises(DanceError, match="partner exchange"):
+        compile_document(doc, Library())
+
+
+def test_king_and_corner_figures():
+    kings = compile_file(ROOT / "examples/march-of-the-three-kings.dance.yaml").data
+    assert kings["source"]["tune"] == "O'Carolan's Welcome"
+    frames = {f["count"]: f for f in kings["frames"]}
+    home = [p[:2] for p in frames[0]["poses"][:4]]
+    for count in [16, 36, 40]:
+        assert [p[:2] for p in frames[count]["poses"][:4]] == home[::-1]
+    for count in [32, 44, 48]:
+        assert [p[:2] for p in frames[count]["poses"][:4]] == home
+    assert [p[:2] for p in frames[64]["poses"][:4]] == home[2:] + home[:2]
+    yellow = compile_file(ROOT / "examples/yellow-stockings.dance.yaml").data
+    assert yellow["cycle-counts"] == 48
+    for count, diagonal in [(3, [0, 3]), (15, [1, 2])]:
+        frame = next(f for f in yellow["frames"] if f["count"] == count)
+        assert frame["hands"][0][:2] == diagonal
+    comical = compile_file(ROOT / "examples/comical-fellow.dance.yaml").data
+    assert [
+        e["start"] for e in comical["events"] if e["figure"] == "clap-four" and e["round"] == 1
+    ] == [48, 72]
 
 
 def test_hole_in_the_wall_first_round():

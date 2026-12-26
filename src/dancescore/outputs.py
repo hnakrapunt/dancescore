@@ -68,6 +68,8 @@ def html_player(data):
             parts.append(f'<a href="{escape(value)}" target="_blank" rel="noreferrer">Source ↗</a>')
         elif key == "notes":
             parts.append(escape(value))
+        elif key == "aliases":
+            parts.append(escape("Also called " + ", ".join(value)))
         else:
             parts.append(escape(f"{key.capitalize()} · {value}"))
     # Do one-pass replacement: source titles must not be interpreted as template tokens.

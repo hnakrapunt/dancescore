@@ -4,12 +4,28 @@ import itertools
 import re
 from copy import deepcopy
 from dataclasses import dataclass
-from math import atan2, ceil, cos, degrees, hypot, pi, sin
+from math import atan2, ceil, cos, hypot, pi, sin
 from pathlib import Path
 
 from jsonschema import Draft7Validator
 
 from .library import DanceError, Library, load_yaml
+from .patterns import (
+    MIXERS,
+    angle_to,
+    blend_angle,
+    both_hands,
+    branle,
+    cast,
+    cross_and_cast,
+    down_and_back,
+    half_poussette,
+    lead_up_and_cast,
+    line_around,
+    promenade,
+    promenade_place,
+    rotate,
+)
 from .schema import dance_schema
 
 
@@ -30,23 +46,6 @@ def location(node, path):
     return line + 1, col + 1
 
 
-def angle_to(a, b):
-    # SVG: zero points up; positive angles turn clockwise.
-    return degrees(atan2(b[0] - a[0], a[1] - b[1])) % 360
-
-
-def blend_angle(a, b, t):
-    return (a + ((b - a + 180) % 360 - 180) * t) % 360
-
-
-def rotate(point, centre, radians):
-    x, y = point[0] - centre[0], point[1] - centre[1]
-    return [
-        centre[0] + x * cos(radians) - y * sin(radians),
-        centre[1] + x * sin(radians) + y * cos(radians),
-    ]
-
-
 def pairs(dancers, indices):
     by_couple = {}
     for i in indices:
@@ -61,6 +60,8 @@ def close(a, b):
 
 
 def square_slots(poses, group, require_partners=False, dancers=None):
+    if len(group) != 4:
+        raise DanceError("Figure requires a four-person set")
     ordered = sorted(group, key=lambda i: (round(poses[i][1], 2), poses[i][0]))
     a, b, c, d = [poses[i] for i in ordered]
     if not (
@@ -80,48 +81,48 @@ def square_slots(poses, group, require_partners=False, dancers=None):
     return ordered
 
 
-def cast(poses, hands, slots, params, u):
-    """Cast outside the other couple, returning or progressing through the middle."""
-    direction = 1 if params["direction"] == "down" else -1
-    active, other = slots[:2], slots[2:]
-    if direction < 0:
-        active, other = other, active
-    if params["return"]:
-        # Go far enough beyond the standing couple to turn the corner safely.
-        angle = 2 * pi * u
-        for side, i in zip((-1, 1), active):
-            poses[i][0] += side * 56 * sin(angle)
-            poses[i][1] += direction * 111 * (1 - cos(angle))
-            poses[i][2] = angle_to((0, 0), (side * 56 * cos(angle), direction * 111 * sin(angle)))
-        leading = active
-    else:
-        angle = pi * u
-        for pair, width, dy in [(active, 66, direction * 80), (other, -45, -direction * 80)]:
-            for side, i in zip((-1, 1), pair):
-                poses[i][0] += side * width * sin(angle)
-                poses[i][1] += dy * (1 - cos(angle))
-                poses[i][2] = angle_to((0, 0), (side * width * cos(angle), dy * sin(angle)))
-        leading = other
-    if (0.56 if params["return"] else 0.16) < u < 0.9:
-        a, b = leading
-        hands.append([a, b, "right", "left"] if direction > 0 else [a, b, "left", "right"])
-    for a, b in (active, other):
-        for i, j in [(a, b), (b, a)]:
-            poses[i][2] = blend_angle(poses[i][2], angle_to(poses[i], poses[j]), max(0, 8 * u - 7))
-
-
 def motion_frames(motion, params, initial, dancers, groups, samples=8):
     """Render native geometric primitives; library supplies all wording and defaults."""
     counts = params["counts"]
     indices = [i for g in groups for i in g]
-    partner_pairs = pairs(dancers, indices)
+    mixer = any(motion in motions for motions in MIXERS.values())
+    partner_pairs = groups if mixer else pairs(dancers, indices)
     centres = {
         tuple(g): [sum(initial[i][axis] for i in g) / len(g) for axis in (0, 1)] for g in groups
     }
     changes = []
     squares = []
-    if motion in ("cast", "corner-cross"):
-        squares = [square_slots(initial, g, motion == "cast", dancers) for g in groups]
+    if motion in (
+        "cast",
+        "corner-cross",
+        "corner-turn",
+        "corner-set",
+        "down-and-back",
+        "half-star",
+        "turn-single",
+    ):
+        squares = [
+            square_slots(initial, g, motion in ("cast", "down-and-back"), dancers) for g in groups
+        ]
+    if motion == "half-poussette" and all(len(g) == 4 for g in groups):
+        squares = [square_slots(initial, g, True, dancers) for g in groups]
+    elif motion in ("line-around", "half-poussette", "cross-and-cast", "lead-up-and-cast"):
+        rows = sorted(indices, key=lambda i: (round(initial[i][1], 2), initial[i][0]))
+        if len(rows) != 6 or any(
+            not close(initial[i], [80 if n % 2 else -80, 160 * (n // 2)])
+            for n, i in enumerate(rows)
+        ):
+            raise DanceError("Figure requires three couples in longways places")
+        selected = rows[:4] if params.get("rows") == "top" else rows[2:]
+        squares = [selected]
+    if motion in ("corner-turn", "corner-set"):
+        diagonals = [
+            (g[0], g[3]) if params["corners"] == "first" else (g[1], g[2]) for g in squares
+        ]
+        if motion == "corner-turn":
+            motion = "turn"
+            partner_pairs = diagonals
+            params = {**params, "direction": "right", "hands": "both"}
     if motion == "changes":
         for g in groups:
             slots = square_slots(initial, g, True, dancers)
@@ -134,7 +135,75 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
         u = n / frame_count
         poses = deepcopy(initial)
         hands = []
-        if motion == "cast":
+        if motion in MIXERS["circle-mixer"]:
+            branle(poses, hands, groups, motion, params, u)
+        elif motion in MIXERS["double-circle-mixer"]:
+            promenade(poses, hands, groups, motion, params, u)
+        elif motion == "line-around":
+            line_around(poses, hands, rows, params["line"], u)
+        elif motion == "half-poussette":
+            for slots in squares:
+                half_poussette(poses, hands, slots, params["top-man"], u)
+        elif motion == "cross-and-cast":
+            cross_and_cast(poses, hands, selected, u)
+        elif motion == "lead-up-and-cast":
+            lead_up_and_cast(poses, hands, rows, u)
+        elif motion == "corner-set":
+            for a, b in diagonals:
+                dx, dy = initial[b][0] - initial[a][0], initial[b][1] - initial[a][1]
+                along = 0.24 * sin(pi * u) ** 2
+                side = 0.055 * sin(4 * pi * u) if u < 0.5 else 0
+                for i, j, sign in [(a, b, 1), (b, a, -1)]:
+                    poses[i] = [
+                        initial[i][0] + sign * (dx * along - dy * side),
+                        initial[i][1] + sign * (dy * along + dx * side),
+                        angle_to(initial[i], initial[j]),
+                    ]
+        elif motion == "double-and-back":
+            direction = -1 if params["direction"] == "up" else 1
+            for a, b in partner_pairs:
+                left, right = sorted((a, b), key=lambda i: initial[i][0])
+                for i in (left, right):
+                    poses[i][1] += direction * 98 * sin(pi * u)
+                    poses[i][2] = blend_angle(
+                        0 if direction < 0 else 180, 90 if i == left else 270, max(0, 8 * u - 7)
+                    )
+                hands.append(
+                    [left, right, "right", "left"]
+                    if direction < 0
+                    else [left, right, "left", "right"]
+                )
+        elif motion == "half-star":
+            sign = 1 if params["hand"] == "right" else -1
+            for group, slots in zip(groups, squares):
+                centre = centres[tuple(group)]
+                for i in slots:
+                    point = rotate(initial[i], centre, sign * pi * u)
+                    poses[i][:2] = [
+                        c + (v - c) * (1 - 0.32 * sin(pi * u)) for c, v in zip(centre, point)
+                    ]
+                    poses[i][2] = angle_to(poses[i], centre) - sign * 70
+                for a, b in [(slots[0], slots[3]), (slots[1], slots[2])]:
+                    hands.append([a, b, params["hand"], params["hand"]])
+        elif motion == "turn-single":
+            sign = 1 if params["direction"] == "right" else -1
+            for group in groups:
+                centre = centres[tuple(group)]
+                for i in group:
+                    pivot = [x + 0.19 * (x - c) for x, c in zip(initial[i], centre)]
+                    poses[i][:2] = rotate(initial[i], pivot, sign * 2 * pi * u)
+                    poses[i][2] = initial[i][2] + sign * 360 * u
+        elif motion == "down-and-back":
+            for slots in squares:
+                down_and_back(poses, hands, slots, params["style"], u)
+        elif motion == "clap":
+            for a, b in partner_pairs:
+                for i, j in [(a, b), (b, a)]:
+                    poses[i][2] = angle_to(initial[i], initial[j])
+                    poses[i][0] += (
+                        4 * sin(4 * pi * u) ** 2 * (1 if initial[j][0] > initial[i][0] else -1)
+                    )
+        elif motion == "cast":
             for slots in squares:
                 cast(poses, hands, slots, params, u)
         elif motion == "corner-cross":
@@ -177,7 +246,7 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
                         point = rotate(initial[i], centre, theta)
                         poses[i][:2] = [c + (v - c) * radius_scale for v, c in zip(point, centre)]
                     if params["hands"] == "both":
-                        hands += [[a, b, "left", "right"], [a, b, "right", "left"]]
+                        both_hands(hands, a, b)
                     elif params["hands"] != "none":
                         hands.append([a, b, params["hands"], params["hands"]])
                 elif motion == "back-to-back":
@@ -313,8 +382,12 @@ def compile_document(document, library, samples=8):
     progressive = formation.startswith("duple-minor")
     improper = formation.endswith("improper")
     circle = formation == "circle"
-    couples = document.get("couples", 4 if progressive or circle else 2)
-    if not (progressive or circle) and couples != 2:
+    mixer = formation in MIXERS
+    triple = formation == "three-couple-proper"
+    couples = document.get("couples", 4 if progressive or circle or mixer else 3 if triple else 2)
+    if triple and couples != 3:
+        raise DanceError("three-couple-proper requires couples: 3")
+    if not (progressive or circle or mixer or triple) and couples != 2:
         raise DanceError("two-couple formations require couples: 2")
     repeats, tempo = document.get("repeats", 4), document.get("tempo", 112)
     sections = document.get(
@@ -326,6 +399,14 @@ def compile_document(document, library, samples=8):
     for section in sections:
         start = cycle
         for name, definition, params in library.expand(section["sequence"]):
+            motion = definition["motion"]
+            if mixer and motion not in MIXERS[formation]:
+                raise DanceError(f"{name} cannot be used in {formation}")
+            for required, motions in MIXERS.items():
+                if motion in motions and formation != required:
+                    raise DanceError(f"{name} requires {required}")
+            if motion in ("line-around", "cross-and-cast", "lead-up-and-cast") and not triple:
+                raise DanceError(f"{name} requires a three-couple set")
             if circle and definition["motion"] not in (
                 "circle",
                 "set",
@@ -345,6 +426,14 @@ def compile_document(document, library, samples=8):
         section_info.append({"label": section["label"], "start": start, "counts": cycle - start})
     if cycle > 4096 or len(score) > 1024:
         raise DanceError("Expanded dance exceeds 4096 counts or 1024 figures")
+    if mixer:
+        exchanges = [
+            i
+            for i, (_, step, *_) in enumerate(score)
+            if step["motion"] in ("pass-in-front", "turn-under")
+        ]
+        if exchanges != [len(score) - 1]:
+            raise DanceError("A mixer round must end with a single partner exchange")
     dancers, poses = [], []
     directions = {c: 1 if c % 2 == 0 else -1 for c in range(couples)}
     for c in range(couples):
@@ -359,9 +448,14 @@ def compile_document(document, library, samples=8):
                     "partner": i + 1 if member == 0 else i - 1,
                 }
             )
-            if circle:
+            if formation == "double-circle-mixer":
+                poses.append(promenade_place(c, couples, member))
+            elif circle or formation == "circle-mixer":
                 # Keep neighboring dancers 100 units apart at any circle size.
                 radius = 50 / sin(pi / (2 * couples))
+                if mixer:
+                    # Leave room for both women to pass inside a four-person ring.
+                    radius = max(90, radius)
                 theta = -pi / 2 - (i - 0.5) * pi / couples
                 point = [radius * cos(theta), radius * sin(theta)]
                 poses.append([*point, angle_to(point, [0, 0])])
@@ -370,6 +464,7 @@ def compile_document(document, library, samples=8):
     frames = [{"count": 0, "poses": deepcopy(poses), "hands": []}]
     events, cues, warnings = [], [], []
     longways_groups = []
+    mixer_pairs = []
     calling = {
         "profile": "concise",
         "fade-after": 4,
@@ -385,6 +480,12 @@ def compile_document(document, library, samples=8):
                 if directions[a] == 1 and directions[b] == -1:
                     groups.append([2 * a, 2 * a + 1, 2 * b, 2 * b + 1])
                     active_couples.update((a, b))
+        elif mixer:
+            # IDs and colors stay with the original dancers. Each woman moves one
+            # couple back, arriving beside the preceding man in floor order.
+            groups = [[2 * c, 2 * ((c + repetition) % couples) + 1] for c in range(couples)]
+            mixer_pairs.append(groups)
+            active_couples = set(range(couples))
         else:
             groups = [list(range(2 * couples))]
             active_couples = set(range(couples))
@@ -479,6 +580,26 @@ def compile_document(document, library, samples=8):
                 directions[a // 2] *= -1
                 if abs(poses[a][1] - before[a][1]) > 0.01 or abs(poses[b][1] - before[b][1]) > 0.01:
                     raise DanceError("Waiting couples must remain at their end of the set")
+        elif triple:
+            for row, c in enumerate(order[1:] + order[:1]):
+                if not close(poses[2 * c], [-80, 160 * row]) or not close(
+                    poses[2 * c + 1], [80, 160 * row]
+                ):
+                    raise DanceError(
+                        "Three-couple progression must finish in order 2, 3, 1 on proper sides"
+                    )
+        elif mixer:
+            # A shared rotation is immaterial. Check all actual places against
+            # the starting formation with the next round's partners.
+            origin = frames[0]["poses"]
+            rotation = atan2(poses[0][1], poses[0][0]) - atan2(origin[0][1], origin[0][0])
+            for c in range(couples):
+                for place, i in [
+                    (2 * c, 2 * c),
+                    (2 * c + 1, 2 * ((c + repetition + 1) % couples) + 1),
+                ]:
+                    if not close(poses[i], rotate(origin[place], (0, 0), rotation)):
+                        raise DanceError("Mixer progression must finish beside the next partner")
         elif any(not close(a, b) for a, b in zip(poses, before)):
             raise DanceError("Fixed-set sequence does not return dancers to their starting places")
     preroll = max(0, -min((c["start"] for c in cues), default=0))
@@ -497,6 +618,7 @@ def compile_document(document, library, samples=8):
             "source": dict(document.get("source", {})),
             "dancers": dancers,
             "longways-groups": longways_groups,
+            "mixer-pairs": mixer_pairs,
             "sections": section_info,
             "events": events,
             "cues": cues,

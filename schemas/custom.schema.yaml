@@ -17,6 +17,9 @@ properties:
   formation:
     enum:
       - circle
+      - circle-mixer
+      - double-circle-mixer
+      - three-couple-proper
       - two-couple-proper
       - two-couple-improper
       - duple-minor-proper
@@ -27,7 +30,7 @@ properties:
     type: integer
     minimum: 2
     maximum: 16
-    description: Defaults to 2 in two-couple sets, 4 in longways and circles.
+    description: Fixed sets use their named size. Other formations default to four couples.
   tempo:
     type: number
     minimum: 30
@@ -122,6 +125,12 @@ properties:
         type: string
       notes:
         type: string
+      tune:
+        type: string
+      aliases:
+        type: array
+        items:
+          type: string
     required: []
     additionalProperties: false
 required:
@@ -715,6 +724,1251 @@ definitions:
           - four-changes
         additionalProperties: false
         description: Four changes, starting right hand with partner, four counts per change.
+      - type: string
+        const: first-corners-turn
+        description: Top left and bottom right turn with two hands.
+      - type: object
+        properties:
+          first-corners-turn:
+            type: object
+            properties:
+              corners:
+                allOf:
+                  - enum:
+                      - first
+                      - second
+                  - {enum: [first]}
+                default: first
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              turns:
+                enum:
+                  - 1
+                  - 2
+                default: 1
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - first-corners-turn
+        additionalProperties: false
+        description: Top left and bottom right turn with two hands.
+      - type: string
+        const: second-corners-turn
+        description: Top right and bottom left turn with two hands.
+      - type: object
+        properties:
+          second-corners-turn:
+            type: object
+            properties:
+              corners:
+                allOf:
+                  - enum:
+                      - first
+                      - second
+                  - {enum: [second]}
+                default: second
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              turns:
+                enum:
+                  - 1
+                  - 2
+                default: 1
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - second-corners-turn
+        additionalProperties: false
+        description: Top right and bottom left turn with two hands.
+      - type: string
+        const: first-corners-twice
+        description: First corners turn twice with both hands.
+      - type: object
+        properties:
+          first-corners-twice:
+            type: object
+            properties:
+              corners:
+                allOf:
+                  - enum:
+                      - first
+                      - second
+                  - {enum: [first]}
+                default: first
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 12
+              turns:
+                allOf:
+                  - enum:
+                      - 1
+                      - 2
+                  - {enum: [2]}
+                default: 2
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - first-corners-twice
+        additionalProperties: false
+        description: First corners turn twice with both hands.
+      - type: string
+        const: second-corners-twice
+        description: Second corners turn twice with both hands.
+      - type: object
+        properties:
+          second-corners-twice:
+            type: object
+            properties:
+              corners:
+                allOf:
+                  - enum:
+                      - first
+                      - second
+                  - {enum: [second]}
+                default: second
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 12
+              turns:
+                allOf:
+                  - enum:
+                      - 1
+                      - 2
+                  - {enum: [2]}
+                default: 2
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - second-corners-twice
+        additionalProperties: false
+        description: Second corners turn twice with both hands.
+      - type: string
+        const: first-corners-set
+        description: First corners set forward and fall back.
+      - type: object
+        properties:
+          first-corners-set:
+            type: object
+            properties:
+              corners:
+                allOf:
+                  - enum:
+                      - first
+                      - second
+                  - {enum: [first]}
+                default: first
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - first-corners-set
+        additionalProperties: false
+        description: First corners set forward and fall back.
+      - type: string
+        const: second-corners-set
+        description: Second corners set forward and fall back.
+      - type: object
+        properties:
+          second-corners-set:
+            type: object
+            properties:
+              corners:
+                allOf:
+                  - enum:
+                      - first
+                      - second
+                  - {enum: [second]}
+                default: second
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - second-corners-set
+        additionalProperties: false
+        description: Second corners set forward and fall back.
+      - type: string
+        const: lead-down-and-back
+        description: Ones lead down between the twos and return.
+      - type: object
+        properties:
+          lead-down-and-back:
+            type: object
+            properties:
+              style:
+                allOf:
+                  - enum:
+                      - lead
+                      - slip
+                  - {enum: [lead]}
+                default: lead
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 12
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - lead-down-and-back
+        additionalProperties: false
+        description: Ones lead down between the twos and return.
+      - type: string
+        const: slip-down-and-back
+        description: Ones take two hands and slip down the middle and back.
+      - type: object
+        properties:
+          slip-down-and-back:
+            type: object
+            properties:
+              style:
+                allOf:
+                  - enum:
+                      - lead
+                      - slip
+                  - {enum: [slip]}
+                default: slip
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 6
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - slip-down-and-back
+        additionalProperties: false
+        description: Ones take two hands and slip down the middle and back.
+      - type: string
+        const: clap-four
+        description: Face partner and clap four times.
+      - type: object
+        properties:
+          clap-four:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - clap-four
+        additionalProperties: false
+        description: Face partner and clap four times.
+      - type: string
+        const: half-turn
+        description: Trade sides with a two-hand turn.
+      - type: object
+        properties:
+          half-turn:
+            type: object
+            properties:
+              turns:
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.5
+                      - 1
+                      - 1.5
+                      - 2
+                  - {enum: [0.5]}
+                default: 0.5
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - {enum: [right, left]}
+                default: right
+              hands: {enum: [both, right, left, none], default: both}
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - half-turn
+        additionalProperties: false
+        description: Trade sides with a two-hand turn.
+      - type: string
+        const: clap-and-turn
+        description: Four claps followed by a half turn with partner.
+      - type: object
+        properties:
+          clap-and-turn:
+            type: object
+            properties: {}
+            required: []
+            additionalProperties: false
+        required:
+          - clap-and-turn
+        additionalProperties: false
+        description: Four claps followed by a half turn with partner.
+      - type: string
+        const: up-a-double
+        description: Lead up a double and fall back to place.
+      - type: object
+        properties:
+          up-a-double:
+            type: object
+            properties:
+              direction:
+                allOf:
+                  - enum:
+                      - up
+                      - down
+                  - {enum: [up]}
+                default: up
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - up-a-double
+        additionalProperties: false
+        description: Lead up a double and fall back to place.
+      - type: string
+        const: down-a-double
+        description: Lead down a double and fall back to place.
+      - type: object
+        properties:
+          down-a-double:
+            type: object
+            properties:
+              direction:
+                allOf:
+                  - enum:
+                      - up
+                      - down
+                  - {enum: [down]}
+                default: down
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - down-a-double
+        additionalProperties: false
+        description: Lead down a double and fall back to place.
+      - type: string
+        const: two-changes
+        description: Pass partner by the right hand and neighbor by the left.
+      - type: object
+        properties:
+          two-changes:
+            type: object
+            properties:
+              changes:
+                allOf:
+                  - type: integer
+                    minimum: 1
+                    maximum: 8
+                  - {enum: [2]}
+                default: 2
+              first-pass:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - {enum: [right]}
+                default: right
+              hands:
+                allOf:
+                  - enum:
+                      - alternating
+                      - none
+                  - {enum: [alternating]}
+                default: alternating
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - two-changes
+        additionalProperties: false
+        description: Pass partner by the right hand and neighbor by the left.
+      - type: string
+        const: star-right-half
+        description: Four dancers star halfway by the right hand.
+      - type: object
+        properties:
+          star-right-half:
+            type: object
+            properties:
+              hand:
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - {enum: [right]}
+                default: right
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - star-right-half
+        additionalProperties: false
+        description: Four dancers star halfway by the right hand.
+      - type: string
+        const: star-left-half
+        description: Four dancers star halfway by the left hand.
+      - type: object
+        properties:
+          star-left-half:
+            type: object
+            properties:
+              hand:
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - {enum: [left]}
+                default: left
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - star-left-half
+        additionalProperties: false
+        description: Four dancers star halfway by the left hand.
+      - type: string
+        const: turn-single-left
+        description: Dance a small individual loop to the left.
+      - type: object
+        properties:
+          turn-single-left:
+            type: object
+            properties:
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - {enum: [left]}
+                default: left
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - turn-single-left
+        additionalProperties: false
+        description: Dance a small individual loop to the left.
+      - type: string
+        const: turn-single-right
+        description: Dance a small individual loop to the right.
+      - type: object
+        properties:
+          turn-single-right:
+            type: object
+            properties:
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - {enum: [right]}
+                default: right
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - turn-single-right
+        additionalProperties: false
+        description: Dance a small individual loop to the right.
+      - type: string
+        const: women-around
+        description: The women's line skips around the men.
+      - type: object
+        properties:
+          women-around:
+            type: object
+            properties:
+              line:
+                allOf:
+                  - enum:
+                      - women
+                      - men
+                  - {enum: [women]}
+                default: women
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 12
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - women-around
+        additionalProperties: false
+        description: The women's line skips around the men.
+      - type: string
+        const: men-around
+        description: The men's line skips around the women.
+      - type: object
+        properties:
+          men-around:
+            type: object
+            properties:
+              line:
+                allOf:
+                  - enum:
+                      - women
+                      - men
+                  - {enum: [men]}
+                default: men
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 12
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - men-around
+        additionalProperties: false
+        description: The men's line skips around the women.
+      - type: string
+        const: half-poussette
+        description: Partners take two hands and travel around the other couple to trade rows.
+      - type: object
+        properties:
+          half-poussette:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 6
+              rows:
+                enum:
+                  - top
+                  - bottom
+                default: top
+              top-man:
+                enum:
+                  - forward
+                  - back
+                default: forward
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - half-poussette
+        additionalProperties: false
+        description: Partners take two hands and travel around the other couple to trade rows.
+      - type: string
+        const: poussette-past-twos
+        description: Ones begin a poussette down the set.
+      - type: object
+        properties:
+          poussette-past-twos:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 6
+              rows:
+                enum:
+                  - top
+                  - bottom
+                default: top
+              top-man:
+                enum:
+                  - forward
+                  - back
+                default: forward
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - poussette-past-twos
+        additionalProperties: false
+        description: Ones begin a poussette down the set.
+      - type: string
+        const: poussette-past-threes
+        description: Ones continue down past threes.
+      - type: object
+        properties:
+          poussette-past-threes:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 6
+              rows:
+                enum:
+                  - top
+                  - bottom
+                default: bottom
+              top-man:
+                enum:
+                  - forward
+                  - back
+                default: back
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - poussette-past-threes
+        additionalProperties: false
+        description: Ones continue down past threes.
+      - type: string
+        const: return-past-threes
+        description: Ones return up past threes.
+      - type: object
+        properties:
+          return-past-threes:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 6
+              rows:
+                enum:
+                  - top
+                  - bottom
+                default: bottom
+              top-man:
+                enum:
+                  - forward
+                  - back
+                default: back
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - return-past-threes
+        additionalProperties: false
+        description: Ones return up past threes.
+      - type: string
+        const: return-past-twos
+        description: Ones return up past twos.
+      - type: object
+        properties:
+          return-past-twos:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 6
+              rows:
+                enum:
+                  - top
+                  - bottom
+                default: top
+              top-man:
+                enum:
+                  - forward
+                  - back
+                default: forward
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - return-past-twos
+        additionalProperties: false
+        description: Ones return up past twos.
+      - type: string
+        const: poussette-down
+        description: Ones change with twos, then threes, reversing the push.
+      - type: object
+        properties:
+          poussette-down:
+            type: object
+            properties: {}
+            required: []
+            additionalProperties: false
+        required:
+          - poussette-down
+        additionalProperties: false
+        description: Ones change with twos, then threes, reversing the push.
+      - type: string
+        const: poussette-up
+        description: Ones return past threes and twos.
+      - type: object
+        properties:
+          poussette-up:
+            type: object
+            properties: {}
+            required: []
+            additionalProperties: false
+        required:
+          - poussette-up
+        additionalProperties: false
+        description: Ones return past threes and twos.
+      - type: string
+        const: cross-and-cast
+        description: Cross by the right shoulder and go below the next couple.
+      - type: object
+        properties:
+          cross-and-cast:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 6
+              rows:
+                enum:
+                  - top
+                  - bottom
+                default: top
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - cross-and-cast
+        additionalProperties: false
+        description: Cross by the right shoulder and go below the next couple.
+      - type: string
+        const: lead-up-and-cast
+        description: Lead from the bottom to the top and cast back down outside.
+      - type: object
+        properties:
+          lead-up-and-cast:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 12
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - lead-up-and-cast
+        additionalProperties: false
+        description: Lead from the bottom to the top and cast back down outside.
+      - type: string
+        const: double-left
+        description: Two side steps to the left with a close after each.
+      - type: object
+        properties:
+          double-left:
+            type: object
+            properties:
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - {enum: [left]}
+                default: left
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - double-left
+        additionalProperties: false
+        description: Two side steps to the left with a close after each.
+      - type: string
+        const: double-right
+        description: Two side steps to the right with a close after each.
+      - type: object
+        properties:
+          double-right:
+            type: object
+            properties:
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - {enum: [right]}
+                default: right
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - double-right
+        additionalProperties: false
+        description: Two side steps to the right with a close after each.
+      - type: string
+        const: six-singles-left
+        description: Six singles to the left, looking alternately at partner and corner.
+      - type: object
+        properties:
+          six-singles-left:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 12
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - six-singles-left
+        additionalProperties: false
+        description: Six singles to the left, looking alternately at partner and corner.
+      - type: string
+        const: toss
+        description: Women pass in front to the next partner.
+      - type: object
+        properties:
+          toss:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - toss
+        additionalProperties: false
+        description: Women pass in front to the next partner.
+      - type: string
+        const: walk-and-turn
+        description: Walk four, turn toward partner, back up four in the same direction.
+      - type: object
+        properties:
+          walk-and-turn:
+            type: object
+            properties:
+              direction:
+                allOf:
+                  - enum:
+                      - out
+                      - back
+                  - {enum: [out]}
+                default: out
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - walk-and-turn
+        additionalProperties: false
+        description: Walk four, turn toward partner, back up four in the same direction.
+      - type: string
+        const: walk-and-return
+        description: Retrace the walk in the other direction.
+      - type: object
+        properties:
+          walk-and-return:
+            type: object
+            properties:
+              direction:
+                allOf:
+                  - enum:
+                      - out
+                      - back
+                  - {enum: [back]}
+                default: back
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - walk-and-return
+        additionalProperties: false
+        description: Retrace the walk in the other direction.
+      - type: string
+        const: balance
+        description: Balance toward your partner and away again.
+      - type: object
+        properties:
+          balance:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - balance
+        additionalProperties: false
+        description: Balance toward your partner and away again.
+      - type: string
+        const: trade-sides
+        description: Partners trade inside and outside tracks.
+      - type: object
+        properties:
+          trade-sides:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - trade-sides
+        additionalProperties: false
+        description: Partners trade inside and outside tracks.
+      - type: string
+        const: turn-under
+        description: Turn under joined hands to meet the next partner.
+      - type: object
+        properties:
+          turn-under:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - turn-under
+        additionalProperties: false
+        description: Turn under joined hands to meet the next partner.
       - type: string
         const: wait
         description: Remain in place, preserving facing.

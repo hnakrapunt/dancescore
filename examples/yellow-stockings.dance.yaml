@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Yellow Stockings
+formation: duple-minor-proper
+tempo: 110
+counts-per-bar: 3
+source:
+  url: http://dominiondance.com/dance-terms-and-tips/yellow-stockings/
+  author: John and William Neal, 1726
+  interpreter: Rich Jackson and George Fogg
+  tune: Yellow Stockings
+  notes: Slip jig. Each diagonal takes two hands for two turns.
+sections:
+  - {label: A1, counts: 12, sequence: [first-corners-twice]}
+  - {label: A2, counts: 12, sequence: [second-corners-twice]}
+  - {label: B1, counts: 12, sequence: [slip-down-and-back, cast-and-lead]}
+  - {label: B2, counts: 12, sequence: [{four-changes: {counts: 12}}]}

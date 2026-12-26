@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: The Physical Snob
+formation: three-couple-proper
+repeats: 3
+counts-per-bar: 3
+tempo: 108
+source:
+  url: http://dominiondance.com/dance-terms-and-tips/physical-snob/
+  interpreter: Bernard Bentley, The Fallibroome Collection
+  tune: The Physical Snob
+  notes: Slip jig. Each couple leads once. The first couple finishes at the bottom, leaving the order 2, 3, 1.
+sections:
+  - {label: A1, counts: 12, sequence: [women-around]}
+  - {label: A2, counts: 12, sequence: [men-around]}
+  - {label: B1, counts: 12, sequence: [poussette-down]}
+  - {label: B2, counts: 12, sequence: [poussette-up]}
+  - {label: C1, counts: 12, sequence: [cross-and-cast, {cross-and-cast: {rows: bottom}}]}
+  - {label: C2, counts: 12, sequence: [lead-up-and-cast]}

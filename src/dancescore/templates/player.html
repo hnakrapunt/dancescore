@@ -183,15 +183,15 @@ dialog h2{display:flex;align-items:center;justify-content:space-between;padding:
 button[hidden]{display:none}
 @media(max-width:960px), (max-height:540px){
   header{grid-template-columns:81px 1fr 81px;gap:4px}
-  .floor{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"instructions" "stage"}
+  .floor{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage" "instructions"}
   header,.controls{padding:8px 12px}
   button,.theme{width:38px;height:38px}
-  .instructions{--target:52px;--reach:10px;--rise:100px;margin:10px auto 4px;
-    width:min(100%,440px);padding-right:82px;font-size:clamp(17px,5vw,22px)}
-  .movement{padding-bottom:8px}
+  .instructions{width:min(100%,440px);text-align:center;padding:0;--rim:2px;font-size:clamp(17px,5vw,22px)}
   #teaching{font-size:12px;margin-top:3px;line-height:1.25}
-  .cue{grid-template-rows:16px var(--call-height) 10px}
-  #beat{position:absolute;right:14px;bottom:12px}
+  .instructions h2::before,.instructions:has(#cue:not(:empty))::before{display:none}
+  #cue,#figure{transform-origin:top center;padding-right:0}
+  #beat{position:absolute;left:50%;translate:-50% 0;margin:0}
+  .cue[data-phase="go"] #beat{opacity:var(--go-opacity,1)}
   .transport,.tools,.row{gap:5px}
   header:has(#focus:not([hidden])):has(#info:not([hidden])){grid-template-columns:96px 1fr 96px}
   .tools:has(#focus:not([hidden])):has(#info:not([hidden])){gap:0}
@@ -204,13 +204,24 @@ button[hidden]{display:none}
   header .title{display:contents}
   h1{white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:17px}
   #meta{font-size:11px;grid-column:1/-1;grid-row:2}
-  .controls{grid-template-columns:1fr auto;grid-template-areas:"timing timing" "scrub scrub" "transport options";
-    gap:2px;padding:0 10px 10px}
-  .timing{display:flex;justify-content:space-between;font-size:11px}
-  #speed{min-height:38px;font-size:14px;padding:0 8px}
-  .transport{justify-content:space-evenly}
+  .controls{grid-template-columns:1.22fr 1fr 1fr 60px 1fr 1fr 1.22fr;
+    grid-template-areas:"timing timing timing timing timing timing timing" "scrub scrub scrub scrub scrub scrub scrub"
+      "loop restart previous play next paths speed";justify-items:center;gap:2px 0;padding:0 10px 10px}
+  .transport,.row{display:contents}
+  #loop{grid-area:loop}
+  #restart{grid-area:restart}
+  #previous{grid-area:previous}
+  #play{grid-area:play;margin:0}
+  #next{grid-area:next}
+  #paths{grid-area:paths}
+  #speed{grid-area:speed;min-height:38px;font-size:14px;padding:0 6px;max-width:100%}
+  .timing,#timeline{width:100%}
+  .timing{display:grid;grid-template-columns:1fr auto 1fr;font-size:11px}
+  #position{grid-column:1}
+  #round{text-align:right}
 }
 @media(max-width:350px){
+  h1{font-size:15px;-webkit-line-clamp:3}
   .controls{padding:0 6px 8px}
   .transport,.row{gap:2px}
   .controls button:not(#play){width:36px}
@@ -218,13 +229,28 @@ button[hidden]{display:none}
 }
 @media(max-height:620px) and (orientation:portrait){
   #meta{display:none}
-  .instructions{--target:42px;--reach:8px;--rise:96px;padding-right:68px;font-size:16px}
+  .instructions{font-size:16px}
+}
+@media(orientation:portrait) and (max-width:960px), (min-height:541px) and (max-width:960px){
+  .instructions{--target:32px;--reach:6px;--rise:calc(2.2em + 77px);margin:10px auto 5px}
+  .movement{height:calc(var(--rise) - 30px);padding-bottom:0}
+  #teaching{max-width:38ch;margin:4px auto 0;text-wrap:balance}
+  .cue{position:relative;grid-template-rows:46px var(--call-height) 8px}
+  #cue-label{align-self:center}
+  .cue[data-phase] #cue-label{opacity:0}
+  #beat{grid-row:1;align-self:start;top:7px}
+  #beats{width:56%;justify-self:center}
+  #beats span{height:4px}
 }
 @media(orientation:landscape) and (max-height:540px){
   #meta{display:none}
   h1{font-size:16px}
   header,.controls{padding:2px 8px}
-  .controls{grid-template-columns:1fr auto 1fr;padding-bottom:6px}
+  .controls{grid-template-columns:1fr auto 1fr;padding-bottom:6px;justify-items:stretch}
+  .transport,.row{display:flex}
+  .timing{display:grid;grid-template-columns:auto auto}
+  #position{grid-column:1/-1}
+  #round{text-align:left}
   #timeline{height:22px;--bar:6px}
   .caption{display:none}
   #scrub{padding:0}
@@ -232,21 +258,30 @@ button[hidden]{display:none}
   .controls{grid-template-areas:"scrub scrub scrub" "timing transport options"}
   .timing{font-size:11px}
   #play{width:40px;height:40px}
-  .floor{grid-template-columns:32% 1fr 32%;grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage ."}
-  .instructions{--target:38px;--reach:7px;--rim:2px;--rise:clamp(82px,32vh,110px);
-    margin:0;width:100%;padding-right:4px;font-size:clamp(14px,2.4vw,18px)}
+  .instructions{--target:34px;--reach:6px;--rise:0px;
+    display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:5px auto 0;width:min(100%,720px);
+    font-size:clamp(14px,2.4vw,18px)}
+  .movement{height:auto;min-height:0;padding:0}
+  .cue{grid-template-rows:16px var(--call-height) 6px}
+  .cue[data-phase="go"] #cue{transform:translateX(calc((var(--lift,0) - 1)*(100% + 60px))) scale(calc(.78 + .22 * var(--lift,0)))}
+  #figure{transform:translateX(calc(var(--lift,0)*(100% + 60px)))}
   .instructions h2{font-size:clamp(9px,1.65vw,11px);letter-spacing:.06em}
-  .movement{padding-bottom:6px}
-  #beat{right:auto;left:calc(84vw - var(--gap) - var(--target)/2);bottom:auto;
-    top:calc(50% - var(--target)/2);margin:0}
+  #teaching{font-size:11px;line-height:1.1;max-height:26px}
+  #beat{top:calc(50% - var(--target)/2)}
   #beats span{height:5px}
 }
+@media(orientation:landscape) and (max-height:400px){
+  #teaching{display:none}
+}
+@media(orientation:landscape) and (min-height:401px) and (max-height:540px){
+  .instructions{min-height:86px}
+  .movement{height:86px}
+}
 @media(orientation:landscape) and (max-width:560px){
-  .controls{grid-template-columns:1fr auto auto}
-  .timing{display:grid}
+  .controls{gap:2px}
+  #speed{padding:0 4px}
+  .transport,.row{gap:2px}
   .instructions h2{letter-spacing:0}
-  #teaching{position:absolute;left:calc(100vw - 2 * var(--gap) - 100%);width:100%;text-align:center;top:48%;font-size:11px;max-height:50%}
-  #beat{top:23%;translate:0 -50%}
 }
 </style>
 </head>
@@ -327,6 +362,7 @@ button[hidden]{display:none}
 const dance=__DATA__;
 const countStep=dance['count-step'];
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const stackedFloor=matchMedia('(max-width:960px), (max-height:540px)');
 const ns='http://www.w3.org/2000/svg';
 const $=id=>document.getElementById(id);
 const svg=$('floor');
@@ -350,7 +386,7 @@ notes.onclose=syncLink;
 const palette=__PALETTE__;
 function el(tag,attrs={},parent=svg){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;}
 const cycle=dance['cycle-counts'];
-const longways=dance.formation.startsWith('duple-minor') && dance.dancers.length>4;
+const longways=dance.dancers.length>4 && (dance.formation.startsWith('duple-minor') || dance.formation==='three-couple-proper');
 const focusButton=$('focus');
 focusButton.hidden=!longways || dance.dancers.length<=6;
 let focused=!focusButton.hidden && prefs.get('focus')==='1';
@@ -618,7 +654,10 @@ function drawCue(){
   const moving=playing && !reducedMotion.matches && cue;
   const landing=moving && elapsed>=0;
   const fade=moving && elapsed<0?ease(1+elapsed/.28):0;
-  const progress=landing?elapsed/Math.min(.55,hold):1;
+  // The centered mobile countdown sits in the title's path. Clear it before the slide.
+  const delay=landing && stackedFloor.matches ? .4*hold : 0;
+  style.setProperty('--go-opacity',delay?1-ease((elapsed/delay-.55)/.45):1);
+  const progress=landing?Math.max(0,elapsed-delay)/Math.min(.55,hold-delay):1;
   const spoken=landing?1-ease((progress-.62)/.38):0;
   const entering=moving && cue.start>firstTick*countStep;
   const entry=entering?ease((time-cue.start)/.32):1;

@@ -16,6 +16,9 @@ def object_schema(properties, required=()):
 
 FORMATIONS = {
     "circle": "One inward-facing circle with partners side by side.",
+    "circle-mixer": "Inward-facing circle. Women pass to the next man on the left.",
+    "double-circle-mixer": "Couples facing counterclockwise, men inside. Women progress back.",
+    "three-couple-proper": "Longways set of three couples. The ones progress to the bottom.",
     "two-couple-proper": "Two couples, men on the left as viewed from the band.",
     "two-couple-improper": "Two couples; the first couple crosses over.",
     "duple-minor-proper": "Progressive longways, proper, hands four from the top.",
@@ -75,7 +78,7 @@ def dance_schema(library: Library):
                 "type": "integer",
                 "minimum": 2,
                 "maximum": 16,
-                "description": "Defaults to 2 in two-couple sets, 4 in longways and circles.",
+                "description": "Fixed sets use their named size. Other formations default to four couples.",
             },
             "tempo": {
                 "type": "number",
@@ -112,6 +115,8 @@ def dance_schema(library: Library):
                     "interpreter": {"type": "string"},
                     "license": {"type": "string"},
                     "notes": {"type": "string"},
+                    "tune": {"type": "string"},
+                    "aliases": {"type": "array", "items": {"type": "string"}},
                 }
             ),
         },

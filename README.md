@@ -4,7 +4,7 @@
 
 Write country dances as figure identifiers in YAML and compile them into animated diagrams and caller instructions. Figure libraries own the defaults, movement semantics, teaching text, and short prompts. JSON Schema supplies editor completion and structural validation. The compiler checks choreography and timing.
 
-The English country dance library supports two-couple sets, progressive duple-minor longways sets, and single circles. The examples include one historical interpretation and several original practice dances. Coverage of Up A Double’s collection is still limited.
+The figure library supports two-couple sets, progressive duple-minor longways sets, three-couple sets, circles and partner-changing mixers. The examples include historical interpretations and original practice dances.
 
 ```yaml
 format: dancescore/0.1
@@ -19,7 +19,7 @@ sequence:
 
 ## Browse and share dances
 
-Search the [dance library](https://hnakrapunt.github.io/dancescore/) by title, formation or number of couples. Select a title to play it, or use the download arrows for its YAML and any figure library. During playback, the book reopens the library and the folder opens a local file. The hosted player compiles in your browser and keeps local YAML on your device.
+Search the [dance library](https://hnakrapunt.github.io/dancescore/) by title, alternate name, tune, formation or number of couples. Try “Gay Gordons” for La Chapelloise. Select a title to play it, or use the download arrows for its YAML and any figure library. During playback, the book reopens the library and the folder opens a local file. The hosted player compiles in your browser and keeps local YAML on your device.
 
 Library links use `?score=orchard-lane`. To play a dance from another server, paste a public HTTPS link to the raw YAML into **Open URL**. The server must allow cross-origin reads (CORS). A `.dance.yaml` file can refer to up to eight sibling YAML libraries by simple filename. The player puts the source link in `?url=`, so avoid secrets or private access tokens.
 
@@ -41,11 +41,11 @@ To publish a new dance, add a `*.dance.yaml` file and any sibling figure librari
 
 On longways sets of four or more couples, the four dots inside corners toggle **Focus on first set** (`focus=1`). This shows the first complete minor set nearest the band, plus the couple waiting out above it when present. The visible dancers change as couples progress. Switch back to the full set at any time.
 
-The large timer follows the shape of the set. Bold marks show whole counts. Fine marks show subdivisions when space allows. The upcoming call sits directly below the current move. **Start speaking when the sweep reaches the gold dot.** The dot fills, the prompt grows and **Next call** changes to **Call now**. The countdown turns amber at two, coral at one and green on **GO**. As the dancers start moving, the call slides up into the current move’s place. Pausing or seeking while paused shows the settled view. Reduced motion skips that transition, disables trails and advances the indicators in steps.
+The large timer follows the shape of the set. Bold marks show whole counts. Fine marks show subdivisions when space allows. **Start speaking when the sweep reaches the gold dot.** The dot fills and the prompt grows. The countdown turns amber at two, coral at one and green on **GO**. The call then slides into the current move’s place. On a phone, the moves appear below the floor, stacked in portrait and side by side in landscape. Reduced motion skips the transition, disables trails and advances the indicators in steps.
 
 The center button plays or pauses. Its neighbors jump between figures. The curved arrow restarts, the dotted route toggles paths and trails, and the speed multiplier opens the speed menu. The folder opens another file. Dances with source information have an info button in the header.
 
-The two arrows beside speed toggle looping. With `loop=1`, the player repeats the entire dance, including the lead-in and all rounds. Turn looping off to finish the current play-through and stop on its final tick. Pause still stops immediately. Looping defaults to off.
+The two circling arrows toggle looping. With `loop=1`, the player repeats the entire dance, including the lead-in and all rounds. Turn looping off to finish the current play-through and stop on its final tick. Pause still stops immediately. Looping defaults to off.
 
 The timeline covers all rounds. Tall dividers mark rounds, shorter dividers mark sections, and each segment spans one figure in proportion to its duration. Hover over the track or drag to see the move and its count length. Wider screens also show the preceding and following moves in the preview. The focused timeline moves one tick at a time with the arrow keys.
 
@@ -58,6 +58,12 @@ The timeline covers all rounds. Tall dividers mark rounds, shorter dividers mark
 | [orchard-lane.dance.yaml](examples/orchard-lane.dance.yaml) | Six couples in an improper longways set |
 | [lantern-ring.dance.yaml](examples/lantern-ring.dance.yaml) | Six couples in one circle with partner turns |
 | [hole-in-the-wall.dance.yaml](examples/hole-in-the-wall.dance.yaml) | Casts, corner crossings, and progression in 48 counts |
+| [yellow-stockings.dance.yaml](examples/yellow-stockings.dance.yaml) | Double corner turns, slipping down the middle and four changes |
+| [toss-the-duchess.dance.yaml](examples/toss-the-duchess.dance.yaml) | The progressive [Official Bransle](https://www.pbm.com/~lindahl/dance/Official_Bransle.html) with one exchange per round |
+| [march-of-the-three-kings.dance.yaml](examples/march-of-the-three-kings.dance.yaml) | [Old Dominion’s version](http://dominiondance.com/dance-terms-and-tips/carolans-welcome/) to O’Carolan’s Welcome, with estimated rehearsal counts |
+| [comical-fellow.dance.yaml](examples/comical-fellow.dance.yaml) | The 40-bar dance with four claps and a half turn in each B section |
+| [physical-snob.dance.yaml](examples/physical-snob.dance.yaml) | Three couples take turns leading the set through poussettes and casts |
+| [la-chapelloise.dance.yaml](examples/la-chapelloise.dance.yaml) | [Progressive Gay Gordons](https://www.barndances.org.uk/detail.php?Title=English_Gay_Gordons) with balances and partner changes |
 
 The Hole in the Wall follows [The Dancing Master, 1698](https://playforddances.com/dances/hole-in-the-wall/) and [Up A Double](https://www.upadouble.info/dance.php?id=HoleInTheWall). This interpretation uses right-shoulder crossings.
 
@@ -196,7 +202,9 @@ A declared section duration is checked against its expanded figures. Labels need
 
 The English country library sets `count-step: 0.25`. This increment applies to figure and section durations, call leads, and the HTML and MP4 counters, even when all figures last whole counts. A library can specify `count-step: 0.5` or `count-step: 1` at its top level to require half or whole counts. The largest declared increment applies across the dance. Movement stays smooth between ticks. Pausing holds the current tick and scrubbing selects a whole tick.
 
-The defaults are `formation: two-couple-proper`, `tempo: 112`, `repeats: 4`, and `counts-per-bar: 2`. Duple-minor sets and circles take 2–16 couples and default to four. With `formation: circle`, partners stand side by side facing in. The supported figures are circles, partner turns, setting, partner back-to-back, and waiting. Men’s and women’s roles and original partner identities persist through progression. The band is at the top of the diagram.
+The defaults are `formation: two-couple-proper`, `tempo: 112`, `repeats: 4`, and `counts-per-bar: 2`. Duple-minor sets and circles take 2–16 couples and default to four. With `formation: circle`, partners stand side by side facing in. The band is at the top of the diagram.
+
+In `three-couple-proper`, each round ends in order 2, 3, 1. In `circle-mixer` and `double-circle-mixer`, finish each round with one exchange (`toss` or `turn-under`, respectively). Colors and numbers stay with the original dancers. Each man meets the next woman in sequence, wrapping from the last to the first. The compiled `mixer-pairs` lists dancer indices by round.
 
 Duple-minor end effects are explicit: an unpaired couple waits out a round and reverses progression direction for re-entry. In improper formation, that couple crosses over during the first eight counts waiting out. Movements continue in place through the timeline; progression never resets the picture. Other end-effect conventions require future formation definitions.
 
