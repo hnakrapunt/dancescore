@@ -56,10 +56,11 @@ def dance_page(template, slug, entry, base):
     ]
     if base:
         url = escape(base.rstrip("/") + "/" + quote(slug))
+        version = hashlib.sha256((SITE / f"{slug}.png").read_bytes()).hexdigest()[:16]
         tags.extend(
             [
                 f'<meta property="og:url" content="{url}.html">',
-                f'<meta property="og:image" content="{url}.png">',
+                f'<meta property="og:image" content="{url}.png?v={version}">',
                 f'<meta property="og:image:alt" content="Dance diagram for {title}">',
                 '<meta name="twitter:card" content="summary_large_image">',
             ]
@@ -70,27 +71,20 @@ def dance_page(template, slug, entry, base):
 
 
 def preview_image(browser, dance, slug):
-    page = browser.new_page(viewport={"width": 1200, "height": 630}, reduced_motion="reduce")
+    page = browser.new_page(
+        viewport={"width": 1200, "height": 630}, color_scheme="dark", reduced_motion="reduce"
+    )
     try:
         page.set_content(html_player(dance))
         page.add_style_tag(
             content="""
-            main {grid-template-columns: 46% 54%;grid-template-rows: 1fr;padding: 42px}
-            header {display:block;align-self:center;border:0;text-align:left;padding:0 28px}
-            h1 {font-size:64px;white-space:normal;text-wrap:balance;line-height:1.06}
-            #meta {font-size:23px;line-height:1.5;margin-top:24px;white-space:pre-line}
-            .tools,.instructions,.controls {display:none}
-            .floor {grid-template-columns:1fr;grid-template-areas:"stage";padding:0 12px}
-            .stage::before {font-size:14px;top:0}
-            .title::before {content:"";display:block;width:64px;height:6px;
-                border-radius:3px;background:var(--accent);margin-bottom:26px}
+            header,.instructions,.controls,.stage::before {display:none}
+            main {grid-template-rows:1fr;padding:24px}
+            .floor {grid-template-columns:1fr;grid-template-areas:"stage";padding:0}
+            #floor {margin:auto}
         """
         )
-        page.evaluate(r"""() => {
-            dancescore.seek(1);
-            const meta=document.getElementById('meta');
-            meta.textContent=meta.textContent.replace(' couples · ', ' couples\n');
-        }""")
+        page.evaluate("dancescore.seek(1)")
         page.screenshot(path=SITE / f"{slug}.png")
     finally:
         page.close()
