@@ -21,7 +21,7 @@
 body,h1,h2,p{margin:0}
 html,body{overflow:hidden;touch-action:pan-x pan-y}
 main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-.row,.tools,.transport,.timing{display:flex;align-items:center;gap:10px}
+.row,.tools,.transport{display:flex;align-items:center;gap:10px}
 header{display:grid;grid-template-columns:98px 1fr 98px;align-items:center;gap:10px;text-align:center;
   padding:15px var(--gap);border-bottom:1px solid var(--edge)}
 header .title,h1{grid-column:2}
@@ -127,9 +127,10 @@ h2{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:650}
   grid-template-areas:"scrub scrub scrub" "timing transport options";gap:4px 12px}
 .transport{grid-area:transport;gap:clamp(6px,1vw,16px);justify-content:center}
 .row{grid-area:options;justify-self:end}
-.timing{grid-area:timing;display:grid;grid-template-columns:auto auto;justify-content:start;
-  gap:2px 12px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
-#position{font-weight:650;grid-column:1/-1;color:var(--ink)}
+#position{grid-area:timing;justify-self:start;white-space:nowrap;
+  font-variant-numeric:tabular-nums;font-size:15px;font-weight:650}
+#current-count{display:inline-block;text-align:right}
+#total-count{color:var(--muted);font-weight:500}
 #timeline{grid-area:scrub;position:relative;height:38px;--thumb:14px;--bar:8px}
 #strip{position:absolute;inset:auto calc(var(--thumb)/2) 9px;display:flex;height:var(--bar);
   background:linear-gradient(90deg,var(--accent) var(--played),var(--edge) 0);border-radius:5px}
@@ -209,7 +210,7 @@ button[hidden]{display:none}
   .tools:has(#focus:not([hidden])):has(#info:not([hidden]))>*{width:32px}
   #play{width:48px;height:48px;margin:0 6px}
   .controls{gap:2px 6px;padding-top:0}
-  .timing{gap:2px 8px;font-size:12px}
+  #position{font-size:13px}
 }
 @media(max-width:760px) and (orientation:portrait), (max-width:560px){
   header .title{display:contents}
@@ -226,10 +227,8 @@ button[hidden]{display:none}
   #next{grid-area:next}
   #paths{grid-area:paths}
   #speed{grid-area:speed;min-height:38px;font-size:14px;padding:0 6px;max-width:100%}
-  .timing,#timeline{width:100%}
-  .timing{display:grid;grid-template-columns:1fr auto 1fr;font-size:11px}
-  #position{grid-column:1}
-  #round{text-align:right}
+  #timeline{width:100%}
+  #position{justify-self:center}
 }
 @media(max-width:350px){
   h1{font-size:15px;-webkit-line-clamp:3}
@@ -261,15 +260,12 @@ button[hidden]{display:none}
   header,.controls{padding:2px 8px}
   .controls{grid-template-columns:1fr auto 1fr;padding-bottom:6px;justify-items:stretch}
   .transport,.row{display:flex}
-  .timing{display:grid;grid-template-columns:auto auto}
-  #position{grid-column:1/-1}
-  #round{text-align:left}
+  #position{justify-self:start;font-size:12px}
   #timeline{height:22px;--bar:6px}
   .caption{display:none}
   #scrub{padding:0}
   #strip{bottom:8px}
   .controls{grid-template-areas:"scrub scrub scrub" "timing transport options"}
-  .timing{font-size:11px}
   #play{width:40px;height:40px}
   .instructions{--target:34px;--reach:6px;--rise:0px;
     position:relative;display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:5px auto 0;width:min(100% - 64px,720px);
@@ -358,11 +354,11 @@ button[hidden]{display:none}
         <path class="route" stroke-dasharray="2 3" d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9"/></svg>
     </button>
   </div>
-  <div class="timing"><span id="position" title="← / → Step one count"></span><span id="clock"></span><span id="round"></span></div>
+  <div id="position" title="← / → Step one count"><span id="current-count"></span><span id="total-count"></span></div>
   <div id="timeline">
     <div id="strip" aria-hidden="true"></div>
     <div id="hint" aria-hidden="true" hidden><span id="before"></span><strong id="preview"></strong><span id="after"></span></div>
-    <input id="scrub" type="range" step="1" aria-label="Dance timeline in ticks">
+    <input id="scrub" type="range" step="1" aria-label="Dance timeline in counts">
   </div>
   <div class="row">
     <button id="loop" aria-label="Loop dance" aria-pressed="false" title="Loop dance">
@@ -759,19 +755,20 @@ function showSet(round){
     for(const segment of tails[i])segment.style.display=g.style.display;
   });
   const couples=(group?`${group.size/2} of `:'')+dance.dancers.length/2;
-  $('meta').textContent=`${dance.formation.replaceAll('-',' ')} · ${couples} couples · ${cycle} counts · ${dance.tempo} counts/min`;
+  $('meta').textContent=[dance.formation.replaceAll('-',' '),couples+' couples',
+    Number.isInteger(cycle)?cycle+' counts':'',dance.tempo+' counts/min'].filter(Boolean).join(' · ');
 }
-// Tick zero is the first movement. Only animation between ticks uses continuous time.
-const firstTick=-dance['preroll-counts']/countStep, endTick=dance['duration-counts']/countStep;
-const clampTick=n=>Math.max(firstTick,Math.min(endTick,Math.round(n)));
-function startTick(){
+// Playback is continuous. Navigation and bookmarks use the start of the current count.
+const firstCount=-Math.ceil(dance['preroll-counts']),endCount=Math.ceil(dance['duration-counts']);
+const wholeCount=n=>Math.max(firstCount,Math.min(endCount,Math.floor(n)));
+function startCount(){
   const count=prefs.get('count');
-  if(count!==null)return /^-?(?:\d+\.?\d*|\.\d+)$/.test(count)?clampTick(Number(count)/countStep):firstTick;
+  if(count!==null)return /^-?(?:\d+\.?\d*|\.\d+)$/.test(count)?wholeCount(Number(count)):firstCount;
   // Migrate bookmarks created before URLs used elapsed counts.
   const legacy=prefs.get('tick');
-  return /^-?\d+$/.test(legacy)?clampTick(Number(legacy)):firstTick;
+  return /^-?\d+$/.test(legacy)?wholeCount(Number(legacy)*countStep):firstCount;
 }
-let time=startTick()*countStep;
+let time=startCount();
 let playing=false,last=null,speed=Number(speedControl.value);
 let looping=prefs.get('loop')==='1';
 function updateLoop(){
@@ -784,11 +781,14 @@ $('loop').onclick=()=>{
   updateLoop();
   syncLink();
 };
-const slider=$('scrub');slider.min=firstTick;slider.max=endTick;
-const currentTick=()=>Math.floor(time/countStep);
+const slider=$('scrub');slider.min=firstCount;slider.max=endCount;
+const roundCounts=Math.ceil(cycle);
+const currentCount=$('current-count'),totalCount=$('total-count');
+currentCount.style.minWidth=String(roundCounts).length+'ch';
+totalCount.textContent=' / '+roundCounts;
 let linkedState;
 function syncLink(){
-  const state={count:currentTick()*countStep,speed,play:Number(playing),loop:Number(looping),paths:Number(pathsVisible),
+  const state={count:wholeCount(time),speed,play:Number(playing),loop:Number(looping),paths:Number(pathsVisible),
     theme:theme.value==='light dark'?'system':theme.value,notes:Number(notes.open)};
   if(focused)state.focus=1;
   if(zoom===2){
@@ -815,7 +815,7 @@ function syncLink(){
 }
 function seek(count){
   if(!Number.isFinite(count))return;
-  time=clampTick(count/countStep)*countStep;
+  time=wholeCount(count);
   last=null;
   draw();
 }
@@ -864,7 +864,7 @@ function drawCue(){
   style.setProperty('--go-opacity',delay?1-ease((elapsed/delay-.55)/.45):1);
   const progress=landing?Math.max(0,elapsed-delay)/Math.min(.55,hold-delay):1;
   const spoken=landing?1-ease((progress-.62)/.38):0;
-  const entering=moving && cue.start>firstTick*countStep;
+  const entering=moving && cue.start>firstCount;
   const entry=entering?ease((time-cue.start)/.32):1;
   style.setProperty('--focus',cue && elapsed<0?entry:0);
   style.setProperty('--lift',1-ease(progress));
@@ -919,9 +919,9 @@ const nameOf=e=>e.figure.replaceAll('-',' ').replace(/^./,c=>c.toUpperCase());
 const eventAt=count=>Math.max(0,dance.events.findLastIndex(e=>e.start<=count));
 let activeIndex=0, previewIndex;
 const sections=new Map(dance.sections.map(s=>[s.start,s]));
-if(firstTick<0){
+if(firstCount<0){
   const intro=document.createElement('div');
-  intro.style.flex=dance['preroll-counts'];
+  intro.style.flex=-firstCount;
   strip.append(intro);
 }
 const parts=dance.events.map(e=>{
@@ -956,7 +956,7 @@ function preview(index){
 function inspectTimeline(pointer){
   const bounds=strip.getBoundingClientRect();
   const offset=(pointer.clientX-bounds.left)/bounds.width;
-  const count=clampTick(firstTick+offset*(endTick-firstTick))*countStep;
+  const count=wholeCount(Math.round(firstCount+offset*(endCount-firstCount)));
   const index=count<0?null:eventAt(count);
   if(previewIndex!==index || hint.hidden){
     preview(index);
@@ -964,7 +964,7 @@ function inspectTimeline(pointer){
     $('before').textContent=e && index>0?nameOf(dance.events[index-1]):'';
     $('after').textContent=e && dance.events[index+1]?nameOf(dance.events[index+1]):'';
     $('preview').textContent=e?[`Round ${e.round}`,e.section==='Dance'?'':e.section,nameOf(e),
-      `${e.counts} ${e.counts===1?'count':'counts'}`].filter(Boolean).join(' · '):'Lead-in';
+      Number.isInteger(e.counts)?`${e.counts} ${e.counts===1?'count':'counts'}`:''].filter(Boolean).join(' · '):'Lead-in';
     hint.hidden=false;
   }
   const width=hint.offsetWidth;
@@ -1017,40 +1017,47 @@ function draw(){
   }
   drawCue();
   showTrails(event,f.poses);
-  const figureTime=Math.max(0,time-event.start);
+  const figureTime=Math.min(event.counts,Math.max(0,time-event.start));
   const sweepTime=reducedMotion.matches && figureTime<event.counts?Math.floor(figureTime):figureTime;
   drawRing(event,sweepTime);
-  $('progress').textContent=time<0?'On the floor':time===dance['duration-counts']?'Complete':
-    'On the floor  ·  '+Math.min(event.counts,1+Math.floor(time-event.start))+' / '+event.counts;
-  $('clock').textContent='Tick '+currentTick();
+  $('progress').textContent=time>=dance['duration-counts']?'Complete':
+    time<0 || !Number.isInteger(event.counts)?'On the floor':
+    'On the floor  ·  '+Math.min(event.counts,1+Math.floor(figureTime))+' / '+event.counts;
   const elapsed=time-(event.round-1)*cycle;
-  const current=Math.min(cycle,1+Math.floor(elapsed/countStep)*countStep);
-  $('position').textContent=time<0?'Lead-in':`${event.section} · count ${current} / ${cycle}`;
-  $('round').textContent='Round '+event.round;
-  slider.value=currentTick();
-  slider.setAttribute('aria-valuetext',time<0?'Lead-in, tick '+currentTick():
-    `Round ${event.round}, ${event.section}, ${nameOf(event)}, tick ${currentTick()}`);
-  strip.style.setProperty('--played',100*(currentTick()-firstTick)/(endTick-firstTick)+'%');
+  const current=Math.min(roundCounts,1+Math.floor(elapsed));
+  currentCount.textContent=time<0?'Lead-in':current;
+  totalCount.hidden=time<0;
+  slider.value=wholeCount(time);
+  slider.setAttribute('aria-valuetext',time<0?'Lead-in':
+    `Round ${event.round}, ${nameOf(event)}, count ${current} of ${roundCounts}`);
+  strip.style.setProperty('--played',100*(wholeCount(time)-firstCount)/(endCount-firstCount)+'%');
   syncLink();
 }
 function toggle(){
-  if(time>=dance['duration-counts'])time=-dance['preroll-counts'];
+  if(time>=dance['duration-counts'])time=firstCount;
   playing=!playing;
-  if(!playing)time=currentTick()*countStep;
+  if(!playing)time=wholeCount(time);
   $('play').setAttribute('aria-label',playing?'Pause':'Play');
   last=null;draw();
 }
 $('play').onclick=toggle;
-slider.oninput=()=>seek(Number(slider.value)*countStep);
+slider.oninput=()=>seek(Number(slider.value));
 speedControl.onchange=()=>{speed=Number(speedControl.value);syncLink();};
-$('restart').onclick=()=>seek(-dance['preroll-counts']);
+$('restart').onclick=()=>seek(firstCount);
 $('previous').onclick=()=>{
   const {start,counts}=dance.events[activeIndex];
   const nearStart=time-start<Math.min(2,counts/2);
-  seek(nearStart?(dance.events[activeIndex-1]?.start??-dance['preroll-counts']):start);
+  seek(Math.ceil(nearStart?(dance.events[activeIndex-1]?.start??firstCount):start));
 };
-$('next').onclick=()=>seek(time<0?0:(dance.events[activeIndex+1]?.start??dance['duration-counts']));
-document.addEventListener('keydown',e=>{if(notes.open||['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle();}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();time=Math.max(-dance['preroll-counts'],Math.min(dance['duration-counts'],time+(e.key==='ArrowRight'?1:-1)));draw();}});
+$('next').onclick=()=>seek(time<0?0:Math.ceil(dance.events[activeIndex+1]?.start??endCount));
+document.addEventListener('keydown',e=>{
+  if(notes.open||['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;
+  if(e.code==='Space'){e.preventDefault();toggle();}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    seek(time+(e.key==='ArrowRight'?1:-1));
+  }
+});
 function tick(now){
   if(playing && last!==null && !loader?.open){
     time+=(now-last)/1000*dance.tempo/60*speed;
@@ -1060,7 +1067,7 @@ function tick(now){
         const length=dance['duration-counts']+dance['preroll-counts'];
         time=(time-dance['duration-counts'])%length-dance['preroll-counts'];
       }else{
-        time=dance['duration-counts'];
+        time=endCount;
         playing=false;
         $('play').setAttribute('aria-label','Play');
       }
@@ -1074,6 +1081,6 @@ if(prefs.get('play')==='1' && time<dance['duration-counts'])toggle();
 else draw();
 requestAnimationFrame(tick);
 // Deterministic background export and browser verification hook.
-window.dancescore={dance,seek,get time(){return time;},get tick(){return currentTick();}};
+window.dancescore={dance,seek,get time(){return time;}};
 if(prefs.get('notes')==='1' && !$('info').hidden)$('info').click();
 </script></body></html>

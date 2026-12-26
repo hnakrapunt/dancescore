@@ -332,7 +332,6 @@ def write_video(compiled, destination, fps=24):
         font = ImageFont.load_default(size=18)
         titlefont = ImageFont.load_default(size=28)
     duration = (data["duration-counts"] + data["preroll-counts"]) * 60 / data["tempo"]
-    step = data["count-step"]
     cycle = data["cycle-counts"]
     cmd = [
         "ffmpeg",
@@ -456,15 +455,17 @@ def write_video(compiled, destination, fps=24):
                         spacing=8,
                     )
                 elapsed = count - (event["round"] - 1) * cycle
-                current = min(cycle, 1 + (elapsed // step) * step)
+                total = ceil(cycle)
+                current = min(total, 1 + int(elapsed))
                 counter = (
-                    f"Lead-in: {ceil(-count / step) * step:g}"
+                    f"Lead-in {ceil(-count)}"
                     if count < 0
-                    else f"Round {event['round']}    Count {current:g} / {cycle:g}"
+                    else f"{current} / {total}"
                 )
                 draw.text(
-                    (30, 675),
+                    (160, 675),
                     counter,
+                    anchor="ra",
                     font=font,
                     fill="#62756c",
                 )

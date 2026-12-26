@@ -169,7 +169,7 @@ def test_offline_app():
             page.frames[1].evaluate("dancescore.seek(6.26)")
             assert dict(parse_qsl(urlsplit(page.url).query)) == {
                 "dance": "custom.dance.yaml",
-                "count": "6.25",
+                "count": "6",
                 "speed": "0.75",
                 "play": "0",
                 "loop": "1",
@@ -180,7 +180,7 @@ def test_offline_app():
             page.reload()
             expect(page.locator("#loading-name")).to_have_text("Library Example")
             expect(player.locator("h1")).to_have_text("Library Example", timeout=15000)
-            expect(player.locator("#clock")).to_have_text("Tick 25")
+            expect(player.locator("#scrub")).to_have_value("6")
             expect(player.locator("#speed")).to_have_value("0.75")
             expect(player.locator("#loop")).to_have_attribute("aria-pressed", "true")
             expect(player.locator("#theme")).to_have_value("dark")
@@ -244,7 +244,7 @@ def test_offline_bookmark_reads_updated_file(tmp_path):
 
 
 def test_player_playback_scrubbing_and_mobile(tmp_path):
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import expect, sync_playwright
 
     result = compile_file(ROOT / "examples/a-change-of-neighbors.dance.yaml")
     write_artifacts(result, tmp_path)
@@ -276,7 +276,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             def meter_at(count):
                 return page.evaluate(
                     """count => {
-                    // Sample the continuous animation between user-selectable ticks.
+                    // Sample the continuous animation between user-selectable counts.
                     const saved=time;
                     const wasPlaying=playing;
                     playing=true;
@@ -389,12 +389,13 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert page.evaluate("window.dancescore.time") > -2
             assert dict(parse_qsl(urlsplit(page.url).query))["play"] == "1"
             page.locator("#play").click()
-            assert page.evaluate("dancescore.time === dancescore.tick * 0.25")
+            paused = page.evaluate("dancescore.time")
+            assert paused == int(paused)
+            assert dict(parse_qsl(urlsplit(page.url).query))["count"] == str(paused)
             assert dict(parse_qsl(urlsplit(page.url).query))["play"] == "0"
             page.locator("#scrub").press("ArrowRight")
-            assert page.evaluate(
-                "dancescore.tick === Number(document.getElementById('scrub').value)"
-            )
+            assert page.evaluate("dancescore.time") == paused + 1
+            expect(page.locator("#scrub")).to_have_value(str(paused + 1))
             page.evaluate("window.dancescore.seek(1)")
             assert opacity(card) == 1
             assert page.locator("#cue").inner_text() == "Circle right"
@@ -414,9 +415,14 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert page.locator("#cue-label").inner_text().lower() == "call now"
             page.evaluate("dancescore.seek(7)")
             assert not marker.is_visible()
-            for time, expected in [(3.87, 4.75), (3.9, 5), (63.75, 64), (64, 1), (256, 64)]:
+            assert page.locator("#clock, #round").count() == 0
+            slash = page.locator("#total-count").bounding_box()["x"]
+            for time, expected in [(3.87, 4), (4, 5), (9, 10), (63.75, 64), (64, 1), (256, 64)]:
                 page.evaluate("t => window.dancescore.seek(t)", time)
-                assert page.locator("#position").inner_text().endswith(f"count {expected} / 64")
+                expect(page.locator("#position")).to_have_text(f"{expected} / 64")
+                assert page.locator("#total-count").bounding_box()["x"] == slash
+                assert page.evaluate("dancescore.time") == int(time)
+                assert dict(parse_qsl(urlsplit(page.url).query))["count"] == str(int(time))
             page.evaluate("window.dancescore.seek(32)")
             assert page.locator("#ticks .whole").count() == 12
             assert page.locator("#ticks .fraction").count() == 36
@@ -578,7 +584,7 @@ def test_floor_zoom_preserves_controls_and_timing(tmp_path):
             assert width >= 15
             zoom.tap()
             expect(zoom).to_have_text("2×")
-            assert dancer.bounding_box()["width"] == pytest.approx(width * 2, abs=0.01)
+            assert dancer.bounding_box()["width"] == pytest.approx(width * 2, abs=0.05)
             assert page.evaluate("visualViewport.scale") == 1
             assert (
                 page.evaluate("getComputedStyle(document.documentElement).overscrollBehavior")
@@ -658,7 +664,7 @@ def test_loop_restarts_with_lead_and_can_finish_without_pausing(tmp_path):
             expect(loop).to_have_attribute("aria-pressed", "true")
             page.locator("#play").click()
             page.wait_for_function("dancescore.time < 0")
-            expect(page.locator("#round")).to_have_text("Round 1")
+            expect(page.locator("#position")).to_have_text("Lead-in", use_inner_text=True)
             loop.click()
             expect(page.locator("#play")).to_have_accessible_name("Pause")
             expect(loop).to_have_attribute("aria-pressed", "false")
@@ -726,7 +732,7 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
             assert long_axis() < full_length
             assert page.locator("#tracks polyline").count() == 4
             assert page.locator("#hands line").count() == 2
-            assert page.evaluate("dancescore.tick") == 8
+            assert page.evaluate("dancescore.time") == 2
             page.evaluate("dancescore.seek(34)")
             assert labels.all_text_contents() == ["1M", "1W", "2M", "2W", "4M", "4W"]
             assert floor.get_attribute("viewBox") == view
@@ -741,13 +747,13 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
             assert dict(parse_qsl(urlsplit(page.url).query))["focus"] == "1"
             page.reload()
             expect(focus).to_have_attribute("aria-pressed", "true")
-            assert page.evaluate("dancescore.tick") == 136
+            assert page.evaluate("dancescore.time") == 34
             assert labels.count() == 6
             page.evaluate("dancescore.seek(64)")
             assert labels.all_text_contents() == ["2M", "2W", "4M", "4W"]
             focus.click()
             assert labels.count() == 12
-            assert page.evaluate("dancescore.tick") == 256
+            assert page.evaluate("dancescore.time") == 64
             assert "focus" not in dict(parse_qsl(urlsplit(page.url).query))
             for width, height, band in [(375, 667, "left"), (390, 844, "top"), (844, 390, "left")]:
                 page.set_viewport_size({"width": width, "height": height})

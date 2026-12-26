@@ -25,7 +25,7 @@ Each hosted library dance has a shareable page such as [Orchard Lane](https://hn
 
 To play a dance from another server, paste a public HTTPS link to the raw YAML into **Open URL**. The server must allow cross-origin reads (CORS). A `.dance.yaml` file can refer to up to eight sibling YAML libraries by simple filename. The player puts the source link in `?url=`, so avoid secrets or private access tokens.
 
-Pause before copying the address. `count=0` starts the first movement. Negative counts cover the lead-in. Elapsed counts continue across rounds, so `count=34.25` lands 2¼ counts into the second round of Orchard Lane. The player snaps positions to the library’s `count-step` and converts older `tick=` links automatically. The address also records speed, play state, looping, paths, theme, focus and source notes.
+Pause before copying the address. The counter starts at 1 each round. The URL stores whole counts elapsed since the first movement, so `count=0` shows the first count and `count=34` shows the third count of Orchard Lane’s second round. Negative counts cover the lead-in. Older fractional or `tick=` links open at the start of the corresponding whole count. The address also records speed, play state, looping, paths, theme, focus and source notes.
 
 ## Open a dance offline
 
@@ -51,9 +51,9 @@ The large timer follows the shape of the set. Bold marks show whole counts. Fine
 
 The center button plays or pauses. Back jumps to the previous figure during the first two counts, then restarts the current figure. For figures shorter than four counts, the cutoff is halfway through. Next jumps to the next figure. The curved arrow restarts the dance, the dotted route toggles paths and trails, and the speed multiplier opens the speed menu. The folder opens another file. Dances with source information have an info button in the header.
 
-The two circling arrows toggle looping. With `loop=1`, the player repeats the entire dance, including the lead-in and all rounds. Turn looping off to finish the current play-through and stop on its final tick. Pause still stops immediately. Looping defaults to off.
+The two circling arrows toggle looping. With `loop=1`, the player repeats the entire dance, including the lead-in and all rounds. Turn looping off to finish the current play-through and stop on its final count. Looping defaults to off.
 
-The timeline covers all rounds. Tall dividers mark rounds, shorter dividers mark sections, and each segment spans one figure in proportion to its duration. Hover over the track or drag to see the move and its count length. Wider screens also show the preceding and following moves in the preview. The focused timeline moves one tick at a time with the arrow keys.
+The timeline covers all rounds. Tall dividers mark rounds, shorter dividers mark sections, and each segment spans one figure in proportion to its duration. Hover over the track or drag to see the move and its count length. Wider screens also show the preceding and following moves in the preview. The focused timeline moves one count at a time with the arrow keys.
 
 ## Example dances
 
@@ -206,7 +206,7 @@ sections:
 
 A declared section duration is checked against its expanded figures. Labels need not be A1/A2/B1/B2. `counts-per-bar` records the mapping to musical bars; `tempo` always means dancing counts per minute. This version uses one tempo and one bar mapping per dance, with no music synchronization.
 
-The English country library sets `count-step: 0.25`. This increment applies to figure and section durations, call leads, and the HTML and MP4 counters, even when all figures last whole counts. A library can specify `count-step: 0.5` or `count-step: 1` at its top level to require half or whole counts. The largest declared increment applies across the dance. Movement stays smooth between ticks. Pausing holds the current tick and scrubbing selects a whole tick.
+The English country library sets `count-step: 0.25` for figure and section durations, call leads, and minor marks on the timer ring. A library can specify `count-step: 0.5` or `count-step: 1` at its top level to require half or whole counts. The largest declared increment applies across the dance. Movement stays smooth. Pausing holds the start of the current count, and scrubbing, links, and the HTML and MP4 counters use whole counts.
 
 The defaults are `formation: two-couple-proper`, `tempo: 112`, `repeats: 4`, and `counts-per-bar: 2`. Duple-minor sets and circles take 2–16 couples and default to four. With `formation: circle`, partners stand side by side facing in. The band is at the top of the diagram.
 
