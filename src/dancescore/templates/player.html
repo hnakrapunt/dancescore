@@ -41,10 +41,13 @@ button,select{font:inherit;font-weight:600;cursor:pointer}
   grid-template-columns:minmax(230px,24%) 1fr minmax(230px,24%);
   grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage .";
   padding:0 var(--gap)}
-.stage{grid-area:stage;position:relative;min-height:0;container-type:size;margin-top:24px}
-.stage::before{content:"▲  BAND / UP";position:absolute;top:-19px;width:100%;text-align:center;
+.stage{grid-area:stage;position:relative;min-height:0;container-type:size}
+.stage::before{content:"▲  BAND / UP";position:absolute;top:5px;width:100%;text-align:center;
   font:750 10px system-ui;color:var(--muted);letter-spacing:.22em}
-#floor{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stage.band-left::before{top:50%;left:var(--band-x);width:max-content;transform:translate(-50%,-50%) rotate(-90deg)}
+#floor{position:absolute;inset:0;margin:auto auto 0;width:100%;height:calc(100% - 24px);overflow:visible}
+.band-left #floor{width:calc(100% - 40px);height:calc(100% - 6px)}
+.band-left .dancer-label{transform:rotate(90deg)}
 #rim,#sweep,#ticks{fill:none;stroke:var(--accent);stroke-linecap:round}
 #rim,#ticks line{vector-effect:non-scaling-stroke}
 #rim{opacity:.28}
@@ -52,7 +55,7 @@ button,select{font:inherit;font-weight:600;cursor:pointer}
 #ticks .fraction{stroke-width:1;opacity:.38}
 #ticks .current{stroke:var(--ink);stroke-width:4}
 #call-mark{color:var(--amber)}
-.dancer-label{font:800 10px system-ui;text-anchor:middle;fill:white;paint-order:stroke;stroke:#16153777;stroke-width:1.3}
+.dancer-label{font:800 12px system-ui;text-anchor:middle;fill:white;paint-order:stroke;stroke:#161537bc;stroke-width:1.8;stroke-linejoin:round}
 .dancer-body{stroke:light-dark(#25224a,#fafaff);stroke-width:1.7}
 #tracks{stroke:var(--accent);opacity:.68}
 h2{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:650}
@@ -232,13 +235,13 @@ button[hidden]{display:none}
   .instructions{font-size:16px}
 }
 @media(orientation:portrait) and (max-width:960px), (min-height:541px) and (max-width:960px){
-  .instructions{--target:32px;--reach:6px;--rise:calc(2.2em + 77px);margin:10px auto 5px}
-  .movement{height:calc(var(--rise) - 30px);padding-bottom:0}
-  #teaching{max-width:38ch;margin:4px auto 0;text-wrap:balance}
-  .cue{position:relative;grid-template-rows:46px var(--call-height) 8px}
+  .instructions{--target:32px;--reach:6px;--rise:calc(2.2em + 76px);margin:6px auto 4px}
+  .movement{height:calc(var(--rise) - 24px);padding-bottom:0}
+  #teaching{font-size:13px;max-width:48ch;margin:3px auto 0;text-wrap:balance}
+  .cue{position:relative;grid-template-rows:40px var(--call-height) 8px}
   #cue-label{align-self:center}
   .cue[data-phase] #cue-label{opacity:0}
-  #beat{grid-row:1;align-self:start;top:7px}
+  #beat{grid-row:1;align-self:start;top:4px}
   #beats{width:56%;justify-self:center}
   #beats span{height:4px}
 }
@@ -401,6 +404,10 @@ const ticks=el('g',{id:'ticks'},ring);
 const callMark=el('g',{id:'call-mark',stroke:'currentColor',fill:'none'},ring);
 const halo=el('circle',{'stroke-width':1.5},callMark);
 const target=el('circle',{r:5,'stroke-width':2.5,fill:'var(--bg)'},callMark);
+const stage=svg.parentElement;
+const orientation=el('g');
+const scene=el('g',{},orientation);
+let bounds;
 let perimeter,markedEvent,wholeTicks=[],activeTick,callStart;
 // Use one scale for an entire play-through. Never crop a cast or a waiting crossover.
 function fitFloor(){
@@ -420,6 +427,23 @@ function fitFloor(){
     for(const frame of dance.frames)for(const [x,y] of frame.poses)
       w=h=Math.max(w,h,Math.hypot(x-cx,y-cy)+54);
   }
+  bounds={cx,cy,w,h};
+  layoutFloor();
+}
+function layoutFloor(){
+  let {cx,cy,w,h}=bounds;
+  const width=stage.clientWidth,height=stage.clientHeight;
+  // Allow for the band label above, or on the left with matching space on the right.
+  const upright=Math.min(width/(2*w+16),(height-24)/(2*h+16));
+  const sideways=Math.min((width-40)/(2*h+16),(height-6)/(2*w+16));
+  const left=longways && sideways>upright;
+  stage.classList.toggle('band-left',left);
+  svg.setAttribute('aria-label','Dancers viewed from above, band at the '+(left?'left':'top'));
+  if(left){
+    stage.style.setProperty('--band-x',`${width/2-(h+8)*sideways-10}px`);
+    orientation.setAttribute('transform',`rotate(-90 ${cx} ${cy})`);
+    [w,h]=[h,w];
+  }else orientation.removeAttribute('transform');
   const radius=longways?54:w;
   svg.setAttribute('viewBox',`${cx-w-8} ${cy-h-8} ${2*w+16} ${2*h+16}`);
   ring.setAttribute('transform',`translate(${cx} ${cy})`);
@@ -491,8 +515,7 @@ function drawRing(event,elapsed){
     callMark.style.opacity=1-release;
   }
 }
-new ResizeObserver(()=>{markedEvent=null;draw();}).observe(svg);
-const scene=el('g');
+new ResizeObserver(()=>{layoutFloor();draw();}).observe(stage);
 const tracks=el('g',{id:'tracks',fill:'none','stroke-width':1.6,'stroke-dasharray':'4 5'},scene);
 function updatePaths(){
   $('paths').setAttribute('aria-pressed',pathsVisible);
@@ -539,7 +562,7 @@ function dancer(parent,d){
   el('circle',{cx:0,cy:-11,r:8},body);
   if(d.role==='men')el('rect',{x:-18,y:-11,width:36,height:22,rx:1},body);
   else el('ellipse',{cx:0,cy:0,rx:18,ry:11},body);
-  el('text',{x:0,y:3.5,class:'dancer-label'},g).textContent=d.id;
+  el('text',{x:0,y:4.3,class:'dancer-label'},g).textContent=d.id;
   return {g,body};
 }
 const nodes=dance.dancers.map(d=>dancer(scene,d));
@@ -831,8 +854,12 @@ $('play').onclick=toggle;
 slider.oninput=()=>seek(Number(slider.value)*countStep);
 speedControl.onchange=()=>{speed=Number(speedControl.value);syncLink();};
 $('restart').onclick=()=>seek(-dance['preroll-counts']);
-function jumpFigure(direction){const starts=dance.events.map(e=>e.start);time=direction>0?(starts.find(t=>t>time+.01)??dance['duration-counts']):([...starts].reverse().find(t=>t<time-.01)??-dance['preroll-counts']);draw();}
-$('previous').onclick=()=>jumpFigure(-1);$('next').onclick=()=>jumpFigure(1);
+$('previous').onclick=()=>{
+  const {start,counts}=dance.events[activeIndex];
+  const nearStart=time-start<Math.min(2,counts/2);
+  seek(nearStart?(dance.events[activeIndex-1]?.start??-dance['preroll-counts']):start);
+};
+$('next').onclick=()=>seek(time<0?0:(dance.events[activeIndex+1]?.start??dance['duration-counts']));
 document.addEventListener('keydown',e=>{if(notes.open||['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle();}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();time=Math.max(-dance['preroll-counts'],Math.min(dance['duration-counts'],time+(e.key==='ArrowRight'?1:-1)));draw();}});
 function tick(now){
   if(playing && last!==null && !loader?.open){

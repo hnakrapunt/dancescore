@@ -39,11 +39,13 @@ To publish a new dance, add a `*.dance.yaml` file and any sibling figure librari
 
 ## Playback
 
-On longways sets of four or more couples, the four dots inside corners toggle **Focus on first set** (`focus=1`). This shows the first complete minor set nearest the band, plus the couple waiting out above it when present. The visible dancers change as couples progress. Switch back to the full set at any time.
+For longways sets, the player puts the band on the left when that makes the dancers larger. Otherwise the band stays at the top. The arrow marks the direction of “up” in both layouts.
+
+On longways sets of four or more couples, the four dots inside corners toggle **Focus on first set** (`focus=1`). This shows the first complete minor set nearest the band, plus the couple waiting out at that end when present. The visible dancers change as couples progress. Switch back to the full set at any time.
 
 The large timer follows the shape of the set. Bold marks show whole counts. Fine marks show subdivisions when space allows. **Start speaking when the sweep reaches the gold dot.** The dot fills and the prompt grows. The countdown turns amber at two, coral at one and green on **GO**. The call then slides into the current move’s place. On a phone, the moves appear below the floor, stacked in portrait and side by side in landscape. Reduced motion skips the transition, disables trails and advances the indicators in steps.
 
-The center button plays or pauses. Its neighbors jump between figures. The curved arrow restarts, the dotted route toggles paths and trails, and the speed multiplier opens the speed menu. The folder opens another file. Dances with source information have an info button in the header.
+The center button plays or pauses. Back jumps to the previous figure during the first two counts, then restarts the current figure. For figures shorter than four counts, the cutoff is halfway through. Next jumps to the next figure. The curved arrow restarts the dance, the dotted route toggles paths and trails, and the speed multiplier opens the speed menu. The folder opens another file. Dances with source information have an info button in the header.
 
 The two circling arrows toggle looping. With `loop=1`, the player repeats the entire dance, including the lead-in and all rounds. Turn looping off to finish the current play-through and stop on its final tick. Pause still stops immediately. Looping defaults to off.
 

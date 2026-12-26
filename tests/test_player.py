@@ -557,6 +557,29 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             browser.close()
 
 
+def test_previous_figure_near_start_and_across_rounds(tmp_path):
+    from playwright.sync_api import sync_playwright
+
+    write_artifacts(compile_file(ROOT / "examples/practice.dance.yaml"), tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.goto((tmp_path / "index.html").as_uri())
+            back = page.locator("#previous")
+            for count, target in [(9.75, 0), (10, 8), (8, 0), (33, 24), (128, 120)]:
+                page.evaluate("t => dancescore.seek(t)", count)
+                back.click()
+                assert page.evaluate("dancescore.time") == target
+            page.evaluate("dancescore.seek(1)")
+            back.click()
+            assert page.evaluate("dancescore.time") < 0
+            page.locator("#next").click()
+            assert page.evaluate("dancescore.time") == 0
+        finally:
+            browser.close()
+
+
 def test_loop_restarts_with_lead_and_can_finish_without_pausing(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
@@ -625,12 +648,18 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
             focus = page.get_by_role("button", name="Focus on first set")
             labels = page.locator(".dancer-label:visible")
             floor = page.locator("#floor")
-            full_height = floor.evaluate("el=>el.viewBox.baseVal.height")
+
+            def long_axis():
+                return floor.evaluate(
+                    "el=>Math.max(el.viewBox.baseVal.width, el.viewBox.baseVal.height)"
+                )
+
+            full_length = long_axis()
             assert labels.count() == 12
             focus.click()
             assert labels.all_text_contents() == ["1M", "1W", "2M", "2W"]
             view = floor.get_attribute("viewBox")
-            assert floor.evaluate("el=>el.viewBox.baseVal.height") < full_height
+            assert long_axis() < full_length
             assert page.locator("#tracks polyline").count() == 4
             assert page.locator("#hands line").count() == 2
             assert page.evaluate("dancescore.tick") == 8
@@ -656,6 +685,15 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
             assert labels.count() == 12
             assert page.evaluate("dancescore.tick") == 256
             assert "focus" not in dict(parse_qsl(urlsplit(page.url).query))
+            for width, height, band in [(375, 667, "left"), (390, 844, "top"), (844, 390, "left")]:
+                page.set_viewport_size({"width": width, "height": height})
+                expect(floor).to_have_attribute(
+                    "aria-label", f"Dancers viewed from above, band at the {band}"
+                )
+                assert page.evaluate("dancescore.time") == 64
+                assert labels.first.evaluate("el => el.getScreenCTM().b") == pytest.approx(0)
+                ring = page.locator("#rim").bounding_box()
+                assert (ring["width"] > ring["height"]) == (band == "left")
         finally:
             browser.close()
 
