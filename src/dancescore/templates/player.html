@@ -328,7 +328,7 @@ button[hidden]{display:none}
     <button id="zoom" type="button" aria-label="Zoom dance floor" aria-pressed="false"
       title="Zoom dance floor · Tap for 2× or fit · Drag up or down" aria-keyshortcuts="+ - 0">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
-      <span hidden></span>
+      <span hidden>2×</span>
     </button>
     <h2 id="cue-label">Call now</h2>
     <p class="instruction" id="cue" aria-live="polite"></p>
@@ -426,8 +426,8 @@ const camera=el('g',{id:'camera'},orientation);
 const scene=el('g',{},camera);
 svg.append(ring);
 const zoomButton=$('zoom');
-const limitZoom=z=>Math.max(1,Math.min(5,z));
-let zoom=limitZoom(Number(prefs.get('zoom'))||1);
+// Round links from the continuous zoom player to the closest view.
+let zoom=Number(prefs.get('zoom'))>=1.5?2:1;
 let [panX=0,panY=0]=(prefs.get('pan')||'').split(',').map(n=>Math.max(-1,Math.min(1,Number(n)||0)));
 let bounds;
 let perimeter,markedEvent,wholeTicks=[],activeTick,callStart;
@@ -472,6 +472,8 @@ function layoutFloor(){
   bounds.maxH=longways?Math.max(h,(height-(left?6:24))/2/scale-8):h;
   bounds.left=left;
   bounds.scale=scale;
+  // Aim for a readable 32px body even when fitting a long set on a phone.
+  bounds.dancerScale=Math.max(1,Math.min(2,32/(36*scale)));
   bounds.ringWidth=0;
   setCamera(zoom,panX,panY);
 }
@@ -498,12 +500,13 @@ function sizeRing(z){
 }
 // Pan is the offset of the view center in fractions of the unrotated set.
 // Keep the timer, call marker and band outside the camera.
-let glideFrame;
+let glideFrame,painted;
 function setCamera(z,x,y,glide=false){
   cancelAnimationFrame(glideFrame);
   const {cx,cy,w,h,left,maxW,maxH}=bounds;
-  const start=performance.now(),oldZoom=zoom,oldX=panX,oldY=panY;
-  zoom=limitZoom(z);
+  const start=performance.now();
+  const [oldZoom,oldX,oldY]=painted??[zoom,panX,panY];
+  zoom=z;
   // Grow into spare room before cropping. Never pan past the original set.
   const clamp=(v,limit)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(0,limit));
   const distance=Math.hypot(x,y);
@@ -513,6 +516,7 @@ function setCamera(z,x,y,glide=false){
   function paint(t){
     const scale=oldZoom+(zoom-oldZoom)*t;
     const dx=oldX+(panX-oldX)*t,dy=oldY+(panY-oldY)*t;
+    painted=[scale,dx,dy];
     const refresh=markedEvent;
     sizeRing(scale);
     if(refresh && !markedEvent)drawRing(refresh,Math.max(0,time-refresh.start));
@@ -530,75 +534,64 @@ function setCamera(z,x,y,glide=false){
   stage.classList.toggle('magnified',active);
   zoomButton.setAttribute('aria-pressed',active);
   zoomButton.querySelector('svg').style.display=active?'none':'';
-  const label=zoomButton.querySelector('span');
-  label.hidden=!active;
-  label.textContent=Number(zoom.toFixed(1))+'×';
+  zoomButton.querySelector('span').hidden=!active;
 }
 function floorPoint(e){
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(orientation.getScreenCTM().inverse());
   return {x:(p.x-bounds.cx)/bounds.w,y:(p.y-bounds.cy)/bounds.h};
 }
-function zoomAt(z,from,to=from,glide=false){
-  z=limitZoom(z);
-  setCamera(z,panX+from.x/zoom-to.x/z,panY+from.y/zoom-to.y/z,glide);
-}
-function zoomTarget(){
+function changeZoom(level,point){
+  if(level===zoom)return;
   // The middle of a circle can be empty. Start on a dancer unless the user aimed elsewhere.
-  if(longways || zoom>1)return {x:panX,y:panY};
-  const [x,y]=frameAt(time).poses[0];
-  return {x:(x-bounds.cx)/bounds.w,y:(y-bounds.cy)/bounds.h};
-}
-function toggleZoom(point=zoomTarget()){
-  zoomAt(zoom>1?1:2,point,{x:0,y:0},true);
+  if(!point && level===2 && !longways){
+    const [x,y]=frameAt(time).poses[0];
+    point={x:(x-bounds.cx)/bounds.w,y:(y-bounds.cy)/bounds.h};
+  }
+  setCamera(level,point?.x??0,point?.y??0,true);
   syncLink();
 }
 let drag;
 zoomButton.onpointerdown=e=>{
   if(!e.isPrimary || e.button!==0)return;
   zoomButton.setPointerCapture(e.pointerId);
-  drag={y:e.clientY,zoom,target:zoomTarget()};
+  drag={y:e.clientY};
 };
 zoomButton.onpointermove=e=>{
   if(!drag || !zoomButton.hasPointerCapture(e.pointerId))return;
   const dy=drag.y-e.clientY;
-  if(!drag.moved && Math.abs(dy)<5)return;
+  if(drag.moved || Math.abs(dy)<12)return;
   drag.moved=true;
-  setCamera(drag.zoom*2**(dy/85),drag.target.x,drag.target.y);
+  changeZoom(dy>0?2:1);
 };
-zoomButton.onlostpointercapture=()=>syncLink();
-zoomButton.onclick=e=>{if(!e.detail || !drag?.moved)toggleZoom();};
-let wheelTimer;
+zoomButton.onclick=e=>{if(!e.detail || !drag?.moved)changeZoom(zoom===1?2:1);};
 stage.addEventListener('wheel',e=>{
   e.preventDefault();
-  const sensitivity=e.deltaMode ? .05 : e.ctrlKey ? .012 : .002;
-  zoomAt(zoom*Math.exp(-e.deltaY*sensitivity),floorPoint(e));
-  clearTimeout(wheelTimer);
-  wheelTimer=setTimeout(syncLink,120);
+  if(e.deltaY)changeZoom(e.deltaY<0?2:1,floorPoint(e));
 },{passive:false});
 document.addEventListener('wheel',e=>{
   if(e.ctrlKey || e.metaKey)e.preventDefault();
 },{passive:false});
 // Safari sends trackpad pinches as gestures. Touchscreen pinches use pointers below.
-let gestureZoom;
+let trackpadPinch;
 document.addEventListener('gesturestart',e=>{
   e.preventDefault();
-  gestureZoom=stage.contains(e.target)?zoom:null;
+  trackpadPinch=stage.contains(e.target);
 },{passive:false});
 document.addEventListener('gesturechange',e=>{
   e.preventDefault();
-  if(gestureZoom && !fingers.size)zoomAt(gestureZoom*e.scale,floorPoint(e));
+  if(trackpadPinch && !fingers.size && Math.abs(e.scale-1)>.08){
+    changeZoom(e.scale>1?2:1,floorPoint(e));
+    trackpadPinch=false;
+  }
 },{passive:false});
-document.addEventListener('gestureend',syncLink);
 function zoomKey(e){
   if(notes.open || e.altKey || !['+','=','-','0'].includes(e.key))return;
   e.preventDefault();
-  const point=zoomTarget();
-  setCamera(e.key==='0'?1:zoom*(e.key==='-'?1/1.4:1.4),point.x,point.y,true);
-  syncLink();
+  changeZoom(e.key==='+' || e.key==='='?2:1);
 }
 document.addEventListener('keydown',zoomKey);
 const fingers=new Map();
-let tap,lastTap;
+let tap,lastTap,pinch;
 function gesture(){
   const [a,b=a]=fingers.values();
   return {clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2,
@@ -609,22 +602,30 @@ stage.onpointerdown=e=>{
   stage.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId,e);
   tap=fingers.size===1?e:null;
+  if(fingers.size===2)pinch=gesture();
 };
 stage.onpointermove=e=>{
   if(!fingers.has(e.pointerId))return;
   if(tap && Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)<5)return;
   tap=lastTap=null;
-  const before=gesture();
+  const previous=fingers.get(e.pointerId);
   fingers.set(e.pointerId,e);
-  const after=gesture();
-  zoomAt(zoom*(before.size?after.size/before.size:1),floorPoint(before),floorPoint(after));
+  if(fingers.size===2){
+    if(pinch && Math.abs(gesture().size-pinch.size)>10){
+      changeZoom(gesture().size>pinch.size?2:1,floorPoint(pinch));
+      pinch=null;
+    }
+  }else if(zoom===2){
+    const from=floorPoint(previous),to=floorPoint(e);
+    setCamera(zoom,panX+(from.x-to.x)/zoom,panY+(from.y-to.y)/zoom);
+  }
 };
 stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>{
   if(!fingers.delete(e.pointerId))return;
   if(tap && e.type==='pointerup' && e.timeStamp-tap.timeStamp<350){
     if(lastTap && e.timeStamp-lastTap.timeStamp<350 &&
         Math.hypot(e.clientX-lastTap.clientX,e.clientY-lastTap.clientY)<28){
-      toggleZoom(floorPoint(e));
+      changeZoom(zoom===1?2:1,floorPoint(e));
       lastTap=null;
     }else lastTap=e;
   }
@@ -790,8 +791,8 @@ function syncLink(){
   const state={count:currentTick()*countStep,speed,play:Number(playing),loop:Number(looping),paths:Number(pathsVisible),
     theme:theme.value==='light dark'?'system':theme.value,notes:Number(notes.open)};
   if(focused)state.focus=1;
-  if(zoom>1){
-    state.zoom=+zoom.toFixed(4);
+  if(zoom===2){
+    state.zoom=zoom;
     state.pan=[panX,panY].map(n=>+n.toFixed(4)).join(',');
   }
   const key=JSON.stringify(state);
@@ -978,7 +979,15 @@ function drawDancers(frame){
   nodes.forEach(({g,body},i)=>{
     if(!included(i))return;
     const [x,y,angle]=frame.poses[i];
-    g.setAttribute('transform',`translate(${x} ${y})`);
+    // Only the dancers making a close pass need to give up the extra size.
+    // A pair of rotated bodies fits within 44 units at the original scale.
+    let size=bounds.dancerScale;
+    for(let j=0;size>1 && j<frame.poses.length;j++){
+      if(i===j || !included(j))continue;
+      const [u,v]=frame.poses[j];
+      size=Math.min(size,Math.hypot(u-x,v-y)/46);
+    }
+    g.setAttribute('transform',`translate(${x} ${y}) scale(${Math.max(1,size)})`);
     body.setAttribute('transform',`rotate(${angle})`);
   });
   hands.replaceChildren();

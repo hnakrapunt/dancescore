@@ -41,7 +41,7 @@ To publish a new dance, add a `*.dance.yaml` file and any sibling figure librari
 
 For longways sets, the player puts the band on the left when that makes the dancers larger. Otherwise the band stays at the top. The arrow marks the direction of “up” in both layouts.
 
-Tap the magnifier for 2× and tap again to fit the whole set. For one-handed zoom, drag the magnifier up or down. You can also double-tap a dancer, pinch, or scroll over the floor. Drag the enlarged diagram to pan. On a keyboard, use `+`, `-`, and `0` to zoom in, zoom out, and reset. Shared links preserve the zoom and center of the view.
+Tap the magnifier to switch between the full set (1×) and a close-up (2×). You can also drag the magnifier up or down, double-tap a dancer, pinch, or scroll over the floor. Drag the enlarged diagram to pan. On a keyboard, use `+` for 2× and `-` or `0` for 1×. Shared links preserve the zoom and center of the view.
 
 On longways sets of four or more couples, the four dots inside corners toggle **Focus on first set** (`focus=1`). This shows the first complete minor set nearest the band, plus the couple waiting out at that end when present. The visible dancers change as couples progress. Switch back to the full set at any time.
 

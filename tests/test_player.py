@@ -575,6 +575,7 @@ def test_floor_zoom_preserves_controls_and_timing(tmp_path):
             play = page.locator("#play").bounding_box()
             dancer = page.locator(".dancer-label").first
             width = dancer.bounding_box()["width"]
+            assert width >= 15
             zoom.tap()
             expect(zoom).to_have_text("2×")
             assert dancer.bounding_box()["width"] == pytest.approx(width * 2, abs=0.01)
@@ -599,12 +600,22 @@ def test_floor_zoom_preserves_controls_and_timing(tmp_path):
             box = zoom.bounding_box()
             page.mouse.move(box["x"] + 20, box["y"] + 20)
             page.mouse.down()
-            page.mouse.move(box["x"] + 20, box["y"] - 65)
+            page.mouse.move(box["x"] + 20, box["y"] - 38)
             page.mouse.up()
-            expect(zoom).to_have_text("2×")
+            expect(zoom).to_have_attribute("aria-pressed", "true")
+            assert page.evaluate("zoom") == 2
             page.mouse.move(195, 200)
-            page.mouse.wheel(0, -120)
-            page.wait_for_function("zoom > 2")
+            page.mouse.wheel(0, 120)
+            page.wait_for_function("zoom === 1")
+            page.mouse.wheel(0, -900)
+            page.wait_for_function("zoom === 2")
+            for key, value in [("=", 2), ("-", 1), ("-", 1), ("=", 2), ("0", 1)]:
+                page.keyboard.press(key)
+                assert page.evaluate("zoom") == value
+            page.goto((tmp_path / "index.html").as_uri() + "?count=6&zoom=4.7")
+            page.reload()
+            expect(zoom).to_have_attribute("aria-pressed", "true")
+            assert dict(parse_qsl(urlsplit(page.url).query))["zoom"] == "2"
             assert page.evaluate("dancescore.time") == 6
         finally:
             browser.close()
