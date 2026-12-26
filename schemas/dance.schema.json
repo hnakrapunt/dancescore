@@ -1,0 +1,808 @@
+{
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "dancescore/0.1",
+      "default": "dancescore/0.1"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "use": {
+      "const": "english-country/1",
+      "default": "english-country/1"
+    },
+    "libraries": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "formation": {
+      "enum": [
+        "two-couple-proper",
+        "two-couple-improper",
+        "duple-minor-proper",
+        "duple-minor-improper"
+      ],
+      "default": "two-couple-proper",
+      "description": "Starting positions; up is toward the band at the top."
+    },
+    "couples": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 16,
+      "description": "Defaults to 2 in fixed sets, 4 in progressive longways."
+    },
+    "tempo": {
+      "type": "number",
+      "minimum": 30,
+      "maximum": 240,
+      "default": 112,
+      "description": "Dancing counts per minute, independent of musical meter."
+    },
+    "repeats": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32,
+      "default": 4
+    },
+    "counts-per-bar": {
+      "type": "number",
+      "enum": [
+        1,
+        1.5,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "default": 2
+    },
+    "sequence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/definitions/step"
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "counts": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 4096
+          },
+          "sequence": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 256,
+            "items": {
+              "$ref": "#/definitions/step"
+            }
+          }
+        },
+        "required": [
+          "label",
+          "sequence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "calling": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "enum": [
+            "concise",
+            "teaching"
+          ],
+          "default": "concise"
+        },
+        "fade-after": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32,
+          "default": 4
+        },
+        "lead": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 16,
+          "default": 4
+        },
+        "speech-rate": {
+          "type": "number",
+          "minimum": 60,
+          "maximum": 300,
+          "default": 180,
+          "description": "Estimated spoken words/minute; not a speech guarantee."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "interpreter": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "format",
+    "title"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "step": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "circle-left",
+          "description": "Circle left in each minor set; finish facing the centre."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "circle-left": {
+              "type": "object",
+              "properties": {
+                "turns": {
+                  "type": "number",
+                  "enum": [
+                    0.25,
+                    0.5,
+                    0.75,
+                    1,
+                    1.25,
+                    1.5,
+                    2
+                  ],
+                  "default": 1
+                },
+                "direction": {
+                  "enum": [
+                    "left",
+                    "right"
+                  ],
+                  "default": "left"
+                },
+                "counts": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "multipleOf": 0.25,
+                  "maximum": 256,
+                  "description": "Dancing counts; quarter-count subdivisions are supported.",
+                  "default": 8
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "circle-left"
+          ],
+          "additionalProperties": false,
+          "description": "Circle left in each minor set; finish facing the centre."
+        },
+        {
+          "type": "string",
+          "const": "circle-right",
+          "description": "Circle right in each minor set."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "circle-right": {
+              "type": "object",
+              "properties": {
+                "turns": {
+                  "type": "number",
+                  "enum": [
+                    0.25,
+                    0.5,
+                    0.75,
+                    1,
+                    1.25,
+                    1.5,
+                    2
+                  ],
+                  "default": 1
+                },
+                "direction": {
+                  "enum": [
+                    "left",
+                    "right"
+                  ],
+                  "default": "right"
+                },
+                "counts": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "multipleOf": 0.25,
+                  "maximum": 256,
+                  "description": "Dancing counts; quarter-count subdivisions are supported.",
+                  "default": 8
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "circle-right"
+          ],
+          "additionalProperties": false,
+          "description": "Circle right in each minor set."
+        },
+        {
+          "type": "string",
+          "const": "partner-back-to-back",
+          "description": "Back to back with your partner, passing right shoulders; finish facing partner."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "partner-back-to-back": {
+              "type": "object",
+              "properties": {
+                "shoulder": {
+                  "enum": [
+                    "right",
+                    "left"
+                  ],
+                  "default": "right"
+                },
+                "counts": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "multipleOf": 0.25,
+                  "maximum": 256,
+                  "description": "Dancing counts; quarter-count subdivisions are supported.",
+                  "default": 8
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "partner-back-to-back"
+          ],
+          "additionalProperties": false,
+          "description": "Back to back with your partner, passing right shoulders; finish facing partner."
+        },
+        {
+          "type": "string",
+          "const": "partner-two-hand-turn",
+          "description": "Turn your partner clockwise with both hands; finish facing partner."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "partner-two-hand-turn": {
+              "type": "object",
+              "properties": {
+                "turns": {
+                  "type": "number",
+                  "enum": [
+                    0.5,
+                    1,
+                    1.5,
+                    2
+                  ],
+                  "default": 1
+                },
+                "direction": {
+                  "allOf": [
+                    {
+                      "enum": [
+                        "left",
+                        "right"
+                      ]
+                    },
+                    {
+                      "enum": [
+                        "right",
+                        "left"
+                      ]
+                    }
+                  ],
+                  "default": "right"
+                },
+                "hands": {
+                  "enum": [
+                    "both",
+                    "right",
+                    "left",
+                    "none"
+                  ],
+                  "default": "both"
+                },
+                "counts": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "multipleOf": 0.25,
+                  "maximum": 256,
+                  "description": "Dancing counts; quarter-count subdivisions are supported.",
+                  "default": 8
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "partner-two-hand-turn"
+          ],
+          "additionalProperties": false,
+          "description": "Turn your partner clockwise with both hands; finish facing partner."
+        },
+        {
+          "type": "string",
+          "const": "partner-right-hand-turn",
+          "description": "Right-hand turn with partner."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "partner-right-hand-turn": {
+              "type": "object",
+              "properties": {
+                "turns": {
+                  "type": "number",
+                  "enum": [
+                    0.5,
+                    1,
+                    1.5,
+                    2
+                  ],
+                  "default": 1
+                },
+                "direction": {
+                  "allOf": [
+                    {
+                      "enum": [
+                        "left",
+                        "right"
+                      ]
+                    },
+                    {
+                      "enum": [
+                        "right",
+                        "left"
+                      ]
+                    }
+                  ],
+                  "default": "right"
+                },
+                "hands": {
+                  "enum": [
+                    "both",
+                    "right",
+                    "left",
+                    "none"
+                  ],
+                  "default": "right"
+                },
+                "counts": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "multipleOf": 0.25,
+                  "maximum": 256,
+                  "description": "Dancing counts; quarter-count subdivisions are supported.",
+                  "default": 8
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "partner-right-hand-turn"
+          ],
+          "additionalProperties": false,
+          "description": "Right-hand turn with partner."
+        },
+        {
+          "type": "string",
+          "const": "partner-left-hand-turn",
+          "description": "Left-hand turn with partner."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "partner-left-hand-turn": {
+              "type": "object",
+              "properties": {
+                "turns": {
+                  "type": "number",
+                  "enum": [
+                    0.5,
+                    1,
+                    1.5,
+                    2
+                  ],
+                  "default": 1
+                },
+                "direction": {
+                  "allOf": [
+                    {
+                      "enum": [
+                        "left",
+                        "right"
+                      ]
+                    },
+                    {
+                      "enum": [
+                        "right",
+                        "left"
+                      ]
+                    }
+                  ],
+                  "default": "left"
+                },
+                "hands": {
+                  "enum": [
+                    "both",
+                    "right",
+                    "left",
+                    "none"
+                  ],
+                  "default": "left"
+                },
+                "counts": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "multipleOf": 0.25,
+                  "maximum": 256,
+                  "description": "Dancing counts; quarter-count subdivisions are supported.",
+                  "default": 8
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "partner-left-hand-turn"
+          ],
+          "additionalProperties": false,
+          "description": "Left-hand turn with partner."
+        },
+        {
+          "type": "string",
+          "const": "partner-set",
+          "description": "Set to partner, right then left, remaining in place."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "partner-set": {
+              "type": "object",
+              "properties": {
+                "counts": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "multipleOf": 0.25,
+                  "maximum": 256,
+                  "description": "Dancing counts; quarter-count subdivisions are supported.",
+                  "default": 4
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "partner-set"
+          ],
+          "additionalProperties": false,
+          "description": "Set to partner, right then left, remaining in place."
+        },
+        {
+          "type": "string",
+          "const": "long-lines-forward-and-back",
+          "description": "Lines advance toward each other and fall back; finish facing across."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "long-lines-forward-and-back": {
+              "type": "object",
+              "properties": {
+                "distance": {
+                  "type": "number",
+                  "minimum": 10,
+                  "maximum": 50,
+                  "default": 40
+                },
+                "counts": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "multipleOf": 0.25,
+                  "maximum": 256,
+                  "description": "Dancing counts; quarter-count subdivisions are supported.",
+                  "default": 8
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "long-lines-forward-and-back"
+          ],
+          "additionalProperties": false,
+          "description": "Lines advance toward each other and fall back; finish facing across."
+        },
+        {
+          "type": "string",
+          "const": "circular-hey",
+          "description": "Changes around a four-person square, starting across with partner; finish facing partner."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "circular-hey": {
+              "type": "object",
+              "properties": {
+                "changes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8,
+                  "default": 4
+                },
+                "first-pass": {
+                  "allOf": [
+                    {
+                      "enum": [
+                        "left",
+                        "right"
+                      ]
+                    },
+                    {
+                      "enum": [
+                        "right",
+                        "left"
+                      ]
+                    }
+                  ],
+                  "default": "right"
+                },
+                "hands": {
+                  "enum": [
+                    "alternating",
+                    "none"
+                  ],
+                  "default": "alternating"
+                },
+                "counts": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "multipleOf": 0.25,
+                  "maximum": 256,
+                  "description": "Dancing counts; quarter-count subdivisions are supported.",
+                  "default": 16
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "circular-hey"
+          ],
+          "additionalProperties": false,
+          "description": "Changes around a four-person square, starting across with partner; finish facing partner."
+        },
+        {
+          "type": "string",
+          "const": "three-changes",
+          "description": "Three changes, starting right hand with partner, four counts per change."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "three-changes": {
+              "type": "object",
+              "properties": {
+                "changes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8,
+                  "default": 3
+                },
+                "first-pass": {
+                  "allOf": [
+                    {
+                      "enum": [
+                        "left",
+                        "right"
+                      ]
+                    },
+                    {
+                      "enum": [
+                        "right",
+                        "left"
+                      ]
+                    }
+                  ],
+                  "default": "right"
+                },
+                "hands": {
+                  "enum": [
+                    "alternating",
+                    "none"
+                  ],
+                  "default": "alternating"
+                },
+                "counts": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "multipleOf": 0.25,
+                  "maximum": 256,
+                  "description": "Dancing counts; quarter-count subdivisions are supported.",
+                  "default": 12
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "three-changes"
+          ],
+          "additionalProperties": false,
+          "description": "Three changes, starting right hand with partner, four counts per change."
+        },
+        {
+          "type": "string",
+          "const": "four-changes",
+          "description": "Four changes, starting right hand with partner, four counts per change."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "four-changes": {
+              "type": "object",
+              "properties": {
+                "changes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8,
+                  "default": 4
+                },
+                "first-pass": {
+                  "allOf": [
+                    {
+                      "enum": [
+                        "left",
+                        "right"
+                      ]
+                    },
+                    {
+                      "enum": [
+                        "right",
+                        "left"
+                      ]
+                    }
+                  ],
+                  "default": "right"
+                },
+                "hands": {
+                  "enum": [
+                    "alternating",
+                    "none"
+                  ],
+                  "default": "alternating"
+                },
+                "counts": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "multipleOf": 0.25,
+                  "maximum": 256,
+                  "description": "Dancing counts; quarter-count subdivisions are supported.",
+                  "default": 16
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "four-changes"
+          ],
+          "additionalProperties": false,
+          "description": "Four changes, starting right hand with partner, four counts per change."
+        },
+        {
+          "type": "string",
+          "const": "wait",
+          "description": "Remain in place, preserving facing."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "wait": {
+              "type": "object",
+              "properties": {
+                "counts": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "multipleOf": 0.25,
+                  "maximum": 256,
+                  "description": "Dancing counts; quarter-count subdivisions are supported.",
+                  "default": 4
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "wait"
+          ],
+          "additionalProperties": false,
+          "description": "Remain in place, preserving facing."
+        }
+      ]
+    }
+  },
+  "title": "DanceScore",
+  "description": "Figure-based country dance choreography",
+  "oneOf": [
+    {
+      "required": [
+        "sequence"
+      ],
+      "not": {
+        "required": [
+          "sections"
+        ]
+      }
+    },
+    {
+      "required": [
+        "sections"
+      ],
+      "not": {
+        "required": [
+          "sequence"
+        ]
+      }
+    }
+  ]
+}

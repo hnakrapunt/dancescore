@@ -1,0 +1,49 @@
+# Extending toward the Up A Double collection
+
+The immediate implementation keeps the dance documents concise and owns shared behavior in one place: a library definition supplies defaults, parameter schemas, teaching language, and prompt templates. The generated JSON Schema and the compiler both consume those definitions. A single compiled timeline feeds every artifact.
+
+A general choreography solver or a second custom schema language would add complexity before the corpus demonstrates a need. JSON Schema plus a semantic compiler is sufficient for the first vocabulary. Native movement contracts enforce what the geometry actually supports, even for custom library definitions.
+
+## Current boundary
+
+Four starting formations are implemented: two-couple proper/improper and progressive duple-minor proper/improper. Seven movement primitives cover a modest English-country vocabulary. All figures operate on the current minor sets, or their original partner pairs; arbitrary participant selectors, other relationships, and concurrency are not implemented yet. Partners remain fixed.
+
+A fixed-set cycle must end in its starting positions. A progressive cycle must swap the two couples’ rows and preserve individual sides. Those are intentionally narrow, checked formation policies, not a claim that every historical dance progresses this way. Becket, triple minor, three-couple dances, squares, mixers, multi-part sequences with different progression policies, and alternative endings need their own policies before they can compile.
+
+The positional timeline is sampled at eight frames per count and interpolated by players. Library primitives compute their positions analytically, including exact intended endpoints. Heading follows the relevant figure with a short transition into its facing. Hand links illustrate the connection; they do not constrain arm length or model limbs. Setting is represented by a small side-to-side displacement, not detailed footwork. Each artifact is silent unless it only contains text; audio is not part of the first implementation.
+
+## Grow from verified dances
+
+Use a small representative set of real dances to drive each extension. For each dance:
+
+1. Record its stable Up A Double dance-page URL, author, interpreter, and applicable license in `source`. Different interpretations are distinct records.
+2. Preserve the interpretation decisions needed for executable movement. A label such as “hey” is insufficient evidence of hands, shoulder, path, or ending facing.
+3. Write concise YAML using existing figures, adding reusable aliases or sequences before adding movement code.
+4. When a missing figure needs a new capability, add the smallest shared primitive or participant/relationship selector justified by that figure and another representative use. Keep native geometry independent of figure wording.
+5. Verify endpoints, timing, facing, partners, and progression against the source animation/instructions. Review the spoken prompts independently with a caller.
+6. Count a dance as converted only after its complete artifacts pass those checks. A source record, a YAML skeleton, or a low-level path transcription is not a verified concise conversion.
+
+Initial additions should follow actual corpus frequency. Likely early needs include turn-single, siding, arming, casts, leads, stars, partner/neighbor swing, heys, and participant subsets such as ones, twos, and corners. Do not infer that ordering from this list alone; collect the site’s figure/formation metadata first.
+
+## Import and coverage
+
+Up A Double already publishes [its XML documentation and compiler](https://upadouble.info/dancexml/). Its XML describes paths and display/audio calls; recovering semantic figure boundaries from paths may require interpretation. Reuse available source data rather than attempting to infer exact choreography from rendered video.
+
+Before a bulk migration, establish which original dance XML files are available. The compiler download and figure/template archives do not establish that the whole per-dance source corpus is downloadable. Individual pages also carry differing rights information, so preserve dance-specific attribution and licensing.
+
+A future import tool should maintain an inventory keyed by the site’s dance ID and report `unconverted`, `needs-figure`, `needs-interpretation`, and `verified` states, with native links to the concise file and unresolved requirements. Never report a source-preserving fallback as a verified concise dance. A content-addressed source snapshot can support reproducible comparisons once actual corpus inputs justify it; none is needed for the original practice examples.
+
+The site requests a 20-second crawl delay in `robots.txt`. A future crawler must honor that and cache results. This first version does not crawl or bulk-convert the collection, download recordings, or bundle the site’s material.
+
+## Possible future interfaces
+
+Add capabilities when representative dances require them, preserving the current shorthand:
+
+- Parameterized participant and relationship selectors, with identity versus current-position semantics explicit.
+- Concurrent branches with disjoint participant ownership and equal-duration checks.
+- Reusable multi-part choreography, phrase-local meter changes, and formation-specific progression assertions.
+- Figure implementations backed by paths when analytic primitives are unsuitable; subsequent extraction of reusable figures where possible.
+- A native XML adapter if the existing renderer provides useful capabilities beyond the independent player. Do not maintain an adapter merely to reproduce outputs already covered.
+- Measured speech durations and recorded prompts, retaining explicit cue windows and warning on overruns.
+
+Libraries are local declarative YAML today. An executable plugin interface is unnecessary until there are independently developed movement providers with a concrete distribution need.

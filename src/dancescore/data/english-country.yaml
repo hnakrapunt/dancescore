@@ -1,0 +1,83 @@
+format: dancescore-library/0.1
+id: english-country/1
+figures:
+  circle-left:
+    description: Circle left in each minor set; finish facing the centre.
+    motion: circle
+    defaults: {counts: 8, turns: 1, direction: left}
+    parameters:
+      turns: {type: number, enum: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]}
+      direction: {enum: [left, right]}
+    call: "Circle {direction}"
+    teaching: "In your fours, circle {direction}, {turns} turn(s) in {counts} counts."
+  circle-right:
+    extends: circle-left
+    description: Circle right in each minor set.
+    defaults: {direction: right}
+  partner-back-to-back:
+    description: Back to back with your partner, passing right shoulders; finish facing partner.
+    motion: back-to-back
+    defaults: {counts: 8, shoulder: right}
+    parameters:
+      shoulder: {enum: [right, left]}
+    call: "Partner, back to back"
+    teaching: "With your partner, back to back, passing {shoulder} shoulders, in {counts} counts."
+  partner-two-hand-turn:
+    description: Turn your partner clockwise with both hands; finish facing partner.
+    motion: turn
+    defaults: {counts: 8, turns: 1, direction: right, hands: both}
+    parameters:
+      turns: {type: number, enum: [0.5, 1, 1.5, 2]}
+      direction: {enum: [right, left]}
+      hands: {enum: [both, right, left, none]}
+    call: "Partner, turn"
+    teaching: "Turn your partner {direction}, {turns} turn(s), hands: {hands}, in {counts} counts."
+  partner-right-hand-turn:
+    extends: partner-two-hand-turn
+    description: Right-hand turn with partner.
+    defaults: {hands: right}
+    call: "Partner, {hands}-hand turn"
+  partner-left-hand-turn:
+    extends: partner-two-hand-turn
+    description: Left-hand turn with partner.
+    defaults: {direction: left, hands: left}
+    call: "Partner, {hands}-hand turn"
+  partner-set:
+    description: Set to partner, right then left, remaining in place.
+    motion: set
+    defaults: {counts: 4}
+    call: "Set to partner"
+    teaching: "Face your partner and set right and left for {counts} counts."
+  long-lines-forward-and-back:
+    description: Lines advance toward each other and fall back; finish facing across.
+    motion: forward-and-back
+    defaults: {counts: 8, distance: 40}
+    parameters:
+      distance: {type: number, minimum: 10, maximum: 50}
+    call: "Forward and back"
+    teaching: "Join hands along the lines, forward and back in {counts} counts."
+  circular-hey:
+    description: Changes around a four-person square, starting across with partner; finish facing partner.
+    motion: changes
+    defaults: {counts: 16, changes: 4, first-pass: right, hands: alternating}
+    parameters:
+      changes: {type: integer, minimum: 1, maximum: 8}
+      first-pass: {enum: [right, left]}
+      hands: {enum: [alternating, none]}
+    call: "{changes} changes"
+    teaching: "Face your partner. Make {changes} changes, starting {first-pass}, hands: {hands}, in {counts} counts."
+  three-changes:
+    extends: circular-hey
+    description: Three changes, starting right hand with partner, four counts per change.
+    defaults: {counts: 12, changes: 3}
+    call: "{changes} changes"
+  four-changes:
+    extends: circular-hey
+    description: Four changes, starting right hand with partner, four counts per change.
+    call: "{changes} changes"
+  wait:
+    description: Remain in place, preserving facing.
+    motion: wait
+    defaults: {counts: 4}
+    call: ""
+    teaching: "Wait {counts} counts."
