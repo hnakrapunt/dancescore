@@ -1,59 +1,823 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__ · DanceScore</title>
 <style>
-:root{color-scheme:light;--ink:#20332d;--muted:#62756c;--paper:#f6f5ef;--accent:#2a6550;--line:#d9e0d6}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:1180px;margin:auto;padding:36px 28px}header{display:flex;align-items:start;justify-content:space-between;gap:20px;margin-bottom:28px}
-h1{font-family:Georgia,serif;font-size:clamp(28px,4vw,44px);line-height:1.15;margin:6px 0 10px;font-weight:normal}.eyebrow{font-size:11px;letter-spacing:.18em;font-weight:700;text-transform:uppercase;color:var(--accent)}p{margin:0}.meta{color:var(--muted);font-size:14px}.badge{border:1px solid var(--line);border-radius:30px;padding:6px 14px;white-space:nowrap;font-size:12px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px}.floor,.card{background:#fff;border:1px solid var(--line);border-radius:14px}.floor{overflow:hidden}svg{display:block;width:100%;height:min(60vh,620px);background:#fcfcf9}.band{font:11px system-ui;letter-spacing:4px;fill:var(--muted)}.dancer-label{font:12px system-ui;text-anchor:middle;fill:#31443a;paint-order:stroke;stroke:#fcfcf9;stroke-width:3px}
-.controls{padding:18px 20px;border-top:1px solid var(--line)}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,select{font:inherit;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);padding:7px 12px;cursor:pointer}button.primary{background:var(--accent);color:white;border-color:var(--accent);min-width:90px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #9bc3b0;outline-offset:2px}input[type=range]{width:100%;accent-color:var(--accent);margin:16px 0 6px}.clock{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}.hints{font-size:11px;color:var(--muted);margin-top:8px}.cards{display:flex;flex-direction:column;gap:16px}.card{padding:22px}.card h2{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 12px}.instruction{font:26px/1.2 Georgia,serif;margin:8px 0 14px}.cue{min-height:80px;background:#edf4ed}.cue .instruction{color:var(--accent)}.explain{font-size:14px;color:var(--muted)}.score{margin-top:26px}.score h2{font:25px Georgia,serif}.event{display:grid;grid-template-columns:60px 1fr 50px;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}.event.active{background:#e7efe6;border-radius:6px}.event span:first-child,.event span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}.event span:last-child{text-align:right}.source{font-size:12px;color:var(--muted);margin-top:24px;overflow-wrap:anywhere}.source a{color:var(--accent)}
-@media(max-width:760px){main{padding:22px 16px}.layout{grid-template-columns:1fr}.cards{display:grid;grid-template-columns:1fr 1fr}.card{padding:16px}.instruction{font-size:22px}header{display:block}.badge{display:inline-block;margin-top:8px}svg{height:52vh}.cards .legend{display:none}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+:root {
+  color-scheme:light dark;
+  --bg:light-dark(#faf8f2,#141d20);
+  --card:light-dark(#fffefa,#202c2e);
+  --ink:light-dark(#263336,#f5f2e9);
+  --muted:light-dark(#566568,#b5c3c1);
+  --edge:light-dark(#d9d7cd,#354447);
+  --accent:light-dark(#266760,#99d1c5);
+  --amber:light-dark(#895000,#efc47e);
+  --wash:color-mix(in srgb,var(--accent) 12%,transparent);
+  --gap:clamp(14px,3vw,54px);
+  font:15px/1.4 system-ui,sans-serif;color:var(--ink);background:var(--bg);
+}
+*{box-sizing:border-box;min-width:0}
+body,h1,h2,p{margin:0}
+body{overflow:hidden}
+main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.row,.tools,.transport,.timing{display:flex;align-items:center;gap:10px}
+header{display:grid;grid-template-columns:98px 1fr 98px;align-items:center;gap:10px;text-align:center;
+  padding:15px var(--gap);border-bottom:1px solid var(--edge)}
+header .title,h1{grid-column:2}
+#file-tools{grid-column:1;grid-row:1;display:flex;gap:5px}
+#file-tools [hidden]{display:none}
+#open.saved::after{content:"";position:absolute;top:6px;right:4px;width:7px;height:7px;
+  background:var(--amber);border:2px solid var(--bg);border-radius:50%}
+header:has(#focus:not([hidden])):has(#info:not([hidden])){grid-template-columns:152px 1fr 152px}
+.tools{grid-column:3;grid-row:1;justify-self:end}
+h1{font:bold clamp(19px,2.1vw,32px)/1.2 Georgia,serif;letter-spacing:-.02em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#meta,.meta,.source,.explain{color:var(--muted);font-size:13px}
+#meta{margin-top:4px}
+.tools,.transport{flex-shrink:0}
+button,select{font:inherit;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.floor{min-height:0;display:grid;overflow:hidden;
+  grid-template-columns:minmax(230px,24%) 1fr minmax(230px,24%);
+  grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage .";
+  padding:0 var(--gap)}
+.stage{grid-area:stage;position:relative;min-height:0;container-type:size;margin-top:24px}
+.stage::before{content:"▲  BAND / UP";position:absolute;top:-19px;width:100%;text-align:center;
+  font:750 10px system-ui;color:var(--muted);letter-spacing:.22em}
+#floor{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#rim,#sweep,#ticks{fill:none;stroke:var(--accent);stroke-linecap:round}
+#rim,#ticks line{vector-effect:non-scaling-stroke}
+#rim{opacity:.28}
+#ticks .whole{stroke-width:2.5}
+#ticks .fraction{stroke-width:1;opacity:.38}
+#ticks .current{stroke:var(--ink);stroke-width:4}
+#call-mark{color:var(--amber)}
+.dancer-label{font:800 10px system-ui;text-anchor:middle;fill:white;paint-order:stroke;stroke:#16153777;stroke-width:1.3}
+.dancer-body{stroke:light-dark(#25224a,#fafaff);stroke-width:1.7}
+#tracks{stroke:var(--accent);opacity:.68}
+h2{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:650}
+.instructions{grid-area:instructions;align-self:center;position:relative;
+  --rise:clamp(146px,10.6vw,198px);--target:clamp(64px,5vw,84px);--reach:16px;
+  padding:0 12px 0 23px;font-size:clamp(21px,2vw,37px)}
+.instructions:has(#cue:not(:empty))::before{content:"";position:absolute;top:8px;left:5px;
+  width:1px;height:var(--rise);background:linear-gradient(var(--accent),var(--edge) 55%,var(--amber))}
+.instructions h2{position:relative;line-height:16px}
+.instructions h2::before{content:"";box-sizing:border-box;position:absolute;top:2.5px;left:-23px;
+  width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--amber)}
+#progress::before{background:var(--accent);border-color:var(--accent)}
+.cue{--coral:light-dark(#a63720,#f89e81);--signal:var(--accent);color:var(--signal);
+  --call-size:1.24;--call-height:calc(2.2em * var(--call-size) + 6px);
+  display:grid;grid-template-rows:16px var(--call-height) 18px calc(var(--target) + 54px)}
+.cue[data-phase] h2::before{background:currentColor;border-color:currentColor}
+.cue[data-phase="lead"]{--signal:color-mix(in srgb,var(--accent),var(--amber) var(--warmth,0%))}
+.cue[data-phase="ready"]{--signal:color-mix(in srgb,var(--amber),var(--coral) var(--warmth,0%))}
+.cue[data-phase="set"]{--signal:var(--coral)}
+.cue[data-phase="go"]{--signal:light-dark(#006b3c,#8adeab)}
+.instruction{font-weight:650;letter-spacing:-.025em;line-height:1.1;
+  overflow-wrap:anywhere;text-wrap:balance;color:var(--ink);padding:3px 3px 0 0}
+/* Wrap once at the largest size. Only the painted text grows during the call. */
+#cue{grid-row:2;transform-origin:top left;overflow:auto;scrollbar-width:none;
+  font-size:calc(1em * var(--call-size));font-weight:780;
+  scale:calc(.78 + .22 * var(--focus,0))}
+#cue-label{font-weight:800}
+.cue[data-phase] #cue{color:var(--signal)}
+#beat,#beats{opacity:var(--entry,1)}
+#beat{scale:calc(.84 + .16 * var(--entry,1))}
+#cue-time{display:contents}
+#cue-time[hidden]{display:none}
+#beats{grid-row:3;display:flex;gap:6px;align-items:center}
+#beats span{height:6px;border-radius:4px;background:color-mix(in srgb,currentColor 22%,transparent)}
+#beats span::before{content:"";display:block;height:100%;border-radius:inherit;background:currentColor;
+  transform-origin:left;transform:scaleX(var(--fill))}
+#beat{grid-row:4;align-self:center;position:relative;display:grid;place-items:center;
+  width:var(--target);height:var(--target);margin-left:calc(var(--reach) + 4px);
+  border-radius:50%;box-shadow:inset 0 0 0 1px currentColor;font:650 calc(var(--target)*.55)/1 system-ui;
+  background:color-mix(in srgb,var(--signal) 10%,transparent);font-variant-numeric:tabular-nums}
+#beat::after{content:"";position:absolute;inset:calc(-1 * var(--reach) * var(--approach));
+  border-radius:50%;box-shadow:0 0 0 var(--rim,3px) var(--signal)}
+.cue[data-phase="go"] #beat{background:var(--signal);color:var(--card);font-size:calc(var(--target)*.42);box-shadow:none;
+  transform:scale(var(--landing,1))}
+.cue[data-phase="go"] #beat::after{box-shadow:0 0 0 1.5px var(--signal);
+  transform:scale(calc(1 + .38 * var(--ripple,1)));opacity:calc(1 - var(--ripple,1))}
+.cue:not([data-phase]){color:var(--muted)}
+.cue:has(#cue:empty){visibility:hidden}
+.cue:not([data-phase]) #cue{color:var(--muted)}
+.cue[data-phase="go"] #cue-label{opacity:0}
+.cue[data-phase="go"] #cue{scale:none;
+  transform:translateY(calc((var(--lift,0) - 1)*var(--rise))) scale(calc(.78 + .22 * var(--lift,0)));
+  opacity:var(--spoken,0)}
+.movement{height:var(--rise);display:flex;flex-direction:column;padding-bottom:16px}
+#figure{flex-shrink:0;position:relative;z-index:1;
+  transform-origin:top left;scale:calc(1 - .13 * var(--focus,0));
+  color:color-mix(in srgb,var(--ink),var(--muted) calc(100% * var(--focus,0)));
+  transform:translateY(calc(var(--lift,0)*var(--rise)));opacity:var(--title-opacity,1)}
+#teaching{font-size:clamp(13px,1.05vw,17px);line-height:1.3;margin-top:6px;overflow:auto;overflow-wrap:anywhere;scrollbar-width:none;
+  opacity:var(--detail-opacity,1)}
+#progress{color:var(--accent)}
+.source{padding:0 20px 20px;overflow-wrap:anywhere;line-height:1.6}
+.source a{color:var(--accent);font-weight:650;text-decoration:none}
+.source a:hover{text-decoration:underline}
+.controls{padding:0 var(--gap) 14px;display:grid;align-items:center;grid-template-columns:1fr auto 1fr;
+  grid-template-areas:"scrub scrub scrub" "timing transport options";gap:4px 12px}
+.transport{grid-area:transport;gap:clamp(6px,1vw,16px);justify-content:center}
+.row{grid-area:options;justify-self:end}
+.timing{grid-area:timing;display:grid;grid-template-columns:auto auto;justify-content:start;
+  gap:2px 12px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+#position{font-weight:650;grid-column:1/-1;color:var(--ink)}
+#timeline{grid-area:scrub;position:relative;height:38px;--thumb:14px;--bar:8px}
+#strip{position:absolute;inset:auto calc(var(--thumb)/2) 9px;display:flex;height:var(--bar);
+  background:linear-gradient(90deg,var(--accent) var(--played),var(--edge) 0);border-radius:5px}
+.section{display:flex;position:relative;container-type:inline-size}
+.caption{position:absolute;bottom:calc(100% + 3px);inset-inline:3px;overflow:hidden;
+  text-align:center;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:650;color:var(--muted)}
+.section.active .caption{color:var(--accent);font-weight:800}
+.part{position:relative;box-shadow:inset 1px 0 var(--bg),inset -1px 0 var(--bg);border-radius:2px}
+.part.active{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.part.preview{background:var(--amber)}
+.section:not(.round)::before{content:"";position:absolute;inset:-2px auto -2px -1px;
+  width:1px;background:var(--muted);box-shadow:0 0 0 1px var(--bg);z-index:1}
+.section.round:not(:first-child)::before{content:"";position:absolute;top:-4px;bottom:-4px;
+  left:-2px;width:2px;background:var(--muted);box-shadow:0 0 0 2px var(--bg);z-index:1}
+@container (max-width:34px){.caption{inset-inline:1px;font-size:10px}}
+@container (max-width:17px){.caption{display:none}}
+#hint{position:absolute;bottom:calc(100% + 4px);width:max-content;max-width:100%;
+  pointer-events:none;z-index:2;background:var(--ink);color:var(--bg);border-radius:9px;
+  padding:7px 12px;font-size:13px;font-weight:600;text-align:center;overflow-wrap:anywhere;
+  box-shadow:0 4px 18px #0002}
+#hint:not([hidden]){display:flex;align-items:center;gap:14px}
+#hint span{font-weight:450;opacity:.75}
+#hint span:empty{display:none}
+#before:not(:empty)::after{content:"›";margin-left:10px}
+#after:not(:empty)::before{content:"›";margin-right:10px}
+@media(max-width:760px){#hint span{display:none}}
+#scrub{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;appearance:none;
+  background:transparent;padding:12px 0 0;z-index:1;touch-action:none}
+#scrub::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--bg)}
+#scrub::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--accent)}
+button,.theme{display:grid;place-items:center;position:relative;background:transparent;color:var(--muted);
+  width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;cursor:pointer}
+button svg,.theme svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+button:hover,.theme:hover,#speed:hover{color:var(--ink);background:var(--wash)}
+button:active{scale:.94}
+#play{width:60px;height:60px;background:var(--accent);color:var(--bg);outline-offset:4px;
+  box-shadow:0 0 0 4px var(--bg),0 0 0 5px color-mix(in srgb,var(--accent) 45%,transparent)}
+#play svg{width:28px;height:28px;fill:currentColor;stroke:none}
+#play[aria-label="Play"] .pause,#play[aria-label="Pause"] .play{display:none}
+#previous,#next{background:var(--card);border:1px solid var(--edge);color:var(--ink)}
+#previous:hover,#next:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
+#loop[aria-pressed="true"]::after{content:"";position:absolute;bottom:4px;
+  width:4px;height:4px;border-radius:50%;background:currentColor}
+#paths[aria-pressed="false"] .route{visibility:hidden}
+#speed{appearance:none;min-height:40px;padding:0 12px;background:var(--wash);border:0;
+  border-radius:22px;font-variant-numeric:tabular-nums;color:var(--accent);text-align:center}
+#speed option,#theme option{background:var(--card);color:var(--ink)}
+#theme{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0}
+.theme:focus-within{outline:2px solid var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+  button{transition:scale .12s,background-color .15s,color .15s}
+}
+dialog{background:var(--card);border:1px solid var(--edge);border-radius:16px;color:var(--ink);padding:0;width:min(440px,95vw);max-height:88dvh}
+dialog::backdrop{background:#08091abb}
+dialog h2{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 20px}
+button[hidden]{display:none}
+@media(max-width:960px), (max-height:540px){
+  header{grid-template-columns:81px 1fr 81px;gap:4px}
+  .floor{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"instructions" "stage"}
+  header,.controls{padding:8px 12px}
+  button,.theme{width:38px;height:38px}
+  .instructions{--target:52px;--reach:10px;--rise:100px;margin:10px auto 4px;
+    width:min(100%,440px);padding-right:82px;font-size:clamp(17px,5vw,22px)}
+  .movement{padding-bottom:8px}
+  #teaching{font-size:12px;margin-top:3px;line-height:1.25}
+  .cue{grid-template-rows:16px var(--call-height) 10px}
+  #beat{position:absolute;right:14px;bottom:12px}
+  .transport,.tools,.row{gap:5px}
+  header:has(#focus:not([hidden])):has(#info:not([hidden])){grid-template-columns:96px 1fr 96px}
+  .tools:has(#focus:not([hidden])):has(#info:not([hidden])){gap:0}
+  .tools:has(#focus:not([hidden])):has(#info:not([hidden]))>*{width:32px}
+  #play{width:48px;height:48px;margin:0 6px}
+  .controls{gap:2px 6px;padding-top:0}
+  .timing{gap:2px 8px;font-size:12px}
+}
+@media(max-width:760px) and (orientation:portrait), (max-width:560px){
+  header .title{display:contents}
+  h1{white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:17px}
+  #meta{font-size:11px;grid-column:1/-1;grid-row:2}
+  .controls{grid-template-columns:1fr auto;grid-template-areas:"timing timing" "scrub scrub" "transport options";
+    gap:2px;padding:0 10px 10px}
+  .timing{display:flex;justify-content:space-between;font-size:11px}
+  #speed{min-height:38px;font-size:14px;padding:0 8px}
+  .transport{justify-content:space-evenly}
+}
+@media(max-width:350px){
+  .controls{padding:0 6px 8px}
+  .transport,.row{gap:2px}
+  .controls button:not(#play){width:36px}
+  #play{margin:0 4px}
+}
+@media(max-height:620px) and (orientation:portrait){
+  #meta{display:none}
+  .instructions{--target:42px;--reach:8px;--rise:96px;padding-right:68px;font-size:16px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #meta{display:none}
+  h1{font-size:16px}
+  header,.controls{padding:2px 8px}
+  .controls{grid-template-columns:1fr auto 1fr;padding-bottom:6px}
+  #timeline{height:22px;--bar:6px}
+  .caption{display:none}
+  #scrub{padding:0}
+  #strip{bottom:8px}
+  .controls{grid-template-areas:"scrub scrub scrub" "timing transport options"}
+  .timing{font-size:11px}
+  #play{width:40px;height:40px}
+  .floor{grid-template-columns:32% 1fr 32%;grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage ."}
+  .instructions{--target:38px;--reach:7px;--rim:2px;--rise:clamp(82px,32vh,110px);
+    margin:0;width:100%;padding-right:4px;font-size:clamp(14px,2.4vw,18px)}
+  .instructions h2{font-size:clamp(9px,1.65vw,11px);letter-spacing:.06em}
+  .movement{padding-bottom:6px}
+  #beat{right:auto;left:calc(84vw - var(--gap) - var(--target)/2);bottom:auto;
+    top:calc(50% - var(--target)/2);margin:0}
+  #beats span{height:5px}
+}
+@media(orientation:landscape) and (max-width:560px){
+  .controls{grid-template-columns:1fr auto auto}
+  .timing{display:grid}
+  .instructions h2{letter-spacing:0}
+  #teaching{position:absolute;left:calc(100vw - 2 * var(--gap) - 100%);width:100%;text-align:center;top:48%;font-size:11px;max-height:50%}
+  #beat{top:23%;translate:0 -50%}
+}
 </style>
 </head>
 <body><main>
-<header><div><div class="eyebrow">DanceScore / Choreography</div><h1>__TITLE__</h1><p class="meta" id="meta"></p></div><span class="badge">Animated diagram & caller card</span></header>
-<div class="layout"><section class="floor" aria-label="Animated dance floor">
-<svg id="floor" role="img" aria-label="Dancers viewed from above; the band is at the top"></svg>
-<div class="controls"><div class="row"><button id="play" class="primary">Play</button><button id="previous" aria-label="Previous figure">←</button><button id="next" aria-label="Next figure">→</button><button id="restart">Restart</button><select id="speed" aria-label="Playback speed"><option value="0.5">½ speed</option><option value="0.75">¾ speed</option><option value="1" selected>Normal</option><option value="1.25">1¼ speed</option></select><span class="clock" id="clock"></span></div>
-<input id="scrub" type="range" step="0.02" aria-label="Dance timeline"><div class="row meta"><span id="position"></span><span class="clock" id="round"></span></div><p class="hints">Space: play / pause · ← →: move one count · click a figure below to jump</p></div>
-</section><aside class="cards"><section class="card cue"><h2>Caller prompt · say before the figure</h2><p class="instruction" id="cue" aria-live="polite">Ready</p><p class="explain" id="cue-time"></p></section><section class="card"><h2>Dancers are doing</h2><p class="instruction" id="figure"></p><p class="explain" id="teaching"></p></section><section class="card legend"><h2>Reading the diagram</h2><p class="explain">Viewed from above. Colours identify original couples. Rectangles show the men’s role; ovals show the women’s role. The small point shows facing. Labels keep each dancer’s identity through progression.</p></section></aside></div>
-<section class="score"><h2>The sequence</h2><div id="score"></div></section><footer class="source">__SOURCE__</footer>
-</main><script>
+<header>
+  <div class="title"><h1>__TITLE__</h1><p id="meta"></p></div>
+  <div class="tools">
+    <button id="focus" hidden aria-label="Focus on first set" aria-pressed="false" title="Focus on first set">
+      <svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>
+        <g fill="currentColor" stroke="none"><circle cx="9" cy="9" r="1.8"/><circle cx="15" cy="9" r="1.8"/>
+          <circle cx="9" cy="15" r="1.8"/><circle cx="15" cy="15" r="1.8"/></g>
+      </svg>
+    </button>
+    <button id="info" hidden aria-label="Source and notes" title="Source and notes" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg></button>
+    <label class="theme" title="Color theme">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg>
+      <select id="theme" aria-label="Color theme"><option value="light dark">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    </label>
+  </div>
+</header>
+<section class="floor" aria-label="Animated dance floor">
+  <div class="stage">
+    <svg id="floor" role="img" aria-label="Dancers viewed from above, band at the top"></svg>
+  </div>
+  <div class="instructions">
+  <section class="movement">
+    <h2 id="progress"></h2>
+    <p class="instruction" id="figure"></p><p class="explain" id="teaching"></p>
+  </section>
+  <section class="cue">
+    <h2 id="cue-label">Call now</h2>
+    <p class="instruction" id="cue" aria-live="polite"></p>
+    <div id="cue-time" role="timer" aria-label="Counts until movement" hidden>
+      <div id="beats" aria-hidden="true"></div><span id="beat"><span id="digit"></span></span>
+    </div>
+  </section>
+  </div>
+</section>
+<section class="controls" aria-label="Playback">
+  <div class="transport">
+    <button id="restart" aria-label="Restart" title="Restart">
+      <svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 .8 7M4 4v6h6"/></svg>
+    </button>
+    <button id="previous" aria-label="Previous figure" title="Previous figure">
+      <svg viewBox="0 0 24 24"><path d="M5 5v14"/><path fill="currentColor" d="M18 5L8 12l10 7Z"/></svg>
+    </button>
+    <button id="play" aria-label="Play" title="Play or pause (Space)" aria-keyshortcuts="Space">
+      <svg viewBox="0 0 24 24"><path class="play" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/>
+      <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+    </button>
+    <button id="next" aria-label="Next figure" title="Next figure">
+      <svg viewBox="0 0 24 24"><path d="M19 5v14"/><path fill="currentColor" d="M6 5l10 7-10 7Z"/></svg>
+    </button>
+    <button id="paths" title="Dancer paths and trails" aria-pressed="true" aria-label="Dancer paths">
+      <svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/>
+        <path class="route" stroke-dasharray="2 3" d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9"/></svg>
+    </button>
+  </div>
+  <div class="timing"><span id="position" title="← / → Step one count"></span><span id="clock"></span><span id="round"></span></div>
+  <div id="timeline">
+    <div id="strip" aria-hidden="true"></div>
+    <div id="hint" aria-hidden="true" hidden><span id="before"></span><strong id="preview"></strong><span id="after"></span></div>
+    <input id="scrub" type="range" step="1" aria-label="Dance timeline in ticks">
+  </div>
+  <div class="row">
+    <button id="loop" aria-label="Loop dance" aria-pressed="false" title="Loop dance">
+      <svg viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3"/></svg>
+    </button>
+    <select id="speed" aria-label="Playback speed"><option value="0.5">½×</option><option value="0.75">¾×</option><option value="1" selected>1×</option><option value="1.25">1¼×</option></select>
+  </div>
+</section>
+</main>
+<dialog id="notes" aria-label="Source and notes">
+  <h2>Source and notes<button id="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
+  <p class="source">__SOURCE__</p>
+</dialog>
+<script>
 const dance=__DATA__;
+const countStep=dance['count-step'];
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const ns='http://www.w3.org/2000/svg';
 const $=id=>document.getElementById(id);
 const svg=$('floor');
-const palette=['#447eac','#b86b55','#718b4c','#956ba0','#b09138','#4e9c94','#af6285','#777db0'];
+const host=window.frameElement?.id==='player'?parent:window;
+const loader=host.document.getElementById('loading');
+const prefs=new URLSearchParams(host.location.search);
+const theme=$('theme'),speedControl=$('speed');
+theme.value=['light','dark'].includes(prefs.get('theme'))?prefs.get('theme'):'light dark';
+if([...speedControl.options].some(option=>option.value===prefs.get('speed')))speedControl.value=prefs.get('speed');
+let pathsVisible=prefs.get('paths')!=='0';
+document.documentElement.style.colorScheme=theme.value;
+theme.onchange=()=>{
+  document.documentElement.style.colorScheme=theme.value;
+  syncLink();
+};
+const notes=$('notes');
+$('info').hidden=!Object.keys(dance.source).length;
+$('info').onclick=()=>{notes.showModal();syncLink();};
+$('close').onclick=()=>notes.close();
+notes.onclose=syncLink;
+const palette=__PALETTE__;
 function el(tag,attrs={},parent=svg){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;}
-let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
-for(const frame of dance.frames)for(const p of frame.poses){minX=Math.min(minX,p[0]-65);maxX=Math.max(maxX,p[0]+65);minY=Math.min(minY,p[1]-85);maxY=Math.max(maxY,p[1]+65);}
-svg.setAttribute('viewBox',`${minX} ${minY} ${maxX-minX} ${maxY-minY}`);
-el('line',{x1:minX+20,x2:maxX-20,y1:minY+40,y2:minY+40,stroke:'#d9e0d6','stroke-dasharray':'3 5'});
-el('text',{x:(minX+maxX)/2,y:minY+22,'text-anchor':'middle',class:'band'}).textContent='BAND / UP';
-const hands=el('g',{'stroke':'#84958c','stroke-width':2.5,'stroke-linecap':'round'});
-const nodes=dance.dancers.map((d,i)=>{const g=el('g');const body=el('g',{},g);const attrs={fill:palette[d.couple%palette.length],stroke:'#fff','stroke-width':2};if(d.role==='men')el('rect',{...attrs,x:-13,y:-16,width:26,height:32,rx:5},body);else el('ellipse',{...attrs,cx:0,cy:0,rx:13,ry:17},body);el('path',{d:'M -5 -14 L 0 -23 L 5 -14',fill:'#20332d'},body);const text=el('text',{x:0,y:36,class:'dancer-label'},g);text.textContent=d.id;return {g,body};});
-$('meta').textContent=`${dance.formation.replaceAll('-',' ')} · ${dance.dancers.length/2} couples · ${dance['cycle-counts']} counts · ${dance.tempo} counts/min`;
-// All times below use dancing counts, including the negative caller lead-in.
-let time=-dance['preroll-counts'],playing=false,last=null,speed=1;
-const slider=$('scrub');slider.min=time;slider.max=dance['duration-counts'];slider.value=time;
-let lastEvent=null,lastReady=null;
-const firstRound=dance.events.filter(e=>e.round===1);
-const rows=firstRound.map(e=>{const row=document.createElement('div');row.className='event';row.setAttribute('role','button');row.tabIndex=0;const a=document.createElement('span'),b=document.createElement('span'),c=document.createElement('span');a.textContent=e.section;b.textContent=e.figure.replaceAll('-',' ');c.textContent=e.counts;row.append(a,b,c);const jump=()=>{time=e.start;draw();};row.onclick=jump;row.onkeydown=ev=>{if(ev.key==='Enter')jump();};$('score').appendChild(row);return row;});
+const cycle=dance['cycle-counts'];
+const longways=dance.formation.startsWith('duple-minor') && dance.dancers.length>4;
+const focusButton=$('focus');
+focusButton.hidden=!longways || dance.dancers.length<=6;
+let focused=!focusButton.hidden && prefs.get('focus')==='1';
+const firstSets=focusButton.hidden?[]:dance['longways-groups'].map(groups=>
+  new Set(groups[0].length===2?[...groups[0],...groups[1]]:groups[0]));
+let visibleSet;
+const included=i=>!visibleSet || visibleSet.has(i);
+const ring=el('g',{'aria-hidden':true});
+const rim=el('path',{id:'rim'},ring);
+const sweep=el('path',{id:'sweep',pathLength:1,'stroke-dasharray':'1 1'},ring);
+const ticks=el('g',{id:'ticks'},ring);
+const callMark=el('g',{id:'call-mark',stroke:'currentColor',fill:'none'},ring);
+const halo=el('circle',{'stroke-width':1.5},callMark);
+const target=el('circle',{r:5,'stroke-width':2.5,fill:'var(--bg)'},callMark);
+let perimeter,markedEvent,wholeTicks=[],activeTick,callStart;
+// Use one scale for an entire play-through. Never crop a cast or a waiting crossover.
+function fitFloor(){
+  focusButton.setAttribute('aria-pressed',focused);
+  focusButton.title=focused?'Show all couples':'Focus on first set';
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  for(const frame of dance.frames){
+    const group=focused?firstSets[Math.min(firstSets.length-1,Math.floor(frame.count/cycle))]:null;
+    for(const i of group??frame.poses.keys()){
+      const [x,y]=frame.poses[i];
+      minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+    }
+  }
+  const cx=(minX+maxX)/2, cy=(minY+maxY)/2;
+  let w=(maxX-minX)/2+54, h=(maxY-minY)/2+54;
+  if(!longways){
+    for(const frame of dance.frames)for(const [x,y] of frame.poses)
+      w=h=Math.max(w,h,Math.hypot(x-cx,y-cy)+54);
+  }
+  const radius=longways?54:w;
+  svg.setAttribute('viewBox',`${cx-w-8} ${cy-h-8} ${2*w+16} ${2*h+16}`);
+  ring.setAttribute('transform',`translate(${cx} ${cy})`);
+  const arc=`A${radius} ${radius} 0 0 1`;
+  const d=`M0 ${-h} H${w-radius} ${arc} ${w} ${radius-h}
+    V${h-radius} ${arc} ${w-radius} ${h} H${radius-w} ${arc} ${-w} ${h-radius}
+    V${radius-h} ${arc} ${radius-w} ${-h} Z`;
+  rim.dataset.radius=radius;
+  rim.setAttribute('d',d);
+  sweep.setAttribute('d',d);
+  perimeter=rim.getTotalLength();
+  markedEvent=null;
+}
+fitFloor();
+focusButton.onclick=()=>{
+  focused=!focused;
+  fitFloor();
+  lastEvent=null;
+  draw();
+};
+function markCounts(event){
+  markedEvent=event;
+  const counts=event.counts;
+  ticks.replaceChildren();
+  wholeTicks=[];
+  const scale=svg.getScreenCTM().a;
+  sweep.setAttribute('stroke-width',2.5/scale);
+  const length=Math.min(21,12/scale);
+  const spacing=perimeter*scale/counts;
+  for(let n=0;n<counts;n+=countStep){
+    const whole=Number.isInteger(n);
+    if(!whole && spacing*countStep<5)continue;
+    const offset=perimeter*n/counts;
+    const point=rim.getPointAtLength(offset);
+    const ahead=rim.getPointAtLength(offset+1);
+    const size=whole?length:length*.4;
+    const tick=el('line',{class:whole?'whole':'fraction',x1:point.x,y1:point.y,
+      x2:point.x-size*(ahead.y-point.y),y2:point.y+size*(ahead.x-point.x)},ticks);
+    if(whole)wholeTicks.push(tick);
+  }
+  activeTick=null;
+  const call=dance.cues.find(c=>c.start>=event.start && c.start<event.start+counts);
+  callStart=call?.start;
+  if(call){
+    const p=rim.getPointAtLength(perimeter*(callStart-event.start)/counts);
+    callMark.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${1/scale})`);
+  }
+}
+function drawRing(event,elapsed){
+  if(markedEvent!==event)markCounts(event);
+  const current=time<0?null:wholeTicks[Math.min(wholeTicks.length-1,Math.floor(elapsed))];
+  if(activeTick!==current){
+    activeTick?.classList.remove('current');
+    current?.classList.add('current');
+    activeTick=current;
+  }
+  sweep.setAttribute('stroke-dashoffset',1-elapsed/event.counts);
+  sweep.style.visibility=elapsed?'visible':'hidden';
+  // The gold target is the caller's entry, independent of the dancers' downbeat.
+  const until=callStart-time;
+  const visible=time>=event.start && until>-.6;
+  callMark.style.display=visible?'':'none';
+  if(visible){
+    const approach=reducedMotion.matches?0:ease(1-until/2);
+    const release=reducedMotion.matches?0:ease(-until/.6);
+    target.setAttribute('fill',until>0?'var(--bg)':'currentColor');
+    halo.setAttribute('r',5+10*(1-approach+release));
+    halo.setAttribute('opacity',approach);
+    callMark.style.opacity=1-release;
+  }
+}
+new ResizeObserver(()=>{markedEvent=null;draw();}).observe(svg);
+const scene=el('g');
+const tracks=el('g',{id:'tracks',fill:'none','stroke-width':1.6,'stroke-dasharray':'4 5'},scene);
+function updatePaths(){
+  $('paths').setAttribute('aria-pressed',pathsVisible);
+  tracks.style.display=pathsVisible?'':'none';
+}
+updatePaths();
+$('paths').onclick=()=>{
+  pathsVisible=!pathsVisible;
+  updatePaths();
+  draw();
+};
+reducedMotion.addEventListener('change',draw);
+function showPaths(event){
+  tracks.replaceChildren();
+  const frames=dance.frames.filter(f=>f.count>=event.start&&f.count<=event.start+event.counts);
+  dance.dancers.forEach((_,i)=>{
+    if(!included(i))return;
+    const points=frames.map(f=>f.poses[i].slice(0,2).join(','));
+    if(points.some(p=>p!==points[0]))el('polyline',{points:points.join(' ')},tracks);
+  });
+}
+const trails=el('g',{id:'trails','stroke-linecap':'round'},scene);
+const tails=dance.dancers.map(d=>Array.from({length:5},(_,j)=>
+  el('line',{stroke:palette[d.couple%palette.length],'stroke-width':10-j*1.5,opacity:.8-j*.15},trails)));
+function showTrails(event,poses){
+  const visible=pathsVisible && !reducedMotion.matches && time>event.start;
+  trails.style.display=visible?'':'none';
+  if(!visible)return;
+  for(let j=0;j<5;j++){
+    const previous=frameAt(Math.max(event.start,time-(j+1)*.16)).poses;
+    poses.forEach(([x,y],i)=>{
+      if(!included(i))return;
+      const segment=tails[i][j];
+      segment.setAttribute('x1',x);segment.setAttribute('y1',y);
+      segment.setAttribute('x2',previous[i][0]);segment.setAttribute('y2',previous[i][1]);
+    });
+    poses=previous;
+  }
+}
+const hands=el('g',{id:'hands',stroke:'var(--muted)','stroke-width':2,'stroke-linecap':'round'},scene);
+function dancer(parent,d){
+  const g=el('g',{},parent);
+  const body=el('g',{class:'dancer-body',fill:palette[d.couple%palette.length]},g);
+  el('circle',{cx:0,cy:-11,r:8},body);
+  if(d.role==='men')el('rect',{x:-18,y:-11,width:36,height:22,rx:1},body);
+  else el('ellipse',{cx:0,cy:0,rx:18,ry:11},body);
+  el('text',{x:0,y:3.5,class:'dancer-label'},g).textContent=d.id;
+  return {g,body};
+}
+const nodes=dance.dancers.map(d=>dancer(scene,d));
+function showSet(round){
+  const group=focused?firstSets[round-1]:null;
+  // Center a hands four, easing back to its real position as the third row joins.
+  if(group?.size===4 && firstSets.length>1 && !reducedMotion.matches){
+    const start=(round-1)*cycle;
+    const enter=round===1?1:ease(time-start);
+    const exit=round===firstSets.length?1:ease(start+cycle-time);
+    const rows=dance.frames[0].poses;
+    scene.setAttribute('transform',`translate(0 ${(rows[2][1]-rows[0][1])*.5*enter*exit})`);
+  }else scene.removeAttribute('transform');
+  if(group===visibleSet)return;
+  visibleSet=group;
+  nodes.forEach(({g},i)=>{
+    g.style.display=included(i)?'':'none';
+    for(const segment of tails[i])segment.style.display=g.style.display;
+  });
+  const couples=(group?`${group.size/2} of `:'')+dance.dancers.length/2;
+  $('meta').textContent=`${dance.formation.replaceAll('-',' ')} · ${couples} couples · ${cycle} counts · ${dance.tempo} counts/min`;
+}
+// Tick zero is the first movement. Only animation between ticks uses continuous time.
+const firstTick=-dance['preroll-counts']/countStep, endTick=dance['duration-counts']/countStep;
+const clampTick=n=>Math.max(firstTick,Math.min(endTick,Math.round(n)));
+function startTick(){
+  const count=prefs.get('count');
+  if(count!==null)return /^-?(?:\d+\.?\d*|\.\d+)$/.test(count)?clampTick(Number(count)/countStep):firstTick;
+  // Migrate bookmarks created before URLs used elapsed counts.
+  const legacy=prefs.get('tick');
+  return /^-?\d+$/.test(legacy)?clampTick(Number(legacy)):firstTick;
+}
+let time=startTick()*countStep;
+let playing=false,last=null,speed=Number(speedControl.value);
+let looping=prefs.get('loop')==='1';
+function updateLoop(){
+  $('loop').setAttribute('aria-pressed',looping);
+  $('loop').title=looping?'Turn off loop and finish this play-through':'Loop dance';
+}
+updateLoop();
+$('loop').onclick=()=>{
+  looping=!looping;
+  updateLoop();
+  syncLink();
+};
+const slider=$('scrub');slider.min=firstTick;slider.max=endTick;
+const currentTick=()=>Math.floor(time/countStep);
+let linkedState;
+function syncLink(){
+  const state={count:currentTick()*countStep,speed,play:Number(playing),loop:Number(looping),paths:Number(pathsVisible),
+    theme:theme.value==='light dark'?'system':theme.value,notes:Number(notes.open)};
+  if(focused)state.focus=1;
+  const key=JSON.stringify(state);
+  if(key===linkedState)return;
+  linkedState=key;
+  const url=new URL(host.location.href);
+  url.searchParams.delete('tick');
+  url.searchParams.delete('sequence');
+  url.searchParams.delete('focus');
+  for(const [k,v] of Object.entries(state))url.searchParams.set(k,v);
+  if(url.href!==host.location.href){
+    try{host.history.replaceState(null,'',url);}
+    catch(error){
+      // Some browsers limit history updates during rapid scrubbing.
+      if(error.name!=='SecurityError')throw error;
+    }
+  }
+}
+function seek(count){
+  if(!Number.isFinite(count))return;
+  time=clampTick(count/countStep)*countStep;
+  last=null;
+  draw();
+}
+let lastEvent=null,lastReady=null,lastCue,lastUpcoming;
+// Ease against the dance clock so a seek or a pause always gives the same frame.
+function ease(t){
+  t=Math.max(0,Math.min(1,t));
+  return t*t*(3-2*t);
+}
+function animateCue(card,digit,left,lead,elapsed,hold){
+  const motion=!reducedMotion.matches;
+  const exit=motion && elapsed>0?ease((elapsed/hold-.6)/.4):0;
+  card.style.opacity=1-exit;
+  if(left>0){
+    // Lift the outgoing number and settle its successor inside the stationary target.
+    const age=Math.ceil(left)-left;
+    const enter=motion && Math.ceil(left)<lead?1-ease(age/.22):0;
+    const leave=motion?ease((age-.8)/.2):0;
+    digit.style.transform=`translateY(${(enter-leave)*.14}em) scale(${1-.12*(enter+leave)})`;
+    digit.style.opacity=1-.42*enter-.7*leave;
+    const boundary=left>2?2:1;
+    card.style.setProperty('--warmth',motion?ease(1-(left-boundary)/.3)*100+'%':'0%');
+  }else{
+    digit.style.transform='';
+    digit.style.opacity='';
+    const pulse=motion?ease(elapsed/.16)-ease((elapsed-.16)/.28):0;
+    card.style.setProperty('--landing',1+.085*pulse-.12*exit);
+    card.style.setProperty('--ripple',motion?ease(elapsed/.58):1);
+  }
+}
+function drawCue(){
+  const index=dance.cues.findLastIndex(c=>c.start<=time);
+  const current=dance.cues[index], upcoming=dance.cues[index+1];
+  const elapsed=current?time-current['action-start']:Infinity;
+  const hold=current?Math.min(1,(upcoming?.start??Infinity)-current['action-start']):0;
+  const cue=elapsed<1?current:null;
+  const beats=$('beats'), badge=$('beat'), digit=$('digit'), card=badge.closest('.cue');
+  // Both titles travel on the same baseline. Blend the spoken prompt into the
+  // figure name near the top, where the two phrases can differ.
+  const style=card.parentElement.style;
+  const moving=playing && !reducedMotion.matches && cue;
+  const landing=moving && elapsed>=0;
+  const fade=moving && elapsed<0?ease(1+elapsed/.28):0;
+  const progress=landing?elapsed/Math.min(.55,hold):1;
+  const spoken=landing?1-ease((progress-.62)/.38):0;
+  const entering=moving && cue.start>firstTick*countStep;
+  const entry=entering?ease((time-cue.start)/.32):1;
+  style.setProperty('--focus',cue && elapsed<0?entry:0);
+  style.setProperty('--lift',1-ease(progress));
+  style.setProperty('--spoken',spoken);
+  style.setProperty('--title-opacity',1-spoken-fade);
+  style.setProperty('--detail-opacity',landing?ease((progress-.85)/.45):1-fade);
+  if(cue!==lastCue || upcoming!==lastUpcoming){
+    lastCue=cue;
+    lastUpcoming=upcoming;
+    const next=cue??upcoming;
+    $('cue-label').textContent=cue?'Call now':next?'Next call':'';
+    $('cue').textContent=next?.text??'';
+    $('cue').scrollTop=0;
+    $('cue-time').hidden=!cue;
+    if(!cue)delete card.dataset.phase;
+    beats.replaceChildren();
+    if(cue){
+      // Anchor the divisions to the movement. Only the first can be a partial count.
+      for(let left=cue['action-start']-cue.start;left>0;left=Math.ceil(left)-1){
+        const segment=document.createElement('span');
+        segment.style.flex=left%1||1;
+        beats.append(segment);
+      }
+    }
+  }
+  if(!cue){
+    card.style.opacity=!playing || reducedMotion.matches?1:ease((elapsed-hold)/.25);
+    return;
+  }
+  const left=Math.max(0,-elapsed);
+  const label=left?String(Math.ceil(left)):'GO';
+  if(digit.textContent!==label)digit.textContent=label;
+  const phase=left>2?'lead':left>1?'ready':left>0?'set':'go';
+  if(card.dataset.phase!==phase){
+    card.dataset.phase=phase;
+    $('cue-label').textContent=left?'Call now':'Move now';
+  }
+  const lead=cue['action-start']-cue.start;
+  card.style.setProperty('--entry',entry);
+  animateCue(card,digit,left,lead,elapsed,hold);
+  const approach=reducedMotion.matches?Math.ceil(left):left;
+  badge.style.setProperty('--approach',Math.min(1,approach/Math.min(4,lead)));
+  for(let i=0;i<beats.children.length;i++){
+    const end=beats.children.length-i-1;
+    const duration=Math.min(1,lead-end);
+    const fill=Math.max(0,Math.min(1,1-(left-end)/duration));
+    beats.children[i].style.setProperty('--fill',reducedMotion.matches?Math.floor(fill):fill);
+  }
+}
+const strip=$('strip'), hint=$('hint');
+const nameOf=e=>e.figure.replaceAll('-',' ').replace(/^./,c=>c.toUpperCase());
+const eventAt=count=>Math.max(0,dance.events.findLastIndex(e=>e.start<=count));
+let activeIndex=0, previewIndex;
+const sections=new Map(dance.sections.map(s=>[s.start,s]));
+if(firstTick<0){
+  const intro=document.createElement('div');
+  intro.style.flex=dance['preroll-counts'];
+  strip.append(intro);
+}
+const parts=dance.events.map(e=>{
+  const section=sections.get(e.start%cycle);
+  if(section){
+    const group=document.createElement('div');
+    group.className='section'+(section.start===0?' round':'');
+    group.style.flex=section.counts;
+    const label=document.createElement('span');
+    label.className='caption';
+    label.textContent=section.label==='Dance'?'Round '+e.round:section.label;
+    group.append(label);
+    strip.append(group);
+  }
+  const part=document.createElement('i');
+  part.className='part';
+  part.style.flex=e.counts;
+  strip.lastElementChild.append(part);
+  return part;
+});
+function highlight(index,kind,on){
+  if(index==null)return;
+  parts[index].classList.toggle(kind,on);
+  if(kind==='active')parts[index].parentElement.classList.toggle(kind,on);
+}
+function preview(index){
+  highlight(previewIndex,'preview',false);
+  previewIndex=index;
+  highlight(index,'preview',true);
+  hint.hidden=true;
+}
+function inspectTimeline(pointer){
+  const bounds=strip.getBoundingClientRect();
+  const offset=(pointer.clientX-bounds.left)/bounds.width;
+  const count=clampTick(firstTick+offset*(endTick-firstTick))*countStep;
+  const index=count<0?null:eventAt(count);
+  if(previewIndex!==index || hint.hidden){
+    preview(index);
+    const e=dance.events[index];
+    $('before').textContent=e && index>0?nameOf(dance.events[index-1]):'';
+    $('after').textContent=e && dance.events[index+1]?nameOf(dance.events[index+1]):'';
+    $('preview').textContent=e?[`Round ${e.round}`,e.section==='Dance'?'':e.section,nameOf(e),
+      `${e.counts} ${e.counts===1?'count':'counts'}`].filter(Boolean).join(' · '):'Lead-in';
+    hint.hidden=false;
+  }
+  const width=hint.offsetWidth;
+  const x=pointer.clientX-slider.getBoundingClientRect().left;
+  hint.style.left=Math.max(0,Math.min(slider.clientWidth-width,x-width/2))+'px';
+}
+slider.onpointerdown=slider.onpointermove=inspectTimeline;
+slider.onpointerleave=slider.onpointercancel=()=>preview();
+slider.onpointerup=e=>{if(e.pointerType!=='mouse')preview();};
 function frameAt(t){const frames=dance.frames;let lo=0,hi=frames.length-1;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(frames[mid].count<=t)lo=mid;else hi=mid-1;}const a=frames[lo],b=frames[Math.min(lo+1,frames.length-1)],u=Math.max(0,Math.min(1,(t-a.count)/(b.count-a.count||1)));return {poses:a.poses.map((p,i)=>p.map((v,k)=>v+(b.poses[i][k]-v)*u)),hands:a.hands};}
-function draw(){const f=frameAt(Math.max(0,time));nodes.forEach((n,i)=>{const p=f.poses[i];n.g.setAttribute('transform',`translate(${p[0]} ${p[1]})`);n.body.setAttribute('transform',`rotate(${p[2]})`);});hands.replaceChildren();for(const [a,b,ah,bh] of f.hands){const p=f.poses[a],q=f.poses[b],dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy)||1,off=ah===bh?0:(ah==='left'?6:-6);el('line',{x1:p[0]+dx*.12-dy/len*off,y1:p[1]+dy*.12+dx/len*off,x2:q[0]-dx*.12-dy/len*off,y2:q[1]-dy*.12+dx/len*off},hands);}
-const event=[...dance.events].reverse().find(e=>e.start<=time)??dance.events[0];if(event!==lastEvent||lastReady!==(time<0)){$('figure').textContent=time<0?'Ready to begin':event.figure.replaceAll('-',' ');$('teaching').textContent=event.teaching;rows.forEach((r,i)=>r.classList.toggle('active',firstRound[i].start===event.start%dance['cycle-counts']));lastEvent=event;lastReady=time<0;}
-const cue=dance.cues.find(c=>c.start<=time&&time<=Math.max(c.end,c.deadline));$('cue').textContent=cue?cue.text:'—';$('cue-time').textContent=cue?`Movement begins in ${Math.max(0,cue['action-start']-time).toFixed(1)} counts`:'';
-$('clock').textContent=`${Math.max(0,(time+dance['preroll-counts'])*60/dance.tempo).toFixed(1)} s`;$('position').textContent=time<0?`Lead-in · ${(-time).toFixed(1)} counts to start`:`${event.section} · count ${(time%dance['cycle-counts']+1).toFixed(1)} / ${dance['cycle-counts']}`;$('round').textContent=`Round ${Math.min(Math.floor(Math.max(0,time)/dance['cycle-counts'])+1,Math.ceil(dance['duration-counts']/dance['cycle-counts']))}`;slider.value=time;}
-function toggle(){if(time>=dance['duration-counts'])time=-dance['preroll-counts'];playing=!playing;$('play').textContent=playing?'Pause':'Play';last=null;draw();}
-$('play').onclick=toggle;slider.oninput=()=>{time=Number(slider.value);draw();};$('speed').onchange=e=>{speed=Number(e.target.value);};$('restart').onclick=()=>{time=-dance['preroll-counts'];draw();};
+function drawDancers(frame){
+  nodes.forEach(({g,body},i)=>{
+    if(!included(i))return;
+    const [x,y,angle]=frame.poses[i];
+    g.setAttribute('transform',`translate(${x} ${y})`);
+    body.setAttribute('transform',`rotate(${angle})`);
+  });
+  hands.replaceChildren();
+  for(const [a,b,ah,bh] of frame.hands){
+    if(!included(a)||!included(b))continue;
+    const p=frame.poses[a],q=frame.poses[b],dx=q[0]-p[0],dy=q[1]-p[1];
+    const len=Math.hypot(dx,dy)||1,off=ah===bh?0:(ah==='left'?6:-6);
+    el('line',{x1:p[0]+dx*.12-dy/len*off,y1:p[1]+dy*.12+dx/len*off,
+      x2:q[0]-dx*.12-dy/len*off,y2:q[1]-dy*.12+dx/len*off},hands);
+  }
+}
+function draw(){
+  const index=eventAt(time), event=dance.events[index];
+  showSet(event.round);
+  const f=frameAt(Math.max(0,time));
+  drawDancers(f);
+  if(event!==lastEvent||lastReady!==(time<0)){
+    showPaths(event);
+    $('figure').textContent=time<0?'Ready to begin':nameOf(event);
+    $('teaching').textContent=event.teaching;
+    $('teaching').scrollTop=0;
+    highlight(activeIndex,'active',false);
+    activeIndex=index;
+    highlight(index,'active',true);
+    lastEvent=event;
+    lastReady=time<0;
+  }
+  drawCue();
+  showTrails(event,f.poses);
+  const figureTime=Math.max(0,time-event.start);
+  const sweepTime=reducedMotion.matches && figureTime<event.counts?Math.floor(figureTime):figureTime;
+  drawRing(event,sweepTime);
+  $('progress').textContent=time<0?'On the floor':time===dance['duration-counts']?'Complete':
+    'On the floor  ·  '+Math.min(event.counts,1+Math.floor(time-event.start))+' / '+event.counts;
+  $('clock').textContent='Tick '+currentTick();
+  const elapsed=time-(event.round-1)*cycle;
+  const current=Math.min(cycle,1+Math.floor(elapsed/countStep)*countStep);
+  $('position').textContent=time<0?'Lead-in':`${event.section} · count ${current} / ${cycle}`;
+  $('round').textContent='Round '+event.round;
+  slider.value=currentTick();
+  slider.setAttribute('aria-valuetext',time<0?'Lead-in, tick '+currentTick():
+    `Round ${event.round}, ${event.section}, ${nameOf(event)}, tick ${currentTick()}`);
+  strip.style.setProperty('--played',100*(currentTick()-firstTick)/(endTick-firstTick)+'%');
+  syncLink();
+}
+function toggle(){
+  if(time>=dance['duration-counts'])time=-dance['preroll-counts'];
+  playing=!playing;
+  if(!playing)time=currentTick()*countStep;
+  $('play').setAttribute('aria-label',playing?'Pause':'Play');
+  last=null;draw();
+}
+$('play').onclick=toggle;
+slider.oninput=()=>seek(Number(slider.value)*countStep);
+speedControl.onchange=()=>{speed=Number(speedControl.value);syncLink();};
+$('restart').onclick=()=>seek(-dance['preroll-counts']);
 function jumpFigure(direction){const starts=dance.events.map(e=>e.start);time=direction>0?(starts.find(t=>t>time+.01)??dance['duration-counts']):([...starts].reverse().find(t=>t<time-.01)??-dance['preroll-counts']);draw();}
 $('previous').onclick=()=>jumpFigure(-1);$('next').onclick=()=>jumpFigure(1);
-document.addEventListener('keydown',e=>{if(['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle();}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();time=Math.max(-dance['preroll-counts'],Math.min(dance['duration-counts'],time+(e.key==='ArrowRight'?1:-1)));draw();}});
-function tick(now){if(playing&&last!==null){time=Math.min(dance['duration-counts'],time+(now-last)/1000*dance.tempo/60*speed);if(time>=dance['duration-counts']){playing=false;$('play').textContent='Play';}draw();}last=now;requestAnimationFrame(tick);}draw();requestAnimationFrame(tick);
+document.addEventListener('keydown',e=>{if(notes.open||['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle();}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();time=Math.max(-dance['preroll-counts'],Math.min(dance['duration-counts'],time+(e.key==='ArrowRight'?1:-1)));draw();}});
+function tick(now){
+  if(playing && last!==null && !loader?.open){
+    time+=(now-last)/1000*dance.tempo/60*speed;
+    if(time>=dance['duration-counts']){
+      if(looping){
+        // Keep the fractional frame at the seam, even after a background tab resumes.
+        const length=dance['duration-counts']+dance['preroll-counts'];
+        time=(time-dance['duration-counts'])%length-dance['preroll-counts'];
+      }else{
+        time=dance['duration-counts'];
+        playing=false;
+        $('play').setAttribute('aria-label','Play');
+      }
+    }
+    draw();
+  }
+  last=now;
+  requestAnimationFrame(tick);
+}
+if(prefs.get('play')==='1' && time<dance['duration-counts'])toggle();
+else draw();
+requestAnimationFrame(tick);
 // Deterministic background export and browser verification hook.
-window.dancescore={dance,seek(count){time=count;draw();},get time(){return time;}};
+window.dancescore={dance,seek,get time(){return time;},get tick(){return currentTick();}};
+if(prefs.get('notes')==='1' && !$('info').hidden)$('info').click();
 </script></body></html>

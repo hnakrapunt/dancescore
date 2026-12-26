@@ -1,6 +1,8 @@
 import json
 import xml.etree.ElementTree as ET
 from copy import deepcopy
+from itertools import combinations
+from math import dist
 from pathlib import Path
 
 import pytest
@@ -13,6 +15,85 @@ from dancescore.outputs import html_player, normalise_angles, webvtt, write_arti
 from dancescore.schema import dance_schema
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize("name", ["hole-in-the-wall", "lantern-ring", "orchard-lane"])
+def test_new_dances_have_clear_tracks_and_no_call_warnings(name):
+    result = compile_file(ROOT / f"examples/{name}.dance.yaml")
+    assert not result.warnings
+    # The dancer symbols extend at most 22 units from their centers.
+    for frame in result.data["frames"]:
+        for a, b in combinations(frame["poses"], 2):
+            assert dist(a[:2], b[:2]) >= 44
+
+
+def test_hole_in_the_wall_first_round():
+    data = compile_file(ROOT / "examples/hole-in-the-wall.dance.yaml").data
+    positions = {f["count"]: [p[:2] for p in f["poses"][:4]] for f in data["frames"]}
+    a, b, c, d = positions[0]
+    assert positions[12] == positions[24] == positions[42] == positions[0]
+    assert positions[30] == [d, b, c, a]
+    assert positions[36] == [d, c, b, a]
+    assert positions[48] == [c, d, a, b]
+
+
+@pytest.mark.parametrize("couples", [2, 6, 16])
+def test_single_circle_links_every_dancer_and_returns_home(couples):
+    dance = load_yaml(ROOT / "examples/lantern-ring.dance.yaml")
+    dance.update(couples=couples, repeats=1)
+    frames = compile_document(dance, Library()).data["frames"]
+    links = frames[1]["hands"]
+    assert len(links) == 2 * couples
+    assert {link[0] for link in links} == {link[1] for link in links} == set(range(2 * couples))
+    assert frames[-1]["count"] == 64
+    for start, end in zip(frames[0]["poses"], frames[-1]["poses"]):
+        assert end[:2] == pytest.approx(start[:2], abs=0.001)
+
+
+def test_single_circle_rejects_longways_figures():
+    dance = {"title": "Circle", "formation": "circle", "sequence": ["cast-down-and-return"]}
+    with pytest.raises(DanceError, match="requires a longways or two-couple set"):
+        compile_document(dance, Library())
+
+
+@pytest.mark.parametrize("turns", [0.5, 1, 1.5, 2])
+def test_adjacent_turns_keep_separate_tracks(turns):
+    step = {"partner-two-hand-turn": {"turns": turns}}
+    result = compile_document({"title": "Turns", "sequence": [step, step], "repeats": 1}, Library())
+    frames = result.data["frames"]
+    for frame in frames:
+        for a, b in combinations(frame["poses"], 2):
+            assert dist(a[:2], b[:2]) >= 70
+    assert max(p[1] for f in frames for p in f["poses"][:2]) <= 45
+    assert min(p[1] for f in frames for p in f["poses"][2:]) >= 115
+
+
+@pytest.mark.parametrize("step", [0.25, 0.5, 1])
+def test_library_grid_controls_validation_and_playback(tmp_path, step):
+    path = tmp_path / "style.yaml"
+    path.write_text(f"""format: dancescore-library/0.1
+id: style/1
+count-step: {step}
+figures:
+  pause: {{extends: wait}}
+""")
+    library = Library([path])
+    validator = Draft7Validator(dance_schema(library))
+    dance = {"format": "dancescore/0.1", "title": "Grid", "sequence": ["pause"]}
+    assert compile_document(dance, library).data["count-step"] == step
+    for duration in (0.125, 0.25, 0.5, 1):
+        expected = duration % step == 0
+        dance["sequence"] = [{"pause": {"counts": duration}}]
+        assert validator.is_valid(dance) == expected
+        if not expected:
+            with pytest.raises(DanceError):
+                compile_document(dance, library)
+        lead = 2 + duration
+        assert validator.is_valid({**dance, "sequence": [{"pause": {"lead": lead}}]}) == expected
+        assert (
+            validator.is_valid({**dance, "sequence": ["pause"], "calling": {"lead": lead}})
+            == expected
+        )
 
 
 def test_schema_and_compiler_agree_on_every_identifier():
@@ -53,11 +134,15 @@ def test_fixed_set_exact_positions_and_no_boundary_jumps():
 @pytest.mark.parametrize("couples", [2, 3, 4, 5, 6])
 @pytest.mark.parametrize("improper", [False, True])
 def test_progression_and_end_effects(couples, improper):
-    document = deepcopy(load_yaml(ROOT / "examples/progression.dance.yaml"))
+    document = deepcopy(load_yaml(ROOT / "examples/a-change-of-neighbors.dance.yaml"))
     document["formation"] = "duple-minor-improper" if improper else "duple-minor-proper"
     document["couples"] = couples
     document["repeats"] = 6
     result = compile_document(document, Library()).data
+    for index, groups in enumerate(result["longways-groups"]):
+        assert sorted(i for group in groups for i in group) == list(range(2 * couples))
+        assert len(groups[0]) == (2 if index % 2 else 4)
+        assert len(groups[-1]) == (2 if (index + couples) % 2 else 4)
     poses = next(f["poses"] for f in result["frames"] if f["count"] == 64)
     assert poses[0][1] == 160  # first couple physically progresses down
     assert poses[2][1] == 0  # second couple physically progresses up
@@ -139,20 +224,46 @@ def test_invalid_library_definitions(tmp_path, definition, message):
         Library([p])
 
 
+def test_automatic_and_explicit_call_leads():
+    library = Library()
+    document = load_yaml(ROOT / "examples/practice.dance.yaml")
+    document["repeats"] = 1
+
+    def leads():
+        result = compile_document(document, library)
+        return [c["action-start"] - c["start"] for c in result.data["cues"]]
+
+    assert leads() == [2, 2, 3, 2]
+    document["calling"] = {"lead": 2.5}
+    assert compile_document(document, library).data["preroll-counts"] == 2.5
+    document["calling"] = {"lead": 4}
+    assert leads() == [4, 4, 4, 4]
+    document["sequence"][1] = {"circle-right": {"lead": 2}}
+    validator = Draft7Validator(dance_schema(library))
+    validator.validate(document)
+    assert leads() == [4, 2, 4, 4]
+    assert compile_document(document, library).data["cycle-counts"] == 32
+    document["sequence"][1]["circle-right"]["lead"] = 0
+    assert not validator.is_valid(document)
+    with pytest.raises(DanceError):
+        compile_document(document, library)
+
+
 def test_preroll_fade_and_call_timing():
     document = {
         "title": "Calls",
         "repeats": 3,
         "calling": {"fade-after": 1},
-        "sequence": ["partner-set"],
+        "sequence": ["circle-left"],
     }
     result = compile_document(document, Library())
     assert len(result.data["cues"]) == 1
-    assert result.data["cues"][0]["start"] == -4
-    assert result.data["preroll-counts"] == 4
+    assert result.data["cues"][0]["start"] == -2
+    assert result.data["preroll-counts"] == 2
     assert "00:00:00.000 -->" in webvtt(result.data)
     assert not result.warnings
     document["calling"]["profile"] = "teaching"
+    document["calling"]["lead"] = 2
     assert compile_document(document, Library()).warnings
     document["calling"]["fade-after"] = 0
     result = compile_document(document, Library())
@@ -166,7 +277,7 @@ def test_artifacts_share_timing_and_escape_html(tmp_path):
     names = write_artifacts(result, tmp_path)
     assert len(names) == 5
     data = json.loads((tmp_path / "dance.json").read_text())
-    assert data["duration-counts"] == 64
+    assert data["duration-counts"] == 128
     ET.parse(tmp_path / "diagram.svg")
     html = (tmp_path / "index.html").read_text()
     assert "<script>window.bad=true</script>" not in html
@@ -191,9 +302,9 @@ def test_cli_init_check_compile_and_strict(tmp_path, capsys):
 def test_checked_in_schemas_match_their_libraries():
     from dancescore.library import LIBRARY_SCHEMA
 
-    assert json.loads((ROOT / "schemas/dance.schema.json").read_text()) == dance_schema(Library())
-    assert json.loads((ROOT / "schemas/library.schema.json").read_text()) == LIBRARY_SCHEMA
-    assert json.loads((ROOT / "schemas/custom.schema.json").read_text()) == dance_schema(
+    assert load_yaml(ROOT / "schemas/dance.schema.yaml") == dance_schema(Library())
+    assert load_yaml(ROOT / "schemas/library.schema.yaml") == LIBRARY_SCHEMA
+    assert load_yaml(ROOT / "schemas/custom.schema.yaml") == dance_schema(
         Library([ROOT / "examples/local.figures.yaml"])
     )
 

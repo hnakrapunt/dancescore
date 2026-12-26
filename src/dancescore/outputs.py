@@ -4,10 +4,11 @@ import json
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
+from bisect import bisect_left
 from copy import deepcopy
 from html import escape
 from importlib.resources import files
-from math import ceil, cos, pi, sin
+from math import ceil, cos, hypot, pi, sin
 from pathlib import Path
 
 from .library import DanceError
@@ -35,6 +36,23 @@ def bounds(data):
     )
 
 
+def figure_paths(data):
+    """Use the same sampled tracks as playback, including both boundary poses."""
+    frames = data["frames"]
+    start = 0
+    for event in data["events"]:
+        stop = bisect_left(
+            frames, event["start"] + event["counts"], lo=start, key=lambda frame: frame["count"]
+        )
+        paths = []
+        for i in range(len(data["dancers"])):
+            points = [frame["poses"][i][:2] for frame in frames[start : stop + 1]]
+            if any(point != points[0] for point in points):
+                paths.append(points)
+        yield paths
+        start = stop
+
+
 def html_player(data):
     template = files("dancescore").joinpath("templates/player.html").read_text()
     encoded = (
@@ -44,13 +62,21 @@ def html_player(data):
         .replace("&", "\\u0026")
     )
     source = data.get("source", {})
-    parts = [escape(f"{k}: {v}") for k, v in source.items()]
+    parts = []
+    for key, value in source.items():
+        if key == "url" and value.startswith(("https://", "http://")):
+            parts.append(f'<a href="{escape(value)}" target="_blank" rel="noreferrer">Source ↗</a>')
+        elif key == "notes":
+            parts.append(escape(value))
+        else:
+            parts.append(escape(f"{key.capitalize()} · {value}"))
     # Do one-pass replacement: source titles must not be interpreted as template tokens.
     import re
 
     replacements = {
         "__TITLE__": escape(data["title"]),
         "__DATA__": encoded,
+        "__PALETTE__": json.dumps(PALETTE),
         "__SOURCE__": " · ".join(parts),
     }
     return re.sub(
@@ -132,6 +158,14 @@ def webvtt(data):
     return "\n".join(lines)
 
 
+def hand_line(poses, a, b, ah, bh):
+    x, y, _ = poses[a]
+    u, v, _ = poses[b]
+    dx, dy = u - x, v - y
+    offset = (0 if ah == bh else 6 if ah == "left" else -6) / (hypot(dx, dy) or 1)
+    return [(x - dy * offset, y + dx * offset), (u - dy * offset, v + dx * offset)]
+
+
 def animated_svg(data):
     ET.register_namespace("", "http://www.w3.org/2000/svg")
 
@@ -178,12 +212,37 @@ def animated_svg(data):
             fill="freeze",
         )
 
+    for index, (event, paths) in enumerate(zip(data["events"], figure_paths(data))):
+        layer = element(
+            root,
+            "g",
+            fill="none",
+            stroke="#668697",
+            stroke_width=2,
+            opacity=".55",
+            display="none",
+            stroke_dasharray="5 4",
+        )
+        begin = event["start"] + shift if index else 0
+        element(
+            layer,
+            "set",
+            attributeName="display",
+            to="inline",
+            begin=f"{begin * 60 / data['tempo']}s",
+            dur=f"{(event['counts'] + (shift if not index else 0)) * 60 / data['tempo']}s",
+            fill="freeze" if index == len(data["events"]) - 1 else "remove",
+        )
+        for points in paths:
+            element(layer, "polyline", points=" ".join(f"{x},{y}" for x, y in points))
+
     # Hand links follow the same frames as the dancers.
     links = sorted({tuple(h) for f in frames for h in f["hands"]})
     for a, b, ah, bh in links:
         link = element(root, "line", stroke="#84958c", stroke_width=2, opacity=0)
-        for attr, index, coordinate in [("x1", a, 0), ("y1", a, 1), ("x2", b, 0), ("y2", b, 1)]:
-            animate(link, attr, [str(f["poses"][index][coordinate]) for f in frames])
+        segments = [hand_line(f["poses"], a, b, ah, bh) for f in frames]
+        for attr, end, axis in [("x1", 0, 0), ("y1", 0, 1), ("x2", 1, 0), ("y2", 1, 1)]:
+            animate(link, attr, [str(round(line[end][axis], 4)) for line in segments])
         animate(
             link, "opacity", ["1" if [a, b, ah, bh] in f["hands"] else "0" for f in frames], True
         )
@@ -212,20 +271,22 @@ def animated_svg(data):
             fill="freeze",
         )
         colour = PALETTE[d["couple"] % len(PALETTE)]
+        body.attrib.update(fill=colour, stroke="#233849", **{"stroke-width": "2.5"})
+        element(body, "circle", cx=0, cy=-11, r=8)
         if d["role"] == "men":
-            element(body, "rect", x=-13, y=-16, width=26, height=32, rx=5, fill=colour)
+            element(body, "rect", x=-18, y=-11, width=36, height=22, rx=1)
         else:
-            element(body, "ellipse", cx=0, cy=0, rx=13, ry=17, fill=colour)
-        element(body, "path", d="M -5 -14 L 0 -23 L 5 -14", fill="#20332d")
+            element(body, "ellipse", cx=0, cy=0, rx=18, ry=11)
         element(
             group,
             "text",
             x=0,
-            y=36,
+            y=3.5,
             text_anchor="middle",
             font_family="sans-serif",
-            font_size=12,
-            fill="#20332d",
+            font_size=10,
+            font_weight="bold",
+            fill="white",
         ).text = d["id"]
     return ET.tostring(root, encoding="unicode")
 
@@ -269,6 +330,8 @@ def write_video(compiled, destination, fps=24):
         font = ImageFont.load_default(size=18)
         titlefont = ImageFont.load_default(size=28)
     duration = (data["duration-counts"] + data["preroll-counts"]) * 60 / data["tempo"]
+    step = data["count-step"]
+    cycle = data["cycle-counts"]
     cmd = [
         "ffmpeg",
         "-hide_banner",
@@ -300,6 +363,9 @@ def write_video(compiled, destination, fps=24):
     with tempfile.TemporaryFile() as diagnostics:
         process = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=diagnostics)
         cursor = 0
+        paths = list(figure_paths(data))
+        event_index = 0
+        label_font = ImageFont.load_default(size=max(5, round(10 * scale)))
         try:
             for frame_index in range(ceil(duration * fps) + 1):
                 count = min(
@@ -319,41 +385,46 @@ def write_video(compiled, destination, fps=24):
                 draw = ImageDraw.Draw(image)
                 draw.text((30, 20), data["title"], font=titlefont, fill="#20332d")
                 draw.text((375, 70), "BAND / UP", font=font, fill="#62756c")
-                for ia, ib, _, _ in a["hands"]:
-                    draw.line([xy(poses[ia]), xy(poses[ib])], fill="#84958c", width=2)
+                while (
+                    event_index + 1 < len(data["events"])
+                    and data["events"][event_index + 1]["start"] <= count
+                ):
+                    event_index += 1
+                event = data["events"][event_index]
+                for path in paths[event_index]:
+                    draw.line([xy(p) for p in path], fill="#a5b7be", width=max(1, round(2 * scale)))
+                for link in a["hands"]:
+                    draw.line([xy(p) for p in hand_line(poses, *link)], fill="#84958c", width=2)
                 for i, dancer in enumerate(data["dancers"]):
                     x, y = xy(poses[i])
-                    size = max(6, 14 * scale)
                     colour = PALETTE[dancer["couple"] % len(PALETTE)]
-                    box = (x - size, y - size, x + size, y + size)
-                    if dancer["role"] == "men":
-                        # Rotate the body as well as the facing marker.
-                        theta = poses[i][2] * pi / 180
-                        points = [
-                            (
-                                x + dx * cos(theta) - dy * sin(theta),
-                                y + dx * sin(theta) + dy * cos(theta),
-                            )
-                            for dx, dy in [
-                                (-size, -size),
-                                (size, -size),
-                                (size, size),
-                                (-size, size),
-                            ]
-                        ]
-                        draw.polygon(points, fill=colour)
-                    else:
-                        draw.ellipse(box, fill=colour)
                     angle = poses[i][2] * pi / 180
-                    draw.line(
-                        [(x, y), (x + sin(angle) * size * 1.5, y - cos(angle) * size * 1.5)],
-                        fill="#20332d",
-                        width=3,
+
+                    def local_point(dx, dy, x=x, y=y, angle=angle):
+                        return (
+                            x + scale * (dx * cos(angle) - dy * sin(angle)),
+                            y + scale * (dx * sin(angle) + dy * cos(angle)),
+                        )
+
+                    edge = "#233849"
+                    width_px = max(1, round(2.5 * scale))
+                    hx, hy = local_point(0, -11)
+                    r = 8 * scale
+                    draw.ellipse(
+                        (hx - r, hy - r, hx + r, hy + r), fill=colour, outline=edge, width=width_px
                     )
-                    draw.text((x - 14, y + size + 4), dancer["id"], font=font, fill="#20332d")
-                event = next(
-                    (e for e in reversed(data["events"]) if e["start"] <= count), data["events"][0]
-                )
+                    if dancer["role"] == "men":
+                        points = [
+                            local_point(dx, dy)
+                            for dx, dy in [(-18, -11), (18, -11), (18, 11), (-18, 11)]
+                        ]
+                    else:
+                        points = [
+                            local_point(18 * cos(k * pi / 24), 11 * sin(k * pi / 24))
+                            for k in range(48)
+                        ]
+                    draw.polygon(points, fill=colour, outline=edge, width=width_px)
+                    draw.text((x, y), dancer["id"], font=label_font, fill="white", anchor="mm")
                 cue = next(
                     (
                         c
@@ -382,9 +453,16 @@ def write_video(compiled, destination, fps=24):
                         fill="#2a6550",
                         spacing=8,
                     )
+                elapsed = count - (event["round"] - 1) * cycle
+                current = min(cycle, 1 + (elapsed // step) * step)
+                counter = (
+                    f"Lead-in: {ceil(-count / step) * step:g}"
+                    if count < 0
+                    else f"Round {event['round']}    Count {current:g} / {cycle:g}"
+                )
                 draw.text(
                     (30, 675),
-                    f"Count {count:.1f} / {data['duration-counts']:g}",
+                    counter,
                     font=font,
                     fill="#62756c",
                 )

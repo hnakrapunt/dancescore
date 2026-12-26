@@ -8,6 +8,7 @@ vim.fn.writefile({
 }, file)
 vim.cmd.edit(vim.fn.fnameescape(file))
 assert(vim.fn.exists(':DanceBuild') == 2, 'DanceBuild command not loaded')
+assert(vim.fn.exists(':DancePlay') == 2, 'DancePlay command not loaded')
 assert(vim.wait(15000, function()
   local clients = vim.lsp.get_clients({ bufnr = 0, name = 'yamlls' })
   return #clients > 0 and clients[1].initialized

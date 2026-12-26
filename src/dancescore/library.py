@@ -19,8 +19,15 @@ class DanceError(ValueError):
 def load_yaml(path):
     path = Path(path)
     try:
+        return parse_yaml(path.read_text(), path)
+    except (OSError, UnicodeError) as exc:
+        raise DanceError(f"{path}: {exc}") from exc
+
+
+def parse_yaml(text, path):
+    try:
         yaml = YAML(typ="rt")  # YAML 1.2, locations, duplicate-key errors, no code execution
-        data = yaml.load(path.read_text())
+        data = yaml.load(text)
         json.dumps(data, allow_nan=False)
     except (OSError, YAMLError, TypeError, ValueError) as exc:
         raise DanceError(f"{path}: {exc}") from exc
@@ -28,16 +35,11 @@ def load_yaml(path):
 
 
 IDENTIFIER = r"^[a-z][a-z0-9-]*$"
-MOTIONS = ["circle", "turn", "back-to-back", "set", "forward-and-back", "changes", "wait"]
+CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16}
 # Primitive contracts also constrain custom libraries. Defaults must satisfy these.
-NUMBER = {
-    "type": "number",
-    "minimum": 0.25,
-    "multipleOf": 0.25,
-    "maximum": 256,
-    "description": "Dancing counts; quarter-count subdivisions are supported.",
-}
 CONTRACTS = {
+    "cast": {"direction": {"enum": ["down", "up"]}, "return": {"type": "boolean"}},
+    "corner-cross": {"corners": {"enum": ["first", "second"]}},
     "circle": {
         "turns": {"type": "number", "enum": [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]},
         "direction": {"enum": ["left", "right"]},
@@ -63,7 +65,7 @@ FIGURE_SCHEMA = {
     "properties": {
         "description": {"type": "string"},
         "extends": {"type": "string"},
-        "motion": {"enum": MOTIONS},
+        "motion": {"enum": list(CONTRACTS)},
         "sequence": {"type": "array", "minItems": 1, "maxItems": 256},
         "defaults": {"type": "object"},
         "parameters": {"type": "object"},
@@ -79,6 +81,10 @@ LIBRARY_SCHEMA = {
     "properties": {
         "format": {"const": "dancescore-library/0.1"},
         "id": {"type": "string"},
+        "count-step": {
+            "enum": [0.25, 0.5, 1],
+            "description": "Required increment for dancing counts.",
+        },
         "figures": {
             "type": "object",
             "minProperties": 1,
@@ -90,23 +96,36 @@ LIBRARY_SCHEMA = {
 
 
 class Library:
-    def __init__(self, paths=()):
+    def __init__(self, paths=(), *, loader=load_yaml):
         self.raw = {}
         self.figures = {}
         self.ids = []
+        increments = []
         builtin = files("dancescore").joinpath("data/english-country.yaml")
         for path in [builtin, *paths]:
-            data = load_yaml(str(path))
+            data = load_yaml(str(path)) if path is builtin else loader(path)
             errors = list(Draft7Validator(LIBRARY_SCHEMA).iter_errors(data))
             if errors:
                 raise DanceError(f"{path}: {errors[0].message}")
             if data["id"] in self.ids:
                 raise DanceError(f"Duplicate library id: {data['id']}")
             self.ids.append(data["id"])
+            if "count-step" in data:
+                increments.append(data["count-step"])
             for name, definition in data["figures"].items():
                 if name in self.raw:
                     raise DanceError(f"Duplicate figure identifier: {name}")
                 self.raw[name] = deepcopy(definition)
+        # The supported increments nest, so the largest satisfies every library.
+        self.count_step = max(increments)
+        self.call_lead = {**CALL_LEAD, "multipleOf": self.count_step}
+        self.counts = {
+            "type": "number",
+            "minimum": self.count_step,
+            "multipleOf": self.count_step,
+            "maximum": 256,
+            "description": f"Dancing counts in increments of {self.count_step:g}.",
+        }
         for name in self.raw:
             self._resolve(name, [])
         self._check_macros()
@@ -132,7 +151,7 @@ class Library:
                     f"{name}: sequence aliases do not take parameters; use figure aliases"
                 )
         else:
-            contract = {"counts": NUMBER, **CONTRACTS[result["motion"]]}
+            contract = {"counts": self.counts, **CONTRACTS[result["motion"]]}
             params = result.setdefault("parameters", {})
             for param, spec in contract.items():
                 params.setdefault(param, deepcopy(spec))
@@ -204,13 +223,13 @@ class Library:
             schema = {
                 "type": "object",
                 "additionalProperties": False,
-                "properties": figure["parameters"],
+                "properties": {**figure["parameters"], "lead": self.call_lead},
             }
             errors = list(Draft7Validator(schema).iter_errors(overrides))
             if errors:
                 raise DanceError(f"{name}: {errors[0].message}")
             resolved = {**figure["defaults"], **overrides}
-            for key, spec in {"counts": NUMBER, **CONTRACTS[figure["motion"]]}.items():
+            for key, spec in {"counts": self.counts, **CONTRACTS[figure["motion"]]}.items():
                 if not Draft7Validator(spec).is_valid(resolved[key]):
                     raise DanceError(f"{name}.{key}: outside movement primitive's supported values")
         return name, overrides

@@ -1,18 +1,61 @@
 format: dancescore-library/0.1
 id: english-country/1
+count-step: 0.25
 figures:
+  cast-down-and-return:
+    description: Top couple casts down and leads back up the middle.
+    motion: cast
+    defaults: {counts: 12, direction: down, return: true}
+    parameters: {direction: {enum: [down]}, return: {enum: [true]}}
+    call: "Ones, cast down"
+    teaching: "Ones cast around the twos and lead back up to place."
+  cast-up-and-return:
+    extends: cast-down-and-return
+    description: Bottom couple casts up and leads back down the middle.
+    defaults: {direction: up}
+    parameters: {direction: {enum: [up]}}
+    call: "Twos, cast up"
+    teaching: "Twos cast around the ones and lead back down to place."
+  cast-and-lead:
+    extends: cast-down-and-return
+    description: Couples trade rows with the top couple casting outside.
+    defaults: {counts: 6, return: false}
+    parameters: {return: {enum: [false]}}
+    call: "Ones cast, twos lead"
+    teaching: "Ones cast down as the twos lead up the middle."
+  first-corners-cross:
+    description: First diagonal trades places by the right shoulder.
+    motion: corner-cross
+    defaults: {counts: 6, corners: first}
+    parameters: {corners: {enum: [first]}}
+    call: "First corners cross"
+    teaching: "Top left and bottom right change places by the right shoulder."
+  second-corners-cross:
+    extends: first-corners-cross
+    description: Second diagonal trades places by the right shoulder.
+    defaults: {corners: second}
+    parameters: {corners: {enum: [second]}}
+    call: "Second corners cross"
+    teaching: "Top right and bottom left change places by the right shoulder."
+  half-circle-left:
+    extends: circle-left
+    description: Circle halfway to the left.
+    defaults: {counts: 6, turns: 0.5}
+    parameters: {turns: {enum: [0.5]}}
+    call: "Circle halfway"
+    teaching: "Join hands and circle left halfway."
   circle-left:
-    description: Circle left in each minor set; finish facing the centre.
+    description: Circle left and finish facing the center.
     motion: circle
     defaults: {counts: 8, turns: 1, direction: left}
     parameters:
       turns: {type: number, enum: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]}
       direction: {enum: [left, right]}
     call: "Circle {direction}"
-    teaching: "In your fours, circle {direction}, {turns} turn(s) in {counts} counts."
+    teaching: "Join hands and circle {direction} {turns}× in {counts} counts."
   circle-right:
     extends: circle-left
-    description: Circle right in each minor set.
+    description: Circle right and finish facing the center.
     defaults: {direction: right}
   partner-back-to-back:
     description: Back to back with your partner, passing right shoulders; finish facing partner.
@@ -31,7 +74,7 @@ figures:
       direction: {enum: [right, left]}
       hands: {enum: [both, right, left, none]}
     call: "Partner, turn"
-    teaching: "Turn your partner {direction}, {turns} turn(s), hands: {hands}, in {counts} counts."
+    teaching: "Turn your partner {direction} {turns}× in {counts} counts. Hands · {hands}."
   partner-right-hand-turn:
     extends: partner-two-hand-turn
     description: Right-hand turn with partner.
@@ -65,7 +108,7 @@ figures:
       first-pass: {enum: [right, left]}
       hands: {enum: [alternating, none]}
     call: "{changes} changes"
-    teaching: "Face your partner. Make {changes} changes, starting {first-pass}, hands: {hands}, in {counts} counts."
+    teaching: "Start with your partner, {first-pass} first. Make {changes} changes in {counts} counts. Hands · {hands}."
   three-changes:
     extends: circular-hey
     description: Three changes, starting right hand with partner, four counts per change.

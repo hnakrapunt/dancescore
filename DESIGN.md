@@ -6,7 +6,7 @@ A general choreography solver or a second custom schema language would add compl
 
 ## Current boundary
 
-Four starting formations are implemented: two-couple proper/improper and progressive duple-minor proper/improper. Seven movement primitives cover a modest English-country vocabulary. All figures operate on the current minor sets, or their original partner pairs; arbitrary participant selectors, other relationships, and concurrency are not implemented yet. Partners remain fixed.
+The player supports proper and improper two-couple sets, progressive duple-minor sets in either arrangement, and single circles. Figures use the current minor sets, circle, defined corners or original partners. Arbitrary participant selectors, other relationships and concurrent sequences remain future work. Partners stay fixed.
 
 A fixed-set cycle must end in its starting positions. A progressive cycle must swap the two couples’ rows and preserve individual sides. Those are intentionally narrow, checked formation policies, not a claim that every historical dance progresses this way. Becket, triple minor, three-couple dances, squares, mixers, multi-part sequences with different progression policies, and alternative endings need their own policies before they can compile.
 

@@ -66,14 +66,24 @@ function M.setup(opts)
   end })
   vim.api.nvim_create_user_command('DanceCheck', function() run(vim.api.nvim_get_current_buf(), false) end, {})
   vim.api.nvim_create_user_command('DanceBuild', function() run(vim.api.nvim_get_current_buf(), true) end, {})
+  vim.api.nvim_create_user_command('DancePlay', function()
+    local file = vim.api.nvim_buf_get_name(0)
+    if file == '' or vim.bo.modified then
+      vim.notify('Save the dance before opening the player', vim.log.levels.WARN)
+      return
+    end
+    vim.cmd('botright 3new')
+    vim.fn.jobstart(vim.list_extend(vim.deepcopy(command), { 'play', file }), { term = true })
+    vim.cmd('wincmd p')
+  end, {})
   vim.api.nvim_create_user_command('DanceSchema', function()
     local filename = vim.api.nvim_buf_get_name(0)
     local directory = vim.fs.dirname(filename)
-    local destination = directory .. '/dancescore.schema.json'
+    local destination = directory .. '/dancescore.schema.yaml'
     vim.system(vim.list_extend(vim.deepcopy(command), { 'schema', '--for', filename, '-o', destination }), { text = true },
       vim.schedule_wrap(function(result)
         if result.code == 0 then
-          vim.notify('Wrote ' .. destination .. '; add # yaml-language-server: $schema=./dancescore.schema.json')
+          vim.notify('Wrote ' .. destination .. '; add # yaml-language-server: $schema=./dancescore.schema.yaml')
         else vim.notify(result.stderr, vim.log.levels.ERROR) end
       end))
   end, {})

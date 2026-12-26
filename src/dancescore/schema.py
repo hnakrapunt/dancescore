@@ -15,6 +15,7 @@ def object_schema(properties, required=()):
 
 
 FORMATIONS = {
+    "circle": "One inward-facing circle with partners side by side.",
     "two-couple-proper": "Two couples, men on the left as viewed from the band.",
     "two-couple-improper": "Two couples; the first couple crosses over.",
     "duple-minor-proper": "Progressive longways, proper, hands four from the top.",
@@ -28,6 +29,11 @@ def dance_schema(library: Library):
         properties = deepcopy(figure.get("parameters", {}))
         for key, spec in properties.items():
             spec["default"] = figure["defaults"][key]
+        if "motion" in figure:
+            properties["lead"] = {
+                **library.call_lead,
+                "description": "Start this call this many counts early, overriding calling.lead.",
+            }
         params = object_schema(properties)
         variants.extend(
             [
@@ -49,7 +55,7 @@ def dance_schema(library: Library):
     section = object_schema(
         {
             "label": {"type": "string", "minLength": 1},
-            "counts": {"type": "number", "exclusiveMinimum": 0, "maximum": 4096},
+            "counts": {**library.counts, "maximum": 4096},
             "sequence": sequence,
         },
         ["label", "sequence"],
@@ -69,7 +75,7 @@ def dance_schema(library: Library):
                 "type": "integer",
                 "minimum": 2,
                 "maximum": 16,
-                "description": "Defaults to 2 in fixed sets, 4 in progressive longways.",
+                "description": "Defaults to 2 in two-couple sets, 4 in longways and circles.",
             },
             "tempo": {
                 "type": "number",
@@ -86,7 +92,10 @@ def dance_schema(library: Library):
                 {
                     "profile": {"enum": ["concise", "teaching"], "default": "concise"},
                     "fade-after": {"type": "integer", "minimum": 0, "maximum": 32, "default": 4},
-                    "lead": {"type": "number", "minimum": 1, "maximum": 16, "default": 4},
+                    "lead": {
+                        **library.call_lead,
+                        "description": "Fixed counts before each movement. Omit for two counts with extra time for longer calls.",
+                    },
                     "speech-rate": {
                         "type": "number",
                         "minimum": 60,

@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en-US">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DanceScore</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {color-scheme:light dark; font:14px system-ui; --bg:light-dark(#faf8f2,#141d20);background:var(--bg);color:light-dark(#263336,#f5f2e9);
+    --accent:light-dark(#266760,#99d1c5);--gold:light-dark(#906115,#e9bc73)}
+  body {margin:0;height:100dvh;display:flex;flex-direction:column}
+  header {display:flex;align-items:center;gap:12px;padding:6px clamp(12px,3vw,54px);background:light-dark(#eeeae0,#202c2e)}
+  header[hidden]{display:none}
+  #file-tools{display:flex;gap:4px}
+  strong {font:bold 18px Georgia,serif;letter-spacing:-.025em}
+  #name {flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.8;font-size:12px}
+  button {font:inherit;font-weight:600;border:0;padding:9px 13px;border-radius:9px;cursor:pointer;
+    background:var(--accent);color:light-dark(white,#141d20)}
+  button:hover{filter:brightness(1.12)}
+  #open,#browse,#reconnect,#resume{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+    padding:0;color:var(--accent);background:transparent}
+  header button:hover{background:color-mix(in srgb,var(--accent) 13%,transparent)!important}
+  header button[hidden]{display:none!important}
+  header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+  @media(max-width:440px){header{gap:4px}button{font-size:12px;padding:9px}strong{font-size:15px}}
+  iframe {flex:1;min-height:0;width:100%;border:0}
+  main,#chooser {margin:auto;text-align:center;padding:20px;width:min(460px,100%);box-sizing:border-box;overflow:auto}
+  #chooser{border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:20px;
+    max-height:92dvh;background:var(--bg);color:inherit}
+  #chooser::backdrop{background:#08091a99;backdrop-filter:blur(5px)}
+  #dismiss{position:absolute;right:12px;top:12px;background:transparent;color:inherit;font-size:20px}
+  #library{margin-top:18px}
+  #scores{display:grid;gap:4px;max-height:min(372px,43dvh);overflow:auto;overscroll-behavior:contain}
+  #scores div[hidden]{display:none}
+  #scores small{display:block;font:12px system-ui;opacity:.75;margin-top:3px}
+  #filter{width:100%;box-sizing:border-box;margin-bottom:10px}
+  #status{font-size:13px;margin:6px}
+  #status:empty{display:none}
+  #scores div,#remote{display:flex;align-items:center;gap:6px}
+  #scores div{border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,transparent)}
+  #scores div:hover{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+  #scores a{color:inherit;text-decoration:none;padding:12px 14px}
+  #scores a:first-child{flex:1;text-align:left;font:600 17px Georgia,serif;padding:9px 12px;overflow-wrap:anywhere}
+  #scores a[download]{font:600 11px system-ui;letter-spacing:.06em;color:var(--accent);padding:12px 8px}
+  #scores a:hover{text-decoration:underline}
+  #remote{margin:16px 0 4px}
+  #library input{flex:1;min-width:0;padding:10px;border-radius:9px;background:transparent;color:inherit;
+    border:1px solid color-mix(in srgb,currentColor 24%,transparent);font-size:16px}
+  #remote button{height:40px}
+  #download{font-size:12px;color:var(--accent);white-space:nowrap}
+  #welcome:has(#library:not([hidden])) .emblem {width:clamp(52px,11dvh,100px);margin-bottom:10px}
+  #welcome:has(#library:not([hidden])) #hint{margin:8px auto;font-size:13px}
+  h1,dialog h2 {letter-spacing:-.02em;font:bold clamp(26px,5vw,38px) Georgia,serif;margin:0}
+  p {line-height:1.55;opacity:.8;text-wrap:balance;overflow-wrap:anywhere}
+  #choose {padding:12px 22px;margin-top:6px}
+  #notice {margin:10px clamp(12px,3vw,54px);white-space:pre-wrap;overflow-wrap:anywhere;max-height:18dvh;overflow:auto;
+    color:var(--gold);font-size:13px;line-height:1.5}
+  #notice:empty {display:none}
+  #loading {box-sizing:border-box;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;outline:none;
+    padding:18px;border:0;color:inherit;text-align:center;overflow:auto;
+    background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 9%,var(--bg)),var(--bg) 70%)}
+  #loading[open]{display:grid;place-content:center;justify-items:center}
+  #loading::backdrop{background:transparent}
+  #loading.revealing{overflow:hidden}
+  #loading-name {position:relative;max-width:min(86vw,680px);line-height:1.2;text-wrap:balance;overflow-wrap:anywhere;
+    text-shadow:0 0 8px var(--bg),0 0 16px var(--bg)}
+  #loading-title {margin:10px 0 0;font-size:12px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  #requested {display:block;color:var(--accent);overflow-wrap:anywhere;font-size:16px;margin:12px 0 6px}
+  #requested:empty {display:none}
+  .emblem {display:block;width:clamp(80px,21dvh,174px);margin:0 auto 22px;color:var(--accent)}
+  #loading .emblem {width:clamp(92px,28dvh,218px);overflow:visible}
+  #loading .pair {transform-origin:center;animation:turn 3.2s linear infinite}
+  #loading .arc {animation:orbit 1s linear infinite}
+  @keyframes orbit {to{stroke-dashoffset:264}}
+  @keyframes turn {to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){#loading .pair,#loading .arc{animation:none}}
+  @media(max-height:380px){main .emblem{display:none}}
+</style>
+<header>
+  <strong>DanceScore</strong><span id="name"></span>
+  <a id="download" href="DanceScore.html" download hidden>Save offline</a>
+  <div id="file-tools">
+  <button id="browse" hidden title="Dance library and URL" aria-label="Dance library and URL" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg></button>
+  <button id="reconnect" hidden title="Read original" aria-label="Read original"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 15-2l1 2V4m0 6h-6M20 14a8 8 0 0 1-15 2l-1-2v6m0-6h6"/></svg></button>
+  <button id="resume" hidden title="Live file" aria-label="Live file"><svg viewBox="0 0 24 24"><path d="M8 8a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 4a10 10 0 0 0 0 16m14-16a10 10 0 0 1 0 16"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+  <button id="open" title="Open YAML" aria-label="Open YAML"><svg viewBox="0 0 24 24"><path d="M2 19V5a1 1 0 0 1 1-1h6l3 3h8v3M2 19l3-9h17l-3 9H2Z"/></svg></button>
+  </div>
+</header>
+<input type="file" id="files" accept=".yaml,.yml" multiple hidden>
+<div id="notice" role="status"></div>
+<main id="welcome">
+  <svg class="emblem" viewBox="0 0 180 180" aria-hidden="true" fill="none">
+    <rect class="guide" x="6" y="6" width="168" height="168" rx="84" ry="84" stroke="currentColor" opacity=".22"/>
+    <rect class="arc" x="6" y="6" width="168" height="168" rx="84" ry="84" pathLength="528" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="61 203"/>
+    <circle cx="90" cy="90" r="54" stroke="currentColor" opacity=".48" stroke-dasharray="3 5"/>
+    <g class="pair" stroke="var(--bg)" stroke-width="2">
+      <g transform="rotate(-30 90 90)">
+        <g fill="currentColor"><circle cx="46" cy="90" r="9"/><rect x="23" y="70" width="26" height="40" rx="3"/></g>
+        <g fill="var(--gold)"><circle cx="134" cy="90" r="9"/><ellipse cx="144" cy="90" rx="13" ry="20"/></g>
+      </g>
+    </g>
+    <circle cx="90" cy="90" r="4" fill="var(--gold)"/>
+  </svg>
+  <h1 id="welcome-title">Open a dance</h1>
+  <span id="requested"></span>
+  <p id="hint">Drop a dance YAML file here. Include any local figure libraries.</p>
+  <section id="library" hidden>
+    <input id="filter" type="search" placeholder="Search dances or formations" aria-label="Search dances" autocomplete="off">
+    <div id="status" role="status">Loading library…</div>
+    <div id="scores"></div>
+    <form id="remote">
+      <input type="url" required id="address" placeholder="https://…/dance.yaml" aria-label="Dance YAML URL" autocomplete="off">
+      <button>Open URL</button>
+    </form>
+  </section>
+  <button id="choose">Open local YAML</button>
+</main>
+<dialog id="chooser" aria-labelledby="chooser-title">
+  <h2 id="chooser-title">Dance library</h2>
+  <button id="dismiss" aria-label="Close library">×</button>
+</dialog>
+<dialog id="loading" aria-labelledby="loading-name" aria-describedby="loading-title">
+  <h2 id="loading-name"><!-- initial title --></h2>
+  <p id="loading-title">Loading dance…</p>
+</dialog>
+<iframe id="player" title="Dance player" hidden></iframe>
+<!-- offline -->
+<script>
+const $ = id => document.getElementById(id);
+const frame = $('player');
+const fileTools=$('file-tools'), openButton=$('open'), reconnect=$('reconnect'), resume=$('resume');
+let version = -1, generation = 0, timer;
+const offline = $('offline');
+const embedded=offline && JSON.parse($('catalog').textContent);
+const hosted=offline && !embedded;
+let catalog;
+const loading=$('loading');
+loading.prepend(document.querySelector('.emblem').cloneNode(true));
+loading.oncancel=e=>e.preventDefault();
+function startLoading() {
+  $('notice').textContent='';
+  $('loading-name').textContent='';
+  if(!loading.open)loading.showModal();
+}
+// Preview common one-line titles while Python starts. The compiler owns YAML parsing.
+function previewTitle(text) {
+  const value=text?.match(/^\uFEFF?title[ \t]*:[ \t]+(.+)$/m)?.[1].trim();
+  if(!value)return '';
+  const quoted=value.match(/^('(?:[^']|'')*'|"(?:[^"\\]|\\.)*")[ \t]*(?:#.*)?$/);
+  if(quoted){
+    const title=quoted[1];
+    if(title.startsWith("'"))return title.slice(1,-1).replaceAll("''","'");
+    try{return JSON.parse(title);}catch{return '';}
+  }
+  if(/^['"#|>!&*{\[]/.test(value))return '';
+  return value.replace(/[ \t]+#.*/, '').trim();
+}
+async function localCompiler() {
+  let compressed;
+  if(hosted){
+    const response=await fetch('compiler.gz');
+    if(!response.ok)throw Error('Could not load the dance compiler. Reload to try again.');
+    compressed=response.body;
+  }else{
+    const buffer=Uint8Array.from(atob(offline.textContent), c=>c.charCodeAt(0));
+    compressed=new Blob([buffer]).stream();
+  }
+  offline.remove();
+  const stream = compressed.pipeThrough(new DecompressionStream('gzip'));
+  const url = URL.createObjectURL(new Blob([await new Response(stream).arrayBuffer()], {type:'text/javascript'}));
+  const worker = new Worker(url);
+  URL.revokeObjectURL(url);
+  return worker;
+}
+let compiler, pending = Promise.resolve();
+async function compile(files,name) {
+  $('loading-name').textContent=previewTitle(files[name]) || name;
+  if (!offline) {
+    const response = await fetch('/open', {method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(files)});
+    return response.json();
+  }
+  compiler ??= localCompiler();
+  const worker = await compiler.catch(error=>{compiler=null;throw error;});
+  pending = pending.then(()=>new Promise((resolve,reject)=>{
+    worker.onmessage = e=>resolve(e.data);
+    worker.onerror = reject;
+    worker.postMessage(files);
+  }));
+  return pending;
+}
+async function revealFloor() {
+  if(!loading.open || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const rim=frame.contentDocument.getElementById('rim'), heading=frame.contentDocument.querySelector('h1');
+  if(!rim || !heading)return;
+  const emblem=loading.querySelector('.emblem');
+  const title=$('loading-name');
+  const viewport=frame.getBoundingClientRect();
+  const timing={duration:710,easing:'cubic-bezier(.32,.08,.14,1)',fill:'both'};
+  function liftTitle(){
+    const start=title.getBoundingClientRect(), end=heading.getBoundingClientRect();
+    const dx=viewport.left+end.left+end.width/2-start.left-start.width/2;
+    const dy=viewport.top+end.top+end.height/2-start.top-start.height/2;
+    return title.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${titleScale})`}],
+      {...timing,duration:410});
+  }
+  // Convert the actual timer outline into the spinner's SVG coordinates.
+  // Animate the same two rotating strokes until they meet along that outline.
+  const bounds=rim.getBoundingClientRect();
+  const matrix=emblem.getScreenCTM().inverse();
+  const corner=new DOMPoint(viewport.left+bounds.left,viewport.top+bounds.top).matrixTransform(matrix);
+  const radius=Number(rim.dataset.radius)*rim.getScreenCTM().a*matrix.a;
+  const outline={x:corner.x+'px',y:corner.y+'px',width:bounds.width*matrix.a+'px',
+    height:bounds.height*matrix.d+'px',rx:radius+'px',ry:radius+'px'};
+  const expand={...timing,delay:60,duration:390};
+  const titleSize=parseFloat(getComputedStyle(title).fontSize);
+  const titleScale=parseFloat(getComputedStyle(heading).fontSize)/titleSize;
+  const reflow=Math.abs(title.offsetHeight*titleScale-heading.offsetHeight)>2
+    || heading.scrollWidth>heading.clientWidth || heading.scrollHeight>heading.clientHeight+1;
+  const fade=node=>node.animate([{opacity:1},{opacity:0}],{...timing,duration:140});
+  loading.classList.add('revealing');
+  const animations=[
+    emblem.querySelector('.guide').animate([{...outline,opacity:0}],expand),
+    emblem.querySelector('.arc').animate([{...outline,strokeDasharray:'264px 0px',
+      strokeWidth:matrix.a+'px'}],expand),
+    emblem.querySelector('.arc').animate([{opacity:1},{opacity:getComputedStyle(rim).opacity}],
+      {...timing,delay:375,duration:205}),
+    title.textContent===heading.textContent ? liftTitle() : fade(title),
+    ...Array.from(loading.querySelectorAll('.pair, .emblem > circle, #loading-title'),fade),
+    loading.animate([{opacity:1,offset:.54,easing:'ease-in-out'},{opacity:0}],{...timing,easing:'linear'})
+  ];
+  // Different line breaks must never be superimposed during the handoff.
+  if(reflow){
+    animations.push(
+      title.animate([{opacity:1},{opacity:0}],{delay:355,duration:65,fill:'both'}),
+      heading.animate([{opacity:0},{opacity:1}],{delay:405,duration:65,fill:'both'})
+    );
+  }
+  try {
+    await Promise.all(animations.map(animation=>animation.finished));
+  } finally {
+    for(const animation of animations)animation.cancel();
+    loading.classList.remove('revealing');
+  }
+}
+async function display(result, name) {
+  if (result.error) {
+    $('notice').textContent = result.error;
+    return;
+  }
+  $('notice').textContent = result.warnings.join('\n');
+  $('name').textContent = name;
+  openButton.title='Open YAML · '+name;
+  openButton.setAttribute('aria-description',name);
+  openButton.classList.toggle('saved',name.startsWith('Saved copy · '));
+  reconnect.hidden = true;
+  // Keep the file handlers alive when replacing the current frame document.
+  const header=document.querySelector('header');
+  header.hidden=true;
+  header.append(fileTools);
+  $('welcome').hidden = true;
+  frame.hidden = false;
+  const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
+  frame.srcdoc = result.html;
+  await loaded;
+  await revealFloor();
+}
+async function watch(id) {
+  if(version===-1 && frame.hidden && !loading.open)loading.showModal();
+  try {
+    const response = await fetch('/live', {headers:{'X-Dance-Version':version}});
+    if (!response.ok) throw Error('Player unavailable');
+    if (response.status !== 204) {
+      const result = await response.json();
+      if (generation !== id) return;
+      version = result.version;
+      if (!version) return;
+      await display(result, 'Live · reloads on save');
+    }
+  } catch {
+    if (generation === id) {
+      version = -1;
+      $('notice').textContent = 'Lost connection to DanceScore. Retrying…';
+    }
+  } finally {
+    if(generation===id && loading.open)loading.close();
+  }
+  if (generation === id) timer = setTimeout(()=>watch(id), 900);
+}
+// Local filenames are opaque browser keys, separate from catalog IDs and remote URLs.
+function savedDance(name, selection) {
+  const key = [location.pathname, name];
+  return new Promise((resolve,reject)=>{
+    const request = indexedDB.open('DanceScore',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('dances');
+    request.onerror=()=>reject(request.error);
+    request.onsuccess=()=>{
+      const db=request.result;
+      try {
+        const tx=db.transaction('dances', selection?'readwrite':'readonly');
+        const store=tx.objectStore('dances');
+        const operation=selection?store.put(selection,key):store.get(key);
+        tx.oncomplete=()=>resolve(operation.result);
+        tx.onabort=()=>reject(tx.error);
+      } catch (error) {
+        reject(error);
+      } finally {
+        db.close();
+      }
+    };
+  });
+}
+function setSource(key,value){
+  const url=new URL(location.href);
+  if(url.searchParams.get(key)!==value){
+    url.searchParams.delete('count');
+    url.searchParams.delete('tick');
+    url.searchParams.delete('play');
+  }
+  for(const param of ['score','url','dance'])url.searchParams.delete(param);
+  url.searchParams.set(key,value);
+  history.replaceState(null,'',url);
+}
+async function linkDance(name, selection, id) {
+  try {
+    await savedDance(name,selection);
+    if(id===generation)setSource('dance',name);
+  } catch {
+    if(id===generation)$('notice').textContent+=' This browser could not save a bookmark for this dance.';
+  }
+}
+async function fetchYaml(url){
+  const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error(`Could not load YAML (HTTP ${response.status}).`);
+  if(response.headers.get('content-type')?.includes('text/html'))
+    throw Error('That link returned a webpage. Use the raw YAML URL.');
+  const reader=response.body.getReader(), decoder=new TextDecoder();
+  let text='',size=0;
+  for(;;){
+    const {done,value}=await reader.read();
+    if(done)return text+decoder.decode();
+    size+=value.byteLength;
+    if(size>8000000){
+      await reader.cancel();
+      throw Error('Choose a YAML file under 8 MB.');
+    }
+    text+=decoder.decode(value,{stream:true});
+  }
+}
+async function openScore(key,value){
+  const id=++generation;
+  $('chooser').close();
+  startLoading();
+  try{
+    let name,sources,url;
+    if(key==='score'){
+      if(!Object.hasOwn(catalog,value))throw Error('Unknown dance. Choose one from the library.');
+      const entry=catalog[value];
+      $('loading-name').textContent=entry.title;
+      name=value+'.dance.yaml';
+      sources={};
+      for(const file of entry.files){
+        sources[file]=embedded?embedded.files[file]:await fetchYaml('dances/'+encodeURIComponent(file));
+      }
+    }else{
+      url=URL.parse(value);
+      if(!url || url.protocol!=='https:' || url.username || url.password)
+        throw Error('Use a public HTTPS link to a raw YAML file.');
+      name=url.pathname.split('/').pop()||'remote.dance.yaml';
+      sources={[name]:await fetchYaml(url)};
+    }
+    if(id!==generation)return;
+    let result=await compile(sources,name);
+    // Only a URL selection may fetch missing libraries, and only simple sibling names.
+    while(id===generation && url && result.missing && Object.keys(sources).length<=8){
+      const file=result.missing;
+      if(!/^[\w-][\w.-]*\.ya?ml$/.test(file) || Object.hasOwn(sources,file))break;
+      sources[file]=await fetchYaml(new URL(file,url));
+      result=await compile(sources,name);
+    }
+    if(id!==generation)return;
+    if(!result.error)setSource(key,value);
+    await display(result,name);
+  }catch(error){
+    if(id===generation)$('notice').textContent=error instanceof TypeError
+      ?'Unable to load the dance. Check the connection and that the server allows cross-origin requests (CORS).'
+      :error.message;
+  }finally{
+    if(id===generation)loading.close();
+  }
+}
+async function setupLibrary(){
+  $('library').hidden=false;
+  $('download').hidden=!hosted;
+  $('welcome-title').textContent='Dance library';
+  $('hint').textContent='Choose a dance, paste a link, or drop a YAML file.';
+  const browse=$('browse'), chooser=$('chooser');
+  browse.onclick=()=>{
+    chooser.append($('library'));
+    chooser.showModal();
+  };
+  $('dismiss').onclick=()=>chooser.close();
+  $('remote').onsubmit=event=>{
+    event.preventDefault();
+    openScore('url',$('address').value.trim());
+  };
+  const query=new URLSearchParams(location.search);
+  if(!query.has('score')){
+    if(query.has('url'))openScore('url',query.get('url'));
+    else restoreDance(query.get('dance'));
+  }
+  try{
+    if(hosted){
+      const response=await fetch('dances/index.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)});
+      if(!response.ok)throw Error();
+      catalog=await response.json();
+    }else catalog=embedded.scores;
+  }catch{
+    $('status').textContent='Could not load the library. Reload to try again.';
+    $('filter').hidden=true;
+    return;
+  }
+  const entries=Object.entries(catalog).sort((a,b)=>a[1].title.localeCompare(b[1].title));
+  for(const [slug,entry] of entries){
+    const row=document.createElement('div');
+    const play=document.createElement('a');
+    play.textContent=entry.title;
+    play.setAttribute('aria-label',entry.title);
+    const detail=document.createElement('small');
+    detail.textContent=`${entry.formation.replaceAll('-',' ')} · ${entry.couples} couples`;
+    play.append(detail);
+    row.dataset.search=[slug,entry.title,detail.textContent].join(' ').toLowerCase();
+    play.href='?score='+encodeURIComponent(slug);
+    play.onclick=event=>{
+      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      openScore('score',slug);
+    };
+    row.append(play);
+    for(const name of entry.files){
+      const source=document.createElement('a');
+      source.href=hosted?'dances/'+encodeURIComponent(name):
+        'data:application/yaml;charset=utf-8,'+encodeURIComponent(embedded.files[name]);
+      source.download=name;
+      source.textContent=name===slug+'.dance.yaml'?'YAML ↓':'Figures ↓';
+      source.setAttribute('aria-label','Download '+name);
+      row.append(source);
+    }
+    $('scores').append(row);
+  }
+  function filterScores(){
+    const words=$('filter').value.toLowerCase().trim().split(/\s+/);
+    const rows=$('scores').children;
+    for(const row of rows)row.hidden=!words.every(word=>row.dataset.search.includes(word));
+    $('status').textContent=[...rows].some(row=>!row.hidden)?'':'No matching dances.';
+  }
+  $('filter').oninput=filterScores;
+  filterScores();
+  if(!generation && query.has('score'))openScore('score',query.get('score'));
+}
+async function restoreDance(name) {
+  if(!name)return;
+  const id=++generation;
+  startLoading();
+  try {
+    const saved=await savedDance(name);
+    if(generation!==id)return;
+    if(saved?.handles) {
+      const files=await Promise.all(saved.handles.map(h=>h.getFile())).catch(()=>null);
+      if(files){
+        if(generation===id)await openFiles(files,saved.handles);
+        return;
+      }
+    }
+    if(saved?.sources) {
+      const result=await compile(saved.sources,name);
+      if(generation!==id)return;
+      await display(result,'Saved copy · '+name);
+      if(saved.handles){
+        reconnect.hidden=false;
+        reconnect.onclick=async ()=>{
+          try {
+            const access=await Promise.all(saved.handles.map(h=>h.requestPermission()));
+            if(access.every(status=>status==='granted'))return restoreDance(name);
+          } catch {
+            // The file may have moved.
+          }
+          $('notice').textContent='Use Open YAML to select the original files again.';
+        };
+      }
+      return;
+    }
+  } catch {
+    // Permission can expire or the file may have moved. The picker can reconnect it.
+  } finally {
+    if(generation===id)loading.close();
+  }
+  if(generation===id){
+    $('welcome-title').textContent='Locate your dance';
+    $('requested').textContent=name;
+    $('hint').textContent='Drop the file here or choose it below. Include any local figure libraries.';
+    $('choose').textContent='Choose file';
+  }
+}
+async function openFiles(files, handles) {
+  if (!files.length) return;
+  const id = ++generation;
+  clearTimeout(timer);
+  resume.hidden = version === 0;
+  const name=files.find(f=>/\.dance\.ya?ml$/.test(f.name))?.name || files[0].name;
+  startLoading();
+  try {
+    const entries = await Promise.all(files.map(async f=>[f.name,await f.text()]));
+    if(generation!==id)return;
+    const sources=Object.fromEntries(entries);
+    const result=await compile(sources,name);
+    if(generation!==id)return;
+    if(offline && !result.error)await linkDance(name,{handles,sources},id);
+    if(generation===id)await display(result,name);
+  } catch {
+    if (generation === id) $('notice').textContent = offline ? 'Could not open the dance in this browser.' : 'Could not load this selection. Check the local DanceScore process.';
+  } finally {
+    if(generation===id)loading.close();
+  }
+}
+resume.onclick=()=>{version=-1; resume.hidden=true; watch(++generation);};
+openButton.onclick=async ()=>{
+  if(!offline || !window.showOpenFilePicker)return $('files').click();
+  try {
+    const handles=await showOpenFilePicker({multiple:true,
+      types:[{description:'Dance and figure libraries',accept:{'application/yaml':['.yaml','.yml']}}]});
+    await openFiles(await Promise.all(handles.map(h=>h.getFile())),handles);
+  } catch(error) {
+    if(error.name!=='AbortError')$('files').click();
+  }
+};
+$('choose').onclick=openButton.onclick;
+$('files').onchange=e=>{openFiles([...e.target.files]);e.target.value='';};
+function acceptDrop(doc) {
+  doc.ondragover=e=>e.preventDefault();
+  doc.ondrop=async e=>{
+    e.preventDefault();
+    const files=[...e.dataTransfer.files];
+    const items=[...e.dataTransfer.items].filter(item=>item.kind==='file');
+    const handles=offline && items[0]?.getAsFileSystemHandle
+      ?await Promise.all(items.map(item=>item.getAsFileSystemHandle())).catch(()=>null):null;
+    openFiles(files,handles?.every(h=>h?.kind==='file')?handles:null);
+  };
+}
+acceptDrop(document);
+frame.onload=()=>{
+  const doc=frame.contentDocument;
+  if(offline)fileTools.querySelector('#browse').hidden=false;
+  // Move the same controls and their file access handlers into the player's header.
+  doc.querySelector('header')?.prepend(fileTools);
+  acceptDrop(doc);
+  document.title=doc.title;
+  const theme=doc.getElementById('theme');
+  if(theme){
+    theme.addEventListener('change',()=>document.documentElement.style.colorScheme=theme.value);
+    theme.dispatchEvent(new Event('change'));
+  }
+};
+if (offline) {
+  version=0;
+  setupLibrary();
+}
+else watch(generation);
+</script>
+</html>

@@ -3,12 +3,27 @@
 import argparse
 import json
 import sys
+from io import StringIO
 from pathlib import Path
+
+from ruamel.yaml import YAML
 
 from .compiler import compile_file
 from .library import LIBRARY_SCHEMA, DanceError, Library, load_yaml
 from .outputs import write_artifacts, write_video
 from .schema import dance_schema
+
+
+def schema_text(schema, output=None):
+    if output and output.suffix.lower() == ".json":
+        return json.dumps(schema, indent=2) + "\n"
+    yaml = YAML()
+    yaml.width = 120
+    yaml.representer.ignore_aliases = lambda _: True
+    yaml.indent(mapping=2, sequence=4, offset=2)
+    stream = StringIO()
+    yaml.dump(schema, stream)
+    return stream.getvalue()
 
 
 def main(argv=None):
@@ -29,6 +44,9 @@ def main(argv=None):
                 "--mp4", action="store_true", help="Also render silent MP4 (Pillow + ffmpeg)"
             )
             p.add_argument("--fps", type=int, choices=range(1, 61), default=24, metavar="1..60")
+    p = sub.add_parser("play", help="Open a local player and watch a dance for edits")
+    p.add_argument("file", nargs="?", type=Path)
+    p.add_argument("--no-browser", action="store_true", help="Only print the local URL")
     p = sub.add_parser("schema", help="Generate JSON Schema including local library identifiers")
     p.add_argument("--library", action="append", type=Path, default=[])
     p.add_argument("--kind", choices=["dance", "library"], default="dance")
@@ -42,7 +60,11 @@ def main(argv=None):
     p.add_argument("directory", type=Path, nargs="?", default=Path("."))
     args = parser.parse_args(argv)
     try:
-        if args.command == "schema":
+        if args.command == "play":
+            from .live import play
+
+            play(args.file, args.no_browser)
+        elif args.command == "schema":
             if args.for_file:
                 document = load_yaml(args.for_file)
                 if (
@@ -57,7 +79,7 @@ def main(argv=None):
             schema = (
                 LIBRARY_SCHEMA if args.kind == "library" else dance_schema(Library(args.library))
             )
-            content = json.dumps(schema, indent=2) + "\n"
+            content = schema_text(schema, args.output)
             if args.output:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(content)
@@ -69,8 +91,8 @@ def main(argv=None):
         elif args.command == "init":
             directory = args.directory.resolve()
             targets = {
-                directory / "schema.json": json.dumps(dance_schema(Library()), indent=2) + "\n",
-                directory / "practice.dance.yaml": """# yaml-language-server: $schema=./schema.json
+                directory / "schema.yaml": schema_text(dance_schema(Library())),
+                directory / "practice.dance.yaml": """# yaml-language-server: $schema=./schema.yaml
 format: dancescore/0.1
 title: Back Where We Started
 formation: two-couple-proper
@@ -87,7 +109,7 @@ sequence:
             directory.mkdir(parents=True, exist_ok=True)
             for path, text in targets.items():
                 path.write_text(text)
-            print(f"Created {directory}/practice.dance.yaml and schema.json")
+            print(f"Created {directory}/practice.dance.yaml and schema.yaml")
         else:
             compiled = compile_file(args.file)
             for warning in compiled.warnings:

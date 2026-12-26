@@ -1,8 +1,10 @@
 # DanceScore
 
-Write country dances as figure identifiers in YAML; compile them into animated diagrams and caller instructions. Figure libraries own the defaults, movement semantics, teaching text, and short prompts. JSON Schema supplies editor completion and structural validation; the compiler checks choreography and timing.
+[Open DanceScore](https://hnakrapunt.github.io/dancescore/) · [Try Orchard Lane](https://hnakrapunt.github.io/dancescore/?score=orchard-lane&count=34&focus=1) · [Save offline](https://hnakrapunt.github.io/dancescore/DanceScore.html)
 
-This first version supports a small English-country vocabulary and two-couple or progressive duple-minor formations. It is a starting point for encoding Up A Double’s collection, not a completed conversion of that collection. The included dances are original practice examples.
+Write country dances as figure identifiers in YAML and compile them into animated diagrams and caller instructions. Figure libraries own the defaults, movement semantics, teaching text, and short prompts. JSON Schema supplies editor completion and structural validation. The compiler checks choreography and timing.
+
+The English country dance library supports two-couple sets, progressive duple-minor longways sets, and single circles. The examples include one historical interpretation and several original practice dances. Coverage of Up A Double’s collection is still limited.
 
 ```yaml
 format: dancescore/0.1
@@ -15,7 +17,51 @@ sequence:
   - partner-two-hand-turn
 ```
 
-## Run it
+## Browse and share dances
+
+Search the [dance library](https://hnakrapunt.github.io/dancescore/) by title, formation or number of couples. Select a title to play it, or use the download arrows for its YAML and any figure library. During playback, the book reopens the library and the folder opens a local file. The hosted player compiles in your browser and keeps local YAML on your device.
+
+Library links use `?score=orchard-lane`. To play a dance from another server, paste a public HTTPS link to the raw YAML into **Open URL**. The server must allow cross-origin reads (CORS). A `.dance.yaml` file can refer to up to eight sibling YAML libraries by simple filename. The player puts the source link in `?url=`, so avoid secrets or private access tokens.
+
+Pause before copying the address. `count=0` starts the first movement. Negative counts cover the lead-in. Elapsed counts continue across rounds, so `count=34.25` lands 2¼ counts into the second round of Orchard Lane. The player snaps positions to the library’s `count-step` and converts older `tick=` links automatically. The address also records speed, play state, looping, paths, theme, focus and source notes.
+
+## Open a dance offline
+
+Double-click `DanceScore.html` in a modern browser. Choose a YAML file or drop it on the page. Select sibling figure libraries alongside the dance. Everything runs locally, including the compiler. The loading screen previews a one-line YAML title when available, falling back to the filename. Playback waits for the floor to appear.
+
+Bookmark the resulting address, for example `DanceScore.html?dance=practice.dance.yaml&count=6&speed=0.75&play=0&paths=1&theme=system&notes=0`. The filename refers to the most recent successful selection with that name in this browser profile for this copy of the app. The browser stores the selected YAML and libraries locally.
+
+Hover over the folder in the header to see the filename. Reloading reads the original files when the browser allows it. A gold dot on the folder marks a **Saved copy**. Use **Read original** to renew access where supported, or **Open YAML** to select the files again. On another device or after clearing browser storage, the link prompts for the files.
+
+To build the reusable app from this checkout, run `uv run --locked python tools/build_app.py`. The first build uses curl to download a pinned Pyodide runtime and its Python packages. It checks their hashes and caches them under `build/browser`. Copy `build/DanceScore.html` anywhere. The static website goes in `build/site`.
+
+To publish a new dance, add a `*.dance.yaml` file and any sibling figure libraries to `examples/`. Each push to `main` validates the dances, builds the [server listing](https://hnakrapunt.github.io/dancescore/dances/index.json) and offline library, runs tests, and deploys to GitHub Pages. Use stable filenames to keep shared links working.
+
+## Playback
+
+On longways sets of four or more couples, the four dots inside corners toggle **Focus on first set** (`focus=1`). This shows the first complete minor set nearest the band, plus the couple waiting out above it when present. The visible dancers change as couples progress. Switch back to the full set at any time.
+
+The large timer follows the shape of the set. Bold marks show whole counts. Fine marks show subdivisions when space allows. The upcoming call sits directly below the current move. **Start speaking when the sweep reaches the gold dot.** The dot fills, the prompt grows and **Next call** changes to **Call now**. The countdown turns amber at two, coral at one and green on **GO**. As the dancers start moving, the call slides up into the current move’s place. Pausing or seeking while paused shows the settled view. Reduced motion skips that transition, disables trails and advances the indicators in steps.
+
+The center button plays or pauses. Its neighbors jump between figures. The curved arrow restarts, the dotted route toggles paths and trails, and the speed multiplier opens the speed menu. The folder opens another file. Dances with source information have an info button in the header.
+
+The two arrows beside speed toggle looping. With `loop=1`, the player repeats the entire dance, including the lead-in and all rounds. Turn looping off to finish the current play-through and stop on its final tick. Pause still stops immediately. Looping defaults to off.
+
+The timeline covers all rounds. Tall dividers mark rounds, shorter dividers mark sections, and each segment spans one figure in proportion to its duration. Hover over the track or drag to see the move and its count length. Wider screens also show the preceding and following moves in the preview. The focused timeline moves one tick at a time with the arrow keys.
+
+## Example dances
+
+| File in `examples/` | What to try |
+| --- | --- |
+| [practice.dance.yaml](examples/practice.dance.yaml) | Two couples returning to place |
+| [a-change-of-neighbors.dance.yaml](examples/a-change-of-neighbors.dance.yaml) | A Change of Neighbors, four couples progressing in a proper set |
+| [orchard-lane.dance.yaml](examples/orchard-lane.dance.yaml) | Six couples in an improper longways set |
+| [lantern-ring.dance.yaml](examples/lantern-ring.dance.yaml) | Six couples in one circle with partner turns |
+| [hole-in-the-wall.dance.yaml](examples/hole-in-the-wall.dance.yaml) | Casts, corner crossings, and progression in 48 counts |
+
+The Hole in the Wall follows [The Dancing Master, 1698](https://playforddances.com/dances/hole-in-the-wall/) and [Up A Double](https://www.upadouble.info/dance.php?id=HoleInTheWall). This interpretation uses right-shoulder crossings.
+
+## Watch a dance while editing
 
 Requires Python 3.11+. With [uv](https://docs.astral.sh/uv/):
 
@@ -24,15 +70,19 @@ uv tool install --editable '.[video]'
 dancescore init ~/Documents/Dances
 cd ~/Documents/Dances
 dancescore check practice.dance.yaml
-dancescore compile practice.dance.yaml
+dancescore play practice.dance.yaml
 ```
 
-The `video` extra installs Pillow. Omit it if you do not need MP4. MP4 additionally requires `ffmpeg` on PATH.
+The player opens in your browser. Press Play to start. Saving the dance or a referenced library reloads the preview at the beginning. If an edit fails validation, the last valid dance stays available alongside the error. Ctrl-C in the terminal stops the local server. Use `--no-browser` to print the URL without launching a browser.
+
+Run `dancescore play` without a filename for a file picker. You can also drag a dance onto the player. Files selected in the browser are snapshots. To use sibling libraries, select them alongside the dance. For nested paths or live editing, launch the file from the command line. Playback runs locally in memory and writes no artifacts.
+
+Use `dancescore compile` for standalone files you can share. The `video` extra installs Pillow. Omit it if you do not need MP4. MP4 additionally requires `ffmpeg` on PATH.
 
 From this checkout, use `mise exec -- uv run dancescore …` (or `uv run dancescore …` if uv is already available). `mise.toml` pins the local development tools; `uv.lock` pins dependencies.
 
 ```sh
-dancescore compile examples/progression.dance.yaml -o build/progression
+dancescore compile examples/a-change-of-neighbors.dance.yaml -o build/progression
 dancescore compile examples/practice.dance.yaml -o build/practice --mp4
 dancescore figures
 ```
@@ -48,23 +98,26 @@ A build writes:
 | `dance.json` | Resolved figures, dancers, sampled positions, hand links, and cue timing |
 | `diagram.mp4` | Optional silent video, with prompts and the same lead-in |
 
-Open `index.html` directly in a browser; no web server is needed. MP4 is silent. Spoken audio and music are not generated or downloaded.
+Open `index.html` directly in a browser. The player follows the system color scheme by default. Choose Light or Dark in the header to override it. Matching colors and numbers identify original couples. Rectangles represent men and ovals represent women. The heads show which way the dancers face. Press Space to play or pause and the left or right arrow to step one count.
+
+MP4 is silent. Spoken audio and music are not generated or downloaded.
 
 ## Neovim
 
 Use your existing YAML language server (`yamlls`) and completion client. `dancescore init` writes a local schema and puts its modeline in the example:
 
 ```yaml
-# yaml-language-server: $schema=./schema.json
+# yaml-language-server: $schema=./schema.yaml
 ```
 
-This gives figure identifier completion, parameter completion, default values, hover descriptions, and unknown-field/type errors. The schema uses JSON Schema draft-07 for compatibility with existing YAML tooling; the format needs no newer schema keywords.
+DanceScore writes JSON Schema draft-07 in YAML by default. This gives figure and parameter completion, default values, hover descriptions, and validation in Neovim. An explicit `.json` output path still produces JSON.
 
 The optional Neovim module in `editor/nvim` adds asynchronous compiler diagnostics on opening/saving `*.dance.yaml` and `*.dance.yml`, plus:
 
 - `:DanceCheck` — check saved choreography, including progression and section lengths.
+- `:DancePlay` — open a live preview of the saved file. Close the terminal split with `:bd!` to stop it.
 - `:DanceBuild` — compile into `build/<file stem>/` beside the dance file.
-- `:DanceSchema` — generate `dancescore.schema.json` beside the current dance, including its declared libraries. Add the reported modeline to use it.
+- `:DanceSchema` — generate `dancescore.schema.yaml` beside the current dance, including its declared libraries. Add the reported modeline to use it.
 
 Configure it without replacing your LSP setup:
 
@@ -72,7 +125,7 @@ Configure it without replacing your LSP setup:
 vim.opt.runtimepath:append('/path/to/dancescore/editor/nvim')
 require('dancescore').setup({
   command = { 'dancescore' },
-  schema = '/path/to/dancescore/schemas/dance.schema.json',
+  schema = '/path/to/dancescore/schemas/dance.schema.yaml',
 })
 ```
 
@@ -121,12 +174,12 @@ Custom libraries cannot silently replace existing identifiers. Aliases inherit p
 Generate editor intelligence for custom libraries from the same definitions the compiler loads:
 
 ```sh
-dancescore schema --for my-dance.dance.yaml -o dancescore.schema.json
+dancescore schema --for my-dance.dance.yaml -o dancescore.schema.yaml
 # Or, before writing a dance:
-dancescore schema --library my.figures.yaml -o dancescore.schema.json
+dancescore schema --library my.figures.yaml -o dancescore.schema.yaml
 ```
 
-Regenerate after changing a library. There is no separate completion vocabulary to maintain. Library-authoring schema: `schemas/library.schema.json`. Examples: `examples/custom.dance.yaml` and `examples/local.figures.yaml`.
+Regenerate after changing a library. There is no separate completion vocabulary to maintain. Library-authoring schema: `schemas/library.schema.yaml`. Examples: `examples/custom.dance.yaml` and `examples/local.figures.yaml`.
 
 ## Phrasing, progression, and calls
 
@@ -139,9 +192,11 @@ sections:
     sequence: [circle-left, circle-right]
 ```
 
-A declared section duration is checked against its expanded figures. Labels need not be A1/A2/B1/B2. Counts support quarter-count subdivisions. `counts-per-bar` records the mapping to musical bars; `tempo` always means dancing counts per minute. This version uses one tempo and one bar mapping per dance, with no music synchronization.
+A declared section duration is checked against its expanded figures. Labels need not be A1/A2/B1/B2. `counts-per-bar` records the mapping to musical bars; `tempo` always means dancing counts per minute. This version uses one tempo and one bar mapping per dance, with no music synchronization.
 
-Top-level defaults: `formation: two-couple-proper`, `tempo: 112`, `repeats: 4`, `counts-per-bar: 2`. Fixed formations use two couples; duple-minor formations default to four. Men’s/women’s dance roles and original partner identities persist through progression, independently of current place. The band is at the top of the diagram.
+The English country library sets `count-step: 0.25`. This increment applies to figure and section durations, call leads, and the HTML and MP4 counters, even when all figures last whole counts. A library can specify `count-step: 0.5` or `count-step: 1` at its top level to require half or whole counts. The largest declared increment applies across the dance. Movement stays smooth between ticks. Pausing holds the current tick and scrubbing selects a whole tick.
+
+The defaults are `formation: two-couple-proper`, `tempo: 112`, `repeats: 4`, and `counts-per-bar: 2`. Duple-minor sets and circles take 2–16 couples and default to four. With `formation: circle`, partners stand side by side facing in. The supported figures are circles, partner turns, setting, partner back-to-back, and waiting. Men’s and women’s roles and original partner identities persist through progression. The band is at the top of the diagram.
 
 Duple-minor end effects are explicit: an unpaired couple waits out a round and reverses progression direction for re-entry. In improper formation, that couple crosses over during the first eight counts waiting out. Movements continue in place through the timeline; progression never resets the picture. Other end-effect conventions require future formation definitions.
 
@@ -149,11 +204,13 @@ Duple-minor end effects are explicit: an unpaired couple waits out a round and r
 calling:
   profile: concise      # or teaching, for full explanations
   fade-after: 4         # number of rounds with prompts; 0 disables calls
-  lead: 4               # start speaking this many counts before the movement
+  lead: 2               # optional fixed lead for all calls, in counts
   speech-rate: 180      # estimated spoken words/minute
 ```
 
-The leading cue creates a pre-roll shared by HTML, SVG, subtitles, and MP4. `caller.md` and JSON retain negative cue counts relative to the first movement. Calls are estimated at the selected speech rate; overlaps and overruns produce warnings. `--strict` turns warnings into a nonzero exit status. These estimates do not replace listening to an actual caller. Instructions resolve hands, direction, duration and amount explicitly; concise calls assume that detail was taught.
+Omit `calling.lead` for automatic timing. Calls start two counts early by default. Longer prompts get extra time based on tempo and speech rate, aiming to finish half a count before the movement. At the default tempo, “Circle left” gets two counts and “Partner, back to back” gets three. To give a single call four counts, write `- partner-back-to-back: {lead: 4}`. This overrides the dance setting without changing the movement duration.
+
+HTML, SVG, subtitles and MP4 share the same lead-in. `caller.md` and JSON retain negative cue counts relative to the first movement. Overlaps and estimated overruns produce warnings. `--strict` turns warnings into a nonzero exit status.
 
 ## Validation and development
 
@@ -162,6 +219,7 @@ mise exec -- uv sync --extra video
 mise exec -- uv run pytest
 mise exec -- uv run ruff check src tests
 mise exec -- uv run playwright install chromium
+uv run --locked python tools/build_app.py
 DANCESCORE_BROWSER_TESTS=1 mise exec -- uv run pytest
 ```
 

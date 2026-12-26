@@ -1,7 +1,9 @@
 """Run with DANCESCORE_BROWSER_TESTS=1 after playwright install chromium."""
 
 import os
+import re
 from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
 
 import pytest
 
@@ -14,10 +16,237 @@ pytestmark = pytest.mark.skipif(
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_live_player(tmp_path):
+    from threading import Thread
+
+    from playwright.sync_api import expect, sync_playwright
+
+    from dancescore.live import server
+
+    dance = tmp_path / "preview.dance.yaml"
+    library = tmp_path / "local.figures.yaml"
+    source = (ROOT / "examples/custom.dance.yaml").read_text()
+    figures = (ROOT / "examples/local.figures.yaml").read_text()
+    dance.write_text(source)
+    library.write_text(figures)
+    with server(dance) as http, sync_playwright() as playwright:
+        thread = Thread(target=http.serve_forever, daemon=True)
+        thread.start()
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.goto(f"http://127.0.0.1:{http.server_port}/")
+            player = page.frame_locator("#player")
+            expect(player.locator("h1")).to_have_text("Library Example")
+            expect(page.locator("#loading-name")).to_have_text("Library Example")
+            library.write_text(figures.replace("circle-left", "missing-step"))
+            expect(page.locator("#notice")).to_contain_text("missing-step")
+            expect(player.locator("h1")).to_have_text("Library Example")
+            library.write_text(figures)
+            dance.write_text(source.replace("Library Example", "Repaired"))
+            expect(player.locator("h1")).to_have_text("Repaired")
+            page.set_input_files("#files", str(dance))
+            expect(page.locator("#notice")).to_contain_text("Select local.figures.yaml")
+            page.set_input_files("#files", [dance, library])
+            expect(page.locator("#name")).to_have_text(dance.name)
+            expect(page.locator("#notice")).to_be_empty()
+            page.set_input_files("#files", ROOT / "examples/practice.dance.yaml")
+            expect(player.locator("h1")).to_have_text("Back Where We Started")
+            player.locator("#play").click()
+            expect(player.locator("#play")).to_have_accessible_name("Pause")
+            player.locator("#resume").click()
+            expect(player.locator("h1")).to_have_text("Repaired")
+            assert set(tmp_path.iterdir()) == {dance, library}
+        finally:
+            browser.close()
+            http.shutdown()
+            thread.join()
+
+
+def test_picker_without_watched_dance():
+    from threading import Thread
+
+    from playwright.sync_api import expect, sync_playwright
+
+    from dancescore.live import server
+
+    with server() as http, sync_playwright() as playwright:
+        thread = Thread(target=http.serve_forever, daemon=True)
+        thread.start()
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": 320, "height": 568})
+            page.goto(f"http://127.0.0.1:{http.server_port}/", wait_until="networkidle")
+            expect(page.locator("#welcome")).to_be_visible()
+            for text, message in [(b"sequence: [", "bad.yaml"), (b"$ref: file:///x", "$ref")]:
+                page.set_input_files(
+                    "#files", {"name": "bad.yaml", "mimeType": "application/yaml", "buffer": text}
+                )
+                expect(page.locator("#notice")).to_contain_text(message)
+            page.set_input_files("#files", ROOT / "examples/practice.dance.yaml")
+            expect(page.frame_locator("#player").locator("#play")).to_be_visible()
+            expect(page.frame_locator("#player").locator("#resume")).to_be_hidden()
+            for frame in page.frames:
+                assert frame.evaluate("""document.documentElement.scrollHeight <= innerHeight &&
+                    document.documentElement.scrollWidth <= innerWidth""")
+        finally:
+            browser.close()
+            http.shutdown()
+            thread.join()
+
+
+def test_offline_app():
+    from playwright.sync_api import expect, sync_playwright
+
+    app = ROOT / "build/DanceScore.html"
+    if not app.exists():
+        pytest.skip("Build the offline app with python tools/build_app.py")
+    examples = ROOT / "examples"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(offline=True)
+            requests = []
+            page.on("request", lambda req: requests.append(req.url))
+            page.goto(app.as_uri())
+            player = page.frame_locator("#player")
+            page.set_input_files("#files", examples / "practice.dance.yaml")
+            expect(page.locator("#loading")).to_be_visible()
+            assert page.locator("#loading").evaluate(
+                "el => el.offsetWidth === innerWidth && el.offsetHeight === innerHeight"
+            )
+            expect(page.locator("#loading-name")).to_have_text("Back Where We Started")
+            assert page.evaluate("""() => [
+                previewTitle("title: 'Sam''s #1' # note"),
+                previewTitle('title: "Turn #2"'),
+                previewTitle("title: Circle left # note"),
+                previewTitle("title: |\\n  Two lines"),
+                previewTitle("source:\\n  title: Nested"),
+            ]""") == ["Sam's #1", "Turn #2", "Circle left", "", ""]
+            # Before the spinner disappears, its edge and title must actually
+            # meet the player's rim and heading, including the iframe offset.
+            page.wait_for_function(
+                """() => {
+                if(!document.querySelector('#loading.revealing'))return false;
+                const frame=document.getElementById('player');
+                const offset=frame.getBoundingClientRect();
+                const box=selector=>frame.contentDocument.querySelector(selector).getBoundingClientRect();
+                const arc=document.querySelector('#loading .arc').getBoundingClientRect();
+                const title=document.querySelector('#loading-name').getBoundingClientRect();
+                const rim=box('#rim'), heading=box('h1');
+                return Math.abs(arc.left-offset.left-rim.left)<1 &&
+                    Math.abs(arc.top-offset.top-rim.top)<1 &&
+                    Math.abs(arc.width-rim.width)<1 && Math.abs(arc.height-rim.height)<1 &&
+                    Math.abs(title.top+title.height/2-offset.top-heading.top-heading.height/2)<1;
+            }""",
+                timeout=15000,
+            )
+            expect(player.locator("#cue")).to_have_text("Circle left", timeout=15000)
+            expect(page.locator("#loading")).to_be_hidden()
+            expect(page.locator("header")).to_be_hidden()
+            expect(player.locator("#open")).to_have_attribute(
+                "title", "Open YAML · practice.dance.yaml"
+            )
+            expect(player.locator("#beat")).to_have_text("2")
+            expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml&count=-2&"))
+            player.locator("#play").click()
+            expect(player.locator("#play")).to_have_accessible_name("Pause")
+            page.set_input_files("#files", examples / "custom.dance.yaml")
+            expect(page.locator("#notice")).to_contain_text("Select local.figures.yaml")
+            expect(player.locator("h1")).to_have_text("Back Where We Started")
+            expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml&"))
+            page.set_input_files(
+                "#files", [examples / "custom.dance.yaml", examples / "local.figures.yaml"]
+            )
+            expect(player.locator("h1")).to_have_text("Library Example")
+            page.evaluate("window.showOpenFilePicker = undefined")
+            with page.expect_file_chooser(timeout=3000):
+                player.locator("#open").click()
+            player.locator("#speed").select_option("0.75")
+            player.locator("#loop").click()
+            player.locator("#theme").select_option("dark")
+            player.locator("#paths").click()
+            page.frames[1].evaluate("dancescore.seek(6.26)")
+            assert dict(parse_qsl(urlsplit(page.url).query)) == {
+                "dance": "custom.dance.yaml",
+                "count": "6.25",
+                "speed": "0.75",
+                "play": "0",
+                "loop": "1",
+                "paths": "0",
+                "theme": "dark",
+                "notes": "0",
+            }
+            page.reload()
+            expect(page.locator("#loading-name")).to_have_text("Library Example")
+            expect(player.locator("h1")).to_have_text("Library Example", timeout=15000)
+            expect(player.locator("#clock")).to_have_text("Tick 25")
+            expect(player.locator("#speed")).to_have_value("0.75")
+            expect(player.locator("#loop")).to_have_attribute("aria-pressed", "true")
+            expect(player.locator("#theme")).to_have_value("dark")
+            expect(player.locator("#paths")).to_have_attribute("aria-pressed", "false")
+            expect(player.locator("#play")).to_have_accessible_name("Play")
+            expect(page.locator("#name")).to_contain_text("Saved copy")
+            page.emulate_media(reduced_motion="reduce")
+            page.goto(app.as_uri() + "?dance=practice.dance.yaml&play=1")
+            expect(player.locator("#play")).to_have_accessible_name("Pause", timeout=15000)
+            expect(page.locator("#loading")).to_be_hidden()
+            page.frames[1].wait_for_function("dancescore.time > -2")
+            page.goto(app.as_uri() + "?dance=missing.dance.yaml")
+            expect(page.locator("#requested")).to_have_text("missing.dance.yaml")
+            expect(page.locator("#notice")).to_be_empty()
+            expect(page.locator("#loading")).to_be_hidden()
+            assert not any(url.startswith(("http:", "https:")) for url in requests)
+        finally:
+            browser.close()
+
+
+def test_offline_bookmark_reads_updated_file(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    app = ROOT / "build/DanceScore.html"
+    if not app.exists():
+        pytest.skip("Build the offline app with python tools/build_app.py")
+    dance = tmp_path / "Left & Right.dance.yaml"
+    source = (ROOT / "examples/practice.dance.yaml").read_text()
+    dance.write_text(source)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(offline=True)
+            page.goto(app.as_uri())
+            session = page.context.new_cdp_session(page)
+            for kind in ("dragEnter", "dragOver", "drop"):
+                session.send(
+                    "Input.dispatchDragEvent",
+                    {
+                        "type": kind,
+                        "x": 100,
+                        "y": 150,
+                        "data": {"items": [], "files": [str(dance)], "dragOperationsMask": 1},
+                    },
+                )
+            expect(page).to_have_url(
+                re.compile(r"\?dance=Left\+%26\+Right\.dance\.yaml"), timeout=15000
+            )
+            dance.write_text(source.replace("Back Where We Started", "After editing"))
+            page.reload()
+            expect(page.frame_locator("#player").locator("h1")).to_have_text(
+                "After editing", timeout=15000
+            )
+            dance.rename(tmp_path / "moved.dance.yaml")
+            page.reload()
+            expect(page.locator("#name")).to_contain_text("Saved copy", timeout=15000)
+            expect(page.frame_locator("#player").locator("#reconnect")).to_be_visible()
+            expect(page.frame_locator("#player").locator("h1")).to_have_text("After editing")
+        finally:
+            browser.close()
+
+
 def test_player_playback_scrubbing_and_mobile(tmp_path):
     from playwright.sync_api import sync_playwright
 
-    result = compile_file(ROOT / "examples/progression.dance.yaml")
+    result = compile_file(ROOT / "examples/a-change-of-neighbors.dance.yaml")
     write_artifacts(result, tmp_path)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
@@ -28,28 +257,314 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto((tmp_path / "index.html").as_uri())
-            assert page.locator("h1").inner_text() == "A Change of Neighbours"
+            assert page.locator("h1").inner_text() == "A Change of Neighbors"
+            assert page.locator("#pair, #score").count() == 0
+            assert page.locator("#info").is_hidden()
+            assert page.get_by_label("Color theme").is_visible()
             assert page.locator("#cue").inner_text() == "Circle left"
             assert page.locator("#figure").inner_text() == "Ready to begin"
+            assert page.locator("#beats span").count() == 2
+            assert page.locator("#beat").inner_text() == "2"
+            card = page.locator(".cue")
+            badge = page.locator("#beat")
+            assert card.get_attribute("data-phase") == "ready"
+            digit = page.locator("#digit")
+
+            def opacity(el):
+                return el.evaluate("el => Number(getComputedStyle(el).opacity)")
+
+            def meter_at(count):
+                return page.evaluate(
+                    """count => {
+                    // Sample the continuous animation between user-selectable ticks.
+                    const saved=time;
+                    const wasPlaying=playing;
+                    playing=true;
+                    time=count;
+                    drawCue();
+                    time=saved;
+                    playing=wasPlaying;
+                    return [...document.querySelectorAll('#beats span')].map(
+                        el => Number(el.style.getPropertyValue('--fill')));
+                }""",
+                    count,
+                )
+
+            assert meter_at(-1.75) == [0, 0]  # Reduced motion advances on whole beats.
+            meter_at(6)
+            assert opacity(badge) == 1
+            meter_at(-1.75)
+            assert badge.evaluate("el => getComputedStyle(el, '::after').left") == "-16px"
+            meter_at(-1.05)
+            assert opacity(digit) == 1
+            meter_at(0.8)
+            assert opacity(card) == 1
+            assert badge.evaluate("el => getComputedStyle(el, '::after').opacity") == "0"
+            page.emulate_media(reduced_motion="no-preference")
+            assert meter_at(-1.75) == [0.25, 0]
+            assert card.get_attribute("data-phase") == "ready"
+            assert badge.evaluate("el => getComputedStyle(el, '::after').left") == "-14px"
+            assert page.locator("#beat").inner_text() == "2"
+            meter_at(-1.05)
+            assert 0 < opacity(digit) < 1
+            meter_at(-0.95)
+            assert digit.inner_text() == "1"
+            assert 0 < opacity(digit) < 1
+            assert meter_at(-0.25) == [1, 0.75]
+            assert card.get_attribute("data-phase") == "set"
+            assert page.locator("#beat").inner_text() == "1"
+            title = page.locator("#figure")
+            prompt = page.locator("#cue")
+            top = title.bounding_box()["y"]
+            bottom = prompt.bounding_box()["y"]
+            assert top < bottom
+            assert meter_at(0) == [1, 1]
+            assert opacity(prompt) == 1
+            assert opacity(title) == 0
+            assert card.get_attribute("data-phase") == "go"
+            assert badge.evaluate("el => getComputedStyle(el, '::after').left") == "0px"
+            assert page.locator("#beat").inner_text() == "GO"
+            assert page.locator("#cue-label").inner_text().lower() == "move now"
+            meter_at(0.16)
+            assert top < prompt.bounding_box()["y"] < bottom
+            assert badge.evaluate("el => el.getBoundingClientRect().width > el.offsetWidth")
+            meter_at(0.8)
+            assert opacity(title) == 1
+            assert opacity(prompt) == 0
+            assert title.bounding_box()["y"] == pytest.approx(top, abs=0.1)
+            assert opacity(card) == pytest.approx(0.5)
+            assert meter_at(1) == []
+            assert card.get_attribute("data-phase") is None
+            assert not page.locator("#cue-time").is_visible()
+            assert page.locator("#cue-label").inner_text().lower() == "next call"
+            assert page.locator("#cue").inner_text() == "Circle right"
+            meter_at(1.125)
+            assert opacity(card) == pytest.approx(0.5)
+            meter_at(1.25)
+            assert opacity(card) == 1
+            assert meter_at(13) == [0, 0, 0]
+            assert card.get_attribute("data-phase") == "lead"
+            assert opacity(badge) == 0
+            meter_at(13.16)
+            assert opacity(badge) == pytest.approx(0.5)
+            assert opacity(page.locator("#beats")) == pytest.approx(0.5)
+            meter_at(13.4)
+            assert opacity(badge) == 1
+            assert prompt.evaluate("""el => {
+                const call = getComputedStyle(el);
+                const move = getComputedStyle(document.querySelector('#figure'));
+                return Number(call.fontWeight) > Number(move.fontWeight)
+                    && call.color !== move.color && move.overflowY === 'visible';
+            }""")
+
+            # Compare actual line breaks and painted type size through the growth.
+            def call_layout():
+                return prompt.evaluate("""el => {
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    const rect = el.getBoundingClientRect();
+                    const size = node => parseFloat(getComputedStyle(node).fontSize)
+                        * node.getBoundingClientRect().width / node.offsetWidth;
+                    return {
+                      lines: [...range.getClientRects()].map(line=>line.width/rect.width),
+                      size: size(el), current: size(document.querySelector('#figure')),
+                      fits: el.scrollHeight <= el.clientHeight
+                    };
+                }""")
+
+            meter_at(12)
+            before = call_layout()
+            meter_at(13.16)
+            during = call_layout()
+            meter_at(13.4)
+            after = call_layout()
+            assert before["size"] < during["size"] < after["size"]
+            assert after["size"] > 1.35 * after["current"]
+            assert before["lines"] == pytest.approx(after["lines"], abs=0.001)
+            assert during["lines"] == pytest.approx(after["lines"], abs=0.001)
+            assert after["fits"]
+            assert meter_at(-2) == [0, 0]
             page.locator("#play").click()
             page.wait_for_timeout(150)
-            assert page.evaluate("window.dancescore.time") > -4
+            assert page.evaluate("window.dancescore.time") > -2
+            assert dict(parse_qsl(urlsplit(page.url).query))["play"] == "1"
             page.locator("#play").click()
+            assert page.evaluate("dancescore.time === dancescore.tick * 0.25")
+            assert dict(parse_qsl(urlsplit(page.url).query))["play"] == "0"
+            page.locator("#scrub").press("ArrowRight")
+            assert page.evaluate(
+                "dancescore.tick === Number(document.getElementById('scrub').value)"
+            )
             page.evaluate("window.dancescore.seek(1)")
-            assert page.locator("#figure").inner_text() == "circle left"
+            assert opacity(card) == 1
+            assert page.locator("#cue").inner_text() == "Circle right"
+            page.evaluate("window.dancescore.seek(10)")
+            assert page.locator("#cue").inner_text() == "Partner, back to back"
+            page.evaluate("window.dancescore.seek(1)")
+            assert page.locator("#figure").inner_text() == "Circle left"
+            assert page.locator("#ticks .whole").count() == 8
+            assert page.locator("#ticks .fraction").count() == 24
+            assert page.locator("#ticks .current").count() == 1
+            page.evaluate("dancescore.seek(5.75)")
+            marker = page.locator("#call-mark circle").last
+            assert marker.get_attribute("fill") == "var(--bg)"
+            page.evaluate("dancescore.seek(6)")
+            assert marker.get_attribute("fill") == "currentColor"
+            assert opacity(badge) == 1
+            assert page.locator("#cue-label").inner_text().lower() == "call now"
+            page.evaluate("dancescore.seek(7)")
+            assert not marker.is_visible()
+            for time, expected in [(3.87, 4.75), (3.9, 5), (63.75, 64), (64, 1), (256, 64)]:
+                page.evaluate("t => window.dancescore.seek(t)", time)
+                assert page.locator("#position").inner_text().endswith(f"count {expected} / 64")
             page.evaluate("window.dancescore.seek(32)")
-            assert page.locator("#figure").inner_text() == "three changes"
+            assert page.locator("#ticks .whole").count() == 12
+            assert page.locator("#ticks .fraction").count() == 36
+            tracks = page.locator("#floor polyline")
+            assert tracks.count() == 8
+            page.locator("#paths").click()
+            assert not tracks.first.is_visible()
+            page.locator("#paths").click()
+            assert tracks.first.is_visible()
+            assert page.locator("#figure").inner_text() == "Three changes"
+            assert page.locator("#strip .round").count() == 4
+            assert (
+                page.locator("#strip .caption").all_text_contents() == ["A1", "A2", "B1", "B2"] * 4
+            )
+            parts = page.locator("#strip .part")
+            assert parts.count() == 32
+            assert parts.nth(4).bounding_box()["width"] == pytest.approx(
+                3 * parts.nth(5).bounding_box()["width"], abs=0.1
+            )
+            # Preview a later round without moving the playhead, then scrub into it.
+            target = parts.nth(12).bounding_box()
+            x, y = target["x"] + target["width"] / 2, target["y"] + 4
+            page.mouse.move(x, y)
+            assert (
+                page.locator("#preview").inner_text() == "Round 2 · B1 · Three changes · 12 counts"
+            )
+            assert page.locator("#before").inner_text() == "Partner two hand turn"
+            assert page.locator("#after").inner_text() == "Partner set"
+            assert "preview" in parts.nth(12).get_attribute("class")
+            assert page.evaluate("dancescore.time") == 32
+            page.mouse.click(x, y)
+            assert page.evaluate("dancescore.time") == 102
+            assert "active" in parts.nth(12).get_attribute("class")
+            page.mouse.move(0, 0)
+            assert page.locator("#hint").is_hidden()
+            page.locator("#next").click()
+            assert page.evaluate("dancescore.time") == 108
+            page.evaluate("dancescore.seek(32)")
             page.locator("#next").click()
             assert page.evaluate("window.dancescore.time") == 44
             page.locator("#restart").click()
-            assert page.evaluate("window.dancescore.time") == -4
+            assert page.evaluate("window.dancescore.time") == -2
             page.evaluate("window.dancescore.seek(36)")
             (ROOT / "build").mkdir(exist_ok=True)
             page.screenshot(path=str(ROOT / "build/preview-desktop.png"), full_page=True)
             page.set_viewport_size({"width": 390, "height": 844})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             page.screenshot(path=str(ROOT / "build/preview-mobile.png"), full_page=True)
+
+            def background():
+                return page.evaluate("getComputedStyle(document.documentElement).backgroundColor")
+
+            page.emulate_media(color_scheme="light")
+            light = background()
+            page.emulate_media(color_scheme="dark")
+            assert background() != light
+            page.select_option("#theme", "light")
+            assert background() == light
+            page.select_option("#theme", "light dark")
+            assert background() != light
+            for width, height in [
+                (320, 568),
+                (390, 844),
+                (480, 268),
+                (667, 320),
+                (768, 1024),
+                (960, 720),
+                (961, 720),
+                (1024, 540),
+                (1024, 541),
+                (1280, 720),
+            ]:
+                page.set_viewport_size({"width": width, "height": height})
+                for selector in ("h1", "#meta"):
+                    box = page.locator(selector).bounding_box()
+                    if box:
+                        assert box["x"] + box["width"] / 2 == pytest.approx(width / 2, abs=1)
+                        assert (
+                            page.locator(selector).evaluate("el => getComputedStyle(el).textAlign")
+                            == "center"
+                        )
+                layouts = page.evaluate("""[-2, 1, 12, 24, 36, 55].map(t => {
+                    window.dancescore.seek(t);
+                    return ['.cue', '.movement', '#floor'].map(selector => {
+                        const el=document.querySelector(selector);
+                        const {top, left, width, height} = el.getBoundingClientRect();
+                        return [top, left, width, height];
+                    });
+                })""")
+                assert all(layout == layouts[0] for layout in layouts)
+                cue, movement, floor = layouts[0]
+                assert floor[1] + floor[2] / 2 == pytest.approx(width / 2, abs=1)
+                assert cue[1] == movement[1]
+                assert cue[0] == pytest.approx(movement[0] + movement[3], abs=1)
+                for top, left, w, h in (cue, movement):
+                    assert (
+                        top + h <= floor[0]
+                        or left + w <= floor[1]
+                        or top >= floor[0] + floor[3]
+                        or left >= floor[1] + floor[2]
+                    )
+                assert page.evaluate("""document.documentElement.scrollHeight <= innerHeight &&
+                    document.documentElement.scrollWidth <= innerWidth &&
+                    [...document.querySelectorAll('button, select, #floor, #scrub')]
+                      .filter(e=>e.offsetWidth).every(e=>{
+                        const r=e.getBoundingClientRect();
+                        return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight && r.height>0;
+                      })""")
+                assert page.locator("#figure").evaluate(
+                    "el => getComputedStyle(el).overflowY === 'visible'"
+                )
+            page.goto((tmp_path / "index.html").as_uri() + "?sequence=1")
+            assert "sequence" not in dict(parse_qsl(urlsplit(page.url).query))
+            write_artifacts(compile_file(ROOT / "examples/hole-in-the-wall.dance.yaml"), tmp_path)
+            page.reload()
+            page.get_by_role("button", name="Source and notes").click()
+            assert page.get_by_role("dialog").is_visible()
+            assert "1698" in page.get_by_role("dialog").inner_text()
+            assert dict(parse_qsl(urlsplit(page.url).query))["notes"] == "1"
+            page.keyboard.press("Escape")
             assert not errors
+        finally:
+            browser.close()
+
+
+def test_loop_restarts_with_lead_and_can_finish_without_pausing(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    result = compile_file(ROOT / "examples/practice.dance.yaml")
+    write_artifacts(result, tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.goto((tmp_path / "index.html").as_uri() + "?count=127.75&loop=1")
+            loop = page.get_by_role("button", name="Loop dance")
+            expect(loop).to_have_attribute("aria-pressed", "true")
+            page.locator("#play").click()
+            page.wait_for_function("dancescore.time < 0")
+            expect(page.locator("#round")).to_have_text("Round 1")
+            loop.click()
+            expect(page.locator("#play")).to_have_accessible_name("Pause")
+            expect(loop).to_have_attribute("aria-pressed", "false")
+            page.evaluate("dancescore.seek(127.75)")
+            expect(page.locator("#play")).to_have_accessible_name("Play")
+            assert page.evaluate("dancescore.time") == 128
+            assert dict(parse_qsl(urlsplit(page.url).query))["loop"] == "0"
+            expect(page.locator("#progress")).to_have_text("Complete")
         finally:
             browser.close()
 
@@ -64,18 +579,134 @@ def test_svg_animation_matches_compiled_positions(tmp_path):
         try:
             page = browser.new_page()
             page.goto((tmp_path / "diagram.svg").as_uri())
-            # Four counts lead-in, followed by two counts of circle left: a quarter turn.
-            seconds = 6 * 60 / result.data["tempo"]
+            # Two counts into circle left is a quarter turn.
+            seconds = (result.data["preroll-counts"] + 2) * 60 / result.data["tempo"]
             actual = page.evaluate(
                 """seconds => {
                 const svg = document.documentElement;
                 svg.pauseAnimations(); svg.setCurrentTime(seconds);
-                const dancer = [...svg.children].find(e => e.tagName === 'g');
+                const dancer = svg.querySelector('g[transform]');
                 const matrix = dancer.transform.animVal.getItem(0).matrix;
                 return [matrix.e, matrix.f];
             }""",
                 seconds,
             )
             assert actual == pytest.approx([80, 0], abs=0.1)
+        finally:
+            browser.close()
+
+
+def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    write_artifacts(compile_file(ROOT / "examples/orchard-lane.dance.yaml"), tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.goto((tmp_path / "index.html").as_uri() + "?tick=8")
+            params = dict(parse_qsl(urlsplit(page.url).query))
+            assert params["count"] == "2" and "tick" not in params
+            focus = page.get_by_role("button", name="Focus on first set")
+            labels = page.locator(".dancer-label:visible")
+            floor = page.locator("#floor")
+            full_height = floor.evaluate("el=>el.viewBox.baseVal.height")
+            assert labels.count() == 12
+            focus.click()
+            assert labels.all_text_contents() == ["1M", "1W", "2M", "2W"]
+            view = floor.get_attribute("viewBox")
+            assert floor.evaluate("el=>el.viewBox.baseVal.height") < full_height
+            assert page.locator("#tracks polyline").count() == 4
+            assert page.locator("#hands line").count() == 2
+            assert page.evaluate("dancescore.tick") == 8
+            page.evaluate("dancescore.seek(34)")
+            assert labels.all_text_contents() == ["1M", "1W", "2M", "2W", "4M", "4W"]
+            assert floor.get_attribute("viewBox") == view
+            assert page.locator("#tracks polyline").count() == 6
+            assert page.locator("#hands line").count() == 2
+            assert (
+                page.locator("#trails line").evaluate_all(
+                    "lines=>lines.filter(el=>el.style.display!=='none').length"
+                )
+                == 30
+            )
+            assert dict(parse_qsl(urlsplit(page.url).query))["focus"] == "1"
+            page.reload()
+            expect(focus).to_have_attribute("aria-pressed", "true")
+            assert page.evaluate("dancescore.tick") == 136
+            assert labels.count() == 6
+            page.evaluate("dancescore.seek(64)")
+            assert labels.all_text_contents() == ["2M", "2W", "4M", "4W"]
+            focus.click()
+            assert labels.count() == 12
+            assert page.evaluate("dancescore.tick") == 256
+            assert "focus" not in dict(parse_qsl(urlsplit(page.url).query))
+        finally:
+            browser.close()
+
+
+def test_hosted_library_url_and_local_selection():
+    from playwright.sync_api import expect, sync_playwright
+
+    site = ROOT / "build/site"
+    if not (site / "index.html").exists():
+        pytest.skip("Build the website first with tools/build_app.py")
+    base = "https://example.org/dancescore/"
+    remote = "https://music.example.org/raw.yaml?version=1&lang=en"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(reduced_motion="reduce")
+            page.route(
+                base + "**",
+                lambda route: route.fulfill(
+                    path=site
+                    / (
+                        urlsplit(route.request.url).path.removeprefix("/dancescore/")
+                        or "index.html"
+                    )
+                ),
+            )
+            page.route(
+                remote,
+                lambda route: route.fulfill(
+                    headers={"Access-Control-Allow-Origin": "*"},
+                    path=ROOT / "examples/lantern-ring.dance.yaml",
+                ),
+            )
+            page.goto(base + "?score=orchard-lane&focus=1&count=34.09")
+            player = page.frame_locator("#player")
+            expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
+            expect(player.locator(".dancer-label:visible")).to_have_count(6)
+            assert dict(parse_qsl(urlsplit(page.url).query))["count"] == "34"
+            player.locator("#browse").click()
+            search = page.get_by_role("searchbox", name="Search dances")
+            search.fill("improper 6")
+            expect(page.locator("#scores div:visible")).to_have_count(1)
+            expect(page.locator("#scores div:visible")).to_contain_text("Orchard Lane")
+            search.fill("unlisted")
+            expect(page.locator("#status")).to_have_text("No matching dances.")
+            search.clear()
+            page.get_by_role("link", name="Library Example", exact=True).click()
+            expect(player.locator("h1")).to_have_text("Library Example")
+            expect(player.locator("#focus")).to_be_hidden()
+            player.locator("#browse").click()
+            page.locator("#address").fill(remote)
+            page.get_by_role("button", name="Open URL").click()
+            expect(player.locator("h1")).to_have_text("Lantern Ring")
+            expect(player.locator("#focus")).to_be_hidden()
+            params = dict(parse_qsl(urlsplit(page.url).query))
+            assert params["url"] == remote and "score" not in params
+            page.reload()
+            expect(player.locator("h1")).to_have_text("Lantern Ring", timeout=20000)
+            player.locator("#browse").click()
+            page.locator("#address").fill("file:///tmp/secret.yaml")
+            page.get_by_role("button", name="Open URL").click()
+            expect(page.locator("#notice")).to_contain_text("HTTPS")
+            expect(player.locator("h1")).to_have_text("Lantern Ring")
+            page.set_input_files("#files", ROOT / "examples/practice.dance.yaml")
+            expect(player.locator("h1")).to_have_text("Back Where We Started")
+            params = dict(parse_qsl(urlsplit(page.url).query))
+            assert params["dance"] == "practice.dance.yaml" and "url" not in params
         finally:
             browser.close()

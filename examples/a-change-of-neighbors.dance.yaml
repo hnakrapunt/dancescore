@@ -1,6 +1,6 @@
-# yaml-language-server: $schema=../schemas/dance.schema.json
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
 format: dancescore/0.1
-title: A Change of Neighbours
+title: A Change of Neighbors
 formation: duple-minor-proper
 couples: 4
 repeats: 4
