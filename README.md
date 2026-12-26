@@ -1,6 +1,6 @@
 # DanceScore
 
-[Open DanceScore](https://hnakrapunt.github.io/dancescore/) · [Try Orchard Lane](https://hnakrapunt.github.io/dancescore/?score=orchard-lane&count=34&focus=1) · [Save offline](https://hnakrapunt.github.io/dancescore/DanceScore.html)
+[Open DanceScore](https://hnakrapunt.github.io/dancescore/) · [Try Orchard Lane](https://hnakrapunt.github.io/dancescore/orchard-lane.html?count=34&focus=1) · [Save offline](https://hnakrapunt.github.io/dancescore/DanceScore.html)
 
 Write country dances as figure identifiers in YAML and compile them into animated diagrams and caller instructions. Figure libraries own the defaults, movement semantics, teaching text, and short prompts. JSON Schema supplies editor completion and structural validation. The compiler checks choreography and timing.
 
@@ -21,7 +21,9 @@ sequence:
 
 Search the [dance library](https://hnakrapunt.github.io/dancescore/) by title, alternate name, tune, formation or number of couples. Try “Gay Gordons” for La Chapelloise. Select a title to play it, or use the download arrows for its YAML and any figure library. During playback, the book reopens the library and the folder opens a local file. The hosted player compiles in your browser and keeps local YAML on your device.
 
-Library links use `?score=orchard-lane`. To play a dance from another server, paste a public HTTPS link to the raw YAML into **Open URL**. The server must allow cross-origin reads (CORS). A `.dance.yaml` file can refer to up to eight sibling YAML libraries by simple filename. The player puts the source link in `?url=`, so avoid secrets or private access tokens.
+Each hosted library dance has a shareable page such as [Orchard Lane](https://hnakrapunt.github.io/dancescore/orchard-lane.html). Its title and diagram are available to link preview services before the player loads. Older `?score=orchard-lane` links still open the dance. The offline file keeps using `?score=`.
+
+To play a dance from another server, paste a public HTTPS link to the raw YAML into **Open URL**. The server must allow cross-origin reads (CORS). A `.dance.yaml` file can refer to up to eight sibling YAML libraries by simple filename. The player puts the source link in `?url=`, so avoid secrets or private access tokens.
 
 Pause before copying the address. `count=0` starts the first movement. Negative counts cover the lead-in. Elapsed counts continue across rounds, so `count=34.25` lands 2¼ counts into the second round of Orchard Lane. The player snaps positions to the library’s `count-step` and converts older `tick=` links automatically. The address also records speed, play state, looping, paths, theme, focus and source notes.
 
@@ -35,7 +37,7 @@ Hover over the folder in the header to see the filename. Reloading reads the ori
 
 To build the reusable app from this checkout, run `uv run --locked python tools/build_app.py`. The first build uses curl to download a pinned Pyodide runtime and its Python packages. It checks their hashes and caches them under `build/browser`. Copy `build/DanceScore.html` anywhere. The static website goes in `build/site`.
 
-To publish a new dance, add a `*.dance.yaml` file and any sibling figure libraries to `examples/`. Each push to `main` validates the dances, builds the [server listing](https://hnakrapunt.github.io/dancescore/dances/index.json) and offline library, runs tests, and deploys to GitHub Pages. Use stable filenames to keep shared links working.
+To publish a new dance, add a `*.dance.yaml` file and any sibling figure libraries to `examples/`. Each push to `main` validates the dances, builds the [server listing](https://hnakrapunt.github.io/dancescore/dances/index.json) and offline library, runs tests, and deploys to GitHub Pages. Use stable filenames to keep shared links working. The Pages workflow sets `DANCESCORE_SITE_URL` to the public site root so the build can render preview images with Chrome or Playwright Chromium and include their absolute URLs.
 
 ## Playback
 

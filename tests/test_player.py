@@ -794,6 +794,14 @@ def test_hosted_library_url_and_local_selection():
             page.goto(base + "?score=orchard-lane&focus=1&count=34.09")
             player = page.frame_locator("#player")
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
+            expect(page).to_have_title("Orchard Lane")
+            assert urlsplit(page.url).path == "/dancescore/orchard-lane.html"
+            assert "score" not in dict(parse_qsl(urlsplit(page.url).query))
+            page.reload()
+            expect(page.locator('meta[property="og:title"]')).to_have_attribute(
+                "content", "Orchard Lane"
+            )
+            expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
             expect(player.locator(".dancer-label:visible")).to_have_count(6)
             assert dict(parse_qsl(urlsplit(page.url).query))["count"] == "34"
             player.locator("#browse").click()
@@ -814,11 +822,15 @@ def test_hosted_library_url_and_local_selection():
             search.clear()
             page.get_by_role("link", name="Library Example", exact=True).click()
             expect(player.locator("h1")).to_have_text("Library Example")
+            expect(page).to_have_title("Library Example")
+            assert urlsplit(page.url).path == "/dancescore/custom.html"
             expect(player.locator("#focus")).to_be_hidden()
             player.locator("#browse").click()
             page.locator("#address").fill(remote)
             page.get_by_role("button", name="Open URL").click()
             expect(player.locator("h1")).to_have_text("Lantern Ring")
+            expect(page).to_have_title("Lantern Ring")
+            assert urlsplit(page.url).path == "/dancescore/"
             expect(player.locator("#focus")).to_be_hidden()
             params = dict(parse_qsl(urlsplit(page.url).query))
             assert params["url"] == remote and "score" not in params

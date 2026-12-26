@@ -5,15 +5,19 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
 import tarfile
 import zipfile
+from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 from dancescore.compiler import compile_file
 from dancescore.library import load_yaml
+from dancescore.outputs import html_player
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/dancescore"
@@ -37,7 +41,62 @@ def encode(data):
     return base64.b64encode(data).decode("ascii")
 
 
-def publish(worker):
+def dance_page(template, slug, entry, base):
+    title = escape(entry["title"])
+    formation = entry["formation"].replace("-", " ")
+    description = escape(
+        f"Animated {formation} dance for {entry['couples']} couples with timed caller cues."
+    )
+    tags = [
+        f"<title>{title}</title>",
+        f'<meta name="description" content="{description}">',
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:title" content="{title}">',
+        f'<meta property="og:description" content="{description}">',
+    ]
+    if base:
+        url = escape(base.rstrip("/") + "/" + quote(slug))
+        tags.extend(
+            [
+                f'<meta property="og:url" content="{url}.html">',
+                f'<meta property="og:image" content="{url}.png">',
+                f'<meta property="og:image:alt" content="Dance diagram for {title}">',
+                '<meta name="twitter:card" content="summary_large_image">',
+            ]
+        )
+    return template.replace(
+        '<html lang="en-US">', f'<html lang="en-US" data-score="{escape(slug)}">'
+    ).replace("<title>DanceScore</title>", "\n".join(tags), 1)
+
+
+def preview_image(browser, dance, slug):
+    page = browser.new_page(viewport={"width": 1200, "height": 630}, reduced_motion="reduce")
+    try:
+        page.set_content(html_player(dance))
+        page.add_style_tag(
+            content="""
+            main {grid-template-columns: 46% 54%;grid-template-rows: 1fr;padding: 42px}
+            header {display:block;align-self:center;border:0;text-align:left;padding:0 28px}
+            h1 {font-size:64px;white-space:normal;text-wrap:balance;line-height:1.06}
+            #meta {font-size:23px;line-height:1.5;margin-top:24px;white-space:pre-line}
+            .tools,.instructions,.controls {display:none}
+            .floor {grid-template-columns:1fr;grid-template-areas:"stage";padding:0 12px}
+            .stage::before {font-size:14px;top:0}
+            .title::before {content:"";display:block;width:64px;height:6px;
+                border-radius:3px;background:var(--accent);margin-bottom:26px}
+        """
+        )
+        page.evaluate(r"""() => {
+            dancescore.seek(1);
+            const meta=document.getElementById('meta');
+            meta.textContent=meta.textContent.replace(' couples · ', ' couples\n');
+        }""")
+        page.screenshot(path=SITE / f"{slug}.png")
+    finally:
+        page.close()
+
+
+def publish(worker, base="", browser=None):
     # The offline edition embeds the same YAML and compiler the website fetches on demand.
     dances = SITE / "dances"
     if SITE.exists():
@@ -54,7 +113,12 @@ def publish(worker):
             sources[filename] = (path.parent / filename).read_text()
             (dances / filename).write_text(sources[filename])
         dance = compile_file(path).data
-        catalog[path.name.removesuffix(".dance.yaml")] = {
+        slug = path.name.removesuffix(".dance.yaml")
+        if slug.lower() in {"index", "dancescore"}:
+            raise ValueError(f"Reserved library filename: {path.name}")
+        if browser:
+            preview_image(browser, dance, slug)
+        catalog[slug] = {
             "title": dance["title"],
             "formation": dance["formation"],
             "couples": len(dance["dancers"]) // 2,
@@ -86,7 +150,10 @@ def publish(worker):
     shutil.copyfile(output, SITE / output.name)
     (dances / "index.json").write_text(json.dumps(catalog, indent=2) + "\n")
     (SITE / "compiler.gz").write_bytes(worker)
-    (SITE / "index.html").write_text(page(""))
+    template = page("")
+    (SITE / "index.html").write_text(template)
+    for slug, entry in catalog.items():
+        (SITE / f"{slug}.html").write_text(dance_page(template, slug, entry, base))
     print(output, SITE, sep="\n")
 
 
@@ -143,7 +210,17 @@ def build():
         ]
     )
     worker = gzip.compress("\n".join(scripts).encode(), compresslevel=6, mtime=0)
-    publish(worker)
+    if base := os.getenv("DANCESCORE_SITE_URL"):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(executable_path=shutil.which("google-chrome"))
+            try:
+                publish(worker, base, browser)
+            finally:
+                browser.close()
+    else:
+        publish(worker)
 
 
 if __name__ == "__main__":

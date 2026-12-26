@@ -141,6 +141,8 @@ let version = -1, generation = 0, timer;
 const offline = $('offline');
 const embedded=offline && JSON.parse($('catalog').textContent);
 const hosted=offline && !embedded;
+const libraryPath=new URL('.',location.href).pathname;
+const scorePath=slug=>libraryPath+encodeURIComponent(slug)+'.html';
 let catalog;
 const loading=$('loading');
 loading.prepend(document.querySelector('.emblem').cloneNode(true));
@@ -297,7 +299,7 @@ async function watch(id) {
 }
 // Local filenames are opaque browser keys, separate from catalog IDs and remote URLs.
 function savedDance(name, selection) {
-  const key = [location.pathname, name];
+  const key = [hosted?libraryPath:location.pathname, name];
   return new Promise((resolve,reject)=>{
     const request = indexedDB.open('DanceScore',1);
     request.onupgradeneeded=()=>request.result.createObjectStore('dances');
@@ -320,7 +322,8 @@ function savedDance(name, selection) {
 }
 function setSource(key,value){
   const url=new URL(location.href);
-  if(url.searchParams.get(key)!==value){
+  const libraryDance=hosted && key==='score';
+  if(url.searchParams.get(key)!==value && !(libraryDance && url.pathname===scorePath(value))){
     url.searchParams.delete('count');
     url.searchParams.delete('tick');
     url.searchParams.delete('play');
@@ -328,7 +331,8 @@ function setSource(key,value){
     url.searchParams.delete('pan');
   }
   for(const param of ['score','url','dance'])url.searchParams.delete(param);
-  url.searchParams.set(key,value);
+  if(hosted)url.pathname=libraryDance?scorePath(value):libraryPath;
+  if(!libraryDance)url.searchParams.set(key,value);
   history.replaceState(null,'',url);
 }
 async function linkDance(name, selection, id) {
@@ -415,7 +419,8 @@ async function setupLibrary(){
     openScore('url',$('address').value.trim());
   };
   const query=new URLSearchParams(location.search);
-  if(!query.has('score')){
+  const score=query.get('score')??document.documentElement.dataset.score;
+  if(!score){
     if(query.has('url'))openScore('url',query.get('url'));
     else restoreDance(query.get('dance'));
   }
@@ -441,7 +446,7 @@ async function setupLibrary(){
     detail.textContent=`${entry.formation.replaceAll('-',' ')} · ${entry.couples} couples`;
     play.append(detail);
     row.dataset.search=searchable([slug,entry.title,detail.textContent,entry.tune,...(entry.aliases||[])].join(' '));
-    play.href='?score='+encodeURIComponent(slug);
+    play.href=hosted?scorePath(slug):'?score='+encodeURIComponent(slug);
     play.onclick=event=>{
       if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
       event.preventDefault();
@@ -467,7 +472,7 @@ async function setupLibrary(){
   }
   $('filter').oninput=filterScores;
   filterScores();
-  if(!generation && query.has('score'))openScore('score',query.get('score'));
+  if(!generation && score)openScore('score',score);
 }
 async function restoreDance(name) {
   if(!name)return;
