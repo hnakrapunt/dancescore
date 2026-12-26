@@ -7,6 +7,8 @@
 <style>
   :root {color-scheme:light dark; font:14px system-ui; --bg:light-dark(#faf8f2,#141d20);background:var(--bg);color:light-dark(#263336,#f5f2e9);
     --accent:light-dark(#266760,#99d1c5);--gold:light-dark(#906115,#e9bc73)}
+  * {overscroll-behavior:none}
+  html,body {overflow:hidden;touch-action:pan-x pan-y}
   body {margin:0;height:100dvh;display:flex;flex-direction:column}
   header {display:flex;align-items:center;gap:12px;padding:6px clamp(12px,3vw,54px);background:light-dark(#eeeae0,#202c2e)}
   header[hidden]{display:none}
@@ -29,7 +31,7 @@
   #chooser::backdrop{background:#08091a99;backdrop-filter:blur(5px)}
   #dismiss{position:absolute;right:12px;top:12px;background:transparent;color:inherit;font-size:20px}
   #library{margin-top:18px}
-  #scores{display:grid;gap:4px;max-height:min(372px,43dvh);overflow:auto;overscroll-behavior:contain}
+  #scores{display:grid;gap:4px;max-height:min(372px,43dvh);overflow:auto}
   #scores div[hidden]{display:none}
   #scores small{display:block;font:12px system-ui;opacity:.75;margin-top:3px}
   #filter{width:100%;box-sizing:border-box;margin-bottom:10px}
@@ -127,6 +129,13 @@
 <script>
 const $ = id => document.getElementById(id);
 const frame = $('player');
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('keydown',e=>{
+  if(!frame.hidden && !$('chooser').open && !loading.open)frame.contentWindow.zoomKey?.(e);
+});
+document.addEventListener('wheel',e=>{
+  if(e.ctrlKey || e.metaKey)e.preventDefault();
+},{passive:false});
 const fileTools=$('file-tools'), openButton=$('open'), reconnect=$('reconnect'), resume=$('resume');
 let version = -1, generation = 0, timer;
 const offline = $('offline');
@@ -315,6 +324,8 @@ function setSource(key,value){
     url.searchParams.delete('count');
     url.searchParams.delete('tick');
     url.searchParams.delete('play');
+    url.searchParams.delete('zoom');
+    url.searchParams.delete('pan');
   }
   for(const param of ['score','url','dance'])url.searchParams.delete(param);
   url.searchParams.set(key,value);

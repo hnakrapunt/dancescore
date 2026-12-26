@@ -17,9 +17,9 @@
   --gap:clamp(14px,3vw,54px);
   font:15px/1.4 system-ui,sans-serif;color:var(--ink);background:var(--bg);
 }
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;overscroll-behavior:none}
 body,h1,h2,p{margin:0}
-body{overflow:hidden}
+html,body{overflow:hidden;touch-action:pan-x pan-y}
 main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .row,.tools,.transport,.timing{display:flex;align-items:center;gap:10px}
 header{display:grid;grid-template-columns:98px 1fr 98px;align-items:center;gap:10px;text-align:center;
@@ -37,11 +37,14 @@ h1{font:bold clamp(19px,2.1vw,32px)/1.2 Georgia,serif;letter-spacing:-.02em;over
 .tools,.transport{flex-shrink:0}
 button,select{font:inherit;font-weight:600;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-.floor{min-height:0;display:grid;overflow:hidden;
+.floor{min-height:0;display:grid;overflow:hidden;position:relative;
   grid-template-columns:minmax(230px,24%) 1fr minmax(230px,24%);
   grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage .";
   padding:0 var(--gap)}
 .stage{grid-area:stage;position:relative;min-height:0;container-type:size}
+.stage,#zoom{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stage.magnified{cursor:grab}
+.stage.magnified:active{cursor:grabbing}
 .stage::before{content:"▲  BAND / UP";position:absolute;top:5px;width:100%;text-align:center;
   font:750 10px system-ui;color:var(--muted);letter-spacing:.22em}
 .stage.band-left::before{top:50%;left:var(--band-x);width:max-content;transform:translate(-50%,-50%) rotate(-90deg)}
@@ -59,10 +62,10 @@ button,select{font:inherit;font-weight:600;cursor:pointer}
 .dancer-body{stroke:light-dark(#25224a,#fafaff);stroke-width:1.7}
 #tracks{stroke:var(--accent);opacity:.68}
 h2{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:650}
-.instructions{grid-area:instructions;align-self:center;position:relative;
+.instructions{grid-area:instructions;align-self:center;
   --rise:clamp(146px,10.6vw,198px);--target:clamp(64px,5vw,84px);--reach:16px;
   padding:0 12px 0 23px;font-size:clamp(21px,2vw,37px)}
-.instructions:has(#cue:not(:empty))::before{content:"";position:absolute;top:8px;left:5px;
+.instructions:has(#cue:not(:empty)) .movement::before{content:"";position:absolute;top:8px;left:-18px;
   width:1px;height:var(--rise);background:linear-gradient(var(--accent),var(--edge) 55%,var(--amber))}
 .instructions h2{position:relative;line-height:16px}
 .instructions h2::before{content:"";box-sizing:border-box;position:absolute;top:2.5px;left:-23px;
@@ -109,7 +112,7 @@ h2{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:650}
 .cue[data-phase="go"] #cue{scale:none;
   transform:translateY(calc((var(--lift,0) - 1)*var(--rise))) scale(calc(.78 + .22 * var(--lift,0)));
   opacity:var(--spoken,0)}
-.movement{height:var(--rise);display:flex;flex-direction:column;padding-bottom:16px}
+.movement{position:relative;height:var(--rise);display:flex;flex-direction:column;padding-bottom:16px}
 #figure{flex-shrink:0;position:relative;z-index:1;
   transform-origin:top left;scale:calc(1 - .13 * var(--focus,0));
   color:color-mix(in srgb,var(--ink),var(--muted) calc(100% * var(--focus,0)));
@@ -175,6 +178,11 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 #speed{appearance:none;min-height:40px;padding:0 12px;background:var(--wash);border:0;
   border-radius:22px;font-variant-numeric:tabular-nums;color:var(--accent);text-align:center}
 #speed option,#theme option{background:var(--card);color:var(--ink)}
+#zoom{position:absolute;right:var(--gap);top:8px;z-index:2;visibility:visible;cursor:ns-resize;
+  width:40px;height:40px;font:700 12px system-ui;font-variant-numeric:tabular-nums;
+  color:var(--accent);background:color-mix(in srgb,var(--bg) 86%,var(--accent))}
+#zoom svg{width:20px;height:20px}
+#zoom[aria-pressed=true]{background:var(--accent);color:var(--bg)}
 #theme{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0}
 .theme:focus-within{outline:2px solid var(--accent)}
 @media(prefers-reduced-motion:no-preference){
@@ -191,7 +199,7 @@ button[hidden]{display:none}
   button,.theme{width:38px;height:38px}
   .instructions{width:min(100%,440px);text-align:center;padding:0;--rim:2px;font-size:clamp(17px,5vw,22px)}
   #teaching{font-size:12px;margin-top:3px;line-height:1.25}
-  .instructions h2::before,.instructions:has(#cue:not(:empty))::before{display:none}
+  .instructions h2::before,.instructions:has(#cue:not(:empty)) .movement::before{display:none}
   #cue,#figure{transform-origin:top center;padding-right:0}
   #beat{position:absolute;left:50%;translate:-50% 0;margin:0}
   .cue[data-phase="go"] #beat{opacity:var(--go-opacity,1)}
@@ -239,6 +247,7 @@ button[hidden]{display:none}
   .movement{height:calc(var(--rise) - 24px);padding-bottom:0}
   #teaching{font-size:13px;max-width:48ch;margin:3px auto 0;text-wrap:balance}
   .cue{position:relative;grid-template-rows:40px var(--call-height) 8px}
+  #zoom{top:0;right:0}
   #cue-label{align-self:center}
   .cue[data-phase] #cue-label{opacity:0}
   #beat{grid-row:1;align-self:start;top:4px}
@@ -246,6 +255,7 @@ button[hidden]{display:none}
   #beats span{height:4px}
 }
 @media(orientation:landscape) and (max-height:540px){
+  #zoom{top:0;right:-44px}
   #meta{display:none}
   h1{font-size:16px}
   header,.controls{padding:2px 8px}
@@ -262,7 +272,7 @@ button[hidden]{display:none}
   .timing{font-size:11px}
   #play{width:40px;height:40px}
   .instructions{--target:34px;--reach:6px;--rise:0px;
-    display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:5px auto 0;width:min(100%,720px);
+    position:relative;display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:5px auto 0;width:min(100% - 64px,720px);
     font-size:clamp(14px,2.4vw,18px)}
   .movement{height:auto;min-height:0;padding:0}
   .cue{grid-template-rows:16px var(--call-height) 6px}
@@ -315,6 +325,11 @@ button[hidden]{display:none}
     <p class="instruction" id="figure"></p><p class="explain" id="teaching"></p>
   </section>
   <section class="cue">
+    <button id="zoom" type="button" aria-label="Zoom dance floor" aria-pressed="false"
+      title="Zoom dance floor · Tap for 2× or fit · Drag up or down" aria-keyshortcuts="+ - 0">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+      <span hidden></span>
+    </button>
     <h2 id="cue-label">Call now</h2>
     <p class="instruction" id="cue" aria-live="polite"></p>
     <div id="cue-time" role="timer" aria-label="Counts until movement" hidden>
@@ -405,8 +420,15 @@ const callMark=el('g',{id:'call-mark',stroke:'currentColor',fill:'none'},ring);
 const halo=el('circle',{'stroke-width':1.5},callMark);
 const target=el('circle',{r:5,'stroke-width':2.5,fill:'var(--bg)'},callMark);
 const stage=svg.parentElement;
-const orientation=el('g');
-const scene=el('g',{},orientation);
+const windowPath=el('path',{},el('clipPath',{id:'floor-window'}));
+const orientation=el('g',{},el('g',{'clip-path':'url(#floor-window)'}));
+const camera=el('g',{id:'camera'},orientation);
+const scene=el('g',{},camera);
+svg.append(ring);
+const zoomButton=$('zoom');
+const limitZoom=z=>Math.max(1,Math.min(5,z));
+let zoom=limitZoom(Number(prefs.get('zoom'))||1);
+let [panX=0,panY=0]=(prefs.get('pan')||'').split(',').map(n=>Math.max(-1,Math.min(1,Number(n)||0)));
 let bounds;
 let perimeter,markedEvent,wholeTicks=[],activeTick,callStart;
 // Use one scale for an entire play-through. Never crop a cast or a waiting crossover.
@@ -440,26 +462,179 @@ function layoutFloor(){
   stage.classList.toggle('band-left',left);
   svg.setAttribute('aria-label','Dancers viewed from above, band at the '+(left?'left':'top'));
   if(left){
-    stage.style.setProperty('--band-x',`${width/2-(h+8)*sideways-10}px`);
     orientation.setAttribute('transform',`rotate(-90 ${cx} ${cy})`);
     [w,h]=[h,w];
   }else orientation.removeAttribute('transform');
-  const radius=longways?54:w;
   svg.setAttribute('viewBox',`${cx-w-8} ${cy-h-8} ${2*w+16} ${2*h+16}`);
   ring.setAttribute('transform',`translate(${cx} ${cy})`);
+  const scale=Math.max(.001,left?sideways:upright);
+  bounds.maxW=longways?Math.max(w,(width-(left?40:0))/2/scale-8):w;
+  bounds.maxH=longways?Math.max(h,(height-(left?6:24))/2/scale-8):h;
+  bounds.left=left;
+  bounds.scale=scale;
+  bounds.ringWidth=0;
+  setCamera(zoom,panX,panY);
+}
+function sizeRing(z){
+  const {left,maxW,maxH,scale}=bounds;
+  const w=Math.min(maxW,(left?bounds.h:bounds.w)*z);
+  const h=Math.min(maxH,(left?bounds.w:bounds.h)*z);
+  if(w===bounds.ringWidth && h===bounds.ringHeight)return;
+  bounds.ringWidth=w;
+  bounds.ringHeight=h;
+  if(left)stage.style.setProperty('--band-x',`${stage.clientWidth/2-(w+8)*scale-10}px`);
+  const radius=longways?54:w;
   const arc=`A${radius} ${radius} 0 0 1`;
   const d=`M0 ${-h} H${w-radius} ${arc} ${w} ${radius-h}
     V${h-radius} ${arc} ${w-radius} ${h} H${radius-w} ${arc} ${-w} ${h-radius}
     V${radius-h} ${arc} ${radius-w} ${-h} Z`;
   rim.dataset.radius=radius;
+  windowPath.setAttribute('d',d);
+  windowPath.setAttribute('transform',ring.getAttribute('transform'));
   rim.setAttribute('d',d);
   sweep.setAttribute('d',d);
   perimeter=rim.getTotalLength();
   markedEvent=null;
 }
+// Pan is the offset of the view center in fractions of the unrotated set.
+// Keep the timer, call marker and band outside the camera.
+let glideFrame;
+function setCamera(z,x,y,glide=false){
+  cancelAnimationFrame(glideFrame);
+  const {cx,cy,w,h,left,maxW,maxH}=bounds;
+  const start=performance.now(),oldZoom=zoom,oldX=panX,oldY=panY;
+  zoom=limitZoom(z);
+  // Grow into spare room before cropping. Never pan past the original set.
+  const clamp=(v,limit)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(0,limit));
+  const distance=Math.hypot(x,y);
+  const factor=distance?Math.min(1,(1-1/zoom)/distance):0;
+  panX=longways?clamp(x,1-(left?maxH:maxW)/(w*zoom)):x*factor;
+  panY=longways?clamp(y,1-(left?maxW:maxH)/(h*zoom)):y*factor;
+  function paint(t){
+    const scale=oldZoom+(zoom-oldZoom)*t;
+    const dx=oldX+(panX-oldX)*t,dy=oldY+(panY-oldY)*t;
+    const refresh=markedEvent;
+    sizeRing(scale);
+    if(refresh && !markedEvent)drawRing(refresh,Math.max(0,time-refresh.start));
+    camera.setAttribute('transform',`translate(${cx} ${cy}) scale(${scale}) translate(${-cx-dx*w} ${-cy-dy*h})`);
+  }
+  if(glide && !reducedMotion.matches){
+    const frame=now=>{
+      const t=Math.max(0,(now-start)/220);
+      paint(ease(t));
+      if(t<1)glideFrame=requestAnimationFrame(frame);
+    };
+    glideFrame=requestAnimationFrame(frame);
+  }else paint(1);
+  const active=zoom>1;
+  stage.classList.toggle('magnified',active);
+  zoomButton.setAttribute('aria-pressed',active);
+  zoomButton.querySelector('svg').style.display=active?'none':'';
+  const label=zoomButton.querySelector('span');
+  label.hidden=!active;
+  label.textContent=Number(zoom.toFixed(1))+'×';
+}
+function floorPoint(e){
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(orientation.getScreenCTM().inverse());
+  return {x:(p.x-bounds.cx)/bounds.w,y:(p.y-bounds.cy)/bounds.h};
+}
+function zoomAt(z,from,to=from,glide=false){
+  z=limitZoom(z);
+  setCamera(z,panX+from.x/zoom-to.x/z,panY+from.y/zoom-to.y/z,glide);
+}
+function zoomTarget(){
+  // The middle of a circle can be empty. Start on a dancer unless the user aimed elsewhere.
+  if(longways || zoom>1)return {x:panX,y:panY};
+  const [x,y]=frameAt(time).poses[0];
+  return {x:(x-bounds.cx)/bounds.w,y:(y-bounds.cy)/bounds.h};
+}
+function toggleZoom(point=zoomTarget()){
+  zoomAt(zoom>1?1:2,point,{x:0,y:0},true);
+  syncLink();
+}
+let drag;
+zoomButton.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0)return;
+  zoomButton.setPointerCapture(e.pointerId);
+  drag={y:e.clientY,zoom,target:zoomTarget()};
+};
+zoomButton.onpointermove=e=>{
+  if(!drag || !zoomButton.hasPointerCapture(e.pointerId))return;
+  const dy=drag.y-e.clientY;
+  if(!drag.moved && Math.abs(dy)<5)return;
+  drag.moved=true;
+  setCamera(drag.zoom*2**(dy/85),drag.target.x,drag.target.y);
+};
+zoomButton.onlostpointercapture=()=>syncLink();
+zoomButton.onclick=e=>{if(!e.detail || !drag?.moved)toggleZoom();};
+let wheelTimer;
+stage.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const sensitivity=e.deltaMode ? .05 : e.ctrlKey ? .012 : .002;
+  zoomAt(zoom*Math.exp(-e.deltaY*sensitivity),floorPoint(e));
+  clearTimeout(wheelTimer);
+  wheelTimer=setTimeout(syncLink,120);
+},{passive:false});
+document.addEventListener('wheel',e=>{
+  if(e.ctrlKey || e.metaKey)e.preventDefault();
+},{passive:false});
+// Safari sends trackpad pinches as gestures. Touchscreen pinches use pointers below.
+let gestureZoom;
+document.addEventListener('gesturestart',e=>{
+  e.preventDefault();
+  gestureZoom=stage.contains(e.target)?zoom:null;
+},{passive:false});
+document.addEventListener('gesturechange',e=>{
+  e.preventDefault();
+  if(gestureZoom && !fingers.size)zoomAt(gestureZoom*e.scale,floorPoint(e));
+},{passive:false});
+document.addEventListener('gestureend',syncLink);
+function zoomKey(e){
+  if(notes.open || e.altKey || !['+','=','-','0'].includes(e.key))return;
+  e.preventDefault();
+  const point=zoomTarget();
+  setCamera(e.key==='0'?1:zoom*(e.key==='-'?1/1.4:1.4),point.x,point.y,true);
+  syncLink();
+}
+document.addEventListener('keydown',zoomKey);
+const fingers=new Map();
+let tap,lastTap;
+function gesture(){
+  const [a,b=a]=fingers.values();
+  return {clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2,
+    size:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+}
+stage.onpointerdown=e=>{
+  if(e.button!==0 || fingers.size>=2)return;
+  stage.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId,e);
+  tap=fingers.size===1?e:null;
+};
+stage.onpointermove=e=>{
+  if(!fingers.has(e.pointerId))return;
+  if(tap && Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)<5)return;
+  tap=lastTap=null;
+  const before=gesture();
+  fingers.set(e.pointerId,e);
+  const after=gesture();
+  zoomAt(zoom*(before.size?after.size/before.size:1),floorPoint(before),floorPoint(after));
+};
+stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>{
+  if(!fingers.delete(e.pointerId))return;
+  if(tap && e.type==='pointerup' && e.timeStamp-tap.timeStamp<350){
+    if(lastTap && e.timeStamp-lastTap.timeStamp<350 &&
+        Math.hypot(e.clientX-lastTap.clientX,e.clientY-lastTap.clientY)<28){
+      toggleZoom(floorPoint(e));
+      lastTap=null;
+    }else lastTap=e;
+  }
+  tap=null;
+  if(!fingers.size)syncLink();
+};
 fitFloor();
 focusButton.onclick=()=>{
   focused=!focused;
+  zoom=1;
   fitFloor();
   lastEvent=null;
   draw();
@@ -615,6 +790,10 @@ function syncLink(){
   const state={count:currentTick()*countStep,speed,play:Number(playing),loop:Number(looping),paths:Number(pathsVisible),
     theme:theme.value==='light dark'?'system':theme.value,notes:Number(notes.open)};
   if(focused)state.focus=1;
+  if(zoom>1){
+    state.zoom=+zoom.toFixed(4);
+    state.pan=[panX,panY].map(n=>+n.toFixed(4)).join(',');
+  }
   const key=JSON.stringify(state);
   if(key===linkedState)return;
   linkedState=key;
@@ -622,6 +801,8 @@ function syncLink(){
   url.searchParams.delete('tick');
   url.searchParams.delete('sequence');
   url.searchParams.delete('focus');
+  url.searchParams.delete('zoom');
+  url.searchParams.delete('pan');
   for(const [k,v] of Object.entries(state))url.searchParams.set(k,v);
   if(url.href!==host.location.href){
     try{host.history.replaceState(null,'',url);}

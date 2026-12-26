@@ -557,6 +557,59 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             browser.close()
 
 
+def test_floor_zoom_preserves_controls_and_timing(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    write_artifacts(compile_file(ROOT / "examples/orchard-lane.dance.yaml"), tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(
+                viewport={"width": 390, "height": 844},
+                has_touch=True,
+                is_mobile=True,
+                reduced_motion="reduce",
+            )
+            page.goto((tmp_path / "index.html").as_uri() + "?count=6")
+            zoom = page.locator("#zoom")
+            play = page.locator("#play").bounding_box()
+            dancer = page.locator(".dancer-label").first
+            width = dancer.bounding_box()["width"]
+            zoom.tap()
+            expect(zoom).to_have_text("2×")
+            assert dancer.bounding_box()["width"] == pytest.approx(width * 2, abs=0.01)
+            assert page.evaluate("visualViewport.scale") == 1
+            assert (
+                page.evaluate("getComputedStyle(document.documentElement).overscrollBehavior")
+                == "none"
+            )
+            assert page.locator("#play").bounding_box() == play
+            page.mouse.move(195, 220)
+            page.mouse.down()
+            page.mouse.move(195, 300)
+            page.mouse.up()
+            params = dict(parse_qsl(urlsplit(page.url).query))
+            assert params["zoom"] == "2" and params["pan"] != "0,0"
+            page.reload()
+            expect(zoom).to_have_text("2×")
+            assert dict(parse_qsl(urlsplit(page.url).query)) == params
+            page.keyboard.press("0")
+            expect(zoom).to_have_attribute("aria-pressed", "false")
+            assert not {"zoom", "pan"}.intersection(dict(parse_qsl(urlsplit(page.url).query)))
+            box = zoom.bounding_box()
+            page.mouse.move(box["x"] + 20, box["y"] + 20)
+            page.mouse.down()
+            page.mouse.move(box["x"] + 20, box["y"] - 65)
+            page.mouse.up()
+            expect(zoom).to_have_text("2×")
+            page.mouse.move(195, 200)
+            page.mouse.wheel(0, -120)
+            page.wait_for_function("zoom > 2")
+            assert page.evaluate("dancescore.time") == 6
+        finally:
+            browser.close()
+
+
 def test_previous_figure_near_start_and_across_rounds(tmp_path):
     from playwright.sync_api import sync_playwright
 
