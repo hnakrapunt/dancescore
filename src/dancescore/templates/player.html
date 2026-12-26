@@ -384,13 +384,20 @@ const host=window.frameElement?.id==='player'?parent:window;
 const loader=host.document.getElementById('loading');
 const prefs=new URLSearchParams(host.location.search);
 const theme=$('theme'),speedControl=$('speed');
-theme.value=['light','dark'].includes(prefs.get('theme'))?prefs.get('theme'):'light dark';
+let preference=host.document.documentElement.style.colorScheme;
+if(host===window){
+  try{preference=localStorage.getItem('dancescore.theme');}catch{}
+}
+theme.value=['light','dark'].includes(preference)?preference:'light dark';
 if([...speedControl.options].some(option=>option.value===prefs.get('speed')))speedControl.value=prefs.get('speed');
 let pathsVisible=prefs.get('paths')!=='0';
 document.documentElement.style.colorScheme=theme.value;
 theme.onchange=()=>{
-  document.documentElement.style.colorScheme=theme.value;
-  syncLink();
+  document.documentElement.style.colorScheme=host.document.documentElement.style.colorScheme=theme.value;
+  try{
+    if(theme.value==='light dark')host.localStorage.removeItem('dancescore.theme');
+    else host.localStorage.setItem('dancescore.theme',theme.value);
+  }catch{} // Keep the current selection for this session.
 };
 const notes=$('notes');
 $('info').hidden=!Object.keys(dance.source).length;
@@ -789,7 +796,7 @@ totalCount.textContent=' / '+roundCounts;
 let linkedState;
 function syncLink(){
   const state={count:wholeCount(time),speed,play:Number(playing),loop:Number(looping),paths:Number(pathsVisible),
-    theme:theme.value==='light dark'?'system':theme.value,notes:Number(notes.open)};
+    notes:Number(notes.open)};
   if(focused)state.focus=1;
   if(zoom===2){
     state.zoom=zoom;
@@ -800,6 +807,7 @@ function syncLink(){
   linkedState=key;
   const url=new URL(host.location.href);
   url.searchParams.delete('tick');
+  url.searchParams.delete('theme');
   url.searchParams.delete('sequence');
   url.searchParams.delete('focus');
   url.searchParams.delete('zoom');

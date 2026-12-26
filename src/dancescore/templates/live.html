@@ -3,6 +3,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DanceScore</title>
+<script>
+// Apply the local preference before painting the library or loading screen.
+try{
+  const theme=localStorage.getItem('dancescore.theme');
+  if(theme==='light' || theme==='dark')document.documentElement.style.colorScheme=theme;
+}catch{} // Storage can be unavailable in local files.
+const initialURL=new URL(location.href);
+if(initialURL.searchParams.has('theme')){
+  initialURL.searchParams.delete('theme');
+  history.replaceState(null,'',initialURL);
+}
+</script>
 <link rel="icon" href="data:,">
 <style>
   :root {color-scheme:light dark; font:14px system-ui; --bg:light-dark(#faf8f2,#141d20);background:var(--bg);color:light-dark(#263336,#f5f2e9);
@@ -472,7 +484,11 @@ async function setupLibrary(){
   }
   $('filter').oninput=filterScores;
   filterScores();
-  if(!generation && score)openScore('score',score);
+  if(!generation && score){
+    // Expose the previewable address while a legacy link is still loading.
+    if(hosted && query.has('score') && Object.hasOwn(catalog,score))setSource('score',score);
+    openScore('score',score);
+  }
 }
 async function restoreDance(name) {
   if(!name)return;
@@ -571,11 +587,6 @@ frame.onload=()=>{
   doc.querySelector('header')?.prepend(fileTools);
   acceptDrop(doc);
   document.title=doc.title;
-  const theme=doc.getElementById('theme');
-  if(theme){
-    theme.addEventListener('change',()=>document.documentElement.style.colorScheme=theme.value);
-    theme.dispatchEvent(new Event('change'));
-  }
 };
 if (offline) {
   version=0;

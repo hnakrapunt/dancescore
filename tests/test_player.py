@@ -174,7 +174,6 @@ def test_offline_app():
                 "play": "0",
                 "loop": "1",
                 "paths": "0",
-                "theme": "dark",
                 "notes": "0",
             }
             page.reload()
@@ -797,18 +796,24 @@ def test_hosted_library_url_and_local_selection():
                     path=ROOT / "examples/lantern-ring.dance.yaml",
                 ),
             )
-            page.goto(base + "?score=orchard-lane&focus=1&count=34.09")
+            page.goto(base + "?score=orchard-lane&focus=1&count=34.09&theme=dark")
             player = page.frame_locator("#player")
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
             expect(page).to_have_title("Orchard Lane")
             assert urlsplit(page.url).path == "/dancescore/orchard-lane.html"
             assert "score" not in dict(parse_qsl(urlsplit(page.url).query))
+            assert "theme" not in dict(parse_qsl(urlsplit(page.url).query))
+            expect(player.locator("#theme")).to_have_value("light dark")
+            shared = page.url
+            player.locator("#theme").select_option("dark")
+            assert page.url == shared
             page.reload()
             expect(page.locator('meta[property="og:title"]')).to_have_attribute(
                 "content", "Orchard Lane"
             )
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
             expect(player.locator(".dancer-label:visible")).to_have_count(6)
+            expect(player.locator("#theme")).to_have_value("dark")
             assert dict(parse_qsl(urlsplit(page.url).query))["count"] == "34"
             player.locator("#browse").click()
             search = page.get_by_role("searchbox", name="Search dances")

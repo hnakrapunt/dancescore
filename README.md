@@ -21,17 +21,17 @@ sequence:
 
 Search the [dance library](https://hnakrapunt.github.io/dancescore/) by title, alternate name, tune, formation or number of couples. Try “Gay Gordons” for La Chapelloise. Select a title to play it, or use the download arrows for its YAML and any figure library. During playback, the book reopens the library and the folder opens a local file. The hosted player compiles in your browser and keeps local YAML on your device.
 
-Each hosted library dance has a shareable page such as [Orchard Lane](https://hnakrapunt.github.io/dancescore/orchard-lane.html). Its title and diagram are available to link preview services before the player loads. Older `?score=orchard-lane` links still open the dance. The offline file keeps using `?score=`.
+Each hosted library dance has a shareable page such as [Orchard Lane](https://hnakrapunt.github.io/dancescore/orchard-lane.html). Its title and diagram are available to link preview services before the player loads. Older `?score=orchard-lane` links still open the dance, but preview services see only the library title. For a dance preview, share the `.html` address from the player or copy the title link in the library. The offline file keeps using `?score=`.
 
 To play a dance from another server, paste a public HTTPS link to the raw YAML into **Open URL**. The server must allow cross-origin reads (CORS). A `.dance.yaml` file can refer to up to eight sibling YAML libraries by simple filename. The player puts the source link in `?url=`, so avoid secrets or private access tokens.
 
-Pause before copying the address. The counter starts at 1 each round. The URL stores whole counts elapsed since the first movement, so `count=0` shows the first count and `count=34` shows the third count of Orchard Lane’s second round. Negative counts cover the lead-in. Older fractional or `tick=` links open at the start of the corresponding whole count. The address also records speed, play state, looping, paths, theme, focus and source notes.
+Pause before copying the address. The counter starts at 1 each round. The URL stores whole counts elapsed since the first movement, so `count=0` shows the first count and `count=34` shows the third count of Orchard Lane’s second round. Negative counts cover the lead-in. Older fractional or `tick=` links open at the start of the corresponding whole count. The address also records speed, play state, looping, paths, focus and source notes. The color theme follows the system by default. Light and dark overrides stay in your browser, and shared links leave the recipient’s theme alone.
 
 ## Open a dance offline
 
 Double-click `DanceScore.html` in a modern browser. Choose a YAML file or drop it on the page. Select sibling figure libraries alongside the dance. Everything runs locally, including the compiler. The loading screen previews a one-line YAML title when available, falling back to the filename. Playback waits for the floor to appear.
 
-Bookmark the resulting address, for example `DanceScore.html?dance=practice.dance.yaml&count=6&speed=0.75&play=0&paths=1&theme=system&notes=0`. The filename refers to the most recent successful selection with that name in this browser profile for this copy of the app. The browser stores the selected YAML and libraries locally.
+Bookmark the resulting address, for example `DanceScore.html?dance=practice.dance.yaml&count=6&speed=0.75&play=0&paths=1&notes=0`. The filename refers to the most recent successful selection with that name in this browser profile for this copy of the app. The browser stores the selected YAML and libraries locally.
 
 Hover over the folder in the header to see the filename. Reloading reads the original files when the browser allows it. A gold dot on the folder marks a **Saved copy**. Use **Read original** to renew access where supported, or **Open YAML** to select the files again. On another device or after clearing browser storage, the link prompts for the files.
 
