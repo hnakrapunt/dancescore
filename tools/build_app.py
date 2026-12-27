@@ -159,15 +159,18 @@ def publish(worker, base="", browser=None):
             "files": filenames,
         }
 
+    shell = styled_template("app.html")
+    # One id for everything a visitor runs. The site publishes it so open pages can tell they are old.
+    version = hashlib.sha256(worker + shell.encode()).hexdigest()[:16]
+
     def page(compiler):
-        version = hashlib.sha256(worker).hexdigest()[:16]
-        source = "" if compiler else f' data-src="compiler.gz?v={version}"'
+        source = "" if compiler else f' data-src="compiler.gz?v={version}" data-build="{version}"'
         data = (
             json.dumps({"scores": catalog, "files": sources}).replace("<", "\\u003c")
             if compiler
             else "null"
         )
-        return styled_template("app.html").replace(
+        return shell.replace(
             "<!-- offline -->",
             f'<script id="catalog" type="application/json">{data}</script>'
             f'<script id="offline" type="application/octet-stream"{source}>{compiler}</script>',
@@ -178,6 +181,7 @@ def publish(worker, base="", browser=None):
     shutil.copyfile(output, SITE / output.name)
     (dances / "index.json").write_text(json.dumps(catalog, indent=2) + "\n")
     (SITE / "compiler.gz").write_bytes(worker)
+    (SITE / "build.txt").write_text(version + "\n")
     template = page("")
     if browser:
         preview_image(browser, "dancescore")

@@ -39,6 +39,8 @@ To build the reusable app from this checkout, run `uv run --locked python tools/
 
 To publish a new dance, add a `*.dance.yaml` file and any sibling figure libraries to `examples/`. Each push to `main` validates the dances, builds the [server listing](https://hnakrapunt.github.io/dancescore/dances/index.json) and offline library, runs tests, and deploys to GitHub Pages. Use stable filenames to keep shared links working. The Pages workflow sets `DANCESCORE_SITE_URL` to the public site root so the build can render preview images with Chrome or Playwright Chromium and include their absolute URLs.
 
+GitHub Pages lets browsers reuse a page for ten minutes, and a phone that restores a tab can show an older one for much longer. Each build therefore publishes its id in `build.txt`. An open page compares that with its own id when it loads and whenever its tab comes back into view, and reloads once if the site has moved on. A page showing a file from your device is left alone, because reloading it could ask for file permission again.
+
 ## Playback
 
 For longways sets, the player puts the band on the left when that makes the dancers larger. Otherwise the band stays at the top. The arrow marks the direction of “up” in both layouts.
@@ -61,7 +63,7 @@ Click the **Save GIF** arrow in the playback bar. With looping on, the GIF cover
 
 The GIF renders in the background. The floor and playback stay as they are, and you can keep using the player. The button shows the percentage done and cancels the export if pressed again. Changing the view while it renders also cancels it.
 
-The GIF uses the view, paths and color theme on screen when it starts, at the dance’s normal tempo. It leaves out the lead-in, motion trails and playback controls. To keep the file easy to share, the export lowers the frame rate and size as the dance gets longer, from 20 fps at 640 pixels down to 10 fps at 280 pixels. One form stays under about 2 MB and a whole dance aims for 8 MB. A long dance with many dancers can exceed that. Everything runs locally, including for uploaded files, using the bundled MIT-licensed [gifenc 1.0.3](https://github.com/mattdesl/gifenc) encoder.
+The GIF uses the view, paths, color theme and playback speed set when it starts. It leaves out the lead-in, motion trails and playback controls. To keep the file easy to share, the export lowers the frame rate and size as the dance gets longer, from 20 fps at 640 pixels down to 10 fps at 280 pixels. One form stays under about 2 MB and a whole dance aims for 8 MB. A long dance with many dancers can exceed that. Everything runs locally, including for uploaded files, using the bundled MIT-licensed [gifenc 1.0.3](https://github.com/mattdesl/gifenc) encoder.
 
 ## Example dances
 

@@ -13,7 +13,7 @@ function gifPasses(){
   const passes=[tracks];
   // A cycle that is not an exchange of places, or that runs too long, exports one pass.
   if(successor.includes(-1) || new Set(successor).size<tracks.length)return passes;
-  const limit=gifLongest*dance.tempo/60/dance['duration-counts'];
+  const limit=gifLongest*speed*dance.tempo/60/dance['duration-counts'];
   for(;;){
     const next=[];
     passes.at(-1).forEach((dancer,track)=>{next[successor[track]]=dancer;});
@@ -70,7 +70,8 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
   const passes=whole?gifPasses():[dance.dancers.map((_,track)=>track)];
   const start=whole?0:(dance.events[activeIndex].round-1)*cycle;
   const counts=whole?span*passes.length:cycle;
-  const seconds=counts*60/dance.tempo;
+  // The GIF runs at the playback speed set when it starts.
+  const seconds=counts*60/dance.tempo/speed;
   const budget=(counts>cycle?gifWholeBytes:gifFormBytes)*.9;
   const plans=[[fps,width],...gifPlans].map(([rate,size])=>[Math.min(rate,fps),Math.min(size,width)])
     .filter(([rate,size],i,all)=>!i || rate!==all[i-1][0] || size!==all[i-1][1]);

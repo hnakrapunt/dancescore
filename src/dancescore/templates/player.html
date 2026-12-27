@@ -88,7 +88,7 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
 .spoken-call::after{content:close-quote}
 .cue:has(.cue-text:empty){visibility:hidden}
 .movement{position:relative;grid-area:1/1;display:flex;flex-direction:column;padding-bottom:16px}
-.teaching{font-size:clamp(13px,1.05vw,17px);line-height:1.3;margin-top:6px;min-height:0;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+.teaching{font-size:clamp(13px,1.05vw,17px);line-height:1.3;margin-top:6px;overflow-wrap:anywhere}
 .playing .teaching{visibility:hidden}
 #move-meter{position:absolute;inset:0 1px;pointer-events:none}
 #move-cells{display:flex;height:100%;gap:1px}
@@ -302,7 +302,9 @@ button[hidden]{display:none}
   .page{padding:0 44px 0 16px}
 }
 @media(orientation:landscape) and (max-height:300px){
-  .instructions{--full-rise:calc(2.2em + 30px);--cue-rise:calc(2.2em + 24px)}
+  .instructions{--full-rise:calc(2.2em + 33px);--cue-rise:calc(2.2em + 24px)}
+  /* Two lines of name leave room for two of instruction, and one line for three. */
+  .teaching{margin-top:2px;line-height:1.15}
 }
 </style>
 </head>
@@ -784,7 +786,6 @@ function drawCue(){
   if(promptText.textContent!==wording){
     promptText.textContent=wording;
     prompt.setAttribute('aria-label',wording?'Jump to '+wording:'Upcoming move');
-    prompt.scrollTop=0;
   }
   prompt.disabled=cueTarget===null;
   const spoken=$('spoken-call');
@@ -1000,7 +1001,6 @@ function draw(){
     figure.textContent=nameOf(event);
     figure.setAttribute('aria-label','Restart '+nameOf(event));
     $('teaching').textContent=event.teaching;
-    $('teaching').scrollTop=0;
     highlight(activeIndex,'active',false);
     activeIndex=index;
     highlight(index,'active',true);

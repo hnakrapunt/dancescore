@@ -137,6 +137,28 @@ const offline = $('offline');
 const embedded=JSON.parse($('catalog').textContent);
 const hosted=!embedded;
 const libraryPath=new URL('.',location.href).pathname;
+// The site keeps no say over caching: a browser may reuse this page for ten minutes, and a
+// restored tab for far longer. So the page asks which build is current and reloads once if it is old.
+const build=offline.dataset.build;
+let checkingBuild=false;
+async function refreshStaleBuild(){
+  // A file opened from this device may need permission again after a reload, so leave it be.
+  if(!build || checkingBuild || new URLSearchParams(location.search).has('dance'))return;
+  checkingBuild=true;
+  try{
+    const response=await fetch(libraryPath+'build.txt',{cache:'no-store',signal:AbortSignal.timeout(5000)});
+    const latest=response.ok?(await response.text()).trim():'';
+    if(!latest || latest===build || sessionStorage.getItem('dancescore.reloaded')===latest)return;
+    sessionStorage.setItem('dancescore.reloaded',latest);
+    // Refresh the cached copy first, for browsers whose reload would reuse it.
+    await fetch(location.href,{cache:'reload'});
+    location.reload();
+  }catch{ // Offline, or storage is unavailable: keep the page that is here.
+  }finally{checkingBuild=false;}
+}
+refreshStaleBuild();
+addEventListener('pageshow',e=>{if(e.persisted)refreshStaleBuild();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStaleBuild();});
 const scorePath=slug=>libraryPath+encodeURIComponent(slug);
 let catalog;
 const loading=$('loading');
@@ -293,7 +315,8 @@ async function linkDance(name, selection, id) {
   }
 }
 async function fetchYaml(url){
-  const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+  const response=await fetch(url,{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',
+    signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error(`Could not load YAML (HTTP ${response.status}).`);
   if(response.headers.get('content-type')?.includes('text/html'))
     throw Error('That link returned a webpage. Use the raw YAML URL.');

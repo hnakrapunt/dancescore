@@ -553,6 +553,16 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 page.evaluate("dancescore.seek(5)")
                 expect(page.locator("#teaching")).to_be_visible()
                 assert page.locator("#teaching").bounding_box()["height"] > 8
+                # The instruction is plain text that fits its row. As a scroller it would
+                # show a scrollbar on phones whenever rounding left it a pixel short.
+                assert page.evaluate("""() => {
+                    const text=document.querySelector('#teaching'), lines=document.createRange();
+                    lines.selectNodeContents(text);
+                    const end=Math.max(...[...lines.getClientRects()].map(({bottom})=>bottom));
+                    return ['overflowX','overflowY'].every(
+                            axis=>getComputedStyle(text)[axis]==='visible') &&
+                        end<=text.parentElement.getBoundingClientRect().bottom+.5;
+                }""")
                 rail = page.locator("#strip").bounding_box()
                 timing = move_meter.bounding_box()
                 assert timing["y"] == pytest.approx(rail["y"], abs=1)
@@ -720,6 +730,10 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
             assert len(delays) == 36
             # At full quality, one form stays small enough to share.
             assert page.evaluate("renderFull().then(gif => gif.size)") < 2_000_000
+            # The GIF runs at the speed the player is set to.
+            choose_menu(page, "Playback speed", "¾×")
+            delays = export("Save GIF of this form")
+            assert sum(delays) == pytest.approx(form / 0.75, abs=10)
         finally:
             browser.close()
 
@@ -1183,6 +1197,56 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
                     "el => [el.viewBox.baseVal.width, el.viewBox.baseVal.height]"
                 )
                 assert (view_width > view_height) == (band == "left")
+        finally:
+            browser.close()
+
+
+def test_hosted_page_reloads_once_when_the_site_has_a_newer_build():
+    from playwright.sync_api import expect, sync_playwright
+
+    site = ROOT / "build/site"
+    if not (site / "build.txt").exists():
+        pytest.skip("Build the website first with tools/build_app.py")
+    base = "https://example.org/dancescore/"
+    current = (site / "build.txt").read_text().strip()
+    published, pages = [current], []
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+
+            def serve(route):
+                name = urlsplit(route.request.url).path.removeprefix("/dancescore/") or "index.html"
+                if name == "build.txt":
+                    return route.fulfill(body=published[-1])
+                if route.request.resource_type == "document":
+                    pages.append(name)
+                route.fulfill(path=site / name)
+
+            page.route(base + "**", serve)
+            page.goto(base)
+            expect(page.locator("#offline")).to_have_attribute("data-build", current)
+            expect(page.locator("#library")).to_be_visible()
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            page.wait_for_timeout(200)
+            assert pages == ["index.html"]
+
+            # A newer build goes live while this page sits in a background tab.
+            published.append("0123456789abcdef")
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            page.wait_for_function(
+                "performance.getEntriesByType('navigation')[0].type === 'reload'"
+            )
+            # The page served here still carries the old id. It must not reload forever.
+            page.wait_for_timeout(300)
+            assert pages == ["index.html"] * 2
+
+            # A file from this device may need permission again, so it is left alone.
+            published.append("fedcba9876543210")
+            page.evaluate("history.replaceState(null, '', '?dance=mine.dance.yaml')")
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            page.wait_for_timeout(300)
+            assert pages == ["index.html"] * 2
         finally:
             browser.close()
 
