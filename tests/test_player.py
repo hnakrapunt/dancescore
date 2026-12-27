@@ -568,7 +568,13 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 cue, movement, floor = layouts[0]
                 assert floor[1] + floor[2] / 2 == pytest.approx(width / 2, abs=1)
                 play = page.locator("#play").bounding_box()
-                assert play["x"] + play["width"] / 2 == pytest.approx(width / 2, abs=1)
+                play_center = play["x"] + play["width"] / 2
+                assert play_center == pytest.approx(width / 2, abs=1)
+                previous = page.locator("#previous").bounding_box()
+                next_move = page.locator("#next").bounding_box()
+                assert play_center - (previous["x"] + previous["width"] / 2) == pytest.approx(
+                    next_move["x"] + next_move["width"] / 2 - play_center, abs=1
+                )
                 if height >= width and width <= 960:
                     page.evaluate("dancescore.seek(-1)")
                     for selector in ("#figure", "#cue", "#play svg"):
@@ -712,7 +718,7 @@ def test_teach_walkthrough_holds_replays_and_crosses_progression(tmp_path):
             previous_move = page.get_by_role("button", name="Previous figure")
             page.evaluate("dancescore.seek(2)")
             teach.click()
-            expect(teach).to_have_attribute("aria-pressed", "true")
+            expect(page.get_by_role("button", name="Exit Teach")).to_be_visible()
             expect(previous_move).to_be_disabled()
             expect(page.locator("#speed")).to_have_value("0.5")
             expect(page.locator("#figure")).to_have_text("Long lines forward and back")
@@ -741,7 +747,7 @@ def test_teach_walkthrough_holds_replays_and_crosses_progression(tmp_path):
             page.clock.run_for(10000)
             assert page.evaluate("dancescore.time") == 8
             expect(play).to_have_accessible_name("Replay")
-            expect(page.locator("#progress")).to_have_text("Move complete")
+            expect(page.locator("#lesson-phase")).to_have_text("Finishing positions")
             expect(page.locator("#figure")).to_have_text("Long lines forward and back")
             assert play.evaluate(f"""button => {{
                 button.click();
@@ -753,9 +759,8 @@ def test_teach_walkthrough_holds_replays_and_crosses_progression(tmp_path):
             expect(page.locator("#figure")).to_have_text("Partner back to back")
             previous_move.click()
             expect(page.locator("#figure")).to_have_text("Long lines forward and back")
-            page.locator("#scrub").evaluate(
-                "el => {el.value=31;el.dispatchEvent(new Event('input'));}"
-            )
+            picker = page.get_by_role("combobox", name="Jump to a move")
+            picker.select_option(label="4 · Partner set")
             expect(page.locator("#figure")).to_have_text("Partner set")
             expect(page.locator("#cue-label")).to_have_text("Next round")
             play.click()
@@ -765,17 +770,27 @@ def test_teach_walkthrough_holds_replays_and_crosses_progression(tmp_path):
             next_move.click()
             assert page.evaluate("dancescore.time") == 32
             expect(page.locator("#figure")).to_have_text("Long lines forward and back")
-            expect(page.locator("#progress")).to_have_text("Round 2 · Current move")
+            expect(page.locator("#progress")).to_have_text("Round 2 · A · Move 1 of 4")
             assert page.locator(".dancer-label:visible").all_text_contents() != first_set
-            expect(page.locator("#scrub")).to_have_attribute(
-                "aria-valuetext", re.compile("^Round 2")
-            )
+            expect(picker).to_have_value("")
             assert page.evaluate("""() => {
                 const instructions=document.querySelector('#teaching').getBoundingClientRect();
                 return instructions.height>0 && instructions.bottom<=innerHeight;
             }""")
-            teach.click()
-            expect(teach).to_have_attribute("aria-pressed", "false")
+            for width, height in [(320, 568), (390, 844), (480, 268), (1280, 720)]:
+                page.set_viewport_size({"width": width, "height": height})
+                assert page.evaluate("""() => {
+                    const center = id => {
+                        const box=document.getElementById(id).getBoundingClientRect();
+                        return box.left+box.width/2;
+                    };
+                    const text=document.querySelector('#teaching').getBoundingClientRect();
+                    const area=document.querySelector('.floor').getBoundingClientRect();
+                    return Math.abs(center('previous')+center('next')-2*center('play'))<1
+                        && text.top>=area.top && text.bottom<=area.bottom;
+                }""")
+            page.get_by_role("button", name="Exit Teach").click()
+            expect(teach).to_be_visible()
             expect(play).to_have_accessible_name("Play")
             expect(page.locator("#speed")).to_have_value("0.75")
             assert page.evaluate("dancescore.time") == 2

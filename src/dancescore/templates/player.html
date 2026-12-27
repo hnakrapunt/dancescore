@@ -164,14 +164,7 @@ button:hover,.theme:hover,#speed:hover{color:var(--ink);background:var(--wash)}
 button:active{scale:.94}
 #teach{width:auto;height:32px;padding:0 10px;border-radius:18px;font-size:13px;
   border:1px solid var(--edge);color:var(--ink)}
-#teach[aria-pressed="true"]{border-color:var(--accent)}
-#teach-action{display:none}
-.teaching-mode :is(#loop,#restart,#export-gif,#play svg){display:none}
-.teaching-mode #teach-action{display:block;font-size:12px;font-weight:800}
-.teaching-mode :is(#previous,#next):disabled{opacity:.4;cursor:default}
-.teaching-mode :is(#figure,#cue){transform:none;scale:none}
-.teaching-mode #figure{color:var(--ink)}
-.teaching-mode #teaching{flex:1}
+#teach-action,.teach-only{display:none}
 #play{width:60px;height:60px;background:var(--accent);color:var(--bg);outline-offset:4px;
   box-shadow:0 0 0 4px var(--bg),0 0 0 5px color-mix(in srgb,var(--accent) 45%,transparent)}
 #play svg{width:28px;height:28px;fill:currentColor;stroke:none}
@@ -237,7 +230,8 @@ button[hidden]{display:none}
   header .title{display:contents}
   h1{white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:17px}
   #meta{font-size:11px;grid-column:1/-1;grid-row:2}
-  .controls{grid-template-columns:repeat(3,minmax(0,1fr)) 48px repeat(4,minmax(0,.75fr));
+  .controls{--skip-width:38px;
+    grid-template-columns:repeat(2,minmax(0,1fr)) var(--skip-width) 60px var(--skip-width) repeat(3,minmax(0,.6667fr));
     grid-template-areas:"timing timing timing timing timing timing timing timing" "scrub scrub scrub scrub scrub scrub scrub scrub"
       "loop restart previous play next paths gif speed";justify-items:center;gap:2px 0;padding:0 10px 10px}
   .transport,.row{display:contents}
@@ -255,7 +249,7 @@ button[hidden]{display:none}
 }
 @media(max-width:350px){
   h1{font-size:15px;-webkit-line-clamp:3}
-  .controls{padding:0 6px 8px}
+  .controls{--skip-width:36px;padding:0 6px 8px}
   .transport,.row{gap:2px}
   .controls button:not(#play,#teach){width:36px}
   #speed{padding:0 2px;font-size:13px}
@@ -312,14 +306,66 @@ button[hidden]{display:none}
   .transport,.row{gap:2px}
   .instructions h2{letter-spacing:0}
 }
-@media(orientation:portrait) and (max-width:960px), (min-height:541px) and (max-width:960px){
-  .teaching-mode .instructions{--rise:calc(2.2em + 74px)}
+.teaching-mode .floor{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);grid-template-areas:"stage instructions";
+  gap:clamp(12px,3vw,48px);padding:12px var(--gap)}
+.teaching-mode .instructions{display:grid;grid-template-columns:minmax(0,1fr);align-content:safe center;gap:14px;padding:0;
+  width:min(100%,500px);max-height:100%;margin:0;overflow:auto;text-align:left}
+.teaching-mode .movement{height:auto;min-height:0;padding:16px;background:var(--card);
+  border:1px solid var(--edge);border-radius:14px}
+.teaching-mode .instructions h2::before,
+.teaching-mode .instructions:has(#cue:not(:empty)) .movement::before{display:none}
+.teaching-mode :is(#figure,#cue){transform:none;scale:none;text-wrap:pretty}
+.teaching-mode #figure{color:var(--ink);font-size:clamp(20px,2.8vw,36px)}
+.teaching-mode #teaching{display:block;margin:8px 0 12px;max-width:none;max-height:none;
+  font-size:clamp(15px,1.45vw,20px);line-height:1.35;text-wrap:pretty;scrollbar-width:thin}
+.teaching-mode #move-progress{width:100%;margin:0}
+.teaching-mode .cue{display:block;padding:0 16px;min-height:46px}
+.teaching-mode .cue-heading{justify-content:start}
+.teaching-mode #cue{font-size:clamp(15px,1.6vw,20px);font-weight:650}
+.teaching-mode #cue:not(:empty)::after{content:" ›";color:var(--accent)}
+.teaching-mode .teach-only{display:block}
+#lesson-phase{font-size:12px;color:var(--muted);margin-top:5px;min-height:1.4em}
+.teaching-mode :is(#loop,#restart,#export-gif,#paths,#timeline,#position,#play svg,#previous svg,#next svg){display:none}
+.teaching-mode .controls{grid-template-columns:1fr minmax(0,2fr) 1fr;
+  grid-template-areas:"timing jump options" "transport transport transport";
+  grid-template-rows:auto auto;justify-items:stretch;gap:8px;padding-bottom:12px}
+.teaching-mode :is(.transport,.row){display:flex}
+.teaching-mode .transport{gap:8px}
+.teaching-mode #mode-tools{justify-self:start}
+#lesson-jump{grid-area:jump;justify-self:center;width:min(100%,350px);position:relative}
+#lesson-jump select{width:100%;height:36px;padding:0 8px;border:1px solid var(--edge);
+  border-radius:9px;background:var(--card);color:var(--ink);font-size:14px}
+.teaching-mode #teach{height:36px;border-color:var(--edge);white-space:nowrap}
+.teaching-mode :is(#previous,#play,#next){width:auto;min-width:88px;max-width:none;
+  height:42px;margin:0;padding:0 12px;border-radius:22px;box-shadow:none;font-size:14px}
+.teaching-mode :is(#previous,#next){width:88px}
+.teaching-mode #play{min-width:110px}
+.teaching-mode #teach-action{display:block}
+.teaching-mode :is(#previous,#next):disabled{opacity:.4;cursor:default}
+@media(max-width:700px) and (orientation:portrait){
+  .teaching-mode .floor{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:"instructions" "stage";gap:6px;padding:8px 12px}
+  .teaching-mode .instructions{width:100%;gap:8px}
+  .teaching-mode .movement{padding:10px 12px}
+  .teaching-mode #teaching{margin:5px 0 8px}
+  .teaching-mode .cue{padding:0 12px;min-height:34px}
+  .teaching-mode .controls{grid-template-columns:auto minmax(0,1fr) auto;padding-inline:10px}
+  .teaching-mode :is(#previous,#next){width:84px;min-width:0}
+  .teaching-mode #play{min-width:104px}
 }
 @media(orientation:landscape) and (max-height:540px){
-  #teach{height:26px;padding:0 6px;font-size:11px}
-  .teaching-mode .movement{height:auto;min-height:78px}
-  .teaching-mode #teaching{display:block;max-height:42px}
-  .teaching-mode #teach-action{font-size:10px}
+  .teaching-mode .floor{grid-template-columns:1fr 1fr;gap:8px;padding:4px 8px}
+  .teaching-mode .instructions{align-content:start;gap:6px}
+  .teaching-mode .movement{padding:8px}
+  .teaching-mode #figure{font-size:17px}
+  .teaching-mode #teaching{font-size:13px;margin:4px 0 6px}
+  .teaching-mode .cue{min-height:0;padding:0 8px}
+  .teaching-mode .controls{grid-template-columns:auto minmax(0,1fr) auto;gap:3px;padding-bottom:4px}
+  .teaching-mode :is(#previous,#play,#next){height:34px}
+}
+@media(orientation:landscape) and (max-height:320px){
+  .teaching-mode .cue{display:none}
 }
 </style>
 </head>
@@ -349,6 +395,7 @@ button[hidden]{display:none}
     <h2 id="progress"></h2>
     <p class="instruction" id="figure"></p><p class="explain" id="teaching"></p>
     <progress id="move-progress" aria-label="Current move progress"></progress>
+    <p id="lesson-phase" class="teach-only" role="status"></p>
   </section>
   <section class="cue">
     <div class="cue-heading">
@@ -368,6 +415,7 @@ button[hidden]{display:none}
     </button>
     <button id="previous" aria-label="Previous figure" title="Previous figure">
       <svg viewBox="0 0 24 24"><path d="M5 5v14"/><path fill="currentColor" d="M18 5L8 12l10 7Z"/></svg>
+      <span class="teach-only" aria-hidden="true">Previous</span>
     </button>
     <button id="play" aria-label="Play" title="Play or pause (Space)" aria-keyshortcuts="Space">
       <svg viewBox="0 0 24 24"><path class="play" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/>
@@ -377,11 +425,17 @@ button[hidden]{display:none}
     </button>
     <button id="next" aria-label="Next figure" title="Next figure">
       <svg viewBox="0 0 24 24"><path d="M19 5v14"/><path fill="currentColor" d="M6 5l10 7-10 7Z"/></svg>
+      <span class="teach-only" aria-hidden="true">Next</span>
     </button>
   </div>
   <div id="mode-tools">
-    <button id="teach" aria-pressed="false" title="Walk through one move at a time">Teach</button>
+    <button id="teach" title="Walk through one move at a time">Teach</button>
     <div id="position" title="← / → Step one count"><span id="current-count"></span><span id="total-count"></span></div>
+  </div>
+  <div id="lesson-jump" class="teach-only">
+    <select id="lesson-move" aria-label="Jump to a move">
+      <option value="" selected disabled>Jump to move</option>
+    </select>
   </div>
   <div id="timeline">
     <div id="strip" aria-hidden="true"></div>
@@ -613,16 +667,15 @@ const formEvents=dance.events.filter(e=>e.round===1);
 const formCues=dance.cues.filter(c=>c.round===1);
 const loopCues=dance.cues.concat(formCues.map(c=>({...c,start:c.start+dance['duration-counts'],
   'action-start':c['action-start']+dance['duration-counts']})));
-const roundStart=()=>lessonIndex!==null?(dance.events[lessonIndex].round-1)*cycle:
-  Math.max(0,Math.min(dance['duration-counts']-cycle,
-    Math.floor((stoppingAt!==null && time===stoppingAt && !playing?time-.0001:time)/cycle)*cycle));
+const roundStart=()=>Math.max(0,Math.min(dance['duration-counts']-cycle,
+  Math.floor((stoppingAt!==null && time===stoppingAt && !playing?time-.0001:time)/cycle)*cycle));
 let stoppingAt=null,exporting=false;
 const wholeCount=n=>Math.max(firstCount,Math.min(endCount,Math.floor(n)));
 let time=firstCount;
 let playing=false,last=null,speed=Number(speedControl.value);
 let lessonIndex=null,lessonSpeed=.5,practicePosition;
 let looping=prefs.get('loop')==='1';
-const roundLabel=event=>(looping || lessonIndex!==null) && dance['duration-counts']>cycle?`Round ${event.round}`:'';
+const roundLabel=event=>looping && dance['duration-counts']>cycle?`Round ${event.round}`:'';
 function updateLoop(){
   $('loop').setAttribute('aria-pressed',looping);
   $('loop').title=looping?'Turn off loop and finish this play-through':'Loop dance';
@@ -784,6 +837,12 @@ function drawCue(){
 }
 function showLessonPreview(event){
   const next=dance.events[lessonIndex+1];
+  const move=lessonIndex%formEvents.length+1;
+  $('progress').textContent=[
+    event.round>1?`Round ${event.round}`:'',
+    event.section==='Dance'?'':event.section,
+    `Move ${move} of ${formEvents.length}`,
+  ].filter(Boolean).join(' · ');
   const card=document.querySelector('.cue');
   delete card.dataset.phase;
   card.style.opacity='';
@@ -807,18 +866,19 @@ function selectLesson(index){
   last=null;
   draw();
 }
-$('teach').onclick=()=>{
+const teachButton=$('teach');
+teachButton.onclick=()=>{
   const entering=lessonIndex===null;
   document.documentElement.classList.toggle('teaching-mode',entering);
-  $('teach').setAttribute('aria-pressed',entering);
-  $('position').title=entering?'← / → Step to the previous or next move':'← / → Step one count';
+  teachButton.textContent=entering?'Exit Teach':'Teach';
+  teachButton.title=entering?'Return to continuous playback':'Walk through one move at a time';
   speedControl.value=entering?lessonSpeed:speed;
+  if(entering)practicePosition={time:playing?wholeCount(time):time,stoppingAt};
   playing=false;
   last=null;
   lastEvent=null;
   preview();
   if(entering){
-    practicePosition={time,stoppingAt};
     selectLesson(activeIndex);
   }else{
     lessonIndex=null;
@@ -833,6 +893,12 @@ $('teach').onclick=()=>{
 };
 const strip=$('strip'), hint=$('hint');
 const nameOf=e=>e.figure.replaceAll('-',' ').replace(/^./,c=>c.toUpperCase());
+const lessonMove=$('lesson-move');
+formEvents.forEach((event,index)=>lessonMove.add(new Option(`${index+1} · ${nameOf(event)}`,index)));
+lessonMove.onchange=()=>{
+  selectLesson(lessonIndex-lessonIndex%formEvents.length+Number(lessonMove.value));
+  lessonMove.value='';
+};
 const eventAt=count=>Math.max(0,dance.events.findLastIndex(e=>e.start<=count));
 let activeIndex=0, previewIndex;
 const sections=new Map(dance.sections.map(s=>[s.start,s]));
@@ -938,30 +1004,31 @@ function draw(){
   moveProgress.hidden=time<0;
   moveProgress.max=event.counts;
   moveProgress.value=reducedMotion.matches && figureTime<event.counts?Math.floor(figureTime):figureTime;
-  const lessonStatus=event.round>1?`Round ${event.round} · `:'';
-  $('progress').textContent=teaching?lessonStatus+(complete?'Move complete':'Current move'):complete?'Complete':
-    time<0 || !Number.isInteger(event.counts)?'On the floor':
-    'On the floor  ·  '+Math.min(event.counts,1+Math.floor(figureTime))+' / '+event.counts;
-  const elapsed=time-(event.round-1)*cycle;
-  const current=Math.min(roundCounts,1+Math.floor(elapsed));
-  totalCount.hidden=time<0;
-  totalCount.textContent=teaching?' / '+formEvents.length:' / '+roundCounts;
-  currentCount.textContent=teaching?'Move '+(index%formEvents.length+1):time<0?'Lead-in':current;
-  const formTime=!teaching && stoppingAt!==null && time===stoppingAt?cycle:Math.max(0,time-roundStart());
-  slider.value=Math.floor(formTime);
-  slider.setAttribute('aria-valuetext',time<0?'Lead-in':
-    [roundLabel(event),nameOf(event),`count ${current} of ${roundCounts}`].filter(Boolean).join(', '));
-  strip.style.setProperty('--played',100*Math.min(1,formTime/cycle)+'%');
+  syncLink();
   if(teaching){
     const action=playing?'Pause':complete?'Replay':time>event.start?'Resume':'Demo';
-    const button=$('play');
+    const phase=playing?'':complete?'Finishing positions':time>event.start?'Paused':'Starting positions';
+    const status=$('lesson-phase'), button=$('play');
+    if(status.textContent!==phase)status.textContent=phase;
     if(button.getAttribute('aria-label')!==action){
       button.setAttribute('aria-label',action);
       button.title=action+' (Space)';
       $('teach-action').textContent=action;
     }
+    return;
   }
-  syncLink();
+  $('progress').textContent=complete?'Complete':
+    time<0 || !Number.isInteger(event.counts)?'On the floor':
+    'On the floor  ·  '+Math.min(event.counts,1+Math.floor(figureTime))+' / '+event.counts;
+  const elapsed=time-(event.round-1)*cycle;
+  const current=Math.min(roundCounts,1+Math.floor(elapsed));
+  totalCount.hidden=time<0;
+  currentCount.textContent=time<0?'Lead-in':current;
+  const formTime=stoppingAt!==null && time===stoppingAt?cycle:Math.max(0,time-roundStart());
+  slider.value=Math.floor(formTime);
+  slider.setAttribute('aria-valuetext',time<0?'Lead-in':
+    [roundLabel(event),nameOf(event),`count ${current} of ${roundCounts}`].filter(Boolean).join(', '));
+  strip.style.setProperty('--played',100*Math.min(1,formTime/cycle)+'%');
 }
 function toggle(){
   if(lessonIndex!==null){
@@ -983,11 +1050,6 @@ function toggle(){
 $('play').onclick=toggle;
 slider.oninput=()=>{
   const value=Number(slider.value),base=roundStart();
-  if(lessonIndex!==null){
-    const end=base+cycle;
-    selectLesson(eventAt(Math.min(end-.0001,base+value)));
-    return;
-  }
   seek(base+value);
   if(value===Number(slider.max) && !playing){stoppingAt=base+cycle;draw();}
 };

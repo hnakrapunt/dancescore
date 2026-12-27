@@ -57,9 +57,9 @@ The timeline shows one form. Dividers mark sections and each segment spans one f
 
 ## Teach a dance
 
-Select **Teach** to walk through one move at a time. Read the current instruction and select **Demo** to watch the move at half speed. The dancers hold their finishing positions until you choose **Replay**, **Previous**, or **Next**. Use the timeline to pick a move or change the speed for the walkthrough.
+Select **Teach** to walk through one move at a time. Read the current instruction and select **Demo** to watch the move at half speed. The dancers hold their finishing positions until you choose **Replay**, **Previous**, or **Next**. Use the move picker to jump directly to a figure in the current round.
 
-**Next round** marks where the dance progresses. Step across it to see the next starting arrangement. Use the full-set view to show who becomes neighbors and who waits out. Select **Teach** again to return to your previous playback position.
+**Next round** marks where the dance progresses. Step across it to see the next starting arrangement. Use the full-set view to show who becomes neighbors and who waits out. Select **Exit Teach** to return to your previous playback position.
 
 ## GIF export
 
