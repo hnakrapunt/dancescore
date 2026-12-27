@@ -68,38 +68,50 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
     draw();
   }
 }
-let exportController,gifURL;
-const exportButton=$('export-gif'),cancelExport=$('export-cancel'),exportProgress=$('export-progress');
-function cancelGif(){exportController?.abort();}
-cancelExport.onclick=cancelGif;
-options.addEventListener('cancel',cancelGif);
-options.addEventListener('close',cancelGif);
+let exportController;
+const exportButton=$('export-gif'),exportPercent=$('export-percent'),exportStatus=$('export-status');
+const playbackControls=document.querySelectorAll('header, .floor, .transport, #timeline, #loop, #paths, #speed');
 exportButton.onclick=async()=>{
+  if(exportController){
+    exportController.abort();
+    return;
+  }
   exportController=new AbortController();
-  const controls=[exportButton,$('colors'),$('paths')];
-  controls.forEach(control=>control.disabled=true);
-  exportProgress.hidden=false;
-  cancelExport.hidden=false;
-  $('gif-download').hidden=true;
-  $('export-status').textContent='Rendering one form…';
+  playbackControls.forEach(control=>{control.inert=true;});
+  exportButton.dataset.exporting='';
+  exportButton.setAttribute('aria-label','Cancel GIF export');
+  exportButton.title='Cancel GIF export';
+  exportPercent.textContent='0%';
+  exportStatus.classList.remove('error');
+  exportStatus.textContent='Preparing GIF.';
   try{
     const gif=await renderGif({
       signal:exportController.signal,
-      onProgress:value=>{exportProgress.value=value;},
+      onProgress:value=>{exportPercent.textContent=Math.round(value*100)+'%';},
     });
-    if(gifURL)URL.revokeObjectURL(gifURL);
-    gifURL=URL.createObjectURL(gif);
-    const link=$('gif-download');
-    link.href=gifURL;
-    link.download=dance.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.gif';
-    link.hidden=false;
-    $('export-status').textContent='One form, ready to save.';
+    exportController.signal.throwIfAborted();
+    const url=URL.createObjectURL(gif);
+    const link=document.createElement('a');
+    link.href=url;
+    const filename=dance.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    link.download=(filename||'dance')+'.gif';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    exportStatus.textContent='GIF download started.';
   }catch(error){
-    $('export-status').textContent=error.name==='AbortError'?'Export canceled.':'Could not export GIF. '+error.message;
+    if(error.name==='AbortError')exportStatus.textContent='GIF export canceled.';
+    else{
+      exportStatus.classList.add('error');
+      exportStatus.textContent='Could not save GIF. Try again.';
+    }
   }finally{
-    controls.forEach(control=>control.disabled=false);
-    exportProgress.hidden=true;
-    cancelExport.hidden=true;
+    playbackControls.forEach(control=>{control.inert=false;});
+    delete exportButton.dataset.exporting;
+    exportButton.setAttribute('aria-label','Save GIF');
+    exportButton.title='Save GIF';
+    exportPercent.textContent='';
     exportController=null;
   }
 };

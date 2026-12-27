@@ -25,7 +25,7 @@ Each hosted library dance has a shareable page such as [Orchard Lane](https://hn
 
 To play a dance from another server, paste a public HTTPS link to the raw YAML into **Open URL**. The server must allow cross-origin reads (CORS). A `.dance.yaml` file can refer to up to eight sibling YAML libraries by simple filename. The player puts the source link in `?url=`, so avoid secrets or private access tokens.
 
-Shared links record speed, looping, paths, colors and focused-set view. Each link opens paused at the beginning. The counter starts at 1 each round and navigation uses whole counts. The color theme follows the system by default. Light and dark overrides stay in your browser.
+Shared links record speed, looping, paths and focused-set view. Each link opens paused at the beginning. The counter starts at 1 each round and navigation uses whole counts. The color theme follows the system by default. Light and dark overrides stay in your browser.
 
 ## Open a dance offline
 
@@ -49,17 +49,15 @@ On longways sets of four or more couples, the four dots inside corners toggle **
 
 The bar beneath the current move fills as the dancers go. Beside the next prompt, **Call in** shows the counts until it is time to speak. **Call now** marks the entry, and the prompt grows. The countdown inside Play/Pause turns amber at two, coral at one and green on **GO**. The button remains available throughout the countdown. The call then slides into the current move’s place. On a phone, the moves appear below the floor, stacked in portrait and side by side in landscape. Reduced motion skips the transition, disables trails and advances the indicators in steps.
 
-The center button plays or pauses. Back jumps to the previous figure during the first two counts, then restarts the current figure. For figures shorter than four counts, the cutoff is halfway through. Next jumps to the next figure. Swipe up over the moves for Next, swipe down for Back, or tap the upcoming call to jump to it. The curved arrow restarts with the lead-in, the three dots open display and export options, and the speed multiplier opens the speed menu. The folder opens another file. Dances with source information have an info button in the header.
+The center button plays or pauses. Back jumps to the previous figure during the first two counts, then restarts the current figure. For figures shorter than four counts, the cutoff is halfway through. Next jumps to the next figure. Swipe up over the moves for Next, swipe down for Back, or tap the upcoming call to jump to it. The curved arrow restarts with the lead-in. The dotted path toggles dancer paths, and the speed multiplier opens the speed menu. The folder opens another file. Dances with source information have an info button in the header.
 
 The two circling arrows toggle looping. The lead-in runs once when the dance starts. With `loop=1`, the player continues into the next form without another lead-in, preserving progression through the compiled rounds. Turn looping off to finish the current form and stop on its final count. Looping defaults to off, so normal playback finishes after one form.
 
 The timeline shows one form. Dividers mark sections and each segment spans one figure in proportion to its duration. The playhead returns to the beginning for the next round. Hover over the track or drag to see the move and its count length. Wider screens also show the preceding and following moves in the preview. The focused timeline moves one count at a time with the arrow keys. Outlined paths shorten behind each dancer as the move proceeds.
 
-## Colors and GIF export
+## GIF export
 
-The three-dot menu offers colors by original couple, men/women, or position within the set. Position colors change when a couple takes a new role in the next form. Couples waiting out are gray. The choice is included in shared links as `colors=role` or `colors=position`. A YAML file can set its default with `appearance: {color-by: position}`. Colors are visual aids and do not alter partners or choreography.
-
-Choose **Save one form as GIF**, then **Download GIF**. Export uses the current form, theme, color mode and focused-set view at the dance’s normal tempo, without a lead-in or controls. A GIF loops its one form, so progressive dances return to that form’s initial arrangement when the image repeats. Export can be canceled and restores playback when finished. Everything runs locally, including for uploaded files.
+Click the **Save GIF** arrow in the playback bar to download the current form. The same button shows progress and cancels the export if pressed again. The GIF uses the current view and the dance’s normal tempo. It loops from the form’s initial arrangement, with the lead-in and playback controls omitted. Everything runs locally, including for uploaded files.
 
 The CLI also supports `dancescore compile dance.yaml --gif`. Install `dancescore[gif]` and run `playwright install chromium` once. `--fps` controls frame rate up to 30 fps for GIFs. The browser export uses 20 fps and a maximum dimension of 640 pixels. Both exports use the browser player’s drawing code and the bundled MIT-licensed [gifenc 1.0.3](https://github.com/mattdesl/gifenc) encoder.
 
@@ -219,6 +217,8 @@ The English country library sets `count-step: 0.25` for figure and section durat
 The defaults are `formation: two-couple-proper`, `tempo: 112`, `repeats: 4`, and `counts-per-bar: 2`. The compiler prepares `repeats` rounds for progression and exported notation. The interactive timeline always shows one form and the loop button controls whether playback continues. Duple-minor sets and circles take 2–16 couples and default to four. With `formation: circle`, partners stand side by side facing in. The band is at the top of the diagram.
 
 In `three-couple-proper`, each round ends in order 2, 3, 1. In `circle-mixer` and `double-circle-mixer`, finish each round with one exchange (`toss` or `turn-under`, respectively). Numbers and the default couple colors stay with the original dancers. Each man meets the next woman in sequence, wrapping from the last to the first. The compiled `mixer-pairs` lists dancer indices by round.
+
+Dance authors can set `appearance.color-by` to `couple`, `role` or `position`. Position colors follow the dancers’ roles in each form. Couples waiting out are gray.
 
 Duple-minor end effects are explicit: an unpaired couple waits out a round and reverses progression direction for re-entry. In improper formation, that couple crosses over during the first eight counts waiting out. Movements continue in place through the timeline; progression never resets the picture. Other end-effect conventions require future formation definitions.
 

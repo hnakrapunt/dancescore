@@ -159,9 +159,7 @@ def test_offline_app():
             player.locator("#speed").select_option("0.75")
             player.locator("#loop").click()
             player.locator("#theme").select_option("dark")
-            player.locator("#settings").click()
             player.locator("#paths").click()
-            player.locator("#options-close").click()
             page.frames[1].evaluate("dancescore.seek(6.26)")
             assert dict(parse_qsl(urlsplit(page.url).query)) == {
                 "dance": "custom.dance.yaml",
@@ -443,12 +441,10 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert move_progress.evaluate("el => [el.value, el.max]") == [0, 12]
             tracks = page.locator("#floor polyline")
             assert tracks.count() == 8
-            page.locator("#settings").click()
             page.locator("#paths").click()
             assert not tracks.first.is_visible()
             page.locator("#paths").click()
             assert tracks.first.is_visible()
-            page.locator("#options-close").click()
             assert page.locator("#figure").inner_text() == "Three changes"
             assert page.locator("#strip .round").count() == 1
             assert page.locator("#strip .caption").all_text_contents() == ["A1", "A2", "B1", "B2"]
@@ -585,7 +581,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             browser.close()
 
 
-def test_floor_colors_paths_and_gif_export(tmp_path):
+def test_floor_paths_and_one_click_gif_export(tmp_path):
     from PIL import Image
     from playwright.sync_api import expect, sync_playwright
 
@@ -631,27 +627,21 @@ def test_floor_colors_paths_and_gif_export(tmp_path):
             assert path.evaluate("p=>[p.points[0].x,p.points[0].y]") == page.evaluate(
                 "frameAt(time).poses[remainingPaths[0].i].slice(0,2)"
             )
-            page.locator("#settings").click()
-            page.select_option("#colors", "role")
-            colors = page.locator(".dancer-body").evaluate_all(
-                "es=>es.map(e=>e.getAttribute('fill'))"
-            )
-            assert colors[0] == colors[2] and colors[0] != colors[1]
-            page.select_option("#colors", "position")
             page.evaluate("seek(34)")
-            colors = page.locator(".dancer-body").evaluate_all(
-                "es=>es.map(e=>e.getAttribute('fill'))"
-            )
-            assert colors[2] == "#788887"
+            assert page.locator("#options, #colors").count() == 0
             before = page.url
             # Export only the selected form. Playback and links must survive export intact.
-            data = page.evaluate("""async()=>{
-                const blob=await renderGif({fps:2,width:160});
-                return Array.from(new Uint8Array(await blob.arrayBuffer()));
+            page.evaluate("""() => {
+                const renderer=renderGif;
+                renderGif=options=>renderer({...options,fps:2,width:160});
+                document.querySelector('#export-gif').click();
+                document.querySelector('#export-gif').click();
             }""")
-            output = tmp_path / "one-form.gif"
-            output.write_bytes(bytes(data))
-            image = Image.open(output)
+            expect(page.locator("#export-status")).to_have_text("GIF export canceled.")
+            with page.expect_download() as download:
+                page.get_by_role("button", name="Save GIF").click()
+            assert download.value.suggested_filename.endswith(".gif")
+            image = Image.open(download.value.path())
             assert image.info["loop"] == 0
             duration = 0
             for i in range(image.n_frames):

@@ -112,9 +112,10 @@ h2{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:650}
 .source{padding:0 20px 20px;overflow-wrap:anywhere;line-height:1.6}
 .source a{color:var(--accent);font-weight:650;text-decoration:none}
 .source a:hover{text-decoration:underline}
-.controls{padding:0 var(--gap) 14px;display:grid;align-items:center;grid-template-columns:1fr auto 1fr;
+.controls{position:relative;padding:0 var(--gap) 14px;display:grid;align-items:center;grid-template-columns:1fr auto 1fr;
   grid-template-areas:"scrub scrub scrub" "timing transport options";gap:4px 12px}
-.transport{grid-area:transport;gap:clamp(6px,1vw,16px);justify-content:center}
+.transport{grid-area:transport;position:relative;gap:clamp(6px,1vw,16px);justify-content:center}
+#restart{position:absolute;right:calc(100% + clamp(6px,1vw,16px))}
 .row{grid-area:options;justify-self:end}
 #position{grid-area:timing;justify-self:start;white-space:nowrap;
   font-variant-numeric:tabular-nums;font-size:15px;font-weight:650}
@@ -177,6 +178,14 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 #loop[aria-pressed="true"]::after{content:"";position:absolute;bottom:4px;
   width:4px;height:4px;border-radius:50%;background:currentColor}
 #paths[aria-pressed="false"] .route{visibility:hidden}
+#export-gif{font-size:11px;font-variant-numeric:tabular-nums}
+#export-gif[data-exporting]{color:var(--accent);background:var(--wash)}
+#export-gif[data-exporting] svg,#export-percent:empty{display:none}
+#export-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#export-status.error{width:max-content;max-width:calc(100vw - 24px);height:auto;clip-path:none;
+  bottom:100%;right:12px;z-index:3;padding:6px 10px;border-radius:6px;
+  background:var(--card);color:var(--ink);border:1px solid var(--edge)}
+.exporting #trails{display:none}
 #speed{appearance:none;min-height:40px;padding:0 12px;background:var(--wash);border:0;
   border-radius:22px;font-variant-numeric:tabular-nums;color:var(--accent);text-align:center}
 #speed option,#theme option{background:var(--card);color:var(--ink)}
@@ -212,17 +221,19 @@ button[hidden]{display:none}
   header .title{display:contents}
   h1{white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:17px}
   #meta{font-size:11px;grid-column:1/-1;grid-row:2}
-  .controls{grid-template-columns:1.22fr 1fr 1fr 60px 1fr 1fr 1.22fr;
-    grid-template-areas:"timing timing timing timing timing timing timing" "scrub scrub scrub scrub scrub scrub scrub"
-      "loop restart previous play next paths speed";justify-items:center;gap:2px 0;padding:0 10px 10px}
+  .controls{grid-template-columns:repeat(3,minmax(0,1fr)) 48px repeat(4,minmax(0,.75fr));
+    grid-template-areas:"timing timing timing timing timing timing timing timing" "scrub scrub scrub scrub scrub scrub scrub scrub"
+      "loop restart previous play next paths gif speed";justify-items:center;gap:2px 0;padding:0 10px 10px}
   .transport,.row{display:contents}
   #loop{grid-area:loop}
-  #restart{grid-area:restart}
+  #restart{grid-area:restart;position:relative;right:auto}
   #previous{grid-area:previous}
   #play{grid-area:play;margin:0}
   #next{grid-area:next}
-  #settings{grid-area:paths}
+  #paths{grid-area:paths}
+  #export-gif{grid-area:gif}
   #speed{grid-area:speed;min-height:38px;font-size:14px;padding:0 6px;max-width:100%}
+  .controls button:not(#play){max-width:100%}
   #timeline{width:100%}
   #position{justify-self:center}
 }
@@ -231,6 +242,7 @@ button[hidden]{display:none}
   .controls{padding:0 6px 8px}
   .transport,.row{gap:2px}
   .controls button:not(#play){width:36px}
+  #speed{padding:0 2px;font-size:13px}
   #play{margin:0 4px}
 }
 @media(max-height:620px) and (orientation:portrait){
@@ -252,6 +264,7 @@ button[hidden]{display:none}
   header,.controls{padding:2px 8px}
   .controls{grid-template-columns:1fr auto 1fr;padding-bottom:6px;justify-items:stretch}
   .transport,.row{display:flex}
+  #restart{position:absolute;right:calc(100% + 5px)}
   #position{justify-self:start;font-size:12px}
   #timeline{height:22px;--bar:6px}
   .caption{display:none}
@@ -283,21 +296,6 @@ button[hidden]{display:none}
   .transport,.row{gap:2px}
   .instructions h2{letter-spacing:0}
 }
-</style>
-<style>
-#options{padding:22px;width:min(400px,94vw)}
-#options h2{margin-bottom:18px;font-size:17px;text-transform:none;letter-spacing:0}
-#options .setting{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:14px 0}
-#options select{max-width:65%;border:1px solid var(--edge);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)}
-#options .action{width:100%;height:44px;border-radius:12px;background:var(--accent);color:var(--bg)}
-#options :disabled{opacity:.55;cursor:wait}
-#gif-download{display:grid;place-items:center;text-decoration:none;margin-top:12px}
-#gif-download[hidden]{display:none}
-#options progress{accent-color:var(--accent);width:100%}
-#export-status{font-size:12px;color:var(--muted);min-height:2em;margin-top:10px}
-#options-close{position:absolute;right:8px;top:8px}
-#export-cancel{width:auto;padding:0 12px;border:1px solid var(--edge);border-radius:12px}
-.exporting #trails{display:none}
 </style>
 </head>
 <body><main>
@@ -354,9 +352,6 @@ button[hidden]{display:none}
     <button id="next" aria-label="Next figure" title="Next figure">
       <svg viewBox="0 0 24 24"><path d="M19 5v14"/><path fill="currentColor" d="M6 5l10 7-10 7Z"/></svg>
     </button>
-    <button id="settings" title="Display and export" aria-label="Display and export" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
-    </button>
   </div>
   <div id="position" title="← / → Step one count"><span id="current-count"></span><span id="total-count"></span></div>
   <div id="timeline">
@@ -368,26 +363,19 @@ button[hidden]{display:none}
     <button id="loop" aria-label="Loop dance" aria-pressed="false" title="Loop dance">
       <svg viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3"/></svg>
     </button>
+    <button id="paths" aria-label="Dancer paths" title="Dancer paths" aria-pressed="true">
+      <svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/>
+        <path class="route" stroke-dasharray="2 3" d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9"/></svg>
+    </button>
+    <button id="export-gif" aria-label="Save GIF" title="Save GIF">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
+      <span id="export-percent" aria-hidden="true"></span>
+    </button>
     <select id="speed" aria-label="Playback speed"><option value="0.5">½×</option><option value="0.75">¾×</option><option value="1" selected>1×</option><option value="1.25">1¼×</option></select>
   </div>
+  <p id="export-status" role="status"></p>
 </section>
 </main>
-<dialog id="options" aria-labelledby="options-title">
-  <h2 id="options-title">Display and export</h2>
-  <button id="options-close" aria-label="Close display options">×</button>
-  <label class="setting">Colors<select id="colors">
-    <option value="couple">Couples</option><option value="role">Men / women</option>
-    <option value="position">Ones / twos / threes</option></select></label>
-  <div class="setting"><span>Dancer paths</span><button id="paths" aria-label="Dancer paths" aria-pressed="true">
-    <svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/>
-    <path class="route" stroke-dasharray="2 3" d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9"/></svg></button></div>
-  <button id="export-gif" class="action">Save one form as GIF</button>
-  <a id="gif-download" class="action" hidden>Download GIF</a>
-  <p id="export-status" role="status"></p>
-  <progress id="export-progress" hidden max="1"></progress>
-  <button id="export-cancel" hidden>Cancel export</button>
-  <p class="explain">Swipe up for the next move, down for the previous move. Tap the next call to jump to it.</p>
-</dialog>
 <dialog id="notes" aria-label="Source and notes">
   <h2>Source and notes<button id="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
   <p class="source">__SOURCE__</p>
@@ -423,16 +411,10 @@ $('info').hidden=!Object.keys(dance.source).length;
 $('info').onclick=()=>notes.showModal();
 $('close').onclick=()=>notes.close();
 const palette=__PALETTE__;
-const colors=$('colors');
-colors.value=['couple','role','position'].includes(prefs.get('colors'))?prefs.get('colors'):
-  dance.appearance?.['color-by']??'couple';
-colors.onchange=()=>{draw();syncLink();};
-const options=$('options');
-$('settings').onclick=()=>options.showModal();
-$('options-close').onclick=()=>options.close();
+const colorMode=dance.appearance?.['color-by'];
 function colorOf(d,round,index){
-  if(colors.value==='role')return palette[d.role==='men'?0:1];
-  if(colors.value==='position'){
+  if(colorMode==='role')return palette[d.role==='men'?0:1];
+  if(colorMode==='position'){
     const slot=dance['position-colors'][round-1][index];
     return slot<0?'#788887':palette[slot%palette.length];
   }
@@ -629,7 +611,6 @@ let linkedState;
 function syncLink(){
   if(exporting)return;
   const state={speed,loop:Number(looping),paths:Number(pathsVisible)};
-  if(colors.value!==(dance.appearance?.['color-by']??'couple'))state.colors=colors.value;
   if(focused)state.focus=1;
   const key=JSON.stringify(state);
   if(key===linkedState)return;
@@ -938,7 +919,7 @@ document.addEventListener('pointerup',e=>{
 });
 document.addEventListener('pointercancel',()=>{swipe=null;});
 document.addEventListener('keydown',e=>{
-  if(notes.open||options.open||['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;
+  if(exporting||notes.open||['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;
   if(e.code==='Space'){e.preventDefault();toggle();}
   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();
