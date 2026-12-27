@@ -16,6 +16,11 @@ pytestmark = pytest.mark.skipif(
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def choose_menu(container, trigger, option):
+    container.get_by_role("button", name=trigger, exact=True).click()
+    container.get_by_role("menuitemradio", name=option, exact=True).click()
+
+
 def test_live_player(tmp_path):
     from threading import Thread
 
@@ -166,9 +171,9 @@ def test_offline_app():
             page.evaluate("window.showOpenFilePicker = undefined")
             with page.expect_file_chooser(timeout=3000):
                 player.locator("#open").click()
-            player.locator("#speed").select_option("0.75")
+            choose_menu(player, "Playback speed", "¾×")
             player.locator("#loop").click()
-            player.locator("#theme").select_option("dark")
+            choose_menu(player, "Color theme", "Dark")
             player.locator("#paths").click()
             page.frames[1].evaluate("dancescore.seek(6.26)")
             assert dict(parse_qsl(urlsplit(page.url).query)) == {
@@ -181,9 +186,9 @@ def test_offline_app():
             expect(page.locator("#loading-name")).to_have_text("Library Example")
             expect(player.locator("h1")).to_have_text("Library Example", timeout=15000)
             expect(player.locator("#scrub")).to_have_value("0")
-            expect(player.locator("#speed")).to_have_value("0.75")
+            expect(player.locator("#speed")).to_have_text("¾×")
             expect(player.locator("#loop")).to_have_attribute("aria-pressed", "false")
-            expect(player.locator("#theme")).to_have_value("dark")
+            expect(player.locator("#theme")).to_have_attribute("aria-description", "Dark")
             expect(player.locator("#paths")).to_have_attribute("aria-pressed", "false")
             expect(player.locator("#play")).to_have_accessible_name("Play")
             expect(page.locator("#name")).to_contain_text("Saved copy")
@@ -450,26 +455,28 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert page.locator("#cue").inner_text() == "Partner, back to back"
             page.evaluate("window.dancescore.seek(1)")
             assert page.locator("#figure").inner_text() == "Circle left"
-            move_progress = page.get_by_role("progressbar", name="Current move progress")
+            move_meter = page.locator("#strip .part.active #move-meter")
+            scrub = page.get_by_role("slider", name="Dance timeline in counts")
             call_mark = page.locator("#call-mark")
             assert page.locator("#rim, #sweep, #ticks, #beats, #call-entry").count() == 0
-            assert move_progress.evaluate("el => [el.value, el.max]") == [1, 8]
+            expect(move_meter).to_be_visible()
+            assert move_meter.evaluate("el => Number(el.style.getPropertyValue('--elapsed'))") == 1
             expect(page.locator("#move-cells .move-cell")).to_have_count(8)
             expect(page.locator("#move-cells .group-start")).to_have_count(1)
             expect(call_mark).to_be_visible()
             assert call_mark.evaluate("el => el.style.getPropertyValue('--entry')") == "75%"
-            expect(move_progress).to_have_attribute(
-                "aria-valuetext", "Count 2 of 8. Call in 5 counts."
+            expect(scrub).to_have_attribute(
+                "aria-valuetext", "Circle left, count 2 of 64, move count 2 of 8, call in 5 counts"
             )
             page.evaluate("dancescore.seek(5.75)")
-            assert move_progress.evaluate("el => el.value") == 5
-            expect(move_progress).to_have_attribute(
-                "aria-valuetext", "Count 6 of 8. Call in 1 count."
+            assert move_meter.evaluate("el => Number(el.style.getPropertyValue('--elapsed'))") == 5
+            expect(scrub).to_have_attribute(
+                "aria-valuetext", "Circle left, count 6 of 64, move count 6 of 8, call in 1 count"
             )
             assert page.evaluate("""() => {
                 time=5.75;
                 draw();
-                return document.querySelector('#move-progress').value;
+                return Number(document.querySelector('#move-meter').style.getPropertyValue('--elapsed'));
             }""") == pytest.approx(5.75)
             page.evaluate("dancescore.seek(6)")
             expect(call_mark).to_have_class("due")
@@ -486,7 +493,8 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 assert page.evaluate("dancescore.time") == int(time)
                 assert "count" not in dict(parse_qsl(urlsplit(page.url).query))
             page.evaluate("window.dancescore.seek(32)")
-            assert move_progress.evaluate("el => [el.value, el.max]") == [0, 12]
+            expect(move_meter.locator(".move-cell")).to_have_count(12)
+            expect(scrub).to_have_attribute("aria-valuetext", re.compile("move count 1 of 12"))
             tracks = page.locator("#floor polyline")
             assert tracks.count() == 8
             page.locator("#paths").click()
@@ -507,7 +515,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             page.mouse.move(x, y)
             assert page.locator("#preview").inner_text() == "B1 · Three changes · 12 counts"
             expect(page.locator("#scrub")).to_have_attribute(
-                "aria-valuetext", "Three changes, count 33 of 64"
+                "aria-valuetext", re.compile("^Three changes, count 33 of 64, move count 1 of 12")
             )
             page.evaluate("dancescore.seek(96)")
             page.mouse.move(x, y)
@@ -515,7 +523,8 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 "Round 2 · B1 · Three changes · 12 counts"
             )
             expect(page.locator("#scrub")).to_have_attribute(
-                "aria-valuetext", "Round 2, Three changes, count 33 of 64"
+                "aria-valuetext",
+                re.compile("^Round 2, Three changes, count 33 of 64, move count 1 of 12"),
             )
             page.evaluate("dancescore.seek(32)")
             page.mouse.move(x, y)
@@ -549,10 +558,32 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             light = background()
             page.emulate_media(color_scheme="dark")
             assert background() != light
-            page.select_option("#theme", "light")
+            theme = page.get_by_role("button", name="Color theme")
+            theme.press("ArrowDown")
+            theme_menu = page.get_by_role("menu", name="Color theme")
+            expect(theme_menu.get_by_role("menuitemradio", name="Match device")).to_be_focused()
+            page.keyboard.press("ArrowDown")
+            light_option = theme_menu.get_by_role("menuitemradio", name="Light")
+            expect(light_option).to_be_focused()
+            page.keyboard.press("Enter")
             assert background() == light
-            page.select_option("#theme", "light dark")
+            expect(theme).to_be_focused()
+            theme.click()
+            expect(light_option).to_have_attribute("aria-checked", "true")
+            page.keyboard.press("Escape")
+            expect(theme_menu).to_be_hidden()
+            expect(theme).to_be_focused()
+            choose_menu(page, "Color theme", "Match device")
             assert background() != light
+            page.set_viewport_size({"width": 320, "height": 568})
+            speed_menu = page.get_by_role("menu", name="Playback speed")
+            page.get_by_role("button", name="Playback speed").press("ArrowDown")
+            expect(speed_menu.get_by_role("menuitemradio", name="1×")).to_be_focused()
+            page.keyboard.press("ArrowLeft")
+            expect(speed_menu.get_by_role("menuitemradio", name="¾×")).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(page.get_by_role("button", name="Playback speed")).to_have_text("¾×")
+            choose_menu(page, "Playback speed", "1×")
             for width, height in [
                 (320, 568),
                 (390, 844),
@@ -609,11 +640,13 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     assert cue[1] == movement[1]
                     assert cue[0] == pytest.approx(movement[0] + movement[3], abs=1)
                 page.evaluate("dancescore.seek(5)")
-                progress_box = page.locator("#move-meter").bounding_box()
-                figure_box = page.locator("#figure").bounding_box()
-                assert progress_box["y"] >= figure_box["y"] + figure_box["height"] - 1
-                assert progress_box["y"] + progress_box["height"] <= movement[0] + movement[3] + 1
+                rail = page.locator("#strip").bounding_box()
+                timing = move_meter.bounding_box()
+                assert timing["y"] == pytest.approx(rail["y"], abs=1)
+                assert timing["height"] == pytest.approx(rail["height"], abs=1)
                 expect(call_mark).to_be_visible()
+                if width == 320:
+                    expect(move_meter.locator(".move-cell")).to_have_count(2)
                 for top, left, w, h in (cue, movement):
                     assert (
                         top + h <= floor[0]
@@ -795,16 +828,16 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
             page.evaluate("dancescore.seek(188)")
             expect(cue).to_have_text("Forward, turn, back")
             expect(call_mark).to_be_visible()
-            expect(page.locator("#move-progress")).to_have_attribute(
-                "aria-valuetext", re.compile(r"Call in 1 count\.$")
+            expect(page.locator("#scrub")).to_have_attribute(
+                "aria-valuetext", re.compile("call in 1 count$")
             )
             loop.click()
             expect(cue).to_be_empty()
             expect(call_mark).to_be_hidden()
             loop.click()
             expect(call_mark).to_be_visible()
-            expect(page.locator("#move-progress")).to_have_attribute(
-                "aria-valuetext", re.compile(r"Call in 1 count\.$")
+            expect(page.locator("#scrub")).to_have_attribute(
+                "aria-valuetext", re.compile("call in 1 count$")
             )
             page.evaluate("dancescore.seek(189)")
             expect(page.locator("#cue-label")).to_have_text("Call now")
@@ -977,9 +1010,9 @@ def test_hosted_library_url_and_local_selection():
             assert urlsplit(page.url).path == "/dancescore/orchard-lane"
             assert "score" not in dict(parse_qsl(urlsplit(page.url).query))
             assert "theme" not in dict(parse_qsl(urlsplit(page.url).query))
-            expect(player.locator("#theme")).to_have_value("light dark")
+            expect(player.locator("#theme")).to_have_attribute("aria-description", "Match device")
             shared = page.url
-            player.locator("#theme").select_option("dark")
+            choose_menu(player, "Color theme", "Dark")
             assert page.url == shared
             page.reload()
             expect(page.locator('meta[property="og:title"]')).to_have_attribute(
@@ -997,7 +1030,7 @@ def test_hosted_library_url_and_local_selection():
                 )
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
             expect(player.locator(".dancer-label:visible")).to_have_count(4)
-            expect(player.locator("#theme")).to_have_value("dark")
+            expect(player.locator("#theme")).to_have_attribute("aria-description", "Dark")
             assert "count" not in dict(parse_qsl(urlsplit(page.url).query))
             page.goto(base + "orchard-lane?count=22&zoom=2")
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
