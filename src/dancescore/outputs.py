@@ -8,12 +8,27 @@ from bisect import bisect_left
 from copy import deepcopy
 from html import escape
 from importlib.resources import files
+from itertools import pairwise
 from math import ceil, cos, hypot, pi, sin
 from pathlib import Path
 
 from .library import DanceError
 
 PALETTE = ["#447eac", "#b86b55", "#718b4c", "#956ba0", "#b09138", "#4e9c94", "#af6285", "#777db0"]
+
+
+def dancer_color(data, index, count=0):
+    dancer = data["dancers"][index]
+    mode = data.get("appearance", {}).get("color-by", "couple")
+    slot = dancer["couple"]
+    if mode == "role":
+        slot = 0 if dancer["role"] == "men" else 1
+    elif mode == "position":
+        round_index = max(
+            0, min(len(data["position-colors"]) - 1, int(count // data["cycle-counts"]))
+        )
+        slot = data["position-colors"][round_index][index]
+    return "#788887" if slot < 0 else PALETTE[slot % len(PALETTE)]
 
 
 def normalise_angles(data):
@@ -80,6 +95,8 @@ def html_player(data):
         "__DATA__": encoded,
         "__PALETTE__": json.dumps(PALETTE),
         "__SOURCE__": " · ".join(parts),
+        "__GIFENC__": files("dancescore").joinpath("templates/gifenc.js").read_text(),
+        "__GIF_EXPORT__": files("dancescore").joinpath("templates/export-gif.js").read_text(),
     }
     return re.sub(
         "|".join(re.escape(k) for k in replacements),
@@ -235,8 +252,50 @@ def animated_svg(data):
             dur=f"{(event['counts'] + (shift if not index else 0)) * 60 / data['tempo']}s",
             fill="freeze" if index == len(data["events"]) - 1 else "remove",
         )
-        for points in paths:
-            element(layer, "polyline", points=" ".join(f"{x},{y}" for x, y in points))
+        local = [
+            f
+            for f in data["frames"]
+            if event["start"] <= f["count"] <= event["start"] + event["counts"]
+        ]
+        for path_index, points in enumerate(paths):
+            coordinates = " ".join(f"{x},{y}" for x, y in points)
+            mask_id = f"remaining-{index}-{path_index}"
+            mask = element(
+                root,
+                "mask",
+                id=mask_id,
+                maskUnits="userSpaceOnUse",
+                x=x0,
+                y=y0,
+                width=x1 - x0,
+                height=y1 - y0,
+            )
+            cover = element(
+                mask,
+                "polyline",
+                points=coordinates,
+                fill="none",
+                stroke="white",
+                stroke_width=6,
+                pathLength=1,
+                stroke_dasharray="1 1",
+            )
+            distances = [0]
+            for a, b in pairwise(points):
+                distances.append(distances[-1] + hypot(b[0] - a[0], b[1] - a[1]))
+            element(
+                cover,
+                "animate",
+                attributeName="stroke-dashoffset",
+                values=";".join(str(-d / distances[-1]) for d in distances),
+                keyTimes=";".join(
+                    str((f["count"] - event["start"]) / event["counts"]) for f in local
+                ),
+                begin=f"{(event['start'] + shift) * 60 / data['tempo']}s",
+                dur=f"{event['counts'] * 60 / data['tempo']}s",
+                fill="freeze",
+            )
+            element(layer, "polyline", points=coordinates, mask=f"url(#{mask_id})")
 
     # Hand links follow the same frames as the dancers.
     links = sorted({tuple(h) for f in frames for h in f["hands"]})
@@ -272,8 +331,10 @@ def animated_svg(data):
             keyTimes=times,
             fill="freeze",
         )
-        colour = PALETTE[d["couple"] % len(PALETTE)]
+        colour = dancer_color(data, i)
         body.attrib.update(fill=colour, stroke="#233849", **{"stroke-width": "2.5"})
+        if data.get("appearance", {}).get("color-by") == "position":
+            animate(body, "fill", [dancer_color(data, i, f["count"]) for f in frames], True)
         element(body, "circle", cx=0, cy=-11, r=8)
         if d["role"] == "men":
             element(body, "rect", x=-18, y=-11, width=36, height=22, rx=1)
@@ -364,7 +425,6 @@ def write_video(compiled, destination, fps=24):
     with tempfile.TemporaryFile() as diagnostics:
         process = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=diagnostics)
         cursor = 0
-        paths = list(figure_paths(data))
         event_index = 0
         label_font = ImageFont.load_default(size=max(5, round(10 * scale)))
         try:
@@ -392,13 +452,22 @@ def write_video(compiled, destination, fps=24):
                 ):
                     event_index += 1
                 event = data["events"][event_index]
-                for path in paths[event_index]:
-                    draw.line([xy(p) for p in path], fill="#a5b7be", width=max(1, round(2 * scale)))
+                future = [
+                    f
+                    for f in frames
+                    if max(0, count) < f["count"] <= event["start"] + event["counts"]
+                ]
+                for i, pose in enumerate(poses):
+                    points = [pose, *[f["poses"][i] for f in future]]
+                    if len(points) > 1 and any(p[:2] != pose[:2] for p in points[1:]):
+                        draw.line(
+                            [xy(p) for p in points], fill="#a5b7be", width=max(1, round(2 * scale))
+                        )
                 for link in a["hands"]:
                     draw.line([xy(p) for p in hand_line(poses, *link)], fill="#84958c", width=2)
                 for i, dancer in enumerate(data["dancers"]):
                     x, y = xy(poses[i])
-                    colour = PALETTE[dancer["couple"] % len(PALETTE)]
+                    colour = dancer_color(data, i, count)
                     angle = poses[i][2] * pi / 180
 
                     def local_point(dx, dy, x=x, y=y, angle=angle):
@@ -475,3 +544,38 @@ def write_video(compiled, destination, fps=24):
         if code:
             diagnostics.seek(0)
             raise DanceError(f"ffmpeg failed: {diagnostics.read().decode()}")
+
+
+def write_gif(compiled, destination, fps=20):
+    """Render one form using the browser player's SVG and bundled GIF encoder."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as exc:
+        raise DanceError("GIF export needs Playwright: install dancescore[gif]") from exc
+    with sync_playwright() as playwright:
+        try:
+            browser = playwright.chromium.launch(executable_path=shutil.which("google-chrome"))
+        except Exception as exc:
+            raise DanceError("Install a GIF renderer with: playwright install chromium") from exc
+        try:
+            page = browser.new_page(
+                viewport={"width": 800, "height": 600},
+                color_scheme="dark",
+                reduced_motion="reduce",
+            )
+            page.set_content(html_player(compiled.data))
+            payload = page.evaluate(
+                """async fps => {
+                const blob=await renderGif({fps});
+                const bytes=new Uint8Array(await blob.arrayBuffer());
+                let binary='';
+                for(const byte of bytes)binary+=String.fromCharCode(byte);
+                return btoa(binary);
+            }""",
+                fps,
+            )
+            import base64
+
+            Path(destination).write_bytes(base64.b64decode(payload))
+        finally:
+            browser.close()

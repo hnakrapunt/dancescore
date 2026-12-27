@@ -42,9 +42,7 @@ button,select{font:inherit;font-weight:600;cursor:pointer}
   grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage .";
   padding:0 var(--gap)}
 .stage{grid-area:stage;position:relative;min-height:0;container-type:size}
-.stage,#zoom{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.stage.magnified{cursor:grab}
-.stage.magnified:active{cursor:grabbing}
+.stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .stage::before{content:"▲  BAND / UP";position:absolute;top:5px;width:100%;text-align:center;
   font:750 10px system-ui;color:var(--muted);letter-spacing:.22em}
 .stage.band-left::before{top:50%;left:var(--band-x);width:max-content;transform:translate(-50%,-50%) rotate(-90deg)}
@@ -73,7 +71,7 @@ h2{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:650}
 #progress::before{background:var(--accent);border-color:var(--accent)}
 .cue{--coral:light-dark(#a63720,#f89e81);--signal:var(--accent);color:var(--signal);
   --call-size:1.24;--call-height:calc(2.2em * var(--call-size) + 6px);
-  display:grid;grid-template-rows:16px var(--call-height) 18px calc(var(--target) + 54px)}
+  display:grid;grid-template-rows:16px var(--call-height) 10px}
 .cue[data-phase] h2::before{background:currentColor;border-color:currentColor}
 .cue[data-phase="lead"]{--signal:color-mix(in srgb,var(--accent),var(--amber) var(--warmth,0%))}
 .cue[data-phase="ready"]{--signal:color-mix(in srgb,var(--amber),var(--coral) var(--warmth,0%))}
@@ -87,24 +85,13 @@ h2{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:650}
   scale:calc(.78 + .22 * var(--focus,0))}
 #cue-label{font-weight:800}
 .cue[data-phase] #cue{color:var(--signal)}
-#beat,#beats{opacity:var(--entry,1)}
-#beat{scale:calc(.84 + .16 * var(--entry,1))}
+#beats{opacity:var(--entry,1)}
 #cue-time{display:contents}
 #cue-time[hidden]{display:none}
 #beats{grid-row:3;display:flex;gap:6px;align-items:center}
 #beats span{height:6px;border-radius:4px;background:color-mix(in srgb,currentColor 22%,transparent)}
 #beats span::before{content:"";display:block;height:100%;border-radius:inherit;background:currentColor;
   transform-origin:left;transform:scaleX(var(--fill))}
-#beat{grid-row:4;align-self:center;position:relative;display:grid;place-items:center;
-  width:var(--target);height:var(--target);margin-left:calc(var(--reach) + 4px);
-  border-radius:50%;box-shadow:inset 0 0 0 1px currentColor;font:650 calc(var(--target)*.55)/1 system-ui;
-  background:color-mix(in srgb,var(--signal) 10%,transparent);font-variant-numeric:tabular-nums}
-#beat::after{content:"";position:absolute;inset:calc(-1 * var(--reach) * var(--approach));
-  border-radius:50%;box-shadow:0 0 0 var(--rim,3px) var(--signal)}
-.cue[data-phase="go"] #beat{background:var(--signal);color:var(--card);font-size:calc(var(--target)*.42);box-shadow:none;
-  transform:scale(var(--landing,1))}
-.cue[data-phase="go"] #beat::after{box-shadow:0 0 0 1.5px var(--signal);
-  transform:scale(calc(1 + .38 * var(--ripple,1)));opacity:calc(1 - var(--ripple,1))}
 .cue:not([data-phase]){color:var(--muted)}
 .cue:has(#cue:empty){visibility:hidden}
 .cue:not([data-phase]) #cue{color:var(--muted)}
@@ -169,6 +156,18 @@ button:active{scale:.94}
 #play{width:60px;height:60px;background:var(--accent);color:var(--bg);outline-offset:4px;
   box-shadow:0 0 0 4px var(--bg),0 0 0 5px color-mix(in srgb,var(--accent) 45%,transparent)}
 #play svg{width:28px;height:28px;fill:currentColor;stroke:none}
+#play{--signal:var(--accent);isolation:isolate;font-variant-numeric:tabular-nums}
+#beat{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:750 25px system-ui}
+#beat[hidden]{display:none}
+#play.counting{background:var(--signal)}
+#play.counting>svg{opacity:.13}
+#play.counting::after{content:"";position:absolute;inset:calc(-3px - 5px * var(--approach,0));
+  border:2px solid var(--signal);border-radius:50%;pointer-events:none;opacity:var(--entry,1)}
+#play[data-phase="go"] #beat{font-size:17px}
+#play[data-phase="go"]::after{scale:calc(1 + .2 * var(--ripple,0));opacity:calc(1 - var(--ripple,0))}
+@media(hover:hover){#play.counting:hover>svg{opacity:1}#play.counting:hover #beat{opacity:0}}
+.instructions{touch-action:pan-x;user-select:none;-webkit-user-select:none}
+#cue{cursor:pointer}
 #play[aria-label="Play"] .pause,#play[aria-label="Pause"] .play{display:none}
 #previous,#next{background:var(--card);border:1px solid var(--edge);color:var(--ink)}
 #previous:hover,#next:hover{border-color:var(--accent)}
@@ -179,12 +178,6 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 #speed{appearance:none;min-height:40px;padding:0 12px;background:var(--wash);border:0;
   border-radius:22px;font-variant-numeric:tabular-nums;color:var(--accent);text-align:center}
 #speed option,#theme option{background:var(--card);color:var(--ink)}
-#zoom{position:absolute;grid-area:stage;left:calc(50% + var(--zoom-x));top:calc(50% + var(--zoom-y));
-  translate:-50% -50%;z-index:2;cursor:ns-resize;border:1px solid var(--edge);
-  width:40px;height:40px;font:700 12px system-ui;font-variant-numeric:tabular-nums;
-  color:var(--accent);background:color-mix(in srgb,var(--bg) 86%,var(--accent))}
-#zoom svg{width:20px;height:20px}
-#zoom[aria-pressed=true]{background:var(--accent);color:var(--bg)}
 #theme{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0}
 .theme:focus-within{outline:2px solid var(--accent)}
 @media(prefers-reduced-motion:no-preference){
@@ -203,8 +196,6 @@ button[hidden]{display:none}
   #teaching{font-size:12px;margin-top:3px;line-height:1.25}
   .instructions h2::before,.instructions:has(#cue:not(:empty)) .movement::before{display:none}
   #cue,#figure{transform-origin:top center;padding-right:0}
-  #beat{position:absolute;left:50%;translate:-50% 0;margin:0}
-  .cue[data-phase="go"] #beat{opacity:var(--go-opacity,1)}
   .transport,.tools,.row{gap:5px}
   header:has(#focus:not([hidden])):has(#info:not([hidden])){grid-template-columns:96px 1fr 96px}
   .tools:has(#focus:not([hidden])):has(#info:not([hidden])){gap:0}
@@ -226,7 +217,7 @@ button[hidden]{display:none}
   #previous{grid-area:previous}
   #play{grid-area:play;margin:0}
   #next{grid-area:next}
-  #paths{grid-area:paths}
+  #settings{grid-area:paths}
   #speed{grid-area:speed;min-height:38px;font-size:14px;padding:0 6px;max-width:100%}
   #timeline{width:100%}
   #position{justify-self:center}
@@ -243,18 +234,16 @@ button[hidden]{display:none}
   .instructions{font-size:16px}
 }
 @media(orientation:portrait) and (max-width:960px), (min-height:541px) and (max-width:960px){
-  .instructions{--target:32px;--reach:6px;--rise:calc(2.2em + 76px);margin:6px auto 4px}
-  .movement{height:calc(var(--rise) - 24px);padding-bottom:0}
+  .instructions{--target:32px;--reach:6px;--rise:calc(2.2em + 40px);margin:6px auto 4px}
+  .movement{height:var(--rise);padding-bottom:0}
   #teaching{font-size:13px;max-width:48ch;margin:3px auto 0;text-wrap:balance}
-  .cue{position:relative;grid-template-rows:40px var(--call-height) 8px}
+  .cue{position:relative;grid-template-rows:20px var(--call-height) 8px}
   #cue-label{align-self:center}
   .cue[data-phase] #cue-label{opacity:0}
-  #beat{grid-row:1;align-self:start;top:4px}
   #beats{width:56%;justify-self:center}
   #beats span{height:4px}
 }
 @media(orientation:landscape) and (max-height:540px){
-  .stage{margin-inline:max(0px,36px - var(--gap))}
   #meta{display:none}
   h1{font-size:16px}
   header,.controls{padding:2px 8px}
@@ -268,15 +257,14 @@ button[hidden]{display:none}
   .controls{grid-template-areas:"scrub scrub scrub" "timing transport options"}
   #play{width:40px;height:40px}
   .instructions{--target:34px;--reach:6px;--rise:0px;
-    position:relative;display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:5px auto 0;width:min(100%,720px);
+    position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:5px auto 0;width:min(100%,720px);
     font-size:clamp(14px,2.4vw,18px)}
   .movement{height:auto;min-height:0;padding:0}
   .cue{grid-template-rows:16px var(--call-height) 6px}
-  .cue[data-phase="go"] #cue{transform:translateX(calc((var(--lift,0) - 1)*(100% + 60px))) scale(calc(.78 + .22 * var(--lift,0)))}
-  #figure{transform:translateX(calc(var(--lift,0)*(100% + 60px)))}
+  .cue[data-phase="go"] #cue{transform:translateX(calc((var(--lift,0) - 1)*(100% + 24px))) scale(calc(.78 + .22 * var(--lift,0)))}
+  #figure{transform:translateX(calc(var(--lift,0)*(100% + 24px)))}
   .instructions h2{font-size:clamp(9px,1.65vw,11px);letter-spacing:.06em}
   #teaching{font-size:11px;line-height:1.1;max-height:26px}
-  #beat{top:calc(50% - var(--target)/2)}
   #beats span{height:5px}
 }
 @media(orientation:landscape) and (max-height:400px){
@@ -292,6 +280,21 @@ button[hidden]{display:none}
   .transport,.row{gap:2px}
   .instructions h2{letter-spacing:0}
 }
+</style>
+<style>
+#options{padding:22px;width:min(400px,94vw)}
+#options h2{margin-bottom:18px;font-size:17px;text-transform:none;letter-spacing:0}
+#options .setting{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:14px 0}
+#options select{max-width:65%;border:1px solid var(--edge);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)}
+#options .action{width:100%;height:44px;border-radius:12px;background:var(--accent);color:var(--bg)}
+#options :disabled{opacity:.55;cursor:wait}
+#gif-download{display:grid;place-items:center;text-decoration:none;margin-top:12px}
+#gif-download[hidden]{display:none}
+#options progress{accent-color:var(--accent);width:100%}
+#export-status{font-size:12px;color:var(--muted);min-height:2em;margin-top:10px}
+#options-close{position:absolute;right:8px;top:8px}
+#export-cancel{width:auto;padding:0 12px;border:1px solid var(--edge);border-radius:12px}
+.exporting #trails{display:none}
 </style>
 </head>
 <body><main>
@@ -315,11 +318,6 @@ button[hidden]{display:none}
   <div class="stage">
     <svg id="floor" role="img" aria-label="Dancers viewed from above, band at the top"></svg>
   </div>
-  <button id="zoom" type="button" aria-label="Zoom dance floor" aria-pressed="false"
-    title="Zoom dance floor · Tap for 2× or fit · Drag up or down" aria-keyshortcuts="+ - 0">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
-    <span hidden>2×</span>
-  </button>
   <div class="instructions">
   <section class="movement">
     <h2 id="progress"></h2>
@@ -327,9 +325,9 @@ button[hidden]{display:none}
   </section>
   <section class="cue">
     <h2 id="cue-label">Call now</h2>
-    <p class="instruction" id="cue" aria-live="polite"></p>
+    <p class="instruction" id="cue" role="button" tabindex="0" aria-label="Jump to the upcoming move" aria-live="polite"></p>
     <div id="cue-time" role="timer" aria-label="Counts until movement" hidden>
-      <div id="beats" aria-hidden="true"></div><span id="beat"><span id="digit"></span></span>
+      <div id="beats" aria-hidden="true"></div>
     </div>
   </section>
   </div>
@@ -345,13 +343,13 @@ button[hidden]{display:none}
     <button id="play" aria-label="Play" title="Play or pause (Space)" aria-keyshortcuts="Space">
       <svg viewBox="0 0 24 24"><path class="play" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/>
       <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+      <span id="beat" hidden aria-hidden="true"><span id="digit"></span></span>
     </button>
     <button id="next" aria-label="Next figure" title="Next figure">
       <svg viewBox="0 0 24 24"><path d="M19 5v14"/><path fill="currentColor" d="M6 5l10 7-10 7Z"/></svg>
     </button>
-    <button id="paths" title="Dancer paths and trails" aria-pressed="true" aria-label="Dancer paths">
-      <svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/>
-        <path class="route" stroke-dasharray="2 3" d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9"/></svg>
+    <button id="settings" title="Display and export" aria-label="Display and export" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
     </button>
   </div>
   <div id="position" title="← / → Step one count"><span id="current-count"></span><span id="total-count"></span></div>
@@ -368,15 +366,31 @@ button[hidden]{display:none}
   </div>
 </section>
 </main>
+<dialog id="options" aria-labelledby="options-title">
+  <h2 id="options-title">Display and export</h2>
+  <button id="options-close" aria-label="Close display options">×</button>
+  <label class="setting">Colors<select id="colors">
+    <option value="couple">Couples</option><option value="role">Men / women</option>
+    <option value="position">Ones / twos / threes</option></select></label>
+  <div class="setting"><span>Dancer paths</span><button id="paths" aria-label="Dancer paths" aria-pressed="true">
+    <svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/>
+    <path class="route" stroke-dasharray="2 3" d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9"/></svg></button></div>
+  <button id="export-gif" class="action">Save one form as GIF</button>
+  <a id="gif-download" class="action" hidden>Download GIF</a>
+  <p id="export-status" role="status"></p>
+  <progress id="export-progress" hidden max="1"></progress>
+  <button id="export-cancel" hidden>Cancel export</button>
+  <p class="explain">Swipe up for the next move, down for the previous move. Tap the next call to jump to it.</p>
+</dialog>
 <dialog id="notes" aria-label="Source and notes">
   <h2>Source and notes<button id="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
   <p class="source">__SOURCE__</p>
 </dialog>
 <script>
+__GIFENC__
 const dance=__DATA__;
 const countStep=dance['count-step'];
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const stackedFloor=matchMedia('(max-width:960px), (max-height:540px)');
 const ns='http://www.w3.org/2000/svg';
 const $=id=>document.getElementById(id);
 const svg=$('floor');
@@ -405,6 +419,21 @@ $('info').onclick=()=>{notes.showModal();syncLink();};
 $('close').onclick=()=>notes.close();
 notes.onclose=syncLink;
 const palette=__PALETTE__;
+const colors=$('colors');
+colors.value=['couple','role','position'].includes(prefs.get('colors'))?prefs.get('colors'):
+  dance.appearance?.['color-by']??'couple';
+colors.onchange=()=>{draw();syncLink();};
+const options=$('options');
+$('settings').onclick=()=>options.showModal();
+$('options-close').onclick=()=>options.close();
+function colorOf(d,round,index){
+  if(colors.value==='role')return palette[d.role==='men'?0:1];
+  if(colors.value==='position'){
+    const slot=dance['position-colors'][round-1][index];
+    return slot<0?'#788887':palette[slot%palette.length];
+  }
+  return palette[d.couple%palette.length];
+}
 function el(tag,attrs={},parent=svg){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;}
 const cycle=dance['cycle-counts'];
 const longways=dance.dancers.length>4 && (dance.formation.startsWith('duple-minor') || dance.formation==='three-couple-proper');
@@ -425,13 +454,8 @@ const target=el('circle',{r:5,'stroke-width':2.5,fill:'var(--bg)'},callMark);
 const stage=svg.parentElement;
 const windowPath=el('path',{},el('clipPath',{id:'floor-window'}));
 const orientation=el('g',{},el('g',{'clip-path':'url(#floor-window)'}));
-const camera=el('g',{id:'camera'},orientation);
-const scene=el('g',{},camera);
+const scene=el('g',{},orientation);
 svg.append(ring);
-const zoomButton=$('zoom');
-// Round links from the continuous zoom player to the closest view.
-let zoom=Number(prefs.get('zoom'))>=1.5?2:1;
-let [panX=0,panY=0]=(prefs.get('pan')||'').split(',').map(n=>Math.max(-1,Math.min(1,Number(n)||0)));
 let bounds;
 let perimeter,markedEvent,wholeTicks=[],activeTick,callStart;
 // Use one scale for an entire play-through. Never crop a cast or a waiting crossover.
@@ -471,39 +495,14 @@ function layoutFloor(){
   svg.setAttribute('viewBox',`${cx-w-8} ${cy-h-8} ${2*w+16} ${2*h+16}`);
   ring.setAttribute('transform',`translate(${cx} ${cy})`);
   const scale=Math.max(.001,left?sideways:upright);
-  bounds.maxW=longways?Math.max(w,(width-(left?40:0))/2/scale-8):w;
-  bounds.maxH=longways?Math.max(h,(height-(left?6:24))/2/scale-8):h;
   bounds.left=left;
   bounds.scale=scale;
   // Aim for one tenth of the floor's long side, with a 32px target on small screens.
-  // The 2× limit keeps even rotated shoulders inside the 54-unit rim margin.
+  // Limit the symbol scale to keep rotated shoulders inside the 54-unit rim margin.
   const bodyWidth=Math.max(32,2*Math.max(w,h)*scale/10);
   bounds.dancerScale=Math.max(1,Math.min(2,bodyWidth/(36*scale)));
-  bounds.ringWidth=0;
-  setCamera(zoom,panX,panY);
-}
-function sizeRing(z){
-  const {left,maxW,maxH,scale}=bounds;
-  const w=Math.min(maxW,(left?bounds.h:bounds.w)*z);
-  const h=Math.min(maxH,(left?bounds.w:bounds.h)*z);
-  if(w===bounds.ringWidth && h===bounds.ringHeight)return;
-  bounds.ringWidth=w;
-  bounds.ringHeight=h;
   if(left)stage.style.setProperty('--band-x',`${stage.clientWidth/2-(w+8)*scale-10}px`);
   const radius=longways?54:w;
-  // Sit just outside the lower-right arc. Follow the rim as it expands at 2×.
-  const cornerX=(w-radius)*scale,cornerY=(h-radius)*scale+(left?3:12);
-  const half=zoomButton.offsetWidth/2;
-  const distance=radius*scale+half+10;
-  let dy=Math.min(distance/Math.SQRT2,stage.clientHeight/2-half-2-cornerY);
-  let dx=Math.sqrt(distance**2-Math.max(0,dy)**2);
-  const room=innerWidth/2-half-6-cornerX;
-  if(dx>room){
-    dx=room;
-    dy=Math.sqrt(distance**2-dx**2);
-  }
-  zoomButton.style.setProperty('--zoom-x',`${cornerX+dx}px`);
-  zoomButton.style.setProperty('--zoom-y',`${cornerY+dy}px`);
   const arc=`A${radius} ${radius} 0 0 1`;
   const d=`M0 ${-h} H${w-radius} ${arc} ${w} ${radius-h}
     V${h-radius} ${arc} ${w-radius} ${h} H${radius-w} ${arc} ${-w} ${h-radius}
@@ -516,144 +515,13 @@ function sizeRing(z){
   perimeter=rim.getTotalLength();
   markedEvent=null;
 }
-// Pan is the offset of the view center in fractions of the unrotated set.
-// Keep the timer, call marker and band outside the camera.
-let glideFrame,painted;
-function setCamera(z,x,y,glide=false){
-  cancelAnimationFrame(glideFrame);
-  const {cx,cy,w,h,left,maxW,maxH}=bounds;
-  const start=performance.now();
-  const [oldZoom,oldX,oldY]=painted??[zoom,panX,panY];
-  zoom=z;
-  // Grow into spare room before cropping. Never pan past the original set.
-  const clamp=(v,limit)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(0,limit));
-  const distance=Math.hypot(x,y);
-  const factor=distance?Math.min(1,(1-1/zoom)/distance):0;
-  panX=longways?clamp(x,1-(left?maxH:maxW)/(w*zoom)):x*factor;
-  panY=longways?clamp(y,1-(left?maxW:maxH)/(h*zoom)):y*factor;
-  function paint(t){
-    const scale=oldZoom+(zoom-oldZoom)*t;
-    const dx=oldX+(panX-oldX)*t,dy=oldY+(panY-oldY)*t;
-    painted=[scale,dx,dy];
-    const refresh=markedEvent;
-    sizeRing(scale);
-    if(refresh && !markedEvent)drawRing(refresh,Math.max(0,time-refresh.start));
-    camera.setAttribute('transform',`translate(${cx} ${cy}) scale(${scale}) translate(${-cx-dx*w} ${-cy-dy*h})`);
-  }
-  if(glide && !reducedMotion.matches){
-    const frame=now=>{
-      const t=Math.max(0,(now-start)/220);
-      paint(ease(t));
-      if(t<1)glideFrame=requestAnimationFrame(frame);
-    };
-    glideFrame=requestAnimationFrame(frame);
-  }else paint(1);
-  const active=zoom>1;
-  stage.classList.toggle('magnified',active);
-  zoomButton.setAttribute('aria-pressed',active);
-  zoomButton.querySelector('svg').style.display=active?'none':'';
-  zoomButton.querySelector('span').hidden=!active;
-}
-function floorPoint(e){
-  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(orientation.getScreenCTM().inverse());
-  return {x:(p.x-bounds.cx)/bounds.w,y:(p.y-bounds.cy)/bounds.h};
-}
-function changeZoom(level,point){
-  if(level===zoom)return;
-  // The middle of a circle can be empty. Start on a dancer unless the user aimed elsewhere.
-  if(!point && level===2 && !longways){
-    const [x,y]=frameAt(time).poses[0];
-    point={x:(x-bounds.cx)/bounds.w,y:(y-bounds.cy)/bounds.h};
-  }
-  setCamera(level,point?.x??0,point?.y??0,true);
-  syncLink();
-}
-let drag;
-zoomButton.onpointerdown=e=>{
-  if(!e.isPrimary || e.button!==0)return;
-  zoomButton.setPointerCapture(e.pointerId);
-  drag={y:e.clientY};
-};
-zoomButton.onpointermove=e=>{
-  if(!drag || !zoomButton.hasPointerCapture(e.pointerId))return;
-  const dy=drag.y-e.clientY;
-  if(drag.moved || Math.abs(dy)<12)return;
-  drag.moved=true;
-  changeZoom(dy>0?2:1);
-};
-zoomButton.onclick=e=>{if(!e.detail || !drag?.moved)changeZoom(zoom===1?2:1);};
-stage.addEventListener('wheel',e=>{
-  e.preventDefault();
-  if(e.deltaY)changeZoom(e.deltaY<0?2:1,floorPoint(e));
-},{passive:false});
-document.addEventListener('wheel',e=>{
-  if(e.ctrlKey || e.metaKey)e.preventDefault();
-},{passive:false});
-// Safari sends trackpad pinches as gestures. Touchscreen pinches use pointers below.
-let trackpadPinch;
-document.addEventListener('gesturestart',e=>{
-  e.preventDefault();
-  trackpadPinch=stage.contains(e.target);
-},{passive:false});
-document.addEventListener('gesturechange',e=>{
-  e.preventDefault();
-  if(trackpadPinch && !fingers.size && Math.abs(e.scale-1)>.08){
-    changeZoom(e.scale>1?2:1,floorPoint(e));
-    trackpadPinch=false;
-  }
-},{passive:false});
-function zoomKey(e){
-  if(notes.open || e.altKey || !['+','=','-','0'].includes(e.key))return;
-  e.preventDefault();
-  changeZoom(e.key==='+' || e.key==='='?2:1);
-}
-document.addEventListener('keydown',zoomKey);
-const fingers=new Map();
-let tap,lastTap,pinch;
-function gesture(){
-  const [a,b=a]=fingers.values();
-  return {clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2,
-    size:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
-}
-stage.onpointerdown=e=>{
-  if(e.button!==0 || fingers.size>=2)return;
-  stage.setPointerCapture(e.pointerId);
-  fingers.set(e.pointerId,e);
-  tap=fingers.size===1?e:null;
-  if(fingers.size===2)pinch=gesture();
-};
-stage.onpointermove=e=>{
-  if(!fingers.has(e.pointerId))return;
-  if(tap && Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)<5)return;
-  tap=lastTap=null;
-  const previous=fingers.get(e.pointerId);
-  fingers.set(e.pointerId,e);
-  if(fingers.size===2){
-    if(pinch && Math.abs(gesture().size-pinch.size)>10){
-      changeZoom(gesture().size>pinch.size?2:1,floorPoint(pinch));
-      pinch=null;
-    }
-  }else if(zoom===2){
-    const from=floorPoint(previous),to=floorPoint(e);
-    setCamera(zoom,panX+(from.x-to.x)/zoom,panY+(from.y-to.y)/zoom);
-  }
-};
-stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>{
-  if(!fingers.delete(e.pointerId))return;
-  if(tap && e.type==='pointerup' && e.timeStamp-tap.timeStamp<350){
-    if(lastTap && e.timeStamp-lastTap.timeStamp<350 &&
-        Math.hypot(e.clientX-lastTap.clientX,e.clientY-lastTap.clientY)<28){
-      changeZoom(zoom===1?2:1,floorPoint(e));
-      lastTap=null;
-    }else lastTap=e;
-  }
-  tap=null;
-  if(!fingers.size)syncLink();
-};
+// The floor owns touch gestures so the document cannot bounce or pinch-zoom.
+stage.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey || e.metaKey)e.preventDefault();},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 fitFloor();
 focusButton.onclick=()=>{
   focused=!focused;
-  zoom=1;
   fitFloor();
   lastEvent=null;
   draw();
@@ -711,6 +579,7 @@ function drawRing(event,elapsed){
 }
 new ResizeObserver(()=>{layoutFloor();draw();}).observe(stage);
 const tracks=el('g',{id:'tracks',fill:'none','stroke-width':1.6,'stroke-dasharray':'4 5'},scene);
+let pathFrames=[],remainingPaths=[];
 function updatePaths(){
   $('paths').setAttribute('aria-pressed',pathsVisible);
   tracks.style.display=pathsVisible?'':'none';
@@ -724,12 +593,21 @@ $('paths').onclick=()=>{
 reducedMotion.addEventListener('change',draw);
 function showPaths(event){
   tracks.replaceChildren();
-  const frames=dance.frames.filter(f=>f.count>=event.start&&f.count<=event.start+event.counts);
+  pathFrames=dance.frames.filter(f=>f.count>=event.start&&f.count<=event.start+event.counts);
+  remainingPaths=[];
   dance.dancers.forEach((_,i)=>{
     if(!included(i))return;
-    const points=frames.map(f=>f.poses[i].slice(0,2).join(','));
-    if(points.some(p=>p!==points[0]))el('polyline',{points:points.join(' ')},tracks);
+    const points=pathFrames.map(f=>f.poses[i].slice(0,2).join(','));
+    if(points.some(p=>p!==points[0]))remainingPaths.push({i,path:el('polyline',{},tracks)});
   });
+}
+function drawPaths(poses){
+  if(!pathsVisible)return;
+  const remaining=pathFrames.filter(f=>f.count>Math.max(time,pathFrames[0].count));
+  for(const {i,path} of remainingPaths){
+    path.setAttribute('points',[poses[i],...remaining.map(f=>f.poses[i])].map(p=>p.slice(0,2).join(',')).join(' '));
+    path.style.visibility=remaining.length?'':'hidden';
+  }
 }
 const trails=el('g',{id:'trails','stroke-linecap':'round'},scene);
 const tails=dance.dancers.map(d=>Array.from({length:5},(_,j)=>
@@ -782,6 +660,11 @@ function showSet(round){
 }
 // Playback is continuous. Navigation and bookmarks use the start of the current count.
 const firstCount=-Math.ceil(dance['preroll-counts']),endCount=Math.ceil(dance['duration-counts']);
+const formEvents=dance.events.filter(e=>e.round===1);
+const formCues=dance.cues.filter(c=>c.round===1);
+const roundStart=()=>Math.max(0,Math.min(dance['duration-counts']-cycle,
+  Math.floor((stoppingAt!==null && time===stoppingAt && !playing?time-.0001:time)/cycle)*cycle));
+let stoppingAt=null,exporting=false;
 const wholeCount=n=>Math.max(firstCount,Math.min(endCount,Math.floor(n)));
 function startCount(){
   const count=prefs.get('count');
@@ -803,20 +686,19 @@ $('loop').onclick=()=>{
   updateLoop();
   syncLink();
 };
-const slider=$('scrub');slider.min=firstCount;slider.max=endCount;
+const slider=$('scrub');
+slider.min=0;slider.max=Math.ceil(cycle);
 const roundCounts=Math.ceil(cycle);
 const currentCount=$('current-count'),totalCount=$('total-count');
 currentCount.style.minWidth=String(roundCounts).length+'ch';
 totalCount.textContent=' / '+roundCounts;
 let linkedState;
 function syncLink(){
+  if(exporting)return;
   const state={count:wholeCount(time),speed,play:Number(playing),loop:Number(looping),paths:Number(pathsVisible),
     notes:Number(notes.open)};
+  if(colors.value!==(dance.appearance?.['color-by']??'couple'))state.colors=colors.value;
   if(focused)state.focus=1;
-  if(zoom===2){
-    state.zoom=zoom;
-    state.pan=[panX,panY].map(n=>+n.toFixed(4)).join(',');
-  }
   const key=JSON.stringify(state);
   if(key===linkedState)return;
   linkedState=key;
@@ -827,6 +709,7 @@ function syncLink(){
   url.searchParams.delete('focus');
   url.searchParams.delete('zoom');
   url.searchParams.delete('pan');
+  url.searchParams.delete('colors');
   for(const [k,v] of Object.entries(state))url.searchParams.set(k,v);
   if(url.href!==host.location.href){
     try{host.history.replaceState(null,'',url);}
@@ -839,6 +722,7 @@ function syncLink(){
 function seek(count){
   if(!Number.isFinite(count))return;
   time=wholeCount(count);
+  stoppingAt=null;
   last=null;
   draw();
 }
@@ -870,22 +754,23 @@ function animateCue(card,digit,left,lead,elapsed,hold){
   }
 }
 function drawCue(){
-  const index=dance.cues.findLastIndex(c=>c.start<=time);
-  const current=dance.cues[index], upcoming=dance.cues[index+1];
+  const end=stoppingAt??roundStart()+cycle;
+  const cues=looping?dance.cues.concat(formCues.map(c=>({...c,start:c.start+dance['duration-counts'],
+    'action-start':c['action-start']+dance['duration-counts']}))):
+    dance.cues.filter(c=>c['action-start']<end);
+  const index=cues.findLastIndex(c=>c.start<=time);
+  const current=cues[index], upcoming=cues[index+1];
   const elapsed=current?time-current['action-start']:Infinity;
   const hold=current?Math.min(1,(upcoming?.start??Infinity)-current['action-start']):0;
   const cue=elapsed<1?current:null;
-  const beats=$('beats'), badge=$('beat'), digit=$('digit'), card=badge.closest('.cue');
+  const beats=$('beats'), badge=$('beat'), digit=$('digit'), card=document.querySelector('.cue'),play=$('play');
   // Both titles travel on the same baseline. Blend the spoken prompt into the
   // figure name near the top, where the two phrases can differ.
   const style=card.parentElement.style;
   const moving=playing && !reducedMotion.matches && cue;
   const landing=moving && elapsed>=0;
   const fade=moving && elapsed<0?ease(1+elapsed/.28):0;
-  // The centered mobile countdown sits in the title's path. Clear it before the slide.
-  const delay=landing && stackedFloor.matches ? .4*hold : 0;
-  style.setProperty('--go-opacity',delay?1-ease((elapsed/delay-.55)/.45):1);
-  const progress=landing?Math.max(0,elapsed-delay)/Math.min(.55,hold-delay):1;
+  const progress=landing?Math.max(0,elapsed)/Math.min(.55,hold):1;
   const spoken=landing?1-ease((progress-.62)/.38):0;
   const entering=moving && cue.start>firstCount;
   const entry=entering?ease((time-cue.start)/.32):1;
@@ -900,6 +785,7 @@ function drawCue(){
     const next=cue??upcoming;
     $('cue-label').textContent=cue?'Call now':next?'Next call':'';
     $('cue').textContent=next?.text??'';
+    $('cue').setAttribute('aria-label',next?'Jump to '+next.text:'Upcoming move');
     $('cue').scrollTop=0;
     $('cue-time').hidden=!cue;
     if(!cue)delete card.dataset.phase;
@@ -915,6 +801,9 @@ function drawCue(){
   }
   if(!cue){
     card.style.opacity=!playing || reducedMotion.matches?1:ease((elapsed-hold)/.25);
+    play.classList.remove('counting');
+    delete play.dataset.phase;
+    badge.hidden=true;
     return;
   }
   const left=Math.max(0,-elapsed);
@@ -928,8 +817,15 @@ function drawCue(){
   const lead=cue['action-start']-cue.start;
   card.style.setProperty('--entry',entry);
   animateCue(card,digit,left,lead,elapsed,hold);
+  play.classList.add('counting');
+  play.dataset.phase=phase;
+  play.style.setProperty('--signal',getComputedStyle(card).color);
+  play.style.setProperty('--entry',entry);
+  play.style.setProperty('--ripple',card.style.getPropertyValue('--ripple')||0);
+  badge.hidden=false;
+  badge.style.opacity=Number(card.style.opacity)*entry;
   const approach=reducedMotion.matches?Math.ceil(left):left;
-  badge.style.setProperty('--approach',Math.min(1,approach/Math.min(4,lead)));
+  play.style.setProperty('--approach',Math.min(1,approach/Math.min(4,lead)));
   for(let i=0;i<beats.children.length;i++){
     const end=beats.children.length-i-1;
     const duration=Math.min(1,lead-end);
@@ -942,20 +838,15 @@ const nameOf=e=>e.figure.replaceAll('-',' ').replace(/^./,c=>c.toUpperCase());
 const eventAt=count=>Math.max(0,dance.events.findLastIndex(e=>e.start<=count));
 let activeIndex=0, previewIndex;
 const sections=new Map(dance.sections.map(s=>[s.start,s]));
-if(firstCount<0){
-  const intro=document.createElement('div');
-  intro.style.flex=-firstCount;
-  strip.append(intro);
-}
-const parts=dance.events.map(e=>{
-  const section=sections.get(e.start%cycle);
+const parts=formEvents.map(e=>{
+  const section=sections.get(e.start);
   if(section){
     const group=document.createElement('div');
     group.className='section'+(section.start===0?' round':'');
     group.style.flex=section.counts;
     const label=document.createElement('span');
     label.className='caption';
-    label.textContent=section.label==='Dance'?'Round '+e.round:section.label;
+    label.textContent=section.label==='Dance'?'':section.label;
     group.append(label);
     strip.append(group);
   }
@@ -967,6 +858,7 @@ const parts=dance.events.map(e=>{
 });
 function highlight(index,kind,on){
   if(index==null)return;
+  index%=formEvents.length;
   parts[index].classList.toggle(kind,on);
   if(kind==='active')parts[index].parentElement.classList.toggle(kind,on);
 }
@@ -979,7 +871,7 @@ function preview(index){
 function inspectTimeline(pointer){
   const bounds=strip.getBoundingClientRect();
   const offset=(pointer.clientX-bounds.left)/bounds.width;
-  const count=wholeCount(Math.round(firstCount+offset*(endCount-firstCount)));
+  const count=roundStart()+Math.max(0,Math.min(Math.ceil(cycle)-1,Math.round(offset*cycle)));
   const index=count<0?null:eventAt(count);
   if(previewIndex!==index || hint.hidden){
     preview(index);
@@ -998,12 +890,15 @@ slider.onpointerdown=slider.onpointermove=inspectTimeline;
 slider.onpointerleave=slider.onpointercancel=()=>preview();
 slider.onpointerup=e=>{if(e.pointerType!=='mouse')preview();};
 function frameAt(t){const frames=dance.frames;let lo=0,hi=frames.length-1;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(frames[mid].count<=t)lo=mid;else hi=mid-1;}const a=frames[lo],b=frames[Math.min(lo+1,frames.length-1)],u=Math.max(0,Math.min(1,(t-a.count)/(b.count-a.count||1)));return {poses:a.poses.map((p,i)=>p.map((v,k)=>v+(b.poses[i][k]-v)*u)),hands:a.hands};}
-function drawDancers(frame){
+function drawDancers(frame,round=Math.min(dance.events.at(-1).round,Math.floor(Math.max(0,time)/cycle)+1)){
   nodes.forEach(({g,body},i)=>{
     if(!included(i))return;
     const [x,y,angle]=frame.poses[i];
     g.setAttribute('transform',`translate(${x} ${y}) scale(${bounds.dancerScale})`);
     body.setAttribute('transform',`rotate(${angle})`);
+    const color=colorOf(dance.dancers[i],round,i);
+    body.setAttribute('fill',color);
+    for(const tail of tails[i])tail.setAttribute('stroke',color);
   });
   hands.replaceChildren();
   for(const [a,b,ah,bh] of frame.hands){
@@ -1015,10 +910,11 @@ function drawDancers(frame){
   }
 }
 function draw(){
-  const index=eventAt(time), event=dance.events[index];
+  const complete=!playing && stoppingAt!==null && time>=stoppingAt;
+  const index=eventAt(complete?stoppingAt-.0001:time), event=dance.events[index];
   showSet(event.round);
   const f=frameAt(Math.max(0,time));
-  drawDancers(f);
+  drawDancers(f,event.round);
   if(event!==lastEvent||lastReady!==(time<0)){
     showPaths(event);
     $('figure').textContent=time<0?'Ready to begin':nameOf(event);
@@ -1031,42 +927,85 @@ function draw(){
     lastReady=time<0;
   }
   drawCue();
+  drawPaths(f.poses);
   showTrails(event,f.poses);
   const figureTime=Math.min(event.counts,Math.max(0,time-event.start));
   const sweepTime=reducedMotion.matches && figureTime<event.counts?Math.floor(figureTime):figureTime;
   drawRing(event,sweepTime);
-  $('progress').textContent=time>=dance['duration-counts']?'Complete':
+  $('progress').textContent=complete?'Complete':
     time<0 || !Number.isInteger(event.counts)?'On the floor':
     'On the floor  ·  '+Math.min(event.counts,1+Math.floor(figureTime))+' / '+event.counts;
   const elapsed=time-(event.round-1)*cycle;
   const current=Math.min(roundCounts,1+Math.floor(elapsed));
   currentCount.textContent=time<0?'Lead-in':current;
   totalCount.hidden=time<0;
-  slider.value=wholeCount(time);
+  const formTime=stoppingAt!==null && time===stoppingAt?cycle:Math.max(0,time-roundStart());
+  slider.value=Math.floor(formTime);
   slider.setAttribute('aria-valuetext',time<0?'Lead-in':
     `Round ${event.round}, ${nameOf(event)}, count ${current} of ${roundCounts}`);
-  strip.style.setProperty('--played',100*(wholeCount(time)-firstCount)/(endCount-firstCount)+'%');
+  strip.style.setProperty('--played',100*Math.min(1,formTime/cycle)+'%');
   syncLink();
 }
 function toggle(){
-  if(time>=dance['duration-counts'])time=firstCount;
+  if(time>=dance['duration-counts'] || (stoppingAt!==null && time===stoppingAt)){time=0;stoppingAt=null;}
   playing=!playing;
+  if(playing && stoppingAt===null)stoppingAt=(Math.floor(Math.max(0,time)/cycle)+1)*cycle;
   if(!playing)time=wholeCount(time);
   $('play').setAttribute('aria-label',playing?'Pause':'Play');
   last=null;draw();
 }
 $('play').onclick=toggle;
-slider.oninput=()=>seek(Number(slider.value));
+slider.oninput=()=>{
+  const value=Number(slider.value),base=roundStart();
+  seek(base+value);
+  if(value===Number(slider.max) && !playing){stoppingAt=base+cycle;draw();}
+};
 speedControl.onchange=()=>{speed=Number(speedControl.value);syncLink();};
 $('restart').onclick=()=>seek(firstCount);
-$('previous').onclick=()=>{
+function previousMove(){
   const {start,counts}=dance.events[activeIndex];
   const nearStart=time-start<Math.min(2,counts/2);
   seek(Math.ceil(nearStart?(dance.events[activeIndex-1]?.start??firstCount):start));
+}
+function nextMove(){
+  const end=roundStart()+cycle;
+  const target=time<0?0:Math.ceil(dance.events[activeIndex+1]?.start??endCount);
+  seek(target);
+  if(!looping && target>=end){
+    time=Math.ceil(end);stoppingAt=end;playing=false;
+    $('play').setAttribute('aria-label','Play');
+    draw();
+  }
+}
+$('previous').onclick=previousMove;
+$('next').onclick=nextMove;
+let ignoreTapUntil=0;
+$('cue').onclick=()=>{
+  if(performance.now()<ignoreTapUntil)return;
+  const next=lastCue??lastUpcoming;
+  if(next)seek(Math.ceil(next['action-start']));
 };
-$('next').onclick=()=>seek(time<0?0:Math.ceil(dance.events[activeIndex+1]?.start??endCount));
+$('cue').onkeydown=e=>{
+  if(e.key==='Enter' || e.code==='Space'){e.preventDefault();e.stopPropagation();$('cue').click();}
+};
+let swipe;
+const instructions=document.querySelector('.instructions');
+instructions.onpointerdown=e=>{
+  if(e.pointerType==='mouse' || e.target.closest('#teaching'))return;
+  swipe={x:e.clientX,y:e.clientY,id:e.pointerId};
+};
+document.addEventListener('pointerup',e=>{
+  if(!swipe || swipe.id!==e.pointerId)return;
+  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+  swipe=null;
+  if(Math.abs(dy)>40 && Math.abs(dy)>Math.abs(dx)*1.5){
+    ignoreTapUntil=performance.now()+400;
+    if(dy<0)nextMove();else previousMove();
+  }
+});
+document.addEventListener('pointercancel',()=>{swipe=null;});
 document.addEventListener('keydown',e=>{
-  if(notes.open||['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;
+  if(notes.open||options.open||['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;
   if(e.code==='Space'){e.preventDefault();toggle();}
   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();
@@ -1075,14 +1014,14 @@ document.addEventListener('keydown',e=>{
 });
 function tick(now){
   if(playing && last!==null && !loader?.open){
+    if(stoppingAt===null)stoppingAt=(Math.floor(Math.max(0,time)/cycle)+1)*cycle;
     time+=(now-last)/1000*dance.tempo/60*speed;
-    if(time>=dance['duration-counts']){
+    if(time>=stoppingAt){
       if(looping){
-        // Keep the fractional frame at the seam, even after a background tab resumes.
-        const length=dance['duration-counts']+dance['preroll-counts'];
-        time=(time-dance['duration-counts'])%length-dance['preroll-counts'];
+        if(time>=dance['duration-counts'])time%=dance['duration-counts'];
+        stoppingAt=(Math.floor(time/cycle)+1)*cycle;
       }else{
-        time=endCount;
+        time=Math.ceil(stoppingAt);
         playing=false;
         $('play').setAttribute('aria-label','Play');
       }
@@ -1097,5 +1036,6 @@ else draw();
 requestAnimationFrame(tick);
 // Deterministic background export and browser verification hook.
 window.dancescore={dance,seek,get time(){return time;}};
+__GIF_EXPORT__
 if(prefs.get('notes')==='1' && !$('info').hidden)$('info').click();
 </script></body></html>

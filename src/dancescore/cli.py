@@ -10,7 +10,7 @@ from ruamel.yaml import YAML
 
 from .compiler import compile_file
 from .library import LIBRARY_SCHEMA, DanceError, Library, load_yaml
-from .outputs import write_artifacts, write_video
+from .outputs import write_artifacts, write_gif, write_video
 from .schema import dance_schema
 
 
@@ -44,6 +44,11 @@ def main(argv=None):
                 "--mp4", action="store_true", help="Also render silent MP4 (Pillow + ffmpeg)"
             )
             p.add_argument("--fps", type=int, choices=range(1, 61), default=24, metavar="1..60")
+            p.add_argument(
+                "--gif",
+                action="store_true",
+                help="Also render one form as animated GIF (Playwright)",
+            )
     p = sub.add_parser("play", help="Open a local player and watch a dance for edits")
     p.add_argument("file", nargs="?", type=Path)
     p.add_argument("--no-browser", action="store_true", help="Only print the local URL")
@@ -128,6 +133,9 @@ sequence:
                 if args.mp4:
                     write_video(compiled, directory / "diagram.mp4", args.fps)
                     names.append("diagram.mp4")
+                if args.gif:
+                    write_gif(compiled, directory / "diagram.gif", min(30, args.fps))
+                    names.append("diagram.gif")
                 print(f"Wrote {', '.join(names)} to {directory.resolve()}")
         return 0
     except (DanceError, OSError) as exc:

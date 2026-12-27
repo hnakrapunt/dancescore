@@ -67,6 +67,15 @@ def dance_schema(library: Library):
         {
             "format": {"const": "dancescore/0.1", "default": "dancescore/0.1"},
             "title": {"type": "string", "minLength": 1},
+            "appearance": object_schema(
+                {
+                    "color-by": {
+                        "enum": ["couple", "role", "position"],
+                        "default": "couple",
+                        "description": "Color by original couple, men/women, or current position in the minor set.",
+                    },
+                }
+            ),
             "use": {"const": "english-country/1", "default": "english-country/1"},
             "libraries": {"type": "array", "uniqueItems": True, "items": {"type": "string"}},
             "formation": {

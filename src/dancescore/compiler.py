@@ -465,6 +465,7 @@ def compile_document(document, library, samples=8):
     events, cues, warnings = [], [], []
     longways_groups = []
     mixer_pairs = []
+    position_colors = []
     calling = {
         "profile": "concise",
         "fade-after": 4,
@@ -493,6 +494,13 @@ def compile_document(document, library, samples=8):
         if progressive:
             # In floor order, each group is a hands four or a couple waiting out.
             longways_groups.append(sorted(groups + waiting, key=lambda g: order.index(g[0] // 2)))
+        positions = [order.index(d["couple"]) if triple else d["couple"] for d in dancers]
+        if progressive:
+            positions = [-1] * len(dancers)
+            for group in groups:
+                for slot, dancer in enumerate(group):
+                    positions[dancer] = slot // 2
+        position_colors.append(positions)
         before = deepcopy(poses)
         waiting_progress = 0
         for index, (name, definition, params, section, offset) in enumerate(score):
@@ -616,9 +624,11 @@ def compile_document(document, library, samples=8):
             "preroll-counts": preroll,
             "libraries": library.ids,
             "source": dict(document.get("source", {})),
+            "appearance": dict(document.get("appearance", {})),
             "dancers": dancers,
             "longways-groups": longways_groups,
             "mixer-pairs": mixer_pairs,
+            "position-colors": position_colors,
             "sections": section_info,
             "events": events,
             "cues": cues,

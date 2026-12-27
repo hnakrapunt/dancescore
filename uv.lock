@@ -34,6 +34,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+gif = [
+    { name = "playwright" },
+]
 video = [
     { name = "pillow" },
 ]
@@ -49,9 +52,10 @@ dev = [
 requires-dist = [
     { name = "jsonschema", specifier = ">=4.23,<5" },
     { name = "pillow", marker = "extra == 'video'", specifier = ">=11,<13" },
+    { name = "playwright", marker = "extra == 'gif'", specifier = ">=1.50" },
     { name = "ruamel-yaml", specifier = ">=0.18,<0.19" },
 ]
-provides-extras = ["video"]
+provides-extras = ["video", "gif"]
 
 [package.metadata.requires-dev]
 dev = [

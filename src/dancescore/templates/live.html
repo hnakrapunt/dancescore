@@ -142,9 +142,6 @@ if(initialURL.searchParams.has('theme')){
 const $ = id => document.getElementById(id);
 const frame = $('player');
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
-document.addEventListener('keydown',e=>{
-  if(!frame.hidden && !$('chooser').open && !loading.open)frame.contentWindow.zoomKey?.(e);
-});
 document.addEventListener('wheel',e=>{
   if(e.ctrlKey || e.metaKey)e.preventDefault();
 },{passive:false});
@@ -154,7 +151,7 @@ const offline = $('offline');
 const embedded=offline && JSON.parse($('catalog').textContent);
 const hosted=offline && !embedded;
 const libraryPath=new URL('.',location.href).pathname;
-const scorePath=slug=>libraryPath+encodeURIComponent(slug)+'.html';
+const scorePath=slug=>libraryPath+encodeURIComponent(slug);
 let catalog;
 const loading=$('loading');
 loading.prepend(document.querySelector('.emblem').cloneNode(true));
@@ -336,7 +333,7 @@ function setSource(key,value){
   const url=new URL(location.href);
   const libraryDance=hosted && key==='score';
   // GitHub Pages also serves each dance at its extensionless path.
-  const samePage=libraryDance && [url.pathname,url.pathname+'.html'].includes(scorePath(value));
+  const samePage=libraryDance && [scorePath(value),scorePath(value)+'.html'].includes(url.pathname);
   if(url.searchParams.get(key)!==value && !samePage){
     url.searchParams.delete('count');
     url.searchParams.delete('tick');
@@ -345,7 +342,7 @@ function setSource(key,value){
     url.searchParams.delete('pan');
   }
   for(const param of ['score','url','dance'])url.searchParams.delete(param);
-  if(hosted && !samePage)url.pathname=libraryDance?scorePath(value):libraryPath;
+  if(hosted)url.pathname=libraryDance?scorePath(value):libraryPath;
   if(!libraryDance)url.searchParams.set(key,value);
   history.replaceState(null,'',url);
 }

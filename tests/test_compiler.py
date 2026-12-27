@@ -63,6 +63,14 @@ def test_physical_snob_three_couple_order():
             assert positions[count][man + 1][:2] == [-side, 160 * row]
 
 
+def test_position_colors_follow_progression_and_waiting():
+    data = compile_file(ROOT / "examples/orchard-lane.dance.yaml").data
+    # The second couple becomes neutral while out, then rejoins in first position.
+    assert [row[2] for row in data["position-colors"][:3]] == [1, -1, 0]
+    data = compile_file(ROOT / "examples/physical-snob.dance.yaml").data
+    assert [row[0] for row in data["position-colors"][:3]] == [0, 2, 1]
+
+
 @pytest.mark.parametrize("name", ["la-chapelloise", "toss-the-duchess"])
 @pytest.mark.parametrize("couples", [2, 6, 16])
 def test_mixers_progress_without_reset(name, couples):

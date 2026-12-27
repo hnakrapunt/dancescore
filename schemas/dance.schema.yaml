@@ -6,6 +6,18 @@ properties:
   title:
     type: string
     minLength: 1
+  appearance:
+    type: object
+    properties:
+      color-by:
+        enum:
+          - couple
+          - role
+          - position
+        default: couple
+        description: Color by original couple, men/women, or current position in the minor set.
+    required: []
+    additionalProperties: false
   use:
     const: english-country/1
     default: english-country/1

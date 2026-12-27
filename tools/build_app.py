@@ -44,9 +44,7 @@ def encode(data):
 def dance_page(template, slug, entry, base):
     title = escape(entry["title"])
     formation = entry["formation"].replace("-", " ")
-    description = escape(
-        f"Animated {formation} dance for {entry['couples']} couples with timed caller cues."
-    )
+    description = escape(f"{formation.capitalize()} dance for {entry['couples']} couples.")
     tags = [
         f"<title>{title}</title>",
         f'<meta name="description" content="{description}">',
@@ -59,7 +57,7 @@ def dance_page(template, slug, entry, base):
         version = hashlib.sha256((SITE / f"{slug}.png").read_bytes()).hexdigest()[:16]
         tags.extend(
             [
-                f'<meta property="og:url" content="{url}.html">',
+                f'<meta property="og:url" content="{url}">',
                 f'<meta property="og:image" content="{url}.png?v={version}">',
                 f'<meta property="og:image:alt" content="Dance diagram for {title}">',
                 '<meta name="twitter:card" content="summary_large_image">',
@@ -78,7 +76,7 @@ def preview_image(browser, dance, slug):
         page.set_content(html_player(dance))
         page.add_style_tag(
             content="""
-            header,.instructions,.controls,.stage::before,#zoom {display:none}
+            header,.instructions,.controls,.stage::before {display:none}
             main {grid-template-rows:1fr;padding:24px}
             .floor {grid-template-columns:1fr;grid-template-areas:"stage";padding:0}
             #floor {margin:auto}
@@ -192,6 +190,9 @@ def build():
             "outputs.py",
             "data/english-country.yaml",
             "templates/player.html",
+            "templates/gifenc.js",
+            "templates/gifenc.LICENSE.md",
+            "templates/export-gif.js",
         ):
             # Keep the cache key independent of the build time.
             app.writestr(zipfile.ZipInfo("dancescore/" + name), (SOURCE / name).read_bytes())

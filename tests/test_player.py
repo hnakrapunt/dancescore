@@ -165,7 +165,9 @@ def test_offline_app():
             player.locator("#speed").select_option("0.75")
             player.locator("#loop").click()
             player.locator("#theme").select_option("dark")
+            player.locator("#settings").click()
             player.locator("#paths").click()
+            player.locator("#options-close").click()
             page.frames[1].evaluate("dancescore.seek(6.26)")
             assert dict(parse_qsl(urlsplit(page.url).query)) == {
                 "dance": "custom.dance.yaml",
@@ -293,16 +295,27 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             meter_at(6)
             assert opacity(badge) == 1
             meter_at(-1.75)
-            assert badge.evaluate("el => getComputedStyle(el, '::after').left") == "-16px"
+            assert (
+                page.locator("#play").evaluate(
+                    "el => Number(el.style.getPropertyValue('--approach'))"
+                )
+                == 1
+            )
             meter_at(-1.05)
             assert opacity(digit) == 1
             meter_at(0.8)
             assert opacity(card) == 1
-            assert badge.evaluate("el => getComputedStyle(el, '::after').opacity") == "0"
+            assert page.locator("#play").get_attribute("data-phase") == "go"
             page.emulate_media(reduced_motion="no-preference")
             assert meter_at(-1.75) == [0.25, 0]
             assert card.get_attribute("data-phase") == "ready"
-            assert badge.evaluate("el => getComputedStyle(el, '::after').left") == "-14px"
+            assert (
+                0
+                < page.locator("#play").evaluate(
+                    "el => Number(el.style.getPropertyValue('--approach'))"
+                )
+                < 1
+            )
             assert page.locator("#beat").inner_text() == "2"
             meter_at(-1.05)
             assert 0 < opacity(digit) < 1
@@ -321,12 +334,13 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert opacity(prompt) == 1
             assert opacity(title) == 0
             assert card.get_attribute("data-phase") == "go"
-            assert badge.evaluate("el => getComputedStyle(el, '::after').left") == "0px"
+            assert page.locator("#play").evaluate(
+                "el=>el.contains(document.getElementById('beat'))"
+            )
             assert page.locator("#beat").inner_text() == "GO"
             assert page.locator("#cue-label").inner_text().lower() == "move now"
             meter_at(0.16)
             assert top < prompt.bounding_box()["y"] < bottom
-            assert badge.evaluate("el => el.getBoundingClientRect().width > el.offsetWidth")
             meter_at(0.8)
             assert opacity(title) == 1
             assert opacity(prompt) == 0
@@ -334,9 +348,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert opacity(card) == pytest.approx(0.5)
             assert meter_at(1) == []
             assert opacity(card) == 0
-            assert page.locator("#zoom").evaluate(
-                "el => el.checkVisibility({opacityProperty:true, visibilityProperty:true})"
-            )
+            assert page.locator("#zoom").count() == 0
             assert card.get_attribute("data-phase") is None
             assert not page.locator("#cue-time").is_visible()
             assert page.locator("#cue-label").inner_text().lower() == "next call"
@@ -397,8 +409,8 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert dict(parse_qsl(urlsplit(page.url).query))["count"] == str(paused)
             assert dict(parse_qsl(urlsplit(page.url).query))["play"] == "0"
             page.locator("#scrub").press("ArrowRight")
-            assert page.evaluate("dancescore.time") == paused + 1
-            expect(page.locator("#scrub")).to_have_value(str(paused + 1))
+            assert page.evaluate("dancescore.time") == max(0, paused) + 1
+            expect(page.locator("#scrub")).to_have_value(str(max(0, paused) + 1))
             page.evaluate("window.dancescore.seek(1)")
             assert opacity(card) == 1
             assert page.locator("#cue").inner_text() == "Circle right"
@@ -431,38 +443,38 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert page.locator("#ticks .fraction").count() == 36
             tracks = page.locator("#floor polyline")
             assert tracks.count() == 8
+            page.locator("#settings").click()
             page.locator("#paths").click()
             assert not tracks.first.is_visible()
             page.locator("#paths").click()
             assert tracks.first.is_visible()
+            page.locator("#options-close").click()
             assert page.locator("#figure").inner_text() == "Three changes"
-            assert page.locator("#strip .round").count() == 4
-            assert (
-                page.locator("#strip .caption").all_text_contents() == ["A1", "A2", "B1", "B2"] * 4
-            )
+            assert page.locator("#strip .round").count() == 1
+            assert page.locator("#strip .caption").all_text_contents() == ["A1", "A2", "B1", "B2"]
             parts = page.locator("#strip .part")
-            assert parts.count() == 32
+            assert parts.count() == 8
             assert parts.nth(4).bounding_box()["width"] == pytest.approx(
                 3 * parts.nth(5).bounding_box()["width"], abs=0.1
             )
-            # Preview a later round without moving the playhead, then scrub into it.
-            target = parts.nth(12).bounding_box()
+            # Preview a move without moving the playhead, then scrub into it.
+            target = parts.nth(4).bounding_box()
             x, y = target["x"] + target["width"] / 2, target["y"] + 4
             page.mouse.move(x, y)
             assert (
-                page.locator("#preview").inner_text() == "Round 2 · B1 · Three changes · 12 counts"
+                page.locator("#preview").inner_text() == "Round 1 · B1 · Three changes · 12 counts"
             )
             assert page.locator("#before").inner_text() == "Partner two hand turn"
             assert page.locator("#after").inner_text() == "Partner set"
-            assert "preview" in parts.nth(12).get_attribute("class")
+            assert "preview" in parts.nth(4).get_attribute("class")
             assert page.evaluate("dancescore.time") == 32
             page.mouse.click(x, y)
-            assert page.evaluate("dancescore.time") == 102
-            assert "active" in parts.nth(12).get_attribute("class")
+            assert page.evaluate("dancescore.time") == 38
+            assert "active" in parts.nth(4).get_attribute("class")
             page.mouse.move(0, 0)
             assert page.locator("#hint").is_hidden()
             page.locator("#next").click()
-            assert page.evaluate("dancescore.time") == 108
+            assert page.evaluate("dancescore.time") == 44
             page.evaluate("dancescore.seek(32)")
             page.locator("#next").click()
             assert page.evaluate("window.dancescore.time") == 44
@@ -526,7 +538,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                         box = page.locator(selector).bounding_box()
                         assert box["x"] + box["width"] / 2 == pytest.approx(width / 2, abs=1)
                     badge = page.locator("#beat").bounding_box()
-                    assert badge["y"] + badge["height"] <= page.locator("#cue").bounding_box()["y"]
+                    assert badge["y"] >= page.locator("#cue").bounding_box()["y"]
                 if width <= 960 or height <= 540:
                     assert min(cue[0], movement[0]) >= floor[0] + floor[3] - 1
                 if height <= 540 and width > height:
@@ -566,7 +578,8 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             browser.close()
 
 
-def test_floor_zoom_preserves_controls_and_timing(tmp_path):
+def test_floor_colors_paths_and_gif_export(tmp_path):
+    from PIL import Image
     from playwright.sync_api import expect, sync_playwright
 
     write_artifacts(compile_file(ROOT / "examples/orchard-lane.dance.yaml"), tmp_path)
@@ -579,18 +592,15 @@ def test_floor_zoom_preserves_controls_and_timing(tmp_path):
                 is_mobile=True,
                 reduced_motion="reduce",
             )
-            page.goto((tmp_path / "index.html").as_uri() + "?count=6")
-            zoom = page.locator("#zoom")
-            play = page.locator("#play").bounding_box()
-            dancer = page.locator(".dancer-label").first
-            width = dancer.bounding_box()["width"]
-            assert width >= 15
-            assert page.evaluate("""() => {
-                const rim=document.querySelector('#rim').getBoundingClientRect();
-                const zoom=document.querySelector('#zoom').getBoundingClientRect();
-                return zoom.left>rim.right && Math.abs(zoom.bottom-rim.bottom)<12;
-            }""")
-            # A close pass must not change the size of either dancer.
+            page.goto((tmp_path / "index.html").as_uri() + "?count=6&zoom=2&pan=0,0")
+            assert page.locator("#zoom").count() == 0
+            assert not {"zoom", "pan"}.intersection(dict(parse_qsl(urlsplit(page.url).query)))
+            assert page.evaluate("visualViewport.scale") == 1
+            assert (
+                page.evaluate("getComputedStyle(document.documentElement).overscrollBehavior")
+                == "none"
+            )
+            # Close passes cannot change avatar size.
             assert (
                 page.evaluate("""() => {
                 const sizes=new Set();
@@ -603,50 +613,46 @@ def test_floor_zoom_preserves_controls_and_timing(tmp_path):
             }""")
                 == 1
             )
-            zoom.tap()
-            expect(zoom).to_have_text("2×")
-            assert dancer.bounding_box()["width"] == pytest.approx(width * 2, abs=0.05)
-            assert page.evaluate("visualViewport.scale") == 1
-            assert (
-                page.evaluate("getComputedStyle(document.documentElement).overscrollBehavior")
-                == "none"
+            assert page.locator("#play #beat").count() == 1
+            assert page.locator("#strip .part").count() == 4
+            expect(page.locator("#scrub")).to_have_attribute("max", "32")
+            page.evaluate("seek(8)")
+            path = page.locator("#tracks polyline").first
+            initial = path.evaluate("p=>p.points.numberOfItems")
+            page.evaluate("seek(10)")
+            assert path.evaluate("p=>p.points.numberOfItems") < initial
+            assert path.evaluate("p=>[p.points[0].x,p.points[0].y]") == page.evaluate(
+                "frameAt(time).poses[remainingPaths[0].i].slice(0,2)"
             )
-            assert page.locator("#play").bounding_box() == play
-            page.mouse.move(195, 220)
-            page.mouse.down()
-            page.mouse.move(195, 300)
-            page.mouse.up()
-            params = dict(parse_qsl(urlsplit(page.url).query))
-            assert params["zoom"] == "2" and params["pan"] != "0,0"
-            page.reload()
-            expect(zoom).to_have_text("2×")
-            assert dict(parse_qsl(urlsplit(page.url).query)) == params
-            page.keyboard.press("0")
-            expect(zoom).to_have_attribute("aria-pressed", "false")
-            assert not {"zoom", "pan"}.intersection(dict(parse_qsl(urlsplit(page.url).query)))
-            box = zoom.bounding_box()
-            page.mouse.move(box["x"] + 20, box["y"] + 20)
-            page.mouse.down()
-            page.mouse.move(box["x"] + 20, box["y"] - 38)
-            page.mouse.up()
-            expect(zoom).to_have_attribute("aria-pressed", "true")
-            assert page.evaluate("zoom") == 2
-            page.mouse.move(195, 200)
-            page.mouse.wheel(0, 120)
-            page.wait_for_function("zoom === 1")
-            page.mouse.wheel(0, -900)
-            page.wait_for_function("zoom === 2")
-            for key, value in [("=", 2), ("-", 1), ("-", 1), ("=", 2), ("0", 1)]:
-                page.keyboard.press(key)
-                assert page.evaluate("zoom") == value
-            page.set_viewport_size({"width": 1440, "height": 900})
-            page.wait_for_function("bounds.scale > 0.6", timeout=3000)
-            assert dancer.bounding_box()["width"] > width * 1.5
-            page.goto((tmp_path / "index.html").as_uri() + "?count=6&zoom=4.7")
-            page.reload()
-            expect(zoom).to_have_attribute("aria-pressed", "true")
-            assert dict(parse_qsl(urlsplit(page.url).query))["zoom"] == "2"
-            assert page.evaluate("dancescore.time") == 6
+            page.locator("#settings").click()
+            page.select_option("#colors", "role")
+            colors = page.locator(".dancer-body").evaluate_all(
+                "es=>es.map(e=>e.getAttribute('fill'))"
+            )
+            assert colors[0] == colors[2] and colors[0] != colors[1]
+            page.select_option("#colors", "position")
+            page.evaluate("seek(34)")
+            colors = page.locator(".dancer-body").evaluate_all(
+                "es=>es.map(e=>e.getAttribute('fill'))"
+            )
+            assert colors[2] == "#788887"
+            before = page.url
+            # Export only the selected form. Playback and links must survive export intact.
+            data = page.evaluate("""async()=>{
+                const blob=await renderGif({fps:2,width:160});
+                return Array.from(new Uint8Array(await blob.arrayBuffer()));
+            }""")
+            output = tmp_path / "one-form.gif"
+            output.write_bytes(bytes(data))
+            image = Image.open(output)
+            assert image.info["loop"] == 0
+            duration = 0
+            for i in range(image.n_frames):
+                image.seek(i)
+                duration += image.info["duration"]
+            assert duration == pytest.approx(32 * 60 / 108 * 1000, abs=10)
+            assert image.n_frames == 36
+            assert page.url == before and page.evaluate("dancescore.time") == 34
         finally:
             browser.close()
 
@@ -674,7 +680,7 @@ def test_previous_figure_near_start_and_across_rounds(tmp_path):
             browser.close()
 
 
-def test_loop_restarts_with_lead_and_can_finish_without_pausing(tmp_path):
+def test_loop_repeats_forms_without_lead_and_finishes_current_form(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
     result = compile_file(ROOT / "examples/practice.dance.yaml")
@@ -683,18 +689,21 @@ def test_loop_restarts_with_lead_and_can_finish_without_pausing(tmp_path):
         browser = playwright.chromium.launch()
         try:
             page = browser.new_page()
+            page.clock.install()
             page.goto((tmp_path / "index.html").as_uri() + "?count=127.75&loop=1")
             loop = page.get_by_role("button", name="Loop dance")
             expect(loop).to_have_attribute("aria-pressed", "true")
             page.locator("#play").click()
-            page.wait_for_function("dancescore.time < 0")
-            expect(page.locator("#position")).to_have_text("Lead-in", use_inner_text=True)
+            page.clock.run_for(900)
+            assert 0 <= page.evaluate("dancescore.time") < 2
+            expect(page.locator("#position")).to_have_text("1 / 32", use_inner_text=True)
             loop.click()
             expect(page.locator("#play")).to_have_accessible_name("Pause")
             expect(loop).to_have_attribute("aria-pressed", "false")
-            page.evaluate("dancescore.seek(127.75)")
+            page.evaluate("dancescore.seek(31)")
+            page.clock.run_for(1000)
             expect(page.locator("#play")).to_have_accessible_name("Play")
-            assert page.evaluate("dancescore.time") == 128
+            assert page.evaluate("dancescore.time") == 32
             assert dict(parse_qsl(urlsplit(page.url).query))["loop"] == "0"
             expect(page.locator("#progress")).to_have_text("Complete")
         finally:
@@ -804,16 +813,15 @@ def test_hosted_library_url_and_local_selection():
         browser = playwright.chromium.launch()
         try:
             page = browser.new_page(reduced_motion="reduce")
-            page.route(
-                base + "**",
-                lambda route: route.fulfill(
-                    path=site
-                    / (
-                        urlsplit(route.request.url).path.removeprefix("/dancescore/")
-                        or "index.html"
-                    )
-                ),
-            )
+
+            def serve(route):
+                name = urlsplit(route.request.url).path.removeprefix("/dancescore/") or "index.html"
+                target = site / name
+                if not target.is_file() and not target.suffix:
+                    target = target.with_suffix(".html")
+                route.fulfill(path=target)
+
+            page.route(base + "**", serve)
             page.route(
                 remote,
                 lambda route: route.fulfill(
@@ -825,7 +833,7 @@ def test_hosted_library_url_and_local_selection():
             player = page.frame_locator("#player")
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
             expect(page).to_have_title("Orchard Lane")
-            assert urlsplit(page.url).path == "/dancescore/orchard-lane.html"
+            assert urlsplit(page.url).path == "/dancescore/orchard-lane"
             assert "score" not in dict(parse_qsl(urlsplit(page.url).query))
             assert "theme" not in dict(parse_qsl(urlsplit(page.url).query))
             expect(player.locator("#theme")).to_have_value("light dark")
@@ -840,15 +848,12 @@ def test_hosted_library_url_and_local_selection():
             expect(player.locator(".dancer-label:visible")).to_have_count(6)
             expect(player.locator("#theme")).to_have_value("dark")
             assert dict(parse_qsl(urlsplit(page.url).query))["count"] == "34"
-            page.route(
-                base + "orchard-lane?**",
-                lambda route: route.fulfill(path=site / "orchard-lane.html"),
-            )
             page.goto(base + "orchard-lane?count=22&zoom=2")
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
             assert urlsplit(page.url).path == "/dancescore/orchard-lane"
             assert page.frames[1].evaluate("dancescore.time") == 22
-            expect(player.locator("#zoom")).to_have_attribute("aria-pressed", "true")
+            assert player.locator("#zoom").count() == 0
+            assert "zoom" not in dict(parse_qsl(urlsplit(page.url).query))
             player.locator("#browse").click()
             search = page.get_by_role("searchbox", name="Search dances")
             search.fill("improper 6")
@@ -868,7 +873,7 @@ def test_hosted_library_url_and_local_selection():
             page.get_by_role("link", name="Library Example", exact=True).click()
             expect(player.locator("h1")).to_have_text("Library Example")
             expect(page).to_have_title("Library Example")
-            assert urlsplit(page.url).path == "/dancescore/custom.html"
+            assert urlsplit(page.url).path == "/dancescore/custom"
             expect(player.locator("#focus")).to_be_hidden()
             player.locator("#browse").click()
             page.locator("#address").fill(remote)
