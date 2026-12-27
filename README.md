@@ -55,12 +55,6 @@ The two circling arrows toggle looping. The lead-in runs once when the dance sta
 
 The timeline shows one form. Dividers mark sections and each segment spans one figure in proportion to its duration. The playhead returns to the beginning for the next round. Hover over the track or drag to see the move and its count length. Wider screens also show the preceding and following moves in the preview. The focused timeline moves one count at a time with the arrow keys. Outlined paths shorten behind each dancer as the move proceeds.
 
-## Teach a dance
-
-Select **Teach** to walk through one move at a time. Read the current instruction and select **Demo** to watch the move at half speed. The dancers hold their finishing positions until you choose **Replay**, **Previous**, or **Next**. Use the move picker to jump directly to a figure in the current round.
-
-**Next round** marks where the dance progresses. Step across it to see the next starting arrangement. Use the full-set view to show who becomes neighbors and who waits out. Select **Exit Teach** to return to your previous playback position.
-
 ## GIF export
 
 Click the **Save GIF** arrow in the playback bar to download the current form. The same button shows progress and cancels the export if pressed again. The GIF uses the current view and the dance’s normal tempo. It loops from the form’s initial arrangement, with the lead-in and playback controls omitted. Everything runs locally, including for uploaded files.

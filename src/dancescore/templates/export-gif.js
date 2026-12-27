@@ -70,7 +70,7 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
 }
 let exportController;
 const exportButton=$('export-gif'),exportPercent=$('export-percent'),exportStatus=$('export-status');
-const playbackControls=document.querySelectorAll('header, .floor, .transport, #mode-tools, #timeline, #loop, #paths, #speed');
+const playbackControls=document.querySelectorAll('header, .floor, .transport, #timeline, #loop, #paths, #speed');
 exportButton.onclick=async()=>{
   if(exportController){
     exportController.abort();
