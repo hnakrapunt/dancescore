@@ -846,12 +846,14 @@ def test_overlapping_calls_prioritize_the_nearest_movement(tmp_path):
             page = browser.new_page(reduced_motion="reduce")
             page.goto((tmp_path / "index.html").as_uri())
             for time, prompt in [
-                (5, "Partner back to back"),
+                (5, "Circle right"),
                 (6, "Circle right"),
                 (8, "Partner back to back"),
             ]:
                 page.evaluate("count => dancescore.seek(count)", time)
-                expect(page.locator("#cue")).to_have_text(prompt)
+                expect(page.locator("#cue-text")).to_have_text(prompt)
+            page.evaluate("dancescore.seek(5)")
+            expect(page.locator("#spoken-call")).to_have_text("Partner, back to back")
         finally:
             browser.close()
 
@@ -900,11 +902,27 @@ def test_phone_move_controls_and_scrub_tooltip(tmp_path):
                 < -12
             )
             assert page.evaluate("dancescore.time") == 144
+            page.evaluate("dancescore.seek(148)")
             browser_session.send(
                 "Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}
             )
             expect(page.locator("#figure")).to_have_text("Trade sides")
             expect(page.locator(".instructions")).not_to_have_class(re.compile("swiping"))
+            assert page.evaluate("dancescore.time") == 148
+
+            bounds = page.locator("#cue").bounding_box()
+            x, y = bounds["x"] + bounds["width"] / 2, bounds["y"] + bounds["height"] / 2
+            for event, points in (
+                ("touchStart", [{"x": x, "y": y}]),
+                ("touchMove", [{"x": x, "y": y - 15}]),
+                ("touchEnd", []),
+            ):
+                browser_session.send(
+                    "Input.dispatchTouchEvent", {"type": event, "touchPoints": points}
+                )
+            assert page.evaluate("dancescore.time") == 148
+            page.get_by_role("button", name="Jump to Balance").tap()
+            assert page.evaluate("dancescore.time") == 152
 
             slider = page.get_by_role("slider", name="Dance timeline in counts")
             hint = page.locator("#hint")

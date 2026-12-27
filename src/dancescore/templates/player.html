@@ -52,6 +52,7 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
   --compact:0px;--rise:calc(var(--full-rise) - var(--compact));
   padding:0 12px var(--compact);font-size:clamp(21px,2vw,37px)}
 .instructions.playing{--compact:23px}
+.move-card{translate:0 var(--swipe-y,0px)}
 .cue{--signal:var(--accent);color:var(--signal);height:calc(2.2em + 34px)}
 .cue[data-phase="lead"]{--signal:color-mix(in srgb,var(--accent),var(--amber) var(--warmth,0%))}
 .cue[data-phase="ready"]{--signal:color-mix(in srgb,var(--amber),var(--coral) var(--warmth,0%))}
@@ -61,20 +62,21 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
 #figure,#cue{display:block;width:100%;height:auto;min-height:0;background:none;border:0;
   border-radius:0;text-align:inherit;padding:3px 3px 0 0;touch-action:pan-x}
 #figure:disabled{cursor:default}
-#cue{display:flex;flex-direction:column;gap:4px;max-height:100%;overflow:auto;
+#cue{position:relative;display:flex;flex-direction:column;gap:4px;max-height:100%;overflow:auto;
   scrollbar-width:thin;color:var(--muted);font-weight:780}
 #cue-text,#spoken-call{width:100%}
-.cue[data-phase] #cue{color:var(--ink)}
-.cue[data-phase] #cue:has(#spoken-call[hidden]){color:var(--signal)}
+.cue[data-calling-preview] #cue{color:var(--ink)}
+.cue[data-calling-preview] #cue:has(#spoken-call[hidden]){color:var(--signal)}
 #spoken-call{font:750 .87em/1.14 var(--text);letter-spacing:0;color:var(--signal)}
+#spoken-call::before{content:open-quote}
+#spoken-call::after{content:close-quote}
 .cue:has(#cue-text:empty){visibility:hidden}
 .movement{position:relative;height:var(--rise);display:flex;flex-direction:column;padding-bottom:16px}
 #figure{flex-shrink:0;color:var(--ink)}
 #teaching{font-size:clamp(13px,1.05vw,17px);line-height:1.3;margin-top:6px;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
 .instructions.playing #teaching{visibility:hidden}
-.instructions :is(.movement,.cue){translate:0 var(--swipe-y,0px)}
 @media(prefers-reduced-motion:no-preference){
-  .instructions:not(.swiping) :is(.movement,.cue){transition:translate .18s cubic-bezier(.2,.75,.25,1)}
+  .instructions:not(.swiping) .move-card{transition:translate .18s cubic-bezier(.2,.75,.25,1)}
 }
 #move-meter{position:absolute;inset:0 1px;pointer-events:none}
 #move-cells{display:flex;height:100%;gap:1px}
@@ -251,8 +253,9 @@ button[hidden]{display:none}
   #strip{bottom:8px}
   .controls{grid-template-areas:"scrub scrub scrub" ". transport options"}
   #play{width:40px;height:40px}
-  .instructions{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:5px auto 0;width:min(100%,720px);
+  .instructions{position:relative;margin:5px auto 0;width:min(100%,720px);
     font-size:clamp(14px,2.4vw,18px)}
+  .move-card{display:grid;grid-template-columns:1fr 1fr;gap:24px}
   .instructions.playing{--compact:0px}
   .movement{height:auto;padding:0}
   #teaching{font-size:12px;line-height:1.2;max-height:3.6em}
@@ -266,12 +269,17 @@ button[hidden]{display:none}
   #previous,#next{display:none}
   .floor{padding-inline:0}
   .instructions{width:100%;margin:0;padding:8px var(--gap) var(--compact);
-    border-top:1px solid var(--edge);background:var(--card)}
+    text-align:left;border-top:1px solid var(--edge);background:var(--card)}
+  #teaching{margin-inline:0;text-wrap:pretty}
+  #cue{padding-inline-end:16px}
+  #cue::after{content:"";position:absolute;right:3px;top:.49em;width:.33em;height:.33em;
+    border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
   .controls{--control-surface:var(--card);background:var(--control-surface)}
 }
 @media(orientation:portrait) and (max-width:760px){
-  .instructions{--full-rise:calc(2.2em + 52px)}
-  .instructions.playing{--compact:28px}
+  .instructions{--full-rise:calc(2.2em + 34px)}
+  .instructions.playing{--compact:18px}
+  .cue{height:calc(2.2em + 28px);padding-top:5px;border-top:1px solid var(--edge)}
   #timeline{height:26px}
   #scrub{padding:0}
   #strip{bottom:9px}
@@ -279,8 +287,9 @@ button[hidden]{display:none}
 @media(orientation:landscape) and (max-height:400px){
   .floor{grid-template-columns:1.1fr 1fr;grid-template-rows:minmax(0,1fr);
     grid-template-areas:"stage instructions";padding:0 8px}
-  .instructions{height:100%;min-height:0;overflow:auto;align-content:safe center;grid-template-columns:1fr;
-    gap:8px;text-align:left;padding:6px 8px;border-top:0;border-inline-start:1px solid var(--edge)}
+  .instructions{height:100%;min-height:0;overflow:auto;align-content:safe center;
+    padding:6px 8px;border-top:0;border-inline-start:1px solid var(--edge)}
+  .move-card{grid-template-columns:1fr;gap:8px}
   .movement{height:74px}
   .cue{height:calc(2.2em + 26px)}
 }
@@ -313,6 +322,7 @@ button[hidden]{display:none}
     <svg id="floor" role="img" aria-label="Dancers viewed from above, band at the top"></svg>
   </div>
   <div class="instructions">
+  <div class="move-card">
   <section class="movement">
     <h2 class="visually-hidden" id="progress"></h2>
     <button class="instruction" id="figure"></button>
@@ -325,6 +335,7 @@ button[hidden]{display:none}
       <span id="cue-text"></span><span id="spoken-call" hidden></span>
     </button>
   </section>
+  </div>
   </div>
 </section>
 <section class="controls" aria-label="Playback">
@@ -733,9 +744,8 @@ function drawCue(){
   const speaking=elapsed<0?current:null;
   const cue=speaking??(playing && elapsed<1?current:null);
   const badge=$('beat'), digit=$('digit'), card=document.querySelector('.cue'),play=$('play');
-  const namedMove=speaking??nextMove;
-  const wording=namedMove?nameOf(namedMove):'';
-  cueTarget=speaking?.['action-start']??(nextMove?nextStart:null);
+  const wording=nextMove?nameOf(nextMove):'';
+  cueTarget=nextMove?nextStart:null;
   const prompt=$('cue');
   const promptText=$('cue-text');
   if(promptText.textContent!==wording){
@@ -748,6 +758,7 @@ function drawCue(){
   const words=speaking && spokenWords(speaking.text)!==spokenWords(wording)?speaking.text:'';
   if(spoken.textContent!==words)spoken.textContent=words;
   spoken.hidden=!words;
+  card.toggleAttribute('data-calling-preview',Boolean(speaking && speaking['action-start']===cueTarget));
   const entering=playing && !reducedMotion.matches && cue && cue.start>firstCount;
   const entry=entering?ease((time-cue.start)/.32):1;
   if(!speaking)delete card.dataset.phase;
@@ -995,10 +1006,9 @@ function previousMove(){
   const nearStart=time-start<Math.min(2,counts/2);
   seek(Math.ceil(nearStart?(dance.events[activeIndex-1]?.start??firstCount):start));
 }
-function nextMove(){
-  const end=roundStart()+cycle;
-  const wrap=looping && activeIndex===dance.events.length-1;
-  const target=time<0 || wrap?0:Math.ceil(dance.events[activeIndex+1]?.start??endCount);
+function nextMove(index=activeIndex,from=time,end=roundStart()+cycle){
+  const wrap=looping && index===dance.events.length-1;
+  const target=from<0 || wrap?0:Math.ceil(dance.events[index+1]?.start??endCount);
   seek(target);
   if(!looping && target>=end){
     time=Math.ceil(end);stoppingAt=end;playing=false;
@@ -1007,21 +1017,25 @@ function nextMove(){
   }
 }
 $('previous').onclick=previousMove;
-$('next').onclick=nextMove;
-let ignoreTapUntil=0;
+$('next').onclick=()=>nextMove();
 $('figure').onclick=()=>{
-  if(performance.now()>=ignoreTapUntil)seek(Math.ceil(dance.events[activeIndex].start));
+  seek(Math.ceil(dance.events[activeIndex].start));
 };
 $('cue').onclick=()=>{
-  if(performance.now()>=ignoreTapUntil && cueTarget!==null)seek(Math.ceil(cueTarget%dance['duration-counts']));
+  if(cueTarget!==null)seek(Math.ceil(cueTarget%dance['duration-counts']));
 };
-let swipe,swipeAnimations=[];
+let swipe,suppressSwipeClick=false;
 const instructions=document.querySelector('.instructions');
-const movePanels=instructions.querySelectorAll('.movement,.cue');
+instructions.addEventListener('click',event=>{
+  if(!suppressSwipeClick || event.detail===0)return;
+  suppressSwipeClick=false;
+  event.stopPropagation();
+},true);
 instructions.onpointerdown=e=>{
+  suppressSwipeClick=false;
   if(!e.isPrimary || e.pointerType==='mouse' || e.target.closest('#teaching'))return;
-  swipeAnimations.forEach(animation=>animation.cancel());
-  swipe={x:e.clientX,y:e.clientY,id:e.pointerId,started:e.timeStamp,tracking:false};
+  swipe={x:e.clientX,y:e.clientY,id:e.pointerId,started:e.timeStamp,tracking:false,
+    index:activeIndex,from:time,end:roundStart()+cycle};
 };
 instructions.onpointermove=e=>{
   if(!swipe || swipe.id!==e.pointerId)return;
@@ -1034,7 +1048,7 @@ instructions.onpointermove=e=>{
     instructions.classList.add('swiping');
   }
   if(!reducedMotion.matches){
-    const offset=Math.sign(dy)*Math.min(36,Math.abs(dy)*.45);
+    const offset=Math.sign(dy)*Math.min(28,Math.abs(dy)*.45);
     instructions.style.setProperty('--swipe-y',offset+'px');
   }
 };
@@ -1042,22 +1056,15 @@ function finishMoveSwipe(e){
   if(!swipe || swipe.id!==e.pointerId)return;
   const dy=e.clientY-swipe.y;
   const distance=Math.abs(dy);
-  const commit=e.type==='pointerup' && swipe.tracking &&
+  const {index,from,end,tracking}=swipe;
+  const commit=e.type==='pointerup' && tracking &&
     (distance>=42 || (distance>=24 && e.timeStamp-swipe.started<180));
-  if(swipe.tracking)ignoreTapUntil=performance.now()+180;
+  suppressSwipeClick=tracking;
   swipe=null;
   instructions.classList.remove('swiping');
   instructions.style.removeProperty('--swipe-y');
   if(!commit)return;
-  const before=time;
-  if(dy<0)nextMove();else seek(Math.ceil(dance.events[activeIndex-1]?.start??firstCount));
-  if(time!==before && !reducedMotion.matches){
-    const from=`0 ${dy<0?18:-18}px`;
-    swipeAnimations=[...movePanels].map(panel=>panel.animate(
-      [{translate:from,opacity:.65},{translate:'0 0',opacity:1}],
-      {duration:185,easing:'cubic-bezier(.2,.75,.25,1)'}
-    ));
-  }
+  if(dy<0)nextMove(index,from,end);else seek(Math.ceil(dance.events[index-1]?.start??firstCount));
 }
 document.addEventListener('pointerup',finishMoveSwipe);
 document.addEventListener('pointercancel',finishMoveSwipe);
