@@ -120,7 +120,8 @@ h2{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:650}
 .transport{grid-area:transport;position:relative;gap:clamp(6px,1vw,16px);justify-content:center}
 #restart{position:absolute;right:calc(100% + clamp(6px,1vw,16px))}
 .row{grid-area:options;justify-self:end}
-#position{grid-area:timing;justify-self:start;white-space:nowrap;
+#mode-tools{grid-area:timing;display:flex;align-items:center;gap:8px;justify-self:start}
+#position{white-space:nowrap;
   font-variant-numeric:tabular-nums;font-size:15px;font-weight:650}
 #current-count{display:inline-block;text-align:right}
 #total-count{color:var(--muted);font-weight:500}
@@ -161,6 +162,16 @@ button,.theme{display:grid;place-items:center;position:relative;background:trans
 button svg,.theme svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 button:hover,.theme:hover,#speed:hover{color:var(--ink);background:var(--wash)}
 button:active{scale:.94}
+#teach{width:auto;height:32px;padding:0 10px;border-radius:18px;font-size:13px;
+  border:1px solid var(--edge);color:var(--ink)}
+#teach[aria-pressed="true"]{border-color:var(--accent)}
+#teach-action{display:none}
+.teaching-mode :is(#loop,#restart,#export-gif,#play svg){display:none}
+.teaching-mode #teach-action{display:block;font-size:12px;font-weight:800}
+.teaching-mode :is(#previous,#next):disabled{opacity:.4;cursor:default}
+.teaching-mode :is(#figure,#cue){transform:none;scale:none}
+.teaching-mode #figure{color:var(--ink)}
+.teaching-mode #teaching{flex:1}
 #play{width:60px;height:60px;background:var(--accent);color:var(--bg);outline-offset:4px;
   box-shadow:0 0 0 4px var(--bg),0 0 0 5px color-mix(in srgb,var(--accent) 45%,transparent)}
 #play svg{width:28px;height:28px;fill:currentColor;stroke:none}
@@ -238,15 +249,15 @@ button[hidden]{display:none}
   #paths{grid-area:paths}
   #export-gif{grid-area:gif}
   #speed{grid-area:speed;min-height:38px;font-size:14px;padding:0 6px;max-width:100%}
-  .controls button:not(#play){max-width:100%}
+  .controls button:not(#play,#teach){max-width:100%}
   #timeline{width:100%}
-  #position{justify-self:center}
+  #mode-tools{justify-self:center}
 }
 @media(max-width:350px){
   h1{font-size:15px;-webkit-line-clamp:3}
   .controls{padding:0 6px 8px}
   .transport,.row{gap:2px}
-  .controls button:not(#play){width:36px}
+  .controls button:not(#play,#teach){width:36px}
   #speed{padding:0 2px;font-size:13px}
   #play{margin:0 4px}
 }
@@ -301,6 +312,15 @@ button[hidden]{display:none}
   .transport,.row{gap:2px}
   .instructions h2{letter-spacing:0}
 }
+@media(orientation:portrait) and (max-width:960px), (min-height:541px) and (max-width:960px){
+  .teaching-mode .instructions{--rise:calc(2.2em + 74px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #teach{height:26px;padding:0 6px;font-size:11px}
+  .teaching-mode .movement{height:auto;min-height:78px}
+  .teaching-mode #teaching{display:block;max-height:42px}
+  .teaching-mode #teach-action{font-size:10px}
+}
 </style>
 </head>
 <body><main>
@@ -353,12 +373,16 @@ button[hidden]{display:none}
       <svg viewBox="0 0 24 24"><path class="play" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/>
       <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
       <span id="beat" hidden aria-hidden="true"><span id="digit"></span></span>
+      <span id="teach-action" aria-hidden="true"></span>
     </button>
     <button id="next" aria-label="Next figure" title="Next figure">
       <svg viewBox="0 0 24 24"><path d="M19 5v14"/><path fill="currentColor" d="M6 5l10 7-10 7Z"/></svg>
     </button>
   </div>
-  <div id="position" title="← / → Step one count"><span id="current-count"></span><span id="total-count"></span></div>
+  <div id="mode-tools">
+    <button id="teach" aria-pressed="false" title="Walk through one move at a time">Teach</button>
+    <div id="position" title="← / → Step one count"><span id="current-count"></span><span id="total-count"></span></div>
+  </div>
   <div id="timeline">
     <div id="strip" aria-hidden="true"></div>
     <div id="hint" aria-hidden="true" hidden><span id="before"></span><strong id="preview"></strong><span id="after"></span></div>
@@ -589,14 +613,16 @@ const formEvents=dance.events.filter(e=>e.round===1);
 const formCues=dance.cues.filter(c=>c.round===1);
 const loopCues=dance.cues.concat(formCues.map(c=>({...c,start:c.start+dance['duration-counts'],
   'action-start':c['action-start']+dance['duration-counts']})));
-const roundStart=()=>Math.max(0,Math.min(dance['duration-counts']-cycle,
-  Math.floor((stoppingAt!==null && time===stoppingAt && !playing?time-.0001:time)/cycle)*cycle));
+const roundStart=()=>lessonIndex!==null?(dance.events[lessonIndex].round-1)*cycle:
+  Math.max(0,Math.min(dance['duration-counts']-cycle,
+    Math.floor((stoppingAt!==null && time===stoppingAt && !playing?time-.0001:time)/cycle)*cycle));
 let stoppingAt=null,exporting=false;
 const wholeCount=n=>Math.max(firstCount,Math.min(endCount,Math.floor(n)));
 let time=firstCount;
 let playing=false,last=null,speed=Number(speedControl.value);
+let lessonIndex=null,lessonSpeed=.5,practicePosition;
 let looping=prefs.get('loop')==='1';
-const roundLabel=event=>looping && dance['duration-counts']>cycle?`Round ${event.round}`:'';
+const roundLabel=event=>(looping || lessonIndex!==null) && dance['duration-counts']>cycle?`Round ${event.round}`:'';
 function updateLoop(){
   $('loop').setAttribute('aria-pressed',looping);
   $('loop').title=looping?'Turn off loop and finish this play-through':'Loop dance';
@@ -635,6 +661,7 @@ function syncLink(){
 }
 function seek(count){
   if(!Number.isFinite(count))return;
+  if(lessonIndex!==null){selectLesson(eventAt(count));return;}
   time=wholeCount(count);
   stoppingAt=null;
   last=null;
@@ -755,6 +782,55 @@ function drawCue(){
     beats.children[i].style.setProperty('--fill',reducedMotion.matches?Math.floor(fill):fill);
   }
 }
+function showLessonPreview(event){
+  const next=dance.events[lessonIndex+1];
+  const card=document.querySelector('.cue');
+  delete card.dataset.phase;
+  card.style.opacity='';
+  card.parentElement.style.removeProperty('--title-opacity');
+  card.parentElement.style.removeProperty('--detail-opacity');
+  $('cue-label').textContent=next?(next.round===event.round?'Next move':'Next round'):'';
+  $('cue').textContent=next?nameOf(next):'';
+  $('cue').setAttribute('aria-label',next?'Go to '+nameOf(next):'Next move');
+  $('cue').scrollTop=0;
+  $('cue-time').hidden=true;
+  $('call-entry').hidden=true;
+  $('beat').hidden=true;
+  $('play').classList.remove('counting');
+  delete $('play').dataset.phase;
+}
+function selectLesson(index){
+  lessonIndex=Math.max(0,Math.min(dance.events.length-1,index));
+  time=dance.events[lessonIndex].start;
+  playing=false;
+  stoppingAt=null;
+  last=null;
+  draw();
+}
+$('teach').onclick=()=>{
+  const entering=lessonIndex===null;
+  document.documentElement.classList.toggle('teaching-mode',entering);
+  $('teach').setAttribute('aria-pressed',entering);
+  $('position').title=entering?'← / → Step to the previous or next move':'← / → Step one count';
+  speedControl.value=entering?lessonSpeed:speed;
+  playing=false;
+  last=null;
+  lastEvent=null;
+  preview();
+  if(entering){
+    practicePosition={time,stoppingAt};
+    selectLesson(activeIndex);
+  }else{
+    lessonIndex=null;
+    ({time,stoppingAt}=practicePosition);
+    lastCue=lastUpcoming=null;
+    $('previous').disabled=false;
+    $('next').disabled=false;
+    $('play').setAttribute('aria-label','Play');
+    $('play').title='Play or pause (Space)';
+    draw();
+  }
+};
 const strip=$('strip'), hint=$('hint');
 const nameOf=e=>e.figure.replaceAll('-',' ').replace(/^./,c=>c.toUpperCase());
 const eventAt=count=>Math.max(0,dance.events.findLastIndex(e=>e.start<=count));
@@ -833,7 +909,8 @@ function drawDancers(frame,round=Math.min(dance.events.at(-1).round,Math.floor(M
 }
 function draw(){
   const complete=!playing && stoppingAt!==null && time>=stoppingAt;
-  const index=eventAt(complete?stoppingAt-.0001:time), event=dance.events[index];
+  const teaching=lessonIndex!==null;
+  const index=lessonIndex??eventAt(complete?stoppingAt-.0001:time), event=dance.events[index];
   showSet(event.round);
   const f=frameAt(Math.max(0,time));
   drawDancers(f,event.round);
@@ -847,8 +924,13 @@ function draw(){
     highlight(index,'active',true);
     lastEvent=event;
     lastReady=time<0;
+    if(teaching){
+      showLessonPreview(event);
+      $('previous').disabled=index===0;
+      $('next').disabled=index===dance.events.length-1;
+    }
   }
-  drawCue();
+  if(!teaching)drawCue();
   drawPaths(f.poses);
   showTrails(event,f.poses);
   const figureTime=Math.min(event.counts,Math.max(0,time-event.start));
@@ -856,21 +938,41 @@ function draw(){
   moveProgress.hidden=time<0;
   moveProgress.max=event.counts;
   moveProgress.value=reducedMotion.matches && figureTime<event.counts?Math.floor(figureTime):figureTime;
-  $('progress').textContent=complete?'Complete':
+  const lessonStatus=event.round>1?`Round ${event.round} · `:'';
+  $('progress').textContent=teaching?lessonStatus+(complete?'Move complete':'Current move'):complete?'Complete':
     time<0 || !Number.isInteger(event.counts)?'On the floor':
     'On the floor  ·  '+Math.min(event.counts,1+Math.floor(figureTime))+' / '+event.counts;
   const elapsed=time-(event.round-1)*cycle;
   const current=Math.min(roundCounts,1+Math.floor(elapsed));
-  currentCount.textContent=time<0?'Lead-in':current;
   totalCount.hidden=time<0;
-  const formTime=stoppingAt!==null && time===stoppingAt?cycle:Math.max(0,time-roundStart());
+  totalCount.textContent=teaching?' / '+formEvents.length:' / '+roundCounts;
+  currentCount.textContent=teaching?'Move '+(index%formEvents.length+1):time<0?'Lead-in':current;
+  const formTime=!teaching && stoppingAt!==null && time===stoppingAt?cycle:Math.max(0,time-roundStart());
   slider.value=Math.floor(formTime);
   slider.setAttribute('aria-valuetext',time<0?'Lead-in':
     [roundLabel(event),nameOf(event),`count ${current} of ${roundCounts}`].filter(Boolean).join(', '));
   strip.style.setProperty('--played',100*Math.min(1,formTime/cycle)+'%');
+  if(teaching){
+    const action=playing?'Pause':complete?'Replay':time>event.start?'Resume':'Demo';
+    const button=$('play');
+    if(button.getAttribute('aria-label')!==action){
+      button.setAttribute('aria-label',action);
+      button.title=action+' (Space)';
+      $('teach-action').textContent=action;
+    }
+  }
   syncLink();
 }
 function toggle(){
+  if(lessonIndex!==null){
+    const event=dance.events[lessonIndex];
+    if(!playing && time>=event.start+event.counts)time=event.start;
+    stoppingAt=event.start+event.counts;
+    playing=!playing;
+    last=null;
+    draw();
+    return;
+  }
   if(time>=dance['duration-counts'] || (stoppingAt!==null && time===stoppingAt)){time=0;stoppingAt=null;}
   playing=!playing;
   if(playing && stoppingAt===null)stoppingAt=(Math.floor(Math.max(0,time)/cycle)+1)*cycle;
@@ -881,17 +983,27 @@ function toggle(){
 $('play').onclick=toggle;
 slider.oninput=()=>{
   const value=Number(slider.value),base=roundStart();
+  if(lessonIndex!==null){
+    const end=base+cycle;
+    selectLesson(eventAt(Math.min(end-.0001,base+value)));
+    return;
+  }
   seek(base+value);
   if(value===Number(slider.max) && !playing){stoppingAt=base+cycle;draw();}
 };
-speedControl.onchange=()=>{speed=Number(speedControl.value);syncLink();};
+speedControl.onchange=()=>{
+  if(lessonIndex!==null)lessonSpeed=Number(speedControl.value);
+  else{speed=Number(speedControl.value);syncLink();}
+};
 $('restart').onclick=()=>seek(firstCount);
 function previousMove(){
+  if(lessonIndex!==null){if(lessonIndex>0)selectLesson(lessonIndex-1);return;}
   const {start,counts}=dance.events[activeIndex];
   const nearStart=time-start<Math.min(2,counts/2);
   seek(Math.ceil(nearStart?(dance.events[activeIndex-1]?.start??firstCount):start));
 }
 function nextMove(){
+  if(lessonIndex!==null){if(lessonIndex<dance.events.length-1)selectLesson(lessonIndex+1);return;}
   const end=roundStart()+cycle;
   const target=time<0?0:Math.ceil(dance.events[activeIndex+1]?.start??endCount);
   seek(target);
@@ -906,6 +1018,7 @@ $('next').onclick=nextMove;
 let ignoreTapUntil=0;
 $('cue').onclick=()=>{
   if(performance.now()<ignoreTapUntil)return;
+  if(lessonIndex!==null){nextMove();return;}
   const next=lastCue??lastUpcoming;
   if(next)seek(Math.ceil(next['action-start']%dance['duration-counts']));
 };
@@ -933,15 +1046,20 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'){e.preventDefault();toggle();}
   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();
-    seek(time+(e.key==='ArrowRight'?1:-1));
+    if(lessonIndex!==null){
+      if(e.key==='ArrowRight')nextMove();else previousMove();
+    }else seek(time+(e.key==='ArrowRight'?1:-1));
   }
 });
 function tick(now){
   if(playing && last!==null && !loader?.open){
     if(stoppingAt===null)stoppingAt=(Math.floor(Math.max(0,time)/cycle)+1)*cycle;
-    time+=(now-last)/1000*dance.tempo/60*speed;
+    time+=(now-last)/1000*dance.tempo/60*(lessonIndex===null?speed:lessonSpeed);
     if(time>=stoppingAt){
-      if(looping){
+      if(lessonIndex!==null){
+        time=stoppingAt;
+        playing=false;
+      }else if(looping){
         if(time>=dance['duration-counts'])time%=dance['duration-counts'];
         stoppingAt=(Math.floor(time/cycle)+1)*cycle;
       }else{

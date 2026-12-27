@@ -695,6 +695,94 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
             browser.close()
 
 
+def test_teach_walkthrough_holds_replays_and_crosses_progression(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    result = compile_file(ROOT / "examples/orchard-lane.dance.yaml")
+    write_artifacts(result, tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+            page.clock.install()
+            page.goto((tmp_path / "index.html").as_uri() + "?focus=1&speed=0.75")
+            teach = page.get_by_role("button", name="Teach")
+            play = page.locator("#play")
+            next_move = page.get_by_role("button", name="Next figure")
+            previous_move = page.get_by_role("button", name="Previous figure")
+            page.evaluate("dancescore.seek(2)")
+            teach.click()
+            expect(teach).to_have_attribute("aria-pressed", "true")
+            expect(previous_move).to_be_disabled()
+            expect(page.locator("#speed")).to_have_value("0.5")
+            expect(page.locator("#figure")).to_have_text("Long lines forward and back")
+            expect(page.locator("#teaching")).to_be_visible()
+            expect(page.locator("#cue")).to_have_text("Partner back to back")
+            expect(page.locator("#cue-time")).to_be_hidden()
+            expect(play).to_have_accessible_name("Demo")
+            assert page.evaluate("dancescore.time") == 0
+            positions = """() => nodes.filter(({g}) => g.transform.baseVal.numberOfItems)
+                .map(({g}) => {
+                    const {e,f}=g.transform.baseVal.getItem(0).matrix;
+                    return [e,f];
+                })"""
+            first_poses = page.evaluate(positions)
+            assert len(first_poses) == 4
+            first_set = page.locator(".dancer-label:visible").all_text_contents()
+            play.click()
+            page.clock.run_for(1200)
+            assert 0 < page.evaluate("dancescore.time") < 8
+            play.click()
+            expect(play).to_have_accessible_name("Resume")
+            paused = page.evaluate("dancescore.time")
+            page.clock.run_for(500)
+            assert page.evaluate("dancescore.time") == paused
+            play.click()
+            page.clock.run_for(10000)
+            assert page.evaluate("dancescore.time") == 8
+            expect(play).to_have_accessible_name("Replay")
+            expect(page.locator("#progress")).to_have_text("Move complete")
+            expect(page.locator("#figure")).to_have_text("Long lines forward and back")
+            assert play.evaluate(f"""button => {{
+                button.click();
+                return [dancescore.time,({positions})()];
+            }}""") == [0, first_poses]
+
+            next_move.click()
+            expect(play).to_have_accessible_name("Demo")
+            expect(page.locator("#figure")).to_have_text("Partner back to back")
+            previous_move.click()
+            expect(page.locator("#figure")).to_have_text("Long lines forward and back")
+            page.locator("#scrub").evaluate(
+                "el => {el.value=31;el.dispatchEvent(new Event('input'));}"
+            )
+            expect(page.locator("#figure")).to_have_text("Partner set")
+            expect(page.locator("#cue-label")).to_have_text("Next round")
+            play.click()
+            page.clock.run_for(6000)
+            assert page.evaluate("dancescore.time") == 32
+            expect(page.locator("#figure")).to_have_text("Partner set")
+            next_move.click()
+            assert page.evaluate("dancescore.time") == 32
+            expect(page.locator("#figure")).to_have_text("Long lines forward and back")
+            expect(page.locator("#progress")).to_have_text("Round 2 · Current move")
+            assert page.locator(".dancer-label:visible").all_text_contents() != first_set
+            expect(page.locator("#scrub")).to_have_attribute(
+                "aria-valuetext", re.compile("^Round 2")
+            )
+            assert page.evaluate("""() => {
+                const instructions=document.querySelector('#teaching').getBoundingClientRect();
+                return instructions.height>0 && instructions.bottom<=innerHeight;
+            }""")
+            teach.click()
+            expect(teach).to_have_attribute("aria-pressed", "false")
+            expect(play).to_have_accessible_name("Play")
+            expect(page.locator("#speed")).to_have_value("0.75")
+            assert page.evaluate("dancescore.time") == 2
+        finally:
+            browser.close()
+
+
 def test_previous_figure_near_start_and_across_rounds(tmp_path):
     from playwright.sync_api import sync_playwright
 
