@@ -662,6 +662,8 @@ function showSet(round){
 const firstCount=-Math.ceil(dance['preroll-counts']),endCount=Math.ceil(dance['duration-counts']);
 const formEvents=dance.events.filter(e=>e.round===1);
 const formCues=dance.cues.filter(c=>c.round===1);
+const loopCues=dance.cues.concat(formCues.map(c=>({...c,start:c.start+dance['duration-counts'],
+  'action-start':c['action-start']+dance['duration-counts']})));
 const roundStart=()=>Math.max(0,Math.min(dance['duration-counts']-cycle,
   Math.floor((stoppingAt!==null && time===stoppingAt && !playing?time-.0001:time)/cycle)*cycle));
 let stoppingAt=null,exporting=false;
@@ -755,9 +757,7 @@ function animateCue(card,digit,left,lead,elapsed,hold){
 }
 function drawCue(){
   const end=stoppingAt??roundStart()+cycle;
-  const cues=looping?dance.cues.concat(formCues.map(c=>({...c,start:c.start+dance['duration-counts'],
-    'action-start':c['action-start']+dance['duration-counts']}))):
-    dance.cues.filter(c=>c['action-start']<end);
+  const cues=looping?loopCues:dance.cues.filter(c=>c['action-start']<end);
   const index=cues.findLastIndex(c=>c.start<=time);
   const current=cues[index], upcoming=cues[index+1];
   const elapsed=current?time-current['action-start']:Infinity;
