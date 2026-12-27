@@ -141,7 +141,8 @@ def test_offline_app():
             expect(player.locator("#open")).to_have_attribute(
                 "title", "Open YAML · practice.dance.yaml"
             )
-            expect(player.locator("#beat")).to_have_text("2")
+            expect(player.locator("#play .play")).to_be_visible()
+            expect(player.locator("#beat")).to_be_hidden()
             expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml&"))
             player.locator("#play").click()
             expect(player.locator("#play")).to_have_accessible_name("Pause")
@@ -256,13 +257,13 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert page.locator("#cue").inner_text() == "Circle left"
             assert page.locator("#figure").inner_text() == "Ready to begin"
             assert page.locator("#beats span").count() == 2
-            assert page.locator("#beat").inner_text() == "2"
-            play = page.get_by_role("button", name="Play")
+            play = page.locator("#play")
             icon = play.locator("svg")
-            expect(icon).to_be_hidden()
+            expect(play).to_have_accessible_name("Play")
+            expect(play.locator(".play")).to_be_visible()
             play.hover()
-            expect(icon).to_be_hidden()
-            assert play.locator("#beat").evaluate("el => Number(getComputedStyle(el).opacity)") == 1
+            expect(play.locator(".play")).to_be_visible()
+            expect(play.locator("#beat")).to_be_hidden()
             assert play.evaluate("""el => {
                 const style=getComputedStyle(el);
                 return style.webkitTapHighlightColor === 'rgba(0, 0, 0, 0)'
@@ -303,6 +304,8 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 )
 
             assert meter_at(-1.75) == [0, 0]  # Reduced motion advances on whole beats.
+            expect(icon).to_be_hidden()
+            expect(badge).to_be_visible()
             meter_at(6)
             assert opacity(badge) == 1
             meter_at(-1.75)
@@ -410,11 +413,18 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert during["lines"] == pytest.approx(after["lines"], abs=0.001)
             assert after["fits"]
             assert meter_at(-2) == [0, 0]
-            page.locator("#play").click()
+            play.click()
+            expect(play).to_have_accessible_name("Pause")
+            expect(badge).to_be_visible()
+            expect(icon).to_be_hidden()
             page.wait_for_timeout(150)
             assert page.evaluate("window.dancescore.time") > -2
             assert "play" not in dict(parse_qsl(urlsplit(page.url).query))
-            page.locator("#play").click()
+            play.click()
+            expect(play).to_have_accessible_name("Play")
+            expect(play.locator(".play")).to_be_visible()
+            expect(badge).to_be_hidden()
+            expect(page.locator("#cue-time")).to_be_visible()
             paused = page.evaluate("dancescore.time")
             assert paused == int(paused)
             assert not {"count", "tick", "play"}.intersection(
@@ -561,11 +571,11 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 assert play["x"] + play["width"] / 2 == pytest.approx(width / 2, abs=1)
                 if height >= width and width <= 960:
                     page.evaluate("dancescore.seek(-1)")
-                    for selector in ("#figure", "#cue", "#beat"):
+                    for selector in ("#figure", "#cue", "#play svg"):
                         box = page.locator(selector).bounding_box()
                         assert box["x"] + box["width"] / 2 == pytest.approx(width / 2, abs=1)
-                    badge = page.locator("#beat").bounding_box()
-                    assert badge["y"] >= page.locator("#cue").bounding_box()["y"]
+                    assert page.locator("#beat").is_hidden()
+                    assert page.locator("#play .play").is_visible()
                 if width <= 960 or height <= 540:
                     assert min(cue[0], movement[0]) >= floor[0] + floor[3] - 1
                 if height <= 540 and width > height:

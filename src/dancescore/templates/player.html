@@ -722,11 +722,12 @@ function drawCue(){
     const label=`Call in ${counts} ${counts===1?'count':'counts'}`;
     if(callEntry.textContent!==label)callEntry.textContent=label;
   }
+  const showCountdown=playing && Boolean(cue);
+  play.classList.toggle('counting',showCountdown);
+  badge.hidden=!showCountdown;
   if(!cue){
     card.style.opacity=!playing || reducedMotion.matches?1:ease((elapsed-hold)/.25);
-    play.classList.remove('counting');
     delete play.dataset.phase;
-    badge.hidden=true;
     return;
   }
   const left=Math.max(0,-elapsed);
@@ -740,12 +741,10 @@ function drawCue(){
   const lead=cue['action-start']-cue.start;
   card.style.setProperty('--entry',entry);
   animateCue(card,digit,left,lead,elapsed,hold);
-  play.classList.add('counting');
   play.dataset.phase=phase;
   play.style.setProperty('--signal',getComputedStyle(card).color);
   play.style.setProperty('--entry',entry);
   play.style.setProperty('--ripple',card.style.getPropertyValue('--ripple')||0);
-  badge.hidden=false;
   badge.style.opacity=Number(card.style.opacity)*entry;
   const approach=reducedMotion.matches?Math.ceil(left):left;
   play.style.setProperty('--approach',Math.min(1,approach/Math.min(4,lead)));
