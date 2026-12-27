@@ -46,19 +46,15 @@ a:focus-visible,#cue:focus-visible{outline:none;text-decoration:underline;text-u
 .dancer-body{stroke:light-dark(#352633,#eadbc9);stroke-width:1.7}
 #tracks{stroke:var(--accent);opacity:.68}
 h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750}
-.instructions{grid-area:instructions;align-self:center;
-  --rise:clamp(146px,10.6vw,198px);--target:clamp(64px,5vw,84px);--reach:16px;
-  padding:0 12px 0 23px;font-size:clamp(21px,2vw,37px)}
-.instructions:has(#cue:not(:empty)) .movement::before{content:"";position:absolute;top:8px;left:-18px;
-  width:1px;height:var(--rise);background:linear-gradient(var(--accent),var(--edge) 55%,var(--amber))}
-.instructions h2{position:relative;line-height:16px}
-.instructions h2::before{content:"";box-sizing:border-box;position:absolute;top:2.5px;left:-23px;
-  width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--amber)}
-#progress::before{background:var(--accent);border-color:var(--accent)}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.instructions{grid-area:instructions;align-self:center;--full-rise:clamp(116px,9vw,154px);
+  --compact:0px;--rise:calc(var(--full-rise) - var(--compact));
+  padding:0 12px var(--compact);font-size:clamp(21px,2vw,37px)}
+.instructions.playing{--compact:23px}
 .cue{--signal:var(--accent);color:var(--signal);
   --call-size:1.24;--call-height:calc(2.2em * var(--call-size) + 6px);
-  display:grid;grid-template-rows:16px var(--call-height) 10px}
-.cue[data-phase] h2::before{background:currentColor;border-color:currentColor}
+  display:grid;grid-template-rows:var(--call-height)}
 .cue[data-phase="lead"]{--signal:color-mix(in srgb,var(--accent),var(--amber) var(--warmth,0%))}
 .cue[data-phase="ready"]{--signal:color-mix(in srgb,var(--amber),var(--coral) var(--warmth,0%))}
 .cue[data-phase="set"]{--signal:var(--coral)}
@@ -66,25 +62,13 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
 .instruction{font-family:var(--display);font-weight:690;letter-spacing:-.013em;line-height:1.1;
   overflow-wrap:anywhere;text-wrap:balance;color:var(--ink);padding:3px 3px 0 0}
 /* Wrap once at the largest size. Only the painted text grows during the call. */
-#cue{grid-row:2;transform-origin:top left;overflow:auto;scrollbar-width:none;
+#cue{grid-row:1;transform-origin:top left;overflow:auto;scrollbar-width:none;
   font-size:calc(1em * var(--call-size));font-weight:780;
   scale:calc(.78 + .22 * var(--focus,0))}
-.cue-heading{display:flex;align-items:center;gap:8px}
-#cue-label{font-weight:800}
-#call-entry{font-size:10px;font-weight:700;white-space:nowrap;color:var(--amber);
-  font-variant-numeric:tabular-nums}
 .cue[data-phase] #cue{color:var(--signal)}
-#beats{opacity:var(--entry,1)}
-#cue-time{display:contents}
-#cue-time[hidden]{display:none}
-#beats{grid-row:3;display:flex;gap:6px;align-items:center}
-#beats span{height:6px;border-radius:4px;background:color-mix(in srgb,currentColor 22%,transparent)}
-#beats span::before{content:"";display:block;height:100%;border-radius:inherit;background:currentColor;
-  transform-origin:left;transform:scaleX(var(--fill))}
 .cue:not([data-phase]){color:var(--muted)}
 .cue:has(#cue:empty){visibility:hidden}
 .cue:not([data-phase]) #cue{color:var(--muted)}
-.cue[data-phase="go"] #cue-label{opacity:0}
 .cue[data-phase="go"] #cue{scale:none;
   transform:translateY(calc((var(--lift,0) - 1)*var(--rise))) scale(calc(.78 + .22 * var(--lift,0)));
   opacity:var(--spoken,0)}
@@ -93,15 +77,19 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
   transform-origin:top left;scale:calc(1 - .13 * var(--focus,0));
   color:color-mix(in srgb,var(--ink),var(--muted) calc(100% * var(--focus,0)));
   transform:translateY(calc(var(--lift,0)*var(--rise)));opacity:var(--title-opacity,1)}
-#teaching{font-size:clamp(13px,1.05vw,17px);line-height:1.3;margin-top:6px;overflow:auto;overflow-wrap:anywhere;scrollbar-width:none;
-  opacity:var(--detail-opacity,1)}
-#progress{color:var(--accent)}
-#move-progress{appearance:none;display:block;width:100%;height:4px;margin-top:6px;flex:none;
-  border:0;border-radius:4px;background:var(--edge);overflow:hidden}
-#move-progress::-webkit-progress-bar{background:var(--edge)}
-#move-progress::-webkit-progress-value{background:var(--accent);border-radius:4px}
-#move-progress::-moz-progress-bar{background:var(--accent);border-radius:4px}
-#move-progress[hidden]{visibility:hidden}
+#teaching{font-size:clamp(13px,1.05vw,17px);line-height:1.3;margin-top:6px;overflow:auto;overflow-wrap:anywhere;scrollbar-width:none}
+.instructions.playing #teaching{visibility:hidden}
+#move-meter{position:relative;width:100%;margin-top:9px;flex:none}
+#move-meter[hidden]{display:block;visibility:hidden}
+#move-cells{display:flex;height:6px;gap:2px}
+.move-cell{--fill:clamp(0%,calc(100% * (var(--elapsed) - var(--start)) / var(--counts)),100%);
+  flex:var(--counts) 1 0;min-width:0;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent) var(--fill),var(--edge) 0)}
+.move-cell.group-start{margin-inline-start:3px}
+.move-cell.current{box-shadow:inset 0 0 0 1px var(--accent)}
+#call-mark{position:absolute;left:var(--entry);bottom:calc(100% + 2px);width:0;height:0;
+  transform:translateX(-50%);border-inline:4px solid transparent;border-top:5px solid var(--amber)}
+#call-mark.due{border-top-color:var(--coral)}
 .source{padding:0 20px 20px;overflow-wrap:anywhere;line-height:1.6}
 .source a{color:var(--accent);font-weight:650;text-decoration:none}
 .source a:hover{text-decoration:underline}
@@ -198,12 +186,10 @@ button[hidden]{display:none}
   .floor{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage" "instructions"}
   header,.controls{padding:8px 12px}
   button,.theme{width:38px;height:38px}
-  .instructions{width:min(100%,440px);text-align:center;padding:0;font-size:clamp(17px,5vw,22px)}
+  .instructions{width:min(100%,440px);text-align:center;padding:0 0 var(--compact);font-size:clamp(17px,5vw,22px)}
   #teaching{font-size:12px;margin-top:3px;line-height:1.25}
-  .instructions h2::before,.instructions:has(#cue:not(:empty)) .movement::before{display:none}
   #cue,#figure{transform-origin:top center;padding-right:0}
-  .cue-heading{justify-content:center}
-  #move-progress{width:56%;align-self:center;margin-top:4px}
+  #move-meter{width:66%;align-self:center}
   .transport,.tools,.row{gap:5px}
   header:has(#focus:not([hidden])):has(#info:not([hidden])){grid-template-columns:96px 1fr 96px}
   .tools:has(#focus:not([hidden])):has(#info:not([hidden])){gap:0}
@@ -246,13 +232,9 @@ button[hidden]{display:none}
   .instructions{font-size:16px}
 }
 @media(orientation:portrait) and (max-width:960px), (min-height:541px) and (max-width:960px){
-  .instructions{--target:32px;--reach:6px;--rise:calc(2.2em + 48px);margin:6px auto 4px}
+  .instructions{--full-rise:calc(2.2em + 42px);margin:6px auto 4px}
   .movement{height:var(--rise);padding-bottom:0}
   #teaching{font-size:13px;max-width:48ch;margin:3px auto 0;text-wrap:balance}
-  .cue{position:relative;grid-template-rows:20px var(--call-height) 8px}
-  #cue-label{align-self:center}
-  #beats{width:56%;justify-self:center}
-  #beats span{height:4px}
 }
 @media(orientation:landscape) and (max-height:540px){
   #meta{display:none}
@@ -268,16 +250,14 @@ button[hidden]{display:none}
   #strip{bottom:8px}
   .controls{grid-template-areas:"scrub scrub scrub" "timing transport options"}
   #play{width:40px;height:40px}
-  .instructions{--target:34px;--reach:6px;--rise:0px;
+  .instructions{--full-rise:0px;
     position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:5px auto 0;width:min(100%,720px);
     font-size:clamp(14px,2.4vw,18px)}
+  .instructions.playing{--compact:0px}
   .movement{height:auto;min-height:0;padding:0}
-  .cue{grid-template-rows:16px var(--call-height) 6px}
   .cue[data-phase="go"] #cue{transform:translateX(calc((var(--lift,0) - 1)*(100% + 24px))) scale(calc(.78 + .22 * var(--lift,0)))}
   #figure{transform:translateX(calc(var(--lift,0)*(100% + 24px)))}
-  .instructions h2{font-size:clamp(9px,1.65vw,11px);letter-spacing:.06em}
   #teaching{font-size:11px;line-height:1.1;max-height:26px}
-  #beats span{height:5px}
 }
 @media(orientation:landscape) and (max-height:400px){
   #teaching{display:none}
@@ -290,7 +270,6 @@ button[hidden]{display:none}
   .controls{gap:2px}
   #speed{padding:0 4px}
   .transport,.row{gap:2px}
-  .instructions h2{letter-spacing:0}
 }
 </style>
 </head>
@@ -317,18 +296,19 @@ button[hidden]{display:none}
   </div>
   <div class="instructions">
   <section class="movement">
-    <h2 id="progress"></h2>
-    <p class="instruction" id="figure"></p><p class="explain" id="teaching"></p>
-    <progress id="move-progress" aria-label="Current move progress"></progress>
+    <h2 class="visually-hidden" id="progress"></h2>
+    <p class="instruction" id="figure"></p>
+    <div id="move-meter">
+      <progress class="visually-hidden" id="move-progress" aria-label="Current move progress"></progress>
+      <div id="move-cells" aria-hidden="true"></div>
+      <span id="call-mark" aria-hidden="true" hidden></span>
+    </div>
+    <p class="explain" id="teaching"></p>
   </section>
   <section class="cue">
-    <div class="cue-heading">
-      <h2 id="cue-label">Call now</h2><span id="call-entry" hidden></span>
-    </div>
-    <p class="instruction" id="cue" role="button" tabindex="0" aria-label="Jump to the upcoming move" aria-live="polite"></p>
-    <div id="cue-time" role="timer" aria-label="Counts until movement" hidden>
-      <div id="beats" aria-hidden="true"></div>
-    </div>
+    <h2 class="visually-hidden" id="cue-label">Call now</h2>
+    <p class="instruction" id="cue" role="button" tabindex="0" aria-label="Jump to the upcoming move"
+      aria-describedby="cue-label" aria-live="polite"></p>
   </section>
   </div>
 </section>
@@ -586,11 +566,11 @@ let stoppingAt=null,exporting=false;
 const wholeCount=n=>Math.max(firstCount,Math.min(endCount,Math.floor(n)));
 let time=firstCount;
 let playing=false,last=null,speed=Number(speedControl.value);
-let looping=prefs.get('loop')==='1';
-const roundLabel=event=>looping && dance['duration-counts']>cycle?`Round ${event.round}`:'';
+let looping=prefs.get('loop')!=='0';
+const roundLabel=event=>looping && event.round>1?`Round ${event.round}`:'';
 function updateLoop(){
   $('loop').setAttribute('aria-pressed',looping);
-  $('loop').title=looping?'Turn off loop and finish this play-through':'Loop dance';
+  $('loop').title=looping?'Stop after this form':'Loop dance';
 }
 updateLoop();
 $('loop').onclick=()=>{
@@ -669,8 +649,9 @@ function drawCue(){
   const upcoming=cues.find(c=>c.start>time && (c['action-start']<end || c['action-start']===nextMoveStart));
   const elapsed=current?time-current['action-start']:Infinity;
   const hold=current?Math.min(1,(upcoming?.start??Infinity)-current['action-start']):0;
-  const cue=elapsed<1?current:null;
-  const beats=$('beats'), badge=$('beat'), digit=$('digit'), card=document.querySelector('.cue'),play=$('play');
+  const cue=elapsed<0 || (playing && elapsed<1)?current:null;
+  const next=cue??upcoming;
+  const badge=$('beat'), digit=$('digit'), card=document.querySelector('.cue'),play=$('play');
   // Both titles travel on the same baseline. Blend the spoken prompt into the
   // figure name near the top, where the two phrases can differ.
   const style=card.parentElement.style;
@@ -685,33 +666,14 @@ function drawCue(){
   style.setProperty('--lift',1-ease(progress));
   style.setProperty('--spoken',spoken);
   style.setProperty('--title-opacity',1-spoken-fade);
-  style.setProperty('--detail-opacity',landing?ease((progress-.85)/.45):1-fade);
   if(cue!==lastCue || upcoming!==lastUpcoming){
     lastCue=cue;
     lastUpcoming=upcoming;
-    const next=cue??upcoming;
     $('cue-label').textContent=cue?'Call now':next?'Next call':'';
     $('cue').textContent=next?.text??'';
     $('cue').setAttribute('aria-label',next?'Jump to '+next.text:'Upcoming move');
     $('cue').scrollTop=0;
-    $('cue-time').hidden=!cue;
     delete card.dataset.phase;
-    beats.replaceChildren();
-    if(cue){
-      // Anchor the divisions to the movement. Only the first can be a partial count.
-      for(let left=cue['action-start']-cue.start;left>0;left=Math.ceil(left)-1){
-        const segment=document.createElement('span');
-        segment.style.flex=left%1||1;
-        beats.append(segment);
-      }
-    }
-  }
-  const callEntry=$('call-entry');
-  callEntry.hidden=Boolean(cue) || !upcoming;
-  if(!callEntry.hidden){
-    const counts=Math.ceil(upcoming.start-time);
-    const label=`Call in ${counts} ${counts===1?'count':'counts'}`;
-    if(callEntry.textContent!==label)callEntry.textContent=label;
   }
   const showCountdown=playing && Boolean(cue);
   play.classList.toggle('counting',showCountdown);
@@ -719,7 +681,7 @@ function drawCue(){
   if(!cue){
     card.style.opacity=!playing || reducedMotion.matches?1:ease((elapsed-hold)/.25);
     delete play.dataset.phase;
-    return;
+    return next;
   }
   const left=Math.max(0,-elapsed);
   const label=left?String(Math.ceil(left)):'GO';
@@ -730,7 +692,6 @@ function drawCue(){
     $('cue-label').textContent=left?'Call now':'Move now';
   }
   const lead=cue['action-start']-cue.start;
-  card.style.setProperty('--entry',entry);
   animateCue(card,digit,left,lead,elapsed,hold);
   play.dataset.phase=phase;
   play.style.setProperty('--signal',getComputedStyle(card).color);
@@ -739,12 +700,49 @@ function drawCue(){
   badge.style.opacity=Number(card.style.opacity)*entry;
   const approach=reducedMotion.matches?Math.ceil(left):left;
   play.style.setProperty('--approach',Math.min(1,approach/Math.min(4,lead)));
-  for(let i=0;i<beats.children.length;i++){
-    const end=beats.children.length-i-1;
-    const duration=Math.min(1,lead-end);
-    const fill=Math.max(0,Math.min(1,1-(left-end)/duration));
-    beats.children[i].style.setProperty('--fill',reducedMotion.matches?Math.floor(fill):fill);
+  return next;
+}
+const moveMeter=$('move-meter'),moveCells=$('move-cells'),moveProgress=$('move-progress'),callMark=$('call-mark');
+let meterEvent,currentCell;
+function drawMoveMeter(event,next){
+  const step=event.counts>32?4:1;
+  if(meterEvent!==event){
+    meterEvent=event;
+    moveCells.replaceChildren();
+    for(let start=0;start<event.counts;start+=step){
+      const cell=document.createElement('span');
+      cell.className='move-cell';
+      if(step===1 && start>0 && start%4===0)cell.classList.add('group-start');
+      cell.style.setProperty('--start',start);
+      cell.style.setProperty('--counts',Math.min(step,event.counts-start));
+      moveCells.append(cell);
+    }
+    moveProgress.max=event.counts;
   }
+  const elapsed=Math.min(event.counts,Math.max(0,time-event.start));
+  const shown=reducedMotion.matches && elapsed<event.counts?Math.floor(elapsed):elapsed;
+  moveMeter.hidden=time<0;
+  moveMeter.style.setProperty('--elapsed',shown);
+  moveProgress.value=shown;
+  const cell=elapsed<event.counts?moveCells.children[Math.floor(elapsed/step)]:undefined;
+  if(cell!==currentCell){
+    currentCell?.classList.remove('current');
+    cell?.classList.add('current');
+    currentCell=cell;
+  }
+  const entry=next?.start-event.start;
+  const marked=entry>=0 && entry<event.counts;
+  callMark.hidden=!marked;
+  if(marked){
+    callMark.style.setProperty('--entry',`${100*entry/event.counts}%`);
+    callMark.classList.toggle('due',time>=next.start);
+  }
+  const until=marked?Math.ceil(next.start-time):0;
+  const status=elapsed>=event.counts?`${event.counts} counts complete`:
+    `Count ${1+Math.floor(elapsed)} of ${Math.ceil(event.counts)}`;
+  const valueText=until>0?`${status}. Call in ${until} ${until===1?'count':'counts'}.`:
+    marked?`${status}. Call now.`:status;
+  if(moveProgress.getAttribute('aria-valuetext')!==valueText)moveProgress.setAttribute('aria-valuetext',valueText);
 }
 const strip=$('strip'), hint=$('hint');
 const nameOf=e=>e.figure.replaceAll('-',' ').replace(/^./,c=>c.toUpperCase());
@@ -839,17 +837,11 @@ function draw(){
     lastEvent=event;
     lastReady=time<0;
   }
-  drawCue();
+  instructions.classList.toggle('playing',playing);
+  drawMoveMeter(event,drawCue());
   drawPaths(f.poses);
   showTrails(event,f.poses);
-  const figureTime=Math.min(event.counts,Math.max(0,time-event.start));
-  const moveProgress=$('move-progress');
-  moveProgress.hidden=time<0;
-  moveProgress.max=event.counts;
-  moveProgress.value=reducedMotion.matches && figureTime<event.counts?Math.floor(figureTime):figureTime;
-  $('progress').textContent=complete?'Complete':
-    time<0 || !Number.isInteger(event.counts)?'On the floor':
-    'On the floor  ·  '+Math.min(event.counts,1+Math.floor(figureTime))+' / '+event.counts;
+  $('progress').textContent=complete?'Complete':'Current move';
   const elapsed=time-(event.round-1)*cycle;
   const current=Math.min(roundCounts,1+Math.floor(elapsed));
   currentCount.textContent=time<0?'Lead-in':current;
@@ -884,7 +876,8 @@ function previousMove(){
 }
 function nextMove(){
   const end=roundStart()+cycle;
-  const target=time<0?0:Math.ceil(dance.events[activeIndex+1]?.start??endCount);
+  const wrap=looping && activeIndex===dance.events.length-1;
+  const target=time<0 || wrap?0:Math.ceil(dance.events[activeIndex+1]?.start??endCount);
   seek(target);
   if(!looping && target>=end){
     time=Math.ceil(end);stoppingAt=end;playing=false;

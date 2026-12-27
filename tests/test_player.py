@@ -136,6 +136,7 @@ def test_offline_app():
                 timeout=15000,
             )
             expect(player.locator("#cue")).to_have_text("Circle left", timeout=15000)
+            expect(player.locator("#loop")).to_have_attribute("aria-pressed", "true")
             expect(page.locator("#loading")).to_be_hidden()
             assert player.locator("h1").evaluate("""async el => {
                 const fonts=el.ownerDocument.fonts;
@@ -173,7 +174,7 @@ def test_offline_app():
             assert dict(parse_qsl(urlsplit(page.url).query)) == {
                 "dance": "custom.dance.yaml",
                 "speed": "0.75",
-                "loop": "1",
+                "loop": "0",
                 "paths": "0",
             }
             page.reload()
@@ -181,7 +182,7 @@ def test_offline_app():
             expect(player.locator("h1")).to_have_text("Library Example", timeout=15000)
             expect(player.locator("#scrub")).to_have_value("0")
             expect(player.locator("#speed")).to_have_value("0.75")
-            expect(player.locator("#loop")).to_have_attribute("aria-pressed", "true")
+            expect(player.locator("#loop")).to_have_attribute("aria-pressed", "false")
             expect(player.locator("#theme")).to_have_value("dark")
             expect(player.locator("#paths")).to_have_attribute("aria-pressed", "false")
             expect(player.locator("#play")).to_have_accessible_name("Play")
@@ -264,7 +265,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert page.get_by_label("Color theme").is_visible()
             assert page.locator("#cue").inner_text() == "Circle left"
             assert page.locator("#figure").inner_text() == "Ready to begin"
-            assert page.locator("#beats span").count() == 2
+            expect(page.locator("#move-meter")).to_be_hidden()
             play = page.locator("#play")
             icon = play.locator("svg")
             expect(play).to_have_accessible_name("Play")
@@ -285,6 +286,9 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             page.evaluate("dancescore.seek(1)")
             expect(icon).to_be_visible()
             expect(play.locator("#beat")).to_be_hidden()
+            page.evaluate("dancescore.seek(0)")
+            expect(page.locator("#cue")).to_have_text("Circle right")
+            expect(page.locator("#call-mark")).to_be_visible()
             page.evaluate("dancescore.seek(-2)")
             card = page.locator(".cue")
             badge = page.locator("#beat")
@@ -294,7 +298,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             def opacity(el):
                 return el.evaluate("el => Number(getComputedStyle(el).opacity)")
 
-            def meter_at(count):
+            def cue_at(count):
                 return page.evaluate(
                     """count => {
                     // Sample the continuous animation between user-selectable counts.
@@ -305,31 +309,30 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     drawCue();
                     time=saved;
                     playing=wasPlaying;
-                    return [...document.querySelectorAll('#beats span')].map(
-                        el => Number(el.style.getPropertyValue('--fill')));
+                    return document.querySelector('#digit').textContent;
                 }""",
                     count,
                 )
 
-            assert meter_at(-1.75) == [0, 0]  # Reduced motion advances on whole beats.
+            assert cue_at(-1.75) == "2"
             expect(icon).to_be_hidden()
             expect(badge).to_be_visible()
-            meter_at(6)
+            cue_at(6)
             assert opacity(badge) == 1
-            meter_at(-1.75)
+            cue_at(-1.75)
             assert (
                 page.locator("#play").evaluate(
                     "el => Number(el.style.getPropertyValue('--approach'))"
                 )
                 == 1
             )
-            meter_at(-1.05)
+            cue_at(-1.05)
             assert opacity(digit) == 1
-            meter_at(0.8)
+            cue_at(0.8)
             assert opacity(card) == 1
             assert page.locator("#play").get_attribute("data-phase") == "go"
             page.emulate_media(reduced_motion="no-preference")
-            assert meter_at(-1.75) == [0.25, 0]
+            assert cue_at(-1.75) == "2"
             assert card.get_attribute("data-phase") == "ready"
             assert (
                 0
@@ -339,12 +342,12 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 < 1
             )
             assert page.locator("#beat").inner_text() == "2"
-            meter_at(-1.05)
+            cue_at(-1.05)
             assert 0 < opacity(digit) < 1
-            meter_at(-0.95)
+            cue_at(-0.95)
             assert digit.inner_text() == "1"
             assert 0 < opacity(digit) < 1
-            assert meter_at(-0.25) == [1, 0.75]
+            assert cue_at(-0.25) == "1"
             assert card.get_attribute("data-phase") == "set"
             assert page.locator("#beat").inner_text() == "1"
             title = page.locator("#figure")
@@ -352,7 +355,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             top = title.bounding_box()["y"]
             bottom = prompt.bounding_box()["y"]
             assert top < bottom
-            assert meter_at(0) == [1, 1]
+            assert cue_at(0) == "GO"
             assert opacity(prompt) == 1
             assert opacity(title) == 0
             assert card.get_attribute("data-phase") == "go"
@@ -361,31 +364,29 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             )
             assert page.locator("#beat").inner_text() == "GO"
             assert page.locator("#cue-label").inner_text().lower() == "move now"
-            meter_at(0.16)
+            cue_at(0.16)
             assert top < prompt.bounding_box()["y"] < bottom
-            meter_at(0.8)
+            cue_at(0.8)
             assert opacity(title) == 1
             assert opacity(prompt) == 0
             assert title.bounding_box()["y"] == pytest.approx(top, abs=0.1)
             assert opacity(card) == pytest.approx(0.5)
-            assert meter_at(1) == []
+            cue_at(1)
             assert opacity(card) == 0
             assert page.locator("#zoom").count() == 0
             assert card.get_attribute("data-phase") is None
-            assert not page.locator("#cue-time").is_visible()
             assert page.locator("#cue-label").inner_text().lower() == "next call"
             assert page.locator("#cue").inner_text() == "Circle right"
-            meter_at(1.125)
+            cue_at(1.125)
             assert opacity(card) == pytest.approx(0.5)
-            meter_at(1.25)
+            cue_at(1.25)
             assert opacity(card) == 1
-            assert meter_at(13) == [0, 0, 0]
+            assert cue_at(13) == "3"
             assert card.get_attribute("data-phase") == "lead"
             assert opacity(badge) == 0
-            meter_at(13.16)
+            cue_at(13.16)
             assert opacity(badge) == pytest.approx(0.5)
-            assert opacity(page.locator("#beats")) == pytest.approx(0.5)
-            meter_at(13.4)
+            cue_at(13.4)
             assert opacity(badge) == 1
             assert prompt.evaluate("""el => {
                 const call = getComputedStyle(el);
@@ -409,22 +410,23 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     };
                 }""")
 
-            meter_at(12)
+            cue_at(12)
             before = call_layout()
-            meter_at(13.16)
+            cue_at(13.16)
             during = call_layout()
-            meter_at(13.4)
+            cue_at(13.4)
             after = call_layout()
             assert before["size"] < during["size"] < after["size"]
             assert after["size"] > 1.35 * after["current"]
             assert before["lines"] == pytest.approx(after["lines"], abs=0.001)
             assert during["lines"] == pytest.approx(after["lines"], abs=0.001)
             assert after["fits"]
-            assert meter_at(-2) == [0, 0]
+            assert cue_at(-2) == "2"
             play.click()
             expect(play).to_have_accessible_name("Pause")
             expect(badge).to_be_visible()
             expect(icon).to_be_hidden()
+            expect(page.locator("#teaching")).to_be_hidden()
             page.wait_for_timeout(150)
             assert page.evaluate("window.dancescore.time") > -2
             assert "play" not in dict(parse_qsl(urlsplit(page.url).query))
@@ -432,7 +434,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             expect(play).to_have_accessible_name("Play")
             expect(play.locator(".play")).to_be_visible()
             expect(badge).to_be_hidden()
-            expect(page.locator("#cue-time")).to_be_visible()
+            expect(page.locator("#teaching")).to_be_visible()
             paused = page.evaluate("dancescore.time")
             assert paused == int(paused)
             assert not {"count", "tick", "play"}.intersection(
@@ -449,24 +451,32 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             page.evaluate("window.dancescore.seek(1)")
             assert page.locator("#figure").inner_text() == "Circle left"
             move_progress = page.get_by_role("progressbar", name="Current move progress")
-            call_entry = page.locator("#call-entry")
-            assert page.locator("#rim, #sweep, #ticks, #call-mark").count() == 0
+            call_mark = page.locator("#call-mark")
+            assert page.locator("#rim, #sweep, #ticks, #beats, #call-entry").count() == 0
             assert move_progress.evaluate("el => [el.value, el.max]") == [1, 8]
-            assert call_entry.inner_text() == "Call in 5 counts"
+            expect(page.locator("#move-cells .move-cell")).to_have_count(8)
+            expect(page.locator("#move-cells .group-start")).to_have_count(1)
+            expect(call_mark).to_be_visible()
+            assert call_mark.evaluate("el => el.style.getPropertyValue('--entry')") == "75%"
+            expect(move_progress).to_have_attribute(
+                "aria-valuetext", "Count 2 of 8. Call in 5 counts."
+            )
             page.evaluate("dancescore.seek(5.75)")
             assert move_progress.evaluate("el => el.value") == 5
-            assert call_entry.inner_text() == "Call in 1 count"
+            expect(move_progress).to_have_attribute(
+                "aria-valuetext", "Count 6 of 8. Call in 1 count."
+            )
             assert page.evaluate("""() => {
                 time=5.75;
                 draw();
                 return document.querySelector('#move-progress').value;
             }""") == pytest.approx(5.75)
             page.evaluate("dancescore.seek(6)")
-            assert call_entry.is_hidden()
+            expect(call_mark).to_have_class("due")
             assert opacity(badge) == 1
             assert page.locator("#cue-label").inner_text().lower() == "call now"
             page.evaluate("dancescore.seek(7)")
-            assert call_entry.is_hidden()
+            expect(call_mark).to_have_class("due")
             assert page.locator("#clock, #round").count() == 0
             slash = page.locator("#total-count").bounding_box()["x"]
             for time, expected in [(3.87, 4), (4, 5), (9, 10), (63.75, 64), (64, 1), (256, 64)]:
@@ -499,15 +509,15 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             expect(page.locator("#scrub")).to_have_attribute(
                 "aria-valuetext", "Three changes, count 33 of 64"
             )
-            page.locator("#loop").click()
+            page.evaluate("dancescore.seek(96)")
             page.mouse.move(x, y)
             expect(page.locator("#preview")).to_have_text(
-                "Round 1 · B1 · Three changes · 12 counts"
+                "Round 2 · B1 · Three changes · 12 counts"
             )
             expect(page.locator("#scrub")).to_have_attribute(
-                "aria-valuetext", "Round 1, Three changes, count 33 of 64"
+                "aria-valuetext", "Round 2, Three changes, count 33 of 64"
             )
-            page.locator("#loop").click()
+            page.evaluate("dancescore.seek(32)")
             page.mouse.move(x, y)
             assert page.locator("#before").inner_text() == "Partner two hand turn"
             assert page.locator("#after").inner_text() == "Partner set"
@@ -599,12 +609,11 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     assert cue[1] == movement[1]
                     assert cue[0] == pytest.approx(movement[0] + movement[3], abs=1)
                 page.evaluate("dancescore.seek(5)")
-                progress_box = move_progress.bounding_box()
+                progress_box = page.locator("#move-meter").bounding_box()
                 figure_box = page.locator("#figure").bounding_box()
                 assert progress_box["y"] >= figure_box["y"] + figure_box["height"] - 1
                 assert progress_box["y"] + progress_box["height"] <= movement[0] + movement[3] + 1
-                assert call_entry.is_visible()
-                assert call_entry.bounding_box()["y"] < page.locator("#cue").bounding_box()["y"]
+                expect(call_mark).to_be_visible()
                 for top, left, w, h in (cue, movement):
                     assert (
                         top + h <= floor[0]
@@ -728,6 +737,9 @@ def test_previous_figure_near_start_and_across_rounds(tmp_path):
             assert page.evaluate("dancescore.time") < 0
             page.locator("#next").click()
             assert page.evaluate("dancescore.time") == 0
+            page.evaluate("dancescore.seek(127)")
+            page.locator("#next").click()
+            assert page.evaluate("dancescore.time") == 0
         finally:
             browser.close()
 
@@ -742,7 +754,7 @@ def test_loop_repeats_forms_without_lead_and_finishes_current_form(tmp_path):
         try:
             page = browser.new_page()
             page.clock.install()
-            page.goto((tmp_path / "index.html").as_uri() + "?count=127.75&loop=1")
+            page.goto((tmp_path / "index.html").as_uri())
             page.evaluate("seek(127)")
             loop = page.get_by_role("button", name="Loop dance")
             expect(loop).to_have_attribute("aria-pressed", "true")
@@ -774,20 +786,26 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
             page = browser.new_page(reduced_motion="reduce")
             page.goto((tmp_path / "index.html").as_uri() + "?loop=1")
             cue = page.locator("#cue")
-            call_entry = page.locator("#call-entry")
+            call_mark = page.locator("#call-mark")
             loop = page.get_by_role("button", name="Loop dance")
             for count in (126, 140, 160, 187):
                 page.evaluate("count => dancescore.seek(count)", count)
                 expect(cue).to_be_empty()
-                expect(call_entry).to_be_hidden()
+                expect(call_mark).to_be_hidden()
             page.evaluate("dancescore.seek(188)")
             expect(cue).to_have_text("Forward, turn, back")
-            expect(call_entry).to_have_text("Call in 1 count")
+            expect(call_mark).to_be_visible()
+            expect(page.locator("#move-progress")).to_have_attribute(
+                "aria-valuetext", re.compile(r"Call in 1 count\.$")
+            )
             loop.click()
             expect(cue).to_be_empty()
-            expect(call_entry).to_be_hidden()
+            expect(call_mark).to_be_hidden()
             loop.click()
-            expect(call_entry).to_have_text("Call in 1 count")
+            expect(call_mark).to_be_visible()
+            expect(page.locator("#move-progress")).to_have_attribute(
+                "aria-valuetext", re.compile(r"Call in 1 count\.$")
+            )
             page.evaluate("dancescore.seek(189)")
             expect(page.locator("#cue-label")).to_have_text("Call now")
             cue.click()
