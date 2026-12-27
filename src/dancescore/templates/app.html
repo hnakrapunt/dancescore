@@ -28,7 +28,7 @@ try{
   button {font:inherit;font-weight:700;border:0;padding:9px 13px;border-radius:5px;cursor:pointer;
     background:var(--accent);color:var(--bg)}
   button:hover{filter:brightness(1.12)}
-  #open,#browse,#reconnect,#resume{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+  #open,#browse,#reconnect{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
     padding:0;color:var(--accent);background:transparent}
   header button:hover{background:color-mix(in srgb,var(--accent) 13%,transparent)!important}
   header button[hidden]{display:none!important}
@@ -59,8 +59,8 @@ try{
     border:1px solid var(--edge);font:16px var(--text)}
   #remote button{height:40px}
   #download{font-size:12px;color:var(--accent);white-space:nowrap}
-  #welcome:has(#library:not([hidden])) .emblem {width:clamp(52px,11dvh,100px);margin-bottom:10px}
-  #welcome:has(#library:not([hidden])) #hint{margin:8px auto;font-size:13px}
+  #welcome .emblem {width:clamp(52px,11dvh,100px);margin-bottom:10px}
+  #welcome #hint{margin:8px auto;font-size:13px}
   h1,dialog h2 {letter-spacing:-.02em;font:740 clamp(30px,5vw,46px)/1.04 var(--display);margin:0}
   p {line-height:1.55;opacity:.8;text-wrap:balance;overflow-wrap:anywhere}
   #choose {padding:12px 22px;margin-top:6px}
@@ -92,7 +92,6 @@ try{
   <div id="file-tools">
   <button id="browse" hidden title="Dance library and URL" aria-label="Dance library and URL" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg></button>
   <button id="reconnect" hidden title="Read original" aria-label="Read original"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 15-2l1 2V4m0 6h-6M20 14a8 8 0 0 1-15 2l-1-2v6m0-6h6"/></svg></button>
-  <button id="resume" hidden title="Live file" aria-label="Live file"><svg viewBox="0 0 24 24"><path d="M8 8a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 4a10 10 0 0 0 0 16m14-16a10 10 0 0 1 0 16"/><circle cx="12" cy="12" r="1.5"/></svg></button>
   <button id="open" title="Open YAML" aria-label="Open YAML"><svg viewBox="0 0 24 24"><path d="M2 19V5a1 1 0 0 1 1-1h6l3 3h8v3M2 19l3-9h17l-3 9H2Z"/></svg></button>
   </div>
 </header>
@@ -100,10 +99,10 @@ try{
 <div id="notice" role="status"></div>
 <main id="welcome">
   <!-- emblem -->
-  <h1 id="welcome-title">Open a dance</h1>
+  <h1 id="welcome-title">Dance library</h1>
   <span id="requested"></span>
-  <p id="hint">Drop a dance YAML file here. Include any local figure libraries.</p>
-  <section id="library" hidden>
+  <p id="hint">Choose a dance, paste a link, or drop a YAML file.</p>
+  <section id="library">
     <input id="filter" type="search" placeholder="Search dances, tunes or formations" aria-label="Search dances" autocomplete="off">
     <div id="status" role="status">Loading library…</div>
     <div id="scores"></div>
@@ -119,7 +118,7 @@ try{
   <button id="dismiss" aria-label="Close library">×</button>
 </dialog>
 <dialog id="loading" aria-labelledby="loading-name" aria-describedby="loading-title">
-  <h2 id="loading-name"><!-- initial title --></h2>
+  <h2 id="loading-name"></h2>
   <p id="loading-title">Loading dance…</p>
 </dialog>
 <iframe id="player" title="Dance player" hidden></iframe>
@@ -131,11 +130,12 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('wheel',e=>{
   if(e.ctrlKey || e.metaKey)e.preventDefault();
 },{passive:false});
-const fileTools=$('file-tools'), openButton=$('open'), reconnect=$('reconnect'), resume=$('resume');
-let version = -1, generation = 0, timer;
+const fileTools=$('file-tools'), openButton=$('open'), reconnect=$('reconnect');
+let generation = 0;
+// The offline file embeds the library and compiler. The website fetches them on demand.
 const offline = $('offline');
-const embedded=offline && JSON.parse($('catalog').textContent);
-const hosted=offline && !embedded;
+const embedded=JSON.parse($('catalog').textContent);
+const hosted=!embedded;
 const libraryPath=new URL('.',location.href).pathname;
 const scorePath=slug=>libraryPath+encodeURIComponent(slug);
 let catalog;
@@ -180,11 +180,6 @@ async function localCompiler() {
 let compiler, pending = Promise.resolve();
 async function compile(files,name) {
   $('loading-name').textContent=previewTitle(files[name]) || name;
-  if (!offline) {
-    const response = await fetch('/open', {method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(files)});
-    return response.json();
-  }
   compiler ??= localCompiler();
   const worker = await compiler.catch(error=>{compiler=null;throw error;});
   pending = pending.then(()=>new Promise((resolve,reject)=>{
@@ -257,28 +252,6 @@ async function display(result, name) {
   frame.srcdoc = result.html;
   await loaded;
   await revealFloor();
-}
-async function watch(id) {
-  if(version===-1 && frame.hidden && !loading.open)loading.showModal();
-  try {
-    const response = await fetch('/live', {headers:{'X-Dance-Version':version}});
-    if (!response.ok) throw Error('Player unavailable');
-    if (response.status !== 204) {
-      const result = await response.json();
-      if (generation !== id) return;
-      version = result.version;
-      if (!version) return;
-      await display(result, 'Live · reloads on save');
-    }
-  } catch {
-    if (generation === id) {
-      version = -1;
-      $('notice').textContent = 'Lost connection to DanceScore. Retrying…';
-    }
-  } finally {
-    if(generation===id && loading.open)loading.close();
-  }
-  if (generation === id) timer = setTimeout(()=>watch(id), 900);
 }
 // Local filenames are opaque browser keys, separate from catalog IDs and remote URLs.
 function savedDance(name, selection) {
@@ -380,10 +353,7 @@ async function openScore(key,value){
   }
 }
 async function setupLibrary(){
-  $('library').hidden=false;
   $('download').hidden=!hosted;
-  $('welcome-title').textContent='Dance library';
-  $('hint').textContent='Choose a dance, paste a link, or drop a YAML file.';
   const browse=$('browse'), chooser=$('chooser');
   browse.onclick=()=>{
     chooser.append($('library'));
@@ -497,8 +467,6 @@ async function restoreDance(name) {
 async function openFiles(files, handles) {
   if (!files.length) return;
   const id = ++generation;
-  clearTimeout(timer);
-  resume.hidden = version === 0;
   const name=files.find(f=>/\.dance\.ya?ml$/.test(f.name))?.name || files[0].name;
   startLoading();
   try {
@@ -507,17 +475,16 @@ async function openFiles(files, handles) {
     const sources=Object.fromEntries(entries);
     const result=await compile(sources,name);
     if(generation!==id)return;
-    if(offline && !result.error)await linkDance(name,{handles,sources},id);
+    if(!result.error)await linkDance(name,{handles,sources},id);
     if(generation===id)await display(result,name);
   } catch {
-    if (generation === id) $('notice').textContent = offline ? 'Could not open the dance in this browser.' : 'Could not load this selection. Check the local DanceScore process.';
+    if (generation === id) $('notice').textContent = 'Could not open the dance in this browser.';
   } finally {
     if(generation===id)loading.close();
   }
 }
-resume.onclick=()=>{version=-1; resume.hidden=true; watch(++generation);};
 openButton.onclick=async ()=>{
-  if(!offline || !window.showOpenFilePicker)return $('files').click();
+  if(!window.showOpenFilePicker)return $('files').click();
   try {
     const handles=await showOpenFilePicker({multiple:true,
       types:[{description:'Dance and figure libraries',accept:{'application/yaml':['.yaml','.yml']}}]});
@@ -534,7 +501,7 @@ function acceptDrop(doc) {
     e.preventDefault();
     const files=[...e.dataTransfer.files];
     const items=[...e.dataTransfer.items].filter(item=>item.kind==='file');
-    const handles=offline && items[0]?.getAsFileSystemHandle
+    const handles=items[0]?.getAsFileSystemHandle
       ?await Promise.all(items.map(item=>item.getAsFileSystemHandle())).catch(()=>null):null;
     openFiles(files,handles?.every(h=>h?.kind==='file')?handles:null);
   };
@@ -542,16 +509,12 @@ function acceptDrop(doc) {
 acceptDrop(document);
 frame.onload=()=>{
   const doc=frame.contentDocument;
-  if(offline)fileTools.querySelector('#browse').hidden=false;
+  fileTools.querySelector('#browse').hidden=false;
   // Move the same controls and their file access handlers into the player's header.
   doc.querySelector('header')?.prepend(fileTools);
   acceptDrop(doc);
   document.title=doc.title;
 };
-if (offline) {
-  version=0;
-  setupLibrary();
-}
-else watch(generation);
+setupLibrary();
 </script>
 </html>

@@ -5,19 +5,12 @@ build-backend = "hatchling.build"
 [project]
 name = "dancescore"
 version = "0.1.0"
-description = "Compile concise country-dance YAML into diagrams and caller cards"
+description = "Play country dances written as concise YAML, as animated diagrams with caller prompts"
 requires-python = ">=3.11"
 dependencies = ["ruamel.yaml>=0.18,<0.19", "jsonschema>=4.23,<5"]
 
-[project.optional-dependencies]
-video = ["Pillow>=11,<13"]
-gif = ["playwright>=1.50"]
-
-[project.scripts]
-dancescore = "dancescore.cli:main"
-
 [dependency-groups]
-dev = ["pytest>=8,<10", "ruff>=0.11", "playwright>=1.50"]
+dev = ["pytest>=8,<10", "ruff>=0.11", "playwright>=1.50", "Pillow>=11,<13"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

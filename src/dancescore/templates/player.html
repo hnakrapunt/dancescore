@@ -29,12 +29,12 @@ h1{font:740 clamp(21px,2.65vw,41px)/1.04 var(--display);letter-spacing:-.02em;
 .tools,.transport{flex-shrink:0}
 button{font:inherit;font-weight:600;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-a:focus-visible,#figure:focus-visible,#cue:focus-visible{outline:none;text-decoration:underline;text-underline-offset:.18em}
+a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underline;text-underline-offset:.18em}
 .floor{min-height:0;display:grid;overflow:hidden;position:relative;
   grid-template-columns:minmax(230px,24%) 1fr minmax(230px,24%);
   grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage .";
   padding:0 var(--gap)}
-.stage{grid-area:stage;position:relative;min-height:0;container-type:size}
+.stage{grid-area:stage;position:relative;min-height:0;container-type:size;overflow:clip}
 .stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .stage::before{content:"▲  Band / up";position:absolute;top:5px;width:100%;text-align:center;
   font:700 11px var(--text);color:var(--muted);letter-spacing:.045em}
@@ -42,40 +42,54 @@ a:focus-visible,#figure:focus-visible,#cue:focus-visible{outline:none;text-decor
 #floor{position:absolute;inset:0;margin:auto auto 0;width:100%;height:calc(100% - 24px);overflow:visible}
 .band-left #floor{width:calc(100% - 40px);height:calc(100% - 6px)}
 .band-left .dancer-label{transform:rotate(90deg)}
-.dancer-label{font:750 12px system-ui;text-anchor:middle;fill:#fff9ed;paint-order:stroke;stroke:#281e28bc;stroke-width:1.8;stroke-linejoin:round}
+.dancer-label{font:750 16px system-ui;text-anchor:middle;fill:#fff9ed;paint-order:stroke;stroke:#281e28bc;stroke-width:1.8;stroke-linejoin:round}
+.dancer-label.dark{fill:#2a1f2a;stroke:#fff9ed80}
 .dancer-body{stroke:light-dark(#352633,#eadbc9);stroke-width:1.7}
 #tracks{stroke:var(--accent);opacity:.68}
 h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
   overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-.instructions{grid-area:instructions;align-self:center;--full-rise:clamp(132px,10vw,172px);
-  --compact:0px;--rise:calc(var(--full-rise) - var(--compact));
-  padding:0 12px var(--compact);font-size:clamp(21px,2vw,37px)}
+.instructions{grid-area:instructions;align-self:center;position:relative;--full-rise:clamp(132px,10vw,172px);
+  --compact:0px;--rise:calc(var(--full-rise) - var(--compact));--cue-rise:calc(2.2em + 50px);
+  font-size:clamp(21px,2vw,37px)}
 .instructions.playing{--compact:23px}
-.cue{--signal:var(--accent);color:var(--signal);height:calc(2.2em + 34px)}
+/* The move names are one page of a vertical reel. A second page joins it while a move changes. */
+.instructions,.instructions *{touch-action:none;user-select:none;-webkit-user-select:none}
+.pages{position:relative}
+/* Two rows: the current move over the upcoming one. */
+.page{display:grid;grid-template:var(--rise) var(--cue-rise)/minmax(0,1fr);padding:0 12px var(--compact)}
+.page.ghost{position:absolute;inset:0;pointer-events:none}
+.turning .page{will-change:translate,opacity}
+.stepper{display:none;position:absolute;inset-block:0;inset-inline-end:2px;
+  flex-direction:column;justify-content:center}
+.stepper button{color:var(--muted)}
+.stepper button:disabled{opacity:.28;cursor:default;background:none}
+.cue{--signal:var(--accent);color:var(--signal);grid-area:2/1;display:flex;flex-direction:column}
+/* Before the first move the page is that move alone, with its instruction. */
+.lead-in .movement{visibility:hidden}
+.lead-in .cue{grid-row:1/3}
+.cue-label{margin-bottom:1px;font:600 12px/1.35 var(--text);letter-spacing:.01em;text-transform:none;color:var(--muted)}
+.cue[data-calling-preview] .cue-label{color:var(--signal)}
 .cue[data-phase="lead"]{--signal:color-mix(in srgb,var(--accent),var(--amber) var(--warmth,0%))}
 .cue[data-phase="ready"]{--signal:color-mix(in srgb,var(--amber),var(--coral) var(--warmth,0%))}
 .cue[data-phase="set"]{--signal:var(--coral)}
-.instruction{font-family:var(--display);font-weight:690;letter-spacing:-.013em;line-height:1.1;
-  overflow-wrap:anywhere;text-wrap:balance;color:var(--ink);padding:3px 3px 0 0}
-#figure,#cue{display:block;width:100%;height:auto;min-height:0;background:none;border:0;
-  border-radius:0;text-align:inherit;padding:3px 3px 0 0;touch-action:pan-x}
-#figure:disabled{cursor:default}
-#cue{display:flex;flex-direction:column;gap:4px;max-height:100%;overflow:auto;
-  scrollbar-width:thin;color:var(--muted);font-weight:780}
-#cue-text,#spoken-call{width:100%}
-.cue[data-phase] #cue{color:var(--ink)}
-.cue[data-phase] #cue:has(#spoken-call[hidden]){color:var(--signal)}
-#spoken-call{font:750 .87em/1.14 var(--text);letter-spacing:0;color:var(--signal)}
-.cue:has(#cue-text:empty){visibility:hidden}
-.movement{position:relative;height:var(--rise);display:flex;flex-direction:column;padding-bottom:16px}
-#figure{flex-shrink:0;color:var(--ink)}
-#teaching{font-size:clamp(13px,1.05vw,17px);line-height:1.3;margin-top:6px;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
-.instructions.playing #teaching{visibility:hidden}
-.instructions :is(.movement,.cue){translate:0 var(--swipe-y,0px)}
-@media(prefers-reduced-motion:no-preference){
-  .instructions:not(.swiping) :is(.movement,.cue){transition:translate .18s cubic-bezier(.2,.75,.25,1)}
-}
+/* Both names share one face and weight, so the next move can rise into the current slot unchanged. */
+.page .instruction{display:block;width:100%;height:auto;min-height:0;background:none;border:0;border-radius:0;
+  padding:3px 3px 0 0;text-align:inherit;font-family:var(--display);font-weight:700;letter-spacing:-.013em;
+  line-height:1.1;overflow-wrap:anywhere;text-wrap:balance;color:var(--ink)}
+.page .instruction:disabled{cursor:default}
+.page .figure{flex-shrink:0}
+.page .call{display:flex;flex-direction:column;flex-shrink:0;gap:4px;color:var(--muted);cursor:pointer}
+.cue-text,.spoken-call{width:100%}
+.cue[data-calling-preview] .call{color:var(--ink)}
+.cue[data-calling-preview] .call:has(.spoken-call[hidden]){color:var(--signal)}
+.spoken-call{font:750 .87em/1.14 var(--text);letter-spacing:0;color:var(--signal)}
+.spoken-call::before{content:open-quote}
+.spoken-call::after{content:close-quote}
+.cue:has(.cue-text:empty){visibility:hidden}
+.movement{position:relative;grid-area:1/1;display:flex;flex-direction:column;padding-bottom:16px}
+.teaching{font-size:clamp(13px,1.05vw,17px);line-height:1.3;margin-top:6px;min-height:0;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+.playing .teaching{visibility:hidden}
 #move-meter{position:absolute;inset:0 1px;pointer-events:none}
 #move-cells{display:flex;height:100%;gap:1px}
 .move-cell{--fill:clamp(0%,calc(100% * (var(--elapsed) - var(--start)) / var(--counts)),100%);
@@ -139,7 +153,7 @@ button{display:grid;place-items:center;position:relative;background:transparent;
   width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;cursor:pointer}
 button svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 button:hover,#speed:hover{color:var(--ink);background:var(--wash)}
-button:not(#figure,#cue):active{scale:.94}
+button:not(.instruction):active{scale:.94}
 #play{width:60px;height:60px;background:var(--accent);color:var(--bg);outline-offset:4px;
   box-shadow:0 0 0 4px var(--control-surface,var(--bg)),0 0 0 5px color-mix(in srgb,var(--accent) 45%,transparent)}
 #play svg{width:28px;height:28px;fill:currentColor;stroke:none}
@@ -152,8 +166,6 @@ button:not(#figure,#cue):active{scale:.94}
   border:2px solid var(--signal);border-radius:50%;pointer-events:none;opacity:var(--entry,1)}
 #play[data-phase="go"] #beat{font-size:17px}
 #play[data-phase="go"]::after{scale:calc(1 + .2 * var(--ripple,0));opacity:calc(1 - var(--ripple,0))}
-.instructions{touch-action:pan-x;user-select:none;-webkit-user-select:none}
-#cue{cursor:pointer}
 #play[aria-label="Play"] .pause,#play[aria-label="Pause"] .play{display:none}
 #previous,#next{background:var(--card);border:1px solid var(--edge);color:var(--ink)}
 #previous:hover,#next:hover{border-color:var(--accent)}
@@ -163,12 +175,15 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 #paths[aria-pressed="false"] .route{visibility:hidden}
 #export-gif{font-size:11px;font-variant-numeric:tabular-nums}
 #export-gif[data-exporting]{color:var(--accent);background:var(--wash)}
+/* The rim fills clockwise as the GIF renders. */
+#export-gif[data-exporting]::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(currentColor calc(var(--progress,0)*1turn),#0000 0);
+  mask:radial-gradient(closest-side,#0000 calc(100% - 3px),#000 calc(100% - 2.5px))}
 #export-gif[data-exporting] svg,#export-percent:empty{display:none}
 #export-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #export-status.error{width:max-content;max-width:calc(100vw - 24px);height:auto;clip-path:none;
   bottom:100%;right:12px;z-index:3;padding:6px 10px;border-radius:6px;
   background:var(--card);color:var(--ink);border:1px solid var(--edge)}
-.exporting #trails{display:none}
 #speed{width:auto;height:40px;padding:0 12px;background:var(--wash);
   border-radius:22px;font-variant-numeric:tabular-nums;color:var(--accent);text-align:center}
 .choice-menu{position:fixed;inset:auto;margin:0;width:min(170px,calc(100vw - 16px));
@@ -183,7 +198,7 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 #speed-menu:popover-open{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:min(220px,calc(100vw - 16px))}
 #speed-menu button{justify-content:center;gap:5px;padding:0}
 @media(prefers-reduced-motion:no-preference){
-  button:not(#figure,#cue){transition:scale .12s,background-color .15s,color .15s}
+  button:not(.instruction){transition:scale .12s,background-color .15s,color .15s}
 }
 dialog{background:var(--card);border:1px solid var(--edge);border-radius:8px;color:var(--ink);padding:0;width:min(440px,95vw);max-height:88dvh}
 dialog::backdrop{background:var(--dialog-shade)}
@@ -194,9 +209,13 @@ button[hidden]{display:none}
   .floor{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage" "instructions"}
   header,.controls{padding:8px 12px}
   button{width:38px;height:38px}
-  .instructions{width:min(100%,440px);text-align:center;padding:0 0 var(--compact);font-size:clamp(17px,5vw,22px)}
-  #teaching{font-size:12px;margin-top:3px;line-height:1.25}
-  #cue,#figure{padding-right:0}
+  .instructions{width:min(100%,440px);text-align:center;font-size:clamp(17px,5vw,22px)}
+  /* Below the floor, a turning page fades at the panel's edges instead of crossing the dancers. */
+  .pages{overflow:clip}
+  .turning .pages{mask-image:linear-gradient(#0000,#000 8px,#000 calc(100% - 12px),#0000)}
+  .page{padding:8px 0 var(--compact)}
+  .teaching{font-size:12px;margin-top:3px;line-height:1.25}
+  .page .instruction{padding-right:0}
   .transport,.tools,.row{gap:5px}
   header:has(#focus:not([hidden])):has(#info:not([hidden])){grid-template-columns:96px 1fr 96px}
   .tools:has(#focus:not([hidden])):has(#info:not([hidden])){gap:0}
@@ -234,9 +253,9 @@ button[hidden]{display:none}
   .instructions{font-size:16px}
 }
 @media(orientation:portrait) and (max-width:960px), (min-height:541px) and (max-width:960px){
-  .instructions{--full-rise:calc(2.2em + 52px);margin:6px auto 4px}
-  .movement{height:var(--rise);padding-bottom:0}
-  #teaching{font-size:13px;max-width:48ch;margin:3px auto 0;text-wrap:balance}
+  .instructions{--full-rise:calc(2.2em + 52px);margin:0 auto 2px}
+  .movement{padding-bottom:0}
+  .teaching{font-size:13px;max-width:48ch;margin:3px auto 0;text-wrap:balance}
 }
 @media(orientation:landscape) and (max-height:540px){
   #meta{display:none}
@@ -251,11 +270,16 @@ button[hidden]{display:none}
   #strip{bottom:8px}
   .controls{grid-template-areas:"scrub scrub scrub" ". transport options"}
   #play{width:40px;height:40px}
-  .instructions{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:5px auto 0;width:min(100%,720px);
-    font-size:clamp(14px,2.4vw,18px)}
+  /* A short, wide screen puts the moves beside the floor, as a desktop does. */
+  .floor{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr);
+    grid-template-areas:"instructions stage"}
+  .instructions{width:auto;margin:0;text-align:left;font-size:clamp(15px,2.2vw,20px);--full-rise:calc(2.2em + 42px)}
+  .pages{overflow:visible}
+  .turning .pages{mask-image:none}
   .instructions.playing{--compact:0px}
-  .movement{height:auto;padding:0}
-  #teaching{font-size:12px;line-height:1.2;max-height:3.6em}
+  .movement{padding:0}
+  .instructions{--cue-rise:calc(2.2em + 40px)}
+  .teaching{font-size:12px;line-height:1.2}
 }
 @media(orientation:landscape) and (max-width:560px){
   .controls{gap:2px}
@@ -263,26 +287,22 @@ button[hidden]{display:none}
   .transport,.row{gap:2px}
 }
 @media(max-width:760px) and (orientation:portrait), (orientation:landscape) and (max-height:540px){
+  /* Back and Next have no room beside Play here, so the reel carries its own pair. */
   #previous,#next{display:none}
+  .stepper{display:flex}
   .floor{padding-inline:0}
-  .instructions{width:100%;margin:0;padding:8px var(--gap) var(--compact);
-    border-top:1px solid var(--edge);background:var(--card)}
-  .controls{--control-surface:var(--card);background:var(--control-surface)}
+  .page{padding-inline:44px}
 }
 @media(orientation:portrait) and (max-width:760px){
-  .instructions{--full-rise:calc(2.2em + 52px)}
-  .instructions.playing{--compact:28px}
   #timeline{height:26px}
   #scrub{padding:0}
   #strip{bottom:9px}
 }
-@media(orientation:landscape) and (max-height:400px){
-  .floor{grid-template-columns:1.1fr 1fr;grid-template-rows:minmax(0,1fr);
-    grid-template-areas:"stage instructions";padding:0 8px}
-  .instructions{height:100%;min-height:0;overflow:auto;align-content:safe center;grid-template-columns:1fr;
-    gap:8px;text-align:left;padding:6px 8px;border-top:0;border-inline-start:1px solid var(--edge)}
-  .movement{height:74px}
-  .cue{height:calc(2.2em + 26px)}
+@media(orientation:landscape) and (max-height:540px){
+  .page{padding:0 44px 0 16px}
+}
+@media(orientation:landscape) and (max-height:300px){
+  .instructions{--full-rise:calc(2.2em + 30px);--cue-rise:calc(2.2em + 24px)}
 }
 </style>
 </head>
@@ -313,18 +333,30 @@ button[hidden]{display:none}
     <svg id="floor" role="img" aria-label="Dancers viewed from above, band at the top"></svg>
   </div>
   <div class="instructions">
-  <section class="movement">
-    <h2 class="visually-hidden" id="progress"></h2>
-    <button class="instruction" id="figure"></button>
-    <p class="explain" id="teaching"></p>
-  </section>
-  <section class="cue">
-    <h2 class="visually-hidden" id="cue-label">Call now</h2>
-    <button class="instruction" id="cue" aria-label="Jump to the upcoming move"
-      aria-describedby="cue-label spoken-call" aria-live="polite">
-      <span id="cue-text"></span><span id="spoken-call" hidden></span>
-    </button>
-  </section>
+    <div class="pages">
+      <div class="page" id="page">
+        <section class="movement">
+          <h2 class="visually-hidden" id="progress"></h2>
+          <button class="instruction figure" id="figure"></button>
+          <p class="explain teaching" id="teaching"></p>
+        </section>
+        <section class="cue">
+          <h2 class="cue-label" id="cue-label">Next move</h2>
+          <button class="instruction call" id="cue" aria-label="Jump to the upcoming move"
+            aria-describedby="cue-label spoken-call" aria-live="polite">
+            <span class="cue-text" id="cue-text"></span><span class="spoken-call" id="spoken-call" hidden></span>
+          </button>
+        </section>
+      </div>
+    </div>
+    <div class="stepper">
+      <button id="step-back" aria-label="Previous move" title="Previous move">
+        <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+      </button>
+      <button id="step-next" aria-label="Next move" title="Next move">
+        <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
   </div>
 </section>
 <section class="controls" aria-label="Playback">
@@ -469,10 +501,19 @@ $('info').onclick=()=>notes.showModal();
 $('close').onclick=()=>notes.close();
 const palette=__PALETTE__;
 const colorMode=dance.appearance?.['color-by'];
+// A light body takes a dark number and a dark body a light one, whichever contrasts more.
+const darkInk=Object.fromEntries([...palette,'#788887'].map(color=>{
+  const [r,g,b]=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255)
+    .map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+  return [color,.2126*r+.7152*g+.0722*b>.21];
+}));
+// A couple's place in its set this round, as a caller numbers it: 0 for the ones,
+// 1 for the twos, and -1 while waiting out.
+const placeOf=(round,index)=>dance.places[round-1][index];
 function colorOf(d,round,index){
   if(colorMode==='role')return palette[d.role==='men'?0:1];
   if(colorMode==='position'){
-    const slot=dance['position-colors'][round-1][index];
+    const slot=placeOf(round,index);
     return slot<0?'#788887':palette[slot%palette.length];
   }
   return palette[d.couple%palette.length];
@@ -606,13 +647,13 @@ function showTrails(event,poses){
 }
 const hands=el('g',{id:'hands',stroke:'var(--muted)','stroke-width':2,'stroke-linecap':'round'},scene);
 function dancer(parent,d){
-  const g=el('g',{},parent);
+  const g=el('g',{'data-dancer':d.id},parent);
   const body=el('g',{class:'dancer-body',fill:palette[d.couple%palette.length]},g);
   el('circle',{cx:0,cy:-11,r:8},body);
   if(d.role==='men')el('rect',{x:-18,y:-11,width:36,height:22,rx:1},body);
   else el('ellipse',{cx:0,cy:0,rx:18,ry:11},body);
-  el('text',{x:0,y:4.3,class:'dancer-label'},g).textContent=d.id;
-  return {g,body};
+  // The shape already tells men from women, so the label carries only the couple's number.
+  return {g,body,label:el('text',{x:0,y:5.7,class:'dancer-label'},g)};
 }
 const nodes=dance.dancers.map(d=>dancer(scene,d));
 function showSet(round){
@@ -643,7 +684,7 @@ const loopCues=dance.cues.concat(formCues.map(c=>({...c,start:c.start+dance['dur
   'action-start':c['action-start']+dance['duration-counts']})));
 const roundStart=()=>Math.max(0,Math.min(dance['duration-counts']-cycle,
   Math.floor((stoppingAt!==null && time===stoppingAt && !playing?time-.0001:time)/cycle)*cycle));
-let stoppingAt=null,exporting=false;
+let stoppingAt=null;
 const wholeCount=n=>Math.max(firstCount,Math.min(endCount,Math.floor(n)));
 let time=firstCount;
 let playing=false,last=null;
@@ -669,7 +710,6 @@ currentCount.style.minWidth=String(roundCounts).length+'ch';
 totalCount.textContent=' / '+roundCounts;
 let linkedState;
 function syncLink(){
-  if(exporting)return;
   const state={speed,loop:Number(looping),paths:Number(pathsVisible)};
   if(focused)state.focus=1;
   const key=JSON.stringify(state);
@@ -718,24 +758,27 @@ function animateCue(card,digit,left,lead,elapsed,hold){
   }
   return 1-exit;
 }
-function drawCue(){
-  const end=stoppingAt??roundStart()+cycle;
+// The call being spoken and the move that follows, for any count of a form ending at `end`.
+function callAt(count,index,end){
   const cues=looping?loopCues:dance.cues.filter(c=>c['action-start']<end);
-  const nextEvent=dance.events[time<0?0:activeIndex+1];
+  const nextEvent=dance.events[count<0?0:index+1];
   const nextStart=nextEvent?.start??dance['duration-counts'];
   const nextMove=looping?(nextEvent??dance.events[0]):nextStart<end?nextEvent:null;
   // Prefer the nearest movement when authored call windows overlap.
-  const current=cues.find(c=>c.start<=time && time<c['action-start'])
-    ??cues.findLast(c=>c['action-start']<=time);
+  const current=cues.find(c=>c.start<=count && count<c['action-start'])
+    ??cues.findLast(c=>c['action-start']<=count);
   const upcoming=nextMove?cues.find(c=>c['action-start']===nextStart):null;
-  const elapsed=current?time-current['action-start']:Infinity;
+  const elapsed=current?count-current['action-start']:Infinity;
+  return {current,upcoming,elapsed,nextMove,nextStart,speaking:elapsed<0?current:null};
+}
+function drawCue(){
+  const {current,upcoming,elapsed,nextMove,nextStart,speaking}=
+    callAt(time,activeIndex,stoppingAt??roundStart()+cycle);
   const hold=current?Math.min(1,(upcoming?.start??Infinity)-current['action-start']):0;
-  const speaking=elapsed<0?current:null;
   const cue=speaking??(playing && elapsed<1?current:null);
   const badge=$('beat'), digit=$('digit'), card=document.querySelector('.cue'),play=$('play');
-  const namedMove=speaking??nextMove;
-  const wording=namedMove?nameOf(namedMove):'';
-  cueTarget=speaking?.['action-start']??(nextMove?nextStart:null);
+  const wording=nextMove?nameOf(nextMove):'';
+  cueTarget=nextMove?nextStart:null;
   const prompt=$('cue');
   const promptText=$('cue-text');
   if(promptText.textContent!==wording){
@@ -745,13 +788,16 @@ function drawCue(){
   }
   prompt.disabled=cueTarget===null;
   const spoken=$('spoken-call');
-  const words=speaking && spokenWords(speaking.text)!==spokenWords(wording)?speaking.text:'';
+  // The words to say show only while the dance runs, on the move they announce.
+  const calling=playing && speaking;
+  const words=calling && spokenWords(speaking.text)!==spokenWords(wording)?speaking.text:'';
   if(spoken.textContent!==words)spoken.textContent=words;
   spoken.hidden=!words;
+  card.toggleAttribute('data-calling-preview',Boolean(calling && speaking['action-start']===cueTarget));
   const entering=playing && !reducedMotion.matches && cue && cue.start>firstCount;
   const entry=entering?ease((time-cue.start)/.32):1;
   if(!speaking)delete card.dataset.phase;
-  const cueStatus=speaking?'Call now':'Next move';
+  const cueStatus=calling?'Call now':'Next move';
   if($('cue-label').textContent!==cueStatus)$('cue-label').textContent=cueStatus;
   const showCountdown=playing && Boolean(cue);
   play.classList.toggle('counting',showCountdown);
@@ -919,13 +965,16 @@ slider.onkeydown=event=>{
 slider.onblur=()=>{if(scrubPointer===null)endScrubHint();};
 function frameAt(t){const frames=dance.frames;let lo=0,hi=frames.length-1;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(frames[mid].count<=t)lo=mid;else hi=mid-1;}const a=frames[lo],b=frames[Math.min(lo+1,frames.length-1)],u=Math.max(0,Math.min(1,(t-a.count)/(b.count-a.count||1)));return {poses:a.poses.map((p,i)=>p.map((v,k)=>v+(b.poses[i][k]-v)*u)),hands:a.hands};}
 function drawDancers(frame,round=Math.min(dance.events.at(-1).round,Math.floor(Math.max(0,time)/cycle)+1)){
-  nodes.forEach(({g,body},i)=>{
+  nodes.forEach(({g,body,label},i)=>{
     if(!included(i))return;
     const [x,y,angle]=frame.poses[i];
+    const place=placeOf(round,i),number=place<0?'':String(place+1);
+    if(label.textContent!==number)label.textContent=number;
     g.setAttribute('transform',`translate(${x} ${y}) scale(${bounds.dancerScale})`);
     body.setAttribute('transform',`rotate(${angle})`);
     const color=colorOf(dance.dancers[i],round,i);
     body.setAttribute('fill',color);
+    label.classList.toggle('dark',darkInk[color]);
     for(const tail of tails[i])tail.setAttribute('stroke',color);
   });
   hands.replaceChildren();
@@ -943,21 +992,24 @@ function draw(){
   showSet(event.round);
   const f=frameAt(Math.max(0,time));
   drawDancers(f,event.round);
-  if(event!==lastEvent||lastReady!==(time<0)){
+  const leadIn=time<0;
+  if(event!==lastEvent||lastReady!==leadIn){
     showPaths(event);
     const figure=$('figure');
-    figure.textContent=time<0?'Ready to begin':nameOf(event);
-    figure.disabled=time<0;
-    figure.setAttribute('aria-label',time<0?'Ready to begin':'Restart '+nameOf(event));
+    arrange(livePage,leadIn);
+    figure.textContent=nameOf(event);
+    figure.setAttribute('aria-label','Restart '+nameOf(event));
     $('teaching').textContent=event.teaching;
     $('teaching').scrollTop=0;
     highlight(activeIndex,'active',false);
     activeIndex=index;
     highlight(index,'active',true);
     lastEvent=event;
-    lastReady=time<0;
+    lastReady=leadIn;
   }
   instructions.classList.toggle('playing',playing);
+  stepBack.disabled=!stepTarget(-1);
+  stepNext.disabled=!stepTarget(1);
   const moveTiming=drawMoveMeter(event,drawCue());
   drawPaths(f.poses);
   showTrails(event,f.poses);
@@ -995,78 +1047,216 @@ function previousMove(){
   const nearStart=time-start<Math.min(2,counts/2);
   seek(Math.ceil(nearStart?(dance.events[activeIndex-1]?.start??firstCount):start));
 }
-function nextMove(){
+// Seek to a move. Without looping, the end of the form stops on its final count.
+function goTo(count){
   const end=roundStart()+cycle;
-  const wrap=looping && activeIndex===dance.events.length-1;
-  const target=time<0 || wrap?0:Math.ceil(dance.events[activeIndex+1]?.start??endCount);
-  seek(target);
-  if(!looping && target>=end){
+  seek(count);
+  if(!looping && count>=end){
     time=Math.ceil(end);stoppingAt=end;playing=false;
     $('play').setAttribute('aria-label','Play');
     draw();
   }
 }
-$('previous').onclick=previousMove;
-$('next').onclick=nextMove;
-let ignoreTapUntil=0;
-$('figure').onclick=()=>{
-  if(performance.now()>=ignoreTapUntil)seek(Math.ceil(dance.events[activeIndex].start));
-};
+function nextTarget(){
+  const wrap=looping && activeIndex===dance.events.length-1;
+  return time<0 || wrap?0:Math.ceil(dance.events[activeIndex+1]?.start??endCount);
+}
+const nextMove=()=>goTo(nextTarget());
+const atEnd=()=>!playing && stoppingAt!==null && time>=stoppingAt;
+const pageKey=()=>time<0?'ready':atEnd()?'end':activeIndex;
+
+// The move panel is a reel of pages, one per move, in dance order from top to bottom.
+// A step lands on the neighboring page: +1 is the next move, -1 the one before.
+function stepTarget(side){
+  if(side>0){
+    const count=nextTarget(),finish=!looping && count>=roundStart()+cycle;
+    return finish && atEnd()?null:{count,finish};
+  }
+  if(time<0)return null;
+  const event=dance.events[atEnd()?activeIndex:activeIndex-1];
+  return {count:Math.ceil(event?.start??firstCount),finish:false};
+}
+// What the panel will read after a step, to show under the finger before it is taken.
+function pageAt({count,finish}){
+  const index=finish?activeIndex:eventAt(count),event=dance.events[index];
+  const form=Math.max(0,Math.min(dance['duration-counts']-cycle,Math.floor(count/cycle)*cycle));
+  const {nextMove}=finish?{}:callAt(count,index,form+cycle);
+  return {leadIn:count<0,figure:nameOf(event),teaching:event.teaching,
+    upcoming:nextMove?nameOf(nextMove):''};
+}
+const instructions=document.querySelector('.instructions'),livePage=$('page');
+const stepBack=$('step-back'),stepNext=$('step-next');
+// While a move changes, `turn.ghost` is the other page: `side` rows from the live one,
+// with the pair displaced by `shift` rows. Negative shifts move the names up.
+let turn=null,settling=0;
+// Before the first move there is no current move: its instruction sits under the upcoming name.
+function arrange(page,leadIn){
+  const teaching=page.querySelector('.teaching');
+  const home=page.querySelector(leadIn?'.cue':'.movement');
+  page.classList.toggle('lead-in',leadIn);
+  if(teaching.parentElement!==home)home.append(teaching);
+}
+function pageCopy(view){
+  const copy=livePage.cloneNode(true);
+  copy.classList.add('ghost');
+  copy.inert=true;
+  copy.setAttribute('aria-hidden','true');
+  for(const node of [copy,...copy.querySelectorAll('[id]')])node.removeAttribute('id');
+  if(view){
+    arrange(copy,view.leadIn);
+    copy.querySelector('.figure').textContent=view.figure;
+    copy.querySelector('.teaching').textContent=view.teaching;
+    copy.querySelector('.cue-text').textContent=view.upcoming;
+    copy.querySelector('.cue-label').textContent='Next move';
+    copy.querySelector('.spoken-call').hidden=true;
+    const cue=copy.querySelector('.cue');
+    delete cue.dataset.phase;
+    cue.removeAttribute('data-calling-preview');
+  }
+  return copy;
+}
+function place(shift){
+  turn.shift=shift;
+  const show=(page,rows)=>{
+    page.style.translate=`0 ${rows*turn.travel}px`;
+    page.style.opacity=1-Math.min(1,Math.abs(rows));
+  };
+  show(livePage,shift);
+  if(turn.ghost)show(turn.ghost,shift+turn.side);
+}
+// How far down its page a name sits.
+const nameTop=(page,name)=>page.querySelector(name).getBoundingClientRect().top-page.getBoundingClientRect().top;
+const nameGap=page=>page && !page.classList.contains('lead-in')?nameTop(page,'.call')-nameTop(page,'.figure'):0;
+function openTurn(side,ghost,target=null){
+  closeTurn();
+  if(ghost)livePage.after(ghost);
+  // A row is the gap between the two names on a page: the reach of one swipe.
+  const row=nameGap(livePage)||nameGap(ghost)||livePage.offsetHeight/2||1;
+  // The pages travel just far enough to carry the upcoming name of the earlier page
+  // onto the current name of the later one, so the two read as one name rising.
+  const [earlier,later]=side>0?[livePage,ghost]:[ghost,livePage];
+  const travel=ghost?nameTop(earlier,'.call')-nameTop(later,'.figure'):row;
+  turn={side,ghost,target,shift:0,row,travel};
+  instructions.classList.toggle('turning',!reducedMotion.matches);
+}
+function closeTurn(){
+  cancelAnimationFrame(settling);
+  turn?.ghost?.remove();
+  turn=null;
+  livePage.style.translate=livePage.style.opacity='';
+  instructions.classList.remove('turning');
+}
+// Coast to rest from wherever the pages are, starting at the finger's speed in px/ms.
+function settle(speed=0){
+  const from=turn.shift,distance=Math.abs(from)*turn.travel;
+  const duration=Math.max(150,Math.min(340,1.6*distance/Math.max(.5,speed)));
+  let began;
+  cancelAnimationFrame(settling);
+  settling=requestAnimationFrame(function frame(now){
+    began??=now;
+    const left=1-Math.min(1,(now-began)/duration);
+    place(from*left**3);
+    if(left)settling=requestAnimationFrame(frame);
+    else closeTurn();
+  });
+}
+// Run a navigation. When it lands on another page, slide that page in from `side`.
+function turnPage(side,navigate,{from=0,speed=0}={}){
+  const key=pageKey(),leaving=reducedMotion.matches?null:pageCopy();
+  closeTurn();
+  navigate();
+  if(!leaving || pageKey()===key)return;
+  openTurn(-side,leaving);
+  place(from+side);
+  settle(speed);
+}
+function stepMove(side){
+  const target=stepTarget(side);
+  if(target)return turnPage(side,()=>goTo(target.count));
+  if(reducedMotion.matches)return;
+  // Nothing lies that way: give a little and return.
+  openTurn(side);
+  place(-side*.1);
+  settle();
+}
+// Past halfway the page turns, and so does a flick. Flicking back cancels.
+// `pull` is in rows, `along` in px/ms toward the turn.
+const shouldTurn=(pull,along)=>along>-.15 && (pull>=.5 || (pull>=.22 && along>=.35));
+$('previous').onclick=()=>turnPage(-1,previousMove);
+$('next').onclick=()=>turnPage(1,nextMove);
+stepBack.onclick=()=>stepMove(-1);
+stepNext.onclick=()=>stepMove(1);
+$('figure').onclick=()=>seek(Math.ceil(dance.events[activeIndex].start));
 $('cue').onclick=()=>{
-  if(performance.now()>=ignoreTapUntil && cueTarget!==null)seek(Math.ceil(cueTarget%dance['duration-counts']));
+  if(cueTarget!==null)turnPage(1,()=>seek(Math.ceil(cueTarget%dance['duration-counts'])));
 };
-let swipe,swipeAnimations=[];
-const instructions=document.querySelector('.instructions');
-const movePanels=instructions.querySelectorAll('.movement,.cue');
+let drag=null,swiped=false;
+// The panel owns its touches: no browser pan may cancel a swipe that starts on the text.
+instructions.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+// A swipe is not a tap: swallow the click its release may raise.
+instructions.addEventListener('click',e=>{
+  if(!swiped || e.detail===0)return;
+  swiped=false;
+  e.stopPropagation();
+},true);
 instructions.onpointerdown=e=>{
-  if(!e.isPrimary || e.pointerType==='mouse' || e.target.closest('#teaching'))return;
-  swipeAnimations.forEach(animation=>animation.cancel());
-  swipe={x:e.clientX,y:e.clientY,id:e.pointerId,started:e.timeStamp,tracking:false};
+  swiped=false;
+  if(!e.isPrimary || e.pointerType==='mouse' || e.target.closest('.stepper'))return;
+  // A swipe steps from the move on show when the finger landed, even if the dance moves on meanwhile.
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,down:e.clientY,tracking:false,samples:[[e.timeStamp,e.clientY]],
+    targets:new Map([-1,1].map(side=>[side,stepTarget(side)]))};
 };
 instructions.onpointermove=e=>{
-  if(!swipe || swipe.id!==e.pointerId)return;
-  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
-  if(!swipe.tracking){
-    if(Math.abs(dx)>10 && Math.abs(dx)>Math.abs(dy)){swipe=null;return;}
-    if(Math.abs(dy)<8 || Math.abs(dy)<Math.abs(dx)*1.25)return;
-    swipe.tracking=true;
+  if(drag?.id!==e.pointerId)return;
+  drag.samples=[...drag.samples.filter(([at])=>e.timeStamp-at<100),[e.timeStamp,e.clientY]];
+  const dx=e.clientX-drag.x;
+  if(!drag.tracking){
+    const dy=e.clientY-drag.y;
+    if(Math.abs(dx)>12 && Math.abs(dx)>Math.abs(dy)){drag=null;return;}
+    if(Math.abs(dy)<6 || Math.abs(dy)<Math.abs(dx)*1.2)return;
+    // Measure from here, so the names start under the finger without a jump.
+    drag.tracking=true;
+    drag.y=e.clientY-Math.sign(dy);
     instructions.setPointerCapture(e.pointerId);
-    instructions.classList.add('swiping');
+    closeTurn();
   }
-  if(!reducedMotion.matches){
-    const offset=Math.sign(dy)*Math.min(36,Math.abs(dy)*.45);
-    instructions.style.setProperty('--swipe-y',offset+'px');
+  const dy=e.clientY-drag.y;
+  if(!dy)return;
+  const side=dy<0?1:-1;
+  if(turn?.side!==side){
+    const target=drag.targets.get(side);
+    openTurn(side,target && !reducedMotion.matches?pageCopy(pageAt(target)):null,target);
   }
+  // Follow the finger for one row. With nowhere to go, resist.
+  const pull=Math.abs(dy)/turn.row;
+  const rows=turn.target?Math.min(1,pull):.2*(1-Math.exp(-1.5*pull));
+  if(!reducedMotion.matches)place(-side*rows);
 };
-function finishMoveSwipe(e){
-  if(!swipe || swipe.id!==e.pointerId)return;
-  const dy=e.clientY-swipe.y;
-  const distance=Math.abs(dy);
-  const commit=e.type==='pointerup' && swipe.tracking &&
-    (distance>=42 || (distance>=24 && e.timeStamp-swipe.started<180));
-  if(swipe.tracking)ignoreTapUntil=performance.now()+180;
-  swipe=null;
-  instructions.classList.remove('swiping');
-  instructions.style.removeProperty('--swipe-y');
-  if(!commit)return;
-  const before=time;
-  if(dy<0)nextMove();else seek(Math.ceil(dance.events[activeIndex-1]?.start??firstCount));
-  if(time!==before && !reducedMotion.matches){
-    const from=`0 ${dy<0?18:-18}px`;
-    swipeAnimations=[...movePanels].map(panel=>panel.animate(
-      [{translate:from,opacity:.65},{translate:'0 0',opacity:1}],
-      {duration:185,easing:'cubic-bezier(.2,.75,.25,1)'}
-    ));
-  }
+function endDrag(e){
+  if(drag?.id!==e.pointerId)return;
+  const {tracking,down,samples}=drag;
+  drag=null;
+  swiped=tracking;
+  if(!tracking || !turn)return;
+  // Judge the whole gesture from where the finger landed, at its speed over the last tenth of a second.
+  const [began,from]=samples.find(([at])=>e.timeStamp-at<100)??[e.timeStamp,e.clientY];
+  const velocity=e.timeStamp>began?(e.clientY-from)/(e.timeStamp-began):0;
+  const {side,target,shift,row}=turn,speed=Math.abs(velocity);
+  const pull=Math.max(0,-side*(e.clientY-down))/row;
+  if(e.type==='pointerup' && target && shouldTurn(pull,-side*velocity)){
+    turnPage(side,()=>goTo(target.count),{from:shift,speed});
+    try{navigator.vibrate?.(8);}catch{} // A light tick where the device offers one.
+  }else if(reducedMotion.matches)closeTurn();
+  else settle(speed);
 }
-document.addEventListener('pointerup',finishMoveSwipe);
-document.addEventListener('pointercancel',finishMoveSwipe);
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
 document.addEventListener('keydown',e=>{
-  if(exporting||notes.open||['INPUT','BUTTON'].includes(e.target.tagName))return;
+  if(notes.open||['INPUT','BUTTON'].includes(e.target.tagName))return;
   if(e.code==='Space'){e.preventDefault();toggle();}
   else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
     e.preventDefault();
-    if(e.key==='ArrowUp')previousMove();else nextMove();
+    if(e.key==='ArrowUp')turnPage(-1,previousMove);else turnPage(1,nextMove);
   }
   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();

@@ -167,7 +167,7 @@ def publish(worker, base="", browser=None):
             if compiler
             else "null"
         )
-        return styled_template("live.html").replace(
+        return styled_template("app.html").replace(
             "<!-- offline -->",
             f'<script id="catalog" type="application/json">{data}</script>'
             f'<script id="offline" type="application/octet-stream"{source}>{compiler}</script>',

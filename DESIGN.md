@@ -1,6 +1,6 @@
 # Extending toward the Up A Double collection
 
-The immediate implementation keeps the dance documents concise and owns shared behavior in one place: a library definition supplies defaults, parameter schemas, teaching language, and prompt templates. The generated JSON Schema and the compiler both consume those definitions. A single compiled timeline feeds every artifact.
+The immediate implementation keeps the dance documents concise and owns shared behavior in one place: a library definition supplies defaults, parameter schemas, teaching language, and prompt templates. The generated JSON Schema and the compiler both consume those definitions. A single compiled timeline feeds the player.
 
 A general choreography solver or a second custom schema language would add complexity before the corpus demonstrates a need. JSON Schema plus a semantic compiler is sufficient for the first vocabulary. Native movement contracts enforce what the geometry actually supports, even for custom library definitions.
 
@@ -10,7 +10,7 @@ The player supports proper and improper two-couple sets, progressive duple-minor
 
 Fixed sets return to place. Duple-minor couples trade rows and keep sides. Three-couple sets progress to 2, 3, 1. Mixers check the next partner’s physical place after allowing for a common rotation around the circle. Other progression patterns need their own checks.
 
-The positional timeline is sampled at eight frames per count and interpolated by players. Library primitives compute their positions analytically, including exact intended endpoints. Heading follows the relevant figure with a short transition into its facing. Hand links illustrate the connection; they do not constrain arm length or model limbs. Setting is represented by a small side-to-side displacement, not detailed footwork. Each artifact is silent unless it only contains text; audio is not part of the first implementation.
+The positional timeline is sampled at eight frames per count and interpolated by players. Library primitives compute their positions analytically, including exact intended endpoints. Heading follows the relevant figure with a short transition into its facing. Hand links illustrate the connection; they do not constrain arm length or model limbs. Setting is represented by a small side-to-side displacement, not detailed footwork. The player is silent; audio is not part of the first implementation.
 
 ## Grow from verified dances
 
@@ -21,7 +21,7 @@ Use a small representative set of real dances to drive each extension. For each 
 3. Write concise YAML using existing figures, adding reusable aliases or sequences before adding movement code.
 4. When a missing figure needs a new capability, add the smallest shared primitive or participant/relationship selector justified by that figure and another representative use. Keep native geometry independent of figure wording.
 5. Verify endpoints, timing, facing, partners, and progression against the source animation/instructions. Review the spoken prompts independently with a caller.
-6. Count a dance as converted only after its complete artifacts pass those checks. A source record, a YAML skeleton, or a low-level path transcription is not a verified concise conversion.
+6. Count a dance as converted only after the compiled dance passes those checks. A source record, a YAML skeleton, or a low-level path transcription is not a verified concise conversion.
 
 Further additions should follow actual corpus frequency. Likely needs include siding, arming, partner and neighbor swings, and additional heys. Collect the site’s figure and formation metadata before prioritizing them.
 

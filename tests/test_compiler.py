@@ -1,5 +1,3 @@
-import json
-import xml.etree.ElementTree as ET
 from copy import deepcopy
 from itertools import combinations
 from math import dist
@@ -8,10 +6,9 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft7Validator
 
-from dancescore.cli import main
 from dancescore.compiler import compile_document, compile_file
 from dancescore.library import DanceError, Library, load_yaml
-from dancescore.outputs import html_player, normalise_angles, webvtt, write_artifacts
+from dancescore.outputs import html_player, normalise_angles
 from dancescore.schema import dance_schema
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,12 +60,12 @@ def test_physical_snob_three_couple_order():
             assert positions[count][man + 1][:2] == [-side, 160 * row]
 
 
-def test_position_colors_follow_progression_and_waiting():
+def test_places_follow_progression_and_waiting():
     data = compile_file(ROOT / "examples/orchard-lane.dance.yaml").data
     # The second couple becomes neutral while out, then rejoins in first position.
-    assert [row[2] for row in data["position-colors"][:3]] == [1, -1, 0]
+    assert [row[2] for row in data["places"][:3]] == [1, -1, 0]
     data = compile_file(ROOT / "examples/physical-snob.dance.yaml").data
-    assert [row[0] for row in data["position-colors"][:3]] == [0, 2, 1]
+    assert [row[0] for row in data["places"][:3]] == [0, 2, 1]
 
 
 @pytest.mark.parametrize("name", ["la-chapelloise", "toss-the-duchess"])
@@ -344,7 +341,6 @@ def test_preroll_fade_and_call_timing():
     assert len(result.data["cues"]) == 1
     assert result.data["cues"][0]["start"] == -2
     assert result.data["preroll-counts"] == 2
-    assert "00:00:00.000 -->" in webvtt(result.data)
     assert not result.warnings
     document["calling"]["profile"] = "teaching"
     document["calling"]["lead"] = 2
@@ -355,15 +351,11 @@ def test_preroll_fade_and_call_timing():
     assert not result.data["cues"]
 
 
-def test_artifacts_share_timing_and_escape_html(tmp_path):
-    result = compile_file(ROOT / "examples/practice.dance.yaml")
-    result.data["title"] = "</script><script>window.bad=true</script>__DATA__"
-    names = write_artifacts(result, tmp_path)
-    assert len(names) == 5
-    data = json.loads((tmp_path / "dance.json").read_text())
+def test_player_page_escapes_html_and_unwinds_angles():
+    data = compile_file(ROOT / "examples/practice.dance.yaml").data
+    data["title"] = "</script><script>window.bad=true</script>__DATA__"
     assert data["duration-counts"] == 128
-    ET.parse(tmp_path / "diagram.svg")
-    html = (tmp_path / "index.html").read_text()
+    html = html_player(normalise_angles(data))
     assert "<script>window.bad=true</script>" not in html
     assert "\\u003c/script\\u003e" in html
     assert "window.bad=true" in html
@@ -371,16 +363,6 @@ def test_artifacts_share_timing_and_escape_html(tmp_path):
     for a, b in zip(normalised["frames"], normalised["frames"][1:]):
         assert all(abs(p[2] - q[2]) <= 180 for p, q in zip(a["poses"], b["poses"]))
     assert html_player(data).startswith("<!doctype html>")
-
-
-def test_cli_init_check_compile_and_strict(tmp_path, capsys):
-    assert main(["init", str(tmp_path)]) == 0
-    assert main(["init", str(tmp_path)]) == 1
-    assert "Refusing to overwrite" in capsys.readouterr().err
-    path = tmp_path / "practice.dance.yaml"
-    assert main(["check", str(path), "--strict"]) == 0
-    assert main(["compile", str(path), "-o", str(tmp_path / "artifacts")]) == 0
-    assert (tmp_path / "artifacts/index.html").exists()
 
 
 def test_checked_in_schemas_match_their_libraries():

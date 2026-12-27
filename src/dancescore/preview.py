@@ -1,4 +1,4 @@
-"""Render a dance for the local server or the offline browser worker."""
+"""Compile a selection of YAML files into a player page for the browser worker."""
 
 import json
 from pathlib import Path
@@ -49,7 +49,7 @@ def open_selection(selected):
     except FileNotFoundError as exc:
         return {
             "missing": str(exc),
-            "error": f"Select {exc} with the dance, or launch the dance from the terminal.",
+            "error": f"Select {exc} together with the dance.",
         }
     except (ValueError, RecursionError) as exc:
         return {"error": str(exc)}
