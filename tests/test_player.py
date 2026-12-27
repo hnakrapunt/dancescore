@@ -137,6 +137,14 @@ def test_offline_app():
             )
             expect(player.locator("#cue")).to_have_text("Circle left", timeout=15000)
             expect(page.locator("#loading")).to_be_hidden()
+            assert player.locator("h1").evaluate("""async el => {
+                const fonts=el.ownerDocument.fonts;
+                await fonts.ready;
+                const loaded=[...fonts].filter(face=>face.status==='loaded');
+                return ['Alegreya','Atkinson Hyperlegible Next'].every(
+                    family=>loaded.some(face=>face.family.includes(family))
+                );
+            }""")
             expect(page.locator("header")).to_be_hidden()
             expect(player.locator("#open")).to_have_attribute(
                 "title", "Open YAML · practice.dance.yaml"

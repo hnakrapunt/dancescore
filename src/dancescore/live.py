@@ -4,10 +4,10 @@ import json
 import webbrowser
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from importlib.resources import files
 from threading import Lock
 
 from .library import DanceError, load_yaml
+from .outputs import styled_template
 from .preview import open_selection, render
 
 
@@ -60,7 +60,7 @@ def server(path=None):
             if not self.allowed():
                 return self.send_error(403)
             if self.path.partition("?")[0] == "/":
-                html = files("dancescore").joinpath("templates/live.html").read_text()
+                html = styled_template("live.html")
                 if path:
                     try:
                         document = load_yaml(path)

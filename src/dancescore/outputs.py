@@ -1,11 +1,14 @@
 """All artifacts consume the same resolved timeline."""
 
+import base64
 import json
+import re
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 from bisect import bisect_left
 from copy import deepcopy
+from functools import cache
 from html import escape
 from importlib.resources import files
 from itertools import pairwise
@@ -14,7 +17,32 @@ from pathlib import Path
 
 from .library import DanceError
 
-PALETTE = ["#447eac", "#b86b55", "#718b4c", "#956ba0", "#b09138", "#4e9c94", "#af6285", "#777db0"]
+PALETTE = ["#385d83", "#a34c35", "#56713c", "#775581", "#8b6326", "#367773", "#983e62", "#5b6796"]
+
+
+@cache
+def theme_css():
+    templates = files("dancescore").joinpath("templates")
+    fonts = templates.joinpath("fonts")
+
+    def embed_font(match):
+        payload = base64.b64encode(fonts.joinpath(match[1]).read_bytes()).decode("ascii")
+        return f"data:font/woff2;base64,{payload}"
+
+    css = re.sub(r"fonts/([\w-]+\.woff2)", embed_font, templates.joinpath("theme.css").read_text())
+    licenses = "\n\n".join(
+        fonts.joinpath(name).read_text() for name in ("alegreya-OFL.txt", "atkinson-OFL.txt")
+    )
+    return f"/*\n{licenses}\n*/\n{css}"
+
+
+def styled_template(name):
+    return (
+        files("dancescore")
+        .joinpath(f"templates/{name}")
+        .read_text()
+        .replace("/* __THEME__ */", theme_css(), 1)
+    )
 
 
 def dancer_color(data, index, count=0):
@@ -69,7 +97,7 @@ def figure_paths(data):
 
 
 def html_player(data):
-    template = files("dancescore").joinpath("templates/player.html").read_text()
+    template = styled_template("player.html")
     encoded = (
         json.dumps(data, separators=(",", ":"), ensure_ascii=False)
         .replace("<", "\\u003c")
@@ -88,8 +116,6 @@ def html_player(data):
         else:
             parts.append(escape(f"{key.capitalize()} · {value}"))
     # Do one-pass replacement: source titles must not be interpreted as template tokens.
-    import re
-
     replacements = {
         "__TITLE__": escape(data["title"]),
         "__DATA__": encoded,

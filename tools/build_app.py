@@ -17,7 +17,7 @@ from urllib.parse import quote
 
 from dancescore.compiler import compile_file
 from dancescore.library import load_yaml
-from dancescore.outputs import html_player
+from dancescore.outputs import html_player, styled_template
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/dancescore"
@@ -127,14 +127,10 @@ def publish(worker, base="", browser=None):
             if compiler
             else "null"
         )
-        return (
-            (TEMPLATES / "live.html")
-            .read_text()
-            .replace(
-                "<!-- offline -->",
-                f'<script id="catalog" type="application/json">{data}</script>'
-                f'<script id="offline" type="application/octet-stream"{source}>{compiler}</script>',
-            )
+        return styled_template("live.html").replace(
+            "<!-- offline -->",
+            f'<script id="catalog" type="application/json">{data}</script>'
+            f'<script id="offline" type="application/octet-stream"{source}>{compiler}</script>',
         )
 
     output = ROOT / "build/DanceScore.html"
@@ -190,6 +186,8 @@ def build():
             "outputs.py",
             "data/english-country.yaml",
             "templates/player.html",
+            "templates/theme.css",
+            *(f"templates/fonts/{path.name}" for path in sorted((TEMPLATES / "fonts").iterdir())),
             "templates/gifenc.js",
             "templates/gifenc.LICENSE.md",
             "templates/export-gif.js",

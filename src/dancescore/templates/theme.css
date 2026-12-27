@@ -1,0 +1,38 @@
+/* Alegreya v41 and Atkinson Hyperlegible Next v7, Latin subsets from Google Fonts. */
+@font-face {
+  font-family:"Alegreya";font-style:normal;font-weight:400 900;font-display:swap;
+  src:url("fonts/alegreya-latin-ext.woff2") format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family:"Alegreya";font-style:normal;font-weight:400 900;font-display:swap;
+  src:url("fonts/alegreya-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:400 800;font-display:swap;
+  src:url("fonts/atkinson-latin-ext.woff2") format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:400 800;font-display:swap;
+  src:url("fonts/atkinson-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+:root {
+  color-scheme:light dark;
+  --text:"Atkinson Hyperlegible Next",system-ui,sans-serif;
+  --display:"Alegreya",Georgia,serif;
+  --bg:light-dark(#f4ecdc,#211d25);
+  --card:light-dark(#fcf6ea,#2d2630);
+  --ink:light-dark(#302629,#f7e9d9);
+  --muted:light-dark(#66544c,#c7b4b0);
+  --edge:light-dark(#cbb8a2,#554653);
+  --accent:light-dark(#803747,#efad9e);
+  --amber:light-dark(#805008,#efc186);
+  --coral:light-dark(#a63825,#ff977c);
+  --go:light-dark(#315e46,#aed3a2);
+  --wash:color-mix(in srgb,var(--accent) 9%,transparent);
+  --dialog-shade:light-dark(#29182285,#0f0b11bd);
+  font:15px/1.4 var(--text);color:var(--ink);background:var(--bg);
+}

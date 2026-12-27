@@ -12,73 +12,72 @@ try{
 </script>
 <link rel="icon" href="data:,">
 <style>
-  :root {color-scheme:light dark; font:14px system-ui; --bg:light-dark(#faf8f2,#141d20);background:var(--bg);color:light-dark(#263336,#f5f2e9);
-    --accent:light-dark(#266760,#99d1c5);--gold:light-dark(#906115,#e9bc73)}
+  /* __THEME__ */
   * {overscroll-behavior:none}
   html,body {overflow:hidden;touch-action:pan-x pan-y}
   html {-webkit-tap-highlight-color:transparent}
   button,a {-webkit-user-select:none;user-select:none}
   a:focus-visible {outline:none;text-decoration:underline;text-underline-offset:.18em}
   body {margin:0;height:100dvh;display:flex;flex-direction:column}
-  header {display:flex;align-items:center;gap:12px;padding:6px clamp(12px,3vw,54px);background:light-dark(#eeeae0,#202c2e)}
+  header {display:flex;align-items:center;gap:12px;padding:6px clamp(12px,3vw,54px);
+    background:var(--card);border-bottom:3px double var(--edge)}
   header[hidden]{display:none}
   #file-tools{display:flex;gap:4px}
-  strong {font:bold 18px Georgia,serif;letter-spacing:-.025em}
+  strong {font:760 22px/1 var(--display);letter-spacing:-.035em;color:var(--accent)}
   #name {flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.8;font-size:12px}
-  button {font:inherit;font-weight:600;border:0;padding:9px 13px;border-radius:9px;cursor:pointer;
-    background:var(--accent);color:light-dark(white,#141d20)}
+  button {font:inherit;font-weight:700;border:0;padding:9px 13px;border-radius:5px;cursor:pointer;
+    background:var(--accent);color:var(--bg)}
   button:hover{filter:brightness(1.12)}
   #open,#browse,#reconnect,#resume{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
     padding:0;color:var(--accent);background:transparent}
   header button:hover{background:color-mix(in srgb,var(--accent) 13%,transparent)!important}
   header button[hidden]{display:none!important}
   header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-  @media(max-width:440px){header{gap:4px}button{font-size:12px;padding:9px}strong{font-size:15px}}
+  @media(max-width:440px){header{gap:4px}button{font-size:13px;padding:9px}strong{font-size:19px}}
   iframe {flex:1;min-height:0;width:100%;border:0}
   main,#chooser {margin:auto;text-align:center;padding:20px;width:min(460px,100%);box-sizing:border-box;overflow:auto}
-  #chooser{border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:20px;
-    max-height:92dvh;background:var(--bg);color:inherit}
-  #chooser::backdrop{background:#08091a99;backdrop-filter:blur(5px)}
+  #chooser{border:1px solid var(--edge);border-radius:8px;
+    max-height:92dvh;background:var(--card);color:inherit}
+  #chooser::backdrop{background:var(--dialog-shade)}
   #dismiss{position:absolute;right:12px;top:12px;background:transparent;color:inherit;font-size:20px}
   #library{margin-top:18px}
-  #scores{display:grid;gap:4px;max-height:min(372px,43dvh);overflow:auto}
+  #scores{display:grid;max-height:min(372px,43dvh);overflow:auto;border-block:1px solid var(--edge)}
   #scores div[hidden]{display:none}
-  #scores small{display:block;font:12px system-ui;opacity:.75;margin-top:3px}
+  #scores small{display:block;font:13px var(--text);color:var(--muted);margin-top:2px}
   #filter{width:100%;box-sizing:border-box;margin-bottom:10px}
   #status{font-size:13px;margin:6px}
   #status:empty{display:none}
   #scores div,#remote{display:flex;align-items:center;gap:6px}
-  #scores div{border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,transparent)}
-  #scores div:hover{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+  #scores div+div{border-top:1px solid var(--edge)}
+  #scores div:hover{background:var(--wash)}
   #scores a{color:inherit;text-decoration:none;padding:12px 14px}
-  #scores a:first-child{flex:1;text-align:left;font:600 17px Georgia,serif;padding:9px 12px;overflow-wrap:anywhere}
-  #scores a[download]{font:600 11px system-ui;letter-spacing:.06em;color:var(--accent);padding:12px 8px}
+  #scores a:first-child{flex:1;text-align:left;font:700 22px/1.12 var(--display);padding:8px 12px;overflow-wrap:anywhere}
+  #scores a[download]{font:700 11px var(--text);letter-spacing:.055em;color:var(--accent);padding:12px 8px}
   #scores a:hover{text-decoration:underline}
   #remote{margin:16px 0 4px}
-  #library input{flex:1;min-width:0;padding:10px;border-radius:9px;background:transparent;color:inherit;
-    border:1px solid color-mix(in srgb,currentColor 24%,transparent);font-size:16px}
+  #library input{flex:1;min-width:0;padding:10px;border-radius:5px;background:var(--card);color:inherit;
+    border:1px solid var(--edge);font:16px var(--text)}
   #remote button{height:40px}
   #download{font-size:12px;color:var(--accent);white-space:nowrap}
   #welcome:has(#library:not([hidden])) .emblem {width:clamp(52px,11dvh,100px);margin-bottom:10px}
   #welcome:has(#library:not([hidden])) #hint{margin:8px auto;font-size:13px}
-  h1,dialog h2 {letter-spacing:-.02em;font:bold clamp(26px,5vw,38px) Georgia,serif;margin:0}
+  h1,dialog h2 {letter-spacing:-.02em;font:740 clamp(30px,5vw,46px)/1.04 var(--display);margin:0}
   p {line-height:1.55;opacity:.8;text-wrap:balance;overflow-wrap:anywhere}
   #choose {padding:12px 22px;margin-top:6px}
   #notice {margin:10px clamp(12px,3vw,54px);white-space:pre-wrap;overflow-wrap:anywhere;max-height:18dvh;overflow:auto;
-    color:var(--gold);font-size:13px;line-height:1.5}
+    color:var(--amber);font-size:13px;line-height:1.5}
   #notice:empty {display:none}
   #loading {box-sizing:border-box;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;outline:none;
     padding:18px;border:0;color:inherit;text-align:center;overflow:auto;
-    background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 9%,var(--bg)),var(--bg) 70%)}
+    background:var(--bg)}
   #loading[open]{display:grid;place-content:center;justify-items:center}
   #loading::backdrop{background:transparent}
   #loading.revealing{overflow:hidden}
-  #loading-name {position:relative;max-width:min(86vw,680px);line-height:1.2;text-wrap:balance;overflow-wrap:anywhere;
-    text-shadow:0 0 8px var(--bg),0 0 16px var(--bg)}
+  #loading-name {position:relative;max-width:min(86vw,680px);text-wrap:balance;overflow-wrap:anywhere}
   #loading-title {margin:10px 0 0;font-size:12px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
   #requested {display:block;color:var(--accent);overflow-wrap:anywhere;font-size:16px;margin:12px 0 6px}
   #requested:empty {display:none}
-  .emblem {display:block;width:clamp(80px,21dvh,174px);margin:0 auto 22px;color:var(--accent)}
+  .emblem {display:block;width:clamp(80px,21dvh,174px);margin:0 auto 16px;color:var(--accent)}
   #loading .emblem {width:clamp(92px,28dvh,218px);overflow:visible}
   #loading .pair {transform-origin:center;animation:turn 3.2s linear infinite}
   #loading .arc {animation:orbit 1s linear infinite}
@@ -107,10 +106,10 @@ try{
     <g class="pair" stroke="var(--bg)" stroke-width="2">
       <g transform="rotate(-30 90 90)">
         <g fill="currentColor"><circle cx="46" cy="90" r="9"/><rect x="23" y="70" width="26" height="40" rx="3"/></g>
-        <g fill="var(--gold)"><circle cx="134" cy="90" r="9"/><ellipse cx="144" cy="90" rx="13" ry="20"/></g>
+        <g fill="var(--amber)"><circle cx="134" cy="90" r="9"/><ellipse cx="144" cy="90" rx="13" ry="20"/></g>
       </g>
     </g>
-    <circle cx="90" cy="90" r="4" fill="var(--gold)"/>
+    <circle cx="90" cy="90" r="4" fill="var(--amber)"/>
   </svg>
   <h1 id="welcome-title">Open a dance</h1>
   <span id="requested"></span>
@@ -208,6 +207,7 @@ async function compile(files,name) {
 }
 async function revealFloor() {
   if(!loading.open || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  await Promise.all([document.fonts.ready,frame.contentDocument.fonts.ready]);
   const heading=frame.contentDocument.querySelector('h1');
   if(!heading)return;
   const emblem=loading.querySelector('.emblem');
