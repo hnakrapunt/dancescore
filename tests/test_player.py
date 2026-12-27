@@ -477,9 +477,20 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             target = parts.nth(4).bounding_box()
             x, y = target["x"] + target["width"] / 2, target["y"] + 4
             page.mouse.move(x, y)
-            assert (
-                page.locator("#preview").inner_text() == "Round 1 · B1 · Three changes · 12 counts"
+            assert page.locator("#preview").inner_text() == "B1 · Three changes · 12 counts"
+            expect(page.locator("#scrub")).to_have_attribute(
+                "aria-valuetext", "Three changes, count 33 of 64"
             )
+            page.locator("#loop").click()
+            page.mouse.move(x, y)
+            expect(page.locator("#preview")).to_have_text(
+                "Round 1 · B1 · Three changes · 12 counts"
+            )
+            expect(page.locator("#scrub")).to_have_attribute(
+                "aria-valuetext", "Round 1, Three changes, count 33 of 64"
+            )
+            page.locator("#loop").click()
+            page.mouse.move(x, y)
             assert page.locator("#before").inner_text() == "Partner two hand turn"
             assert page.locator("#after").inner_text() == "Partner set"
             assert "preview" in parts.nth(4).get_attribute("class")

@@ -596,6 +596,7 @@ const wholeCount=n=>Math.max(firstCount,Math.min(endCount,Math.floor(n)));
 let time=firstCount;
 let playing=false,last=null,speed=Number(speedControl.value);
 let looping=prefs.get('loop')==='1';
+const roundLabel=event=>looping && dance['duration-counts']>cycle?`Round ${event.round}`:'';
 function updateLoop(){
   $('loop').setAttribute('aria-pressed',looping);
   $('loop').title=looping?'Turn off loop and finish this play-through':'Loop dance';
@@ -604,6 +605,7 @@ updateLoop();
 $('loop').onclick=()=>{
   looping=!looping;
   updateLoop();
+  preview();
   draw();
 };
 const slider=$('scrub');
@@ -799,7 +801,7 @@ function inspectTimeline(pointer){
     const e=dance.events[index];
     $('before').textContent=e && index>0?nameOf(dance.events[index-1]):'';
     $('after').textContent=e && dance.events[index+1]?nameOf(dance.events[index+1]):'';
-    $('preview').textContent=e?[`Round ${e.round}`,e.section==='Dance'?'':e.section,nameOf(e),
+    $('preview').textContent=e?[roundLabel(e),e.section==='Dance'?'':e.section,nameOf(e),
       Number.isInteger(e.counts)?`${e.counts} ${e.counts===1?'count':'counts'}`:''].filter(Boolean).join(' · '):'Lead-in';
     hint.hidden=false;
   }
@@ -865,7 +867,7 @@ function draw(){
   const formTime=stoppingAt!==null && time===stoppingAt?cycle:Math.max(0,time-roundStart());
   slider.value=Math.floor(formTime);
   slider.setAttribute('aria-valuetext',time<0?'Lead-in':
-    `Round ${event.round}, ${nameOf(event)}, count ${current} of ${roundCounts}`);
+    [roundLabel(event),nameOf(event),`count ${current} of ${roundCounts}`].filter(Boolean).join(', '));
   strip.style.setProperty('--played',100*Math.min(1,formTime/cycle)+'%');
   syncLink();
 }
