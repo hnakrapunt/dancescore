@@ -9,11 +9,6 @@ try{
   const theme=localStorage.getItem('dancescore.theme');
   if(theme==='light' || theme==='dark')document.documentElement.style.colorScheme=theme;
 }catch{} // Storage can be unavailable in local files.
-const initialURL=new URL(location.href);
-if(initialURL.searchParams.has('theme')){
-  initialURL.searchParams.delete('theme');
-  history.replaceState(null,'',initialURL);
-}
 </script>
 <link rel="icon" href="data:,">
 <style>
@@ -332,15 +327,6 @@ function savedDance(name, selection) {
 function setSource(key,value){
   const url=new URL(location.href);
   const libraryDance=hosted && key==='score';
-  // GitHub Pages also serves each dance at its extensionless path.
-  const samePage=libraryDance && [scorePath(value),scorePath(value)+'.html'].includes(url.pathname);
-  if(url.searchParams.get(key)!==value && !samePage){
-    url.searchParams.delete('count');
-    url.searchParams.delete('tick');
-    url.searchParams.delete('play');
-    url.searchParams.delete('zoom');
-    url.searchParams.delete('pan');
-  }
   for(const param of ['score','url','dance'])url.searchParams.delete(param);
   if(hosted)url.pathname=libraryDance?scorePath(value):libraryPath;
   if(!libraryDance)url.searchParams.set(key,value);
@@ -430,7 +416,7 @@ async function setupLibrary(){
     openScore('url',$('address').value.trim());
   };
   const query=new URLSearchParams(location.search);
-  const score=query.get('score')??document.documentElement.dataset.score;
+  const score=hosted?document.documentElement.dataset.score:query.get('score');
   if(!score){
     if(query.has('url'))openScore('url',query.get('url'));
     else restoreDance(query.get('dance'));
@@ -483,11 +469,7 @@ async function setupLibrary(){
   }
   $('filter').oninput=filterScores;
   filterScores();
-  if(!generation && score){
-    // Expose the previewable address while a legacy link is still loading.
-    if(hosted && query.has('score') && Object.hasOwn(catalog,score))setSource('score',score);
-    openScore('score',score);
-  }
+  if(!generation && score)openScore('score',score);
 }
 async function restoreDance(name) {
   if(!name)return;

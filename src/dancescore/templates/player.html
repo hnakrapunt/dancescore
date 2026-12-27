@@ -415,9 +415,8 @@ theme.onchange=()=>{
 };
 const notes=$('notes');
 $('info').hidden=!Object.keys(dance.source).length;
-$('info').onclick=()=>{notes.showModal();syncLink();};
+$('info').onclick=()=>notes.showModal();
 $('close').onclick=()=>notes.close();
-notes.onclose=syncLink;
 const palette=__PALETTE__;
 const colors=$('colors');
 colors.value=['couple','role','position'].includes(prefs.get('colors'))?prefs.get('colors'):
@@ -658,7 +657,7 @@ function showSet(round){
   $('meta').textContent=[dance.formation.replaceAll('-',' '),couples+' couples',
     Number.isInteger(cycle)?cycle+' counts':'',dance.tempo+' counts/min'].filter(Boolean).join(' · ');
 }
-// Playback is continuous. Navigation and bookmarks use the start of the current count.
+// Playback is continuous. Navigation uses the start of the current count.
 const firstCount=-Math.ceil(dance['preroll-counts']),endCount=Math.ceil(dance['duration-counts']);
 const formEvents=dance.events.filter(e=>e.round===1);
 const formCues=dance.cues.filter(c=>c.round===1);
@@ -668,14 +667,7 @@ const roundStart=()=>Math.max(0,Math.min(dance['duration-counts']-cycle,
   Math.floor((stoppingAt!==null && time===stoppingAt && !playing?time-.0001:time)/cycle)*cycle));
 let stoppingAt=null,exporting=false;
 const wholeCount=n=>Math.max(firstCount,Math.min(endCount,Math.floor(n)));
-function startCount(){
-  const count=prefs.get('count');
-  if(count!==null)return /^-?(?:\d+\.?\d*|\.\d+)$/.test(count)?wholeCount(Number(count)):firstCount;
-  // Migrate bookmarks created before URLs used elapsed counts.
-  const legacy=prefs.get('tick');
-  return /^-?\d+$/.test(legacy)?wholeCount(Number(legacy)*countStep):firstCount;
-}
-let time=startCount();
+let time=firstCount;
 let playing=false,last=null,speed=Number(speedControl.value);
 let looping=prefs.get('loop')==='1';
 function updateLoop(){
@@ -697,22 +689,15 @@ totalCount.textContent=' / '+roundCounts;
 let linkedState;
 function syncLink(){
   if(exporting)return;
-  const state={count:wholeCount(time),speed,play:Number(playing),loop:Number(looping),paths:Number(pathsVisible),
-    notes:Number(notes.open)};
+  const state={speed,loop:Number(looping),paths:Number(pathsVisible)};
   if(colors.value!==(dance.appearance?.['color-by']??'couple'))state.colors=colors.value;
   if(focused)state.focus=1;
   const key=JSON.stringify(state);
   if(key===linkedState)return;
   linkedState=key;
   const url=new URL(host.location.href);
-  url.searchParams.delete('tick');
-  url.searchParams.delete('theme');
-  url.searchParams.delete('sequence');
-  url.searchParams.delete('focus');
-  url.searchParams.delete('zoom');
-  url.searchParams.delete('pan');
-  url.searchParams.delete('colors');
-  for(const [k,v] of Object.entries(state))url.searchParams.set(k,v);
+  const source=[...url.searchParams].filter(([key])=>['score','url','dance'].includes(key));
+  url.search=new URLSearchParams([...source,...Object.entries(state)]).toString();
   if(url.href!==host.location.href){
     try{host.history.replaceState(null,'',url);}
     catch(error){
@@ -1031,11 +1016,9 @@ function tick(now){
   last=now;
   requestAnimationFrame(tick);
 }
-if(prefs.get('play')==='1' && time<dance['duration-counts'])toggle();
-else draw();
+draw();
 requestAnimationFrame(tick);
 // Deterministic background export and browser verification hook.
 window.dancescore={dance,seek,get time(){return time;}};
 __GIF_EXPORT__
-if(prefs.get('notes')==='1' && !$('info').hidden)$('info').click();
 </script></body></html>

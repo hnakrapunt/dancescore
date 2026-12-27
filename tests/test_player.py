@@ -148,7 +148,7 @@ def test_offline_app():
                 "title", "Open YAML · practice.dance.yaml"
             )
             expect(player.locator("#beat")).to_have_text("2")
-            expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml&count=-2&"))
+            expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml&"))
             player.locator("#play").click()
             expect(player.locator("#play")).to_have_accessible_name("Pause")
             page.set_input_files("#files", examples / "custom.dance.yaml")
@@ -171,17 +171,14 @@ def test_offline_app():
             page.frames[1].evaluate("dancescore.seek(6.26)")
             assert dict(parse_qsl(urlsplit(page.url).query)) == {
                 "dance": "custom.dance.yaml",
-                "count": "6",
                 "speed": "0.75",
-                "play": "0",
                 "loop": "1",
                 "paths": "0",
-                "notes": "0",
             }
             page.reload()
             expect(page.locator("#loading-name")).to_have_text("Library Example")
             expect(player.locator("h1")).to_have_text("Library Example", timeout=15000)
-            expect(player.locator("#scrub")).to_have_value("6")
+            expect(player.locator("#scrub")).to_have_value("0")
             expect(player.locator("#speed")).to_have_value("0.75")
             expect(player.locator("#loop")).to_have_attribute("aria-pressed", "true")
             expect(player.locator("#theme")).to_have_value("dark")
@@ -190,8 +187,10 @@ def test_offline_app():
             expect(page.locator("#name")).to_contain_text("Saved copy")
             page.emulate_media(reduced_motion="reduce")
             page.goto(app.as_uri() + "?dance=practice.dance.yaml&play=1")
-            expect(player.locator("#play")).to_have_accessible_name("Pause", timeout=15000)
+            expect(player.locator("#play")).to_have_accessible_name("Play", timeout=15000)
             expect(page.locator("#loading")).to_be_hidden()
+            assert page.frames[1].evaluate("dancescore.time") == -2
+            player.locator("#play").click()
             page.frames[1].wait_for_function("dancescore.time > -2")
             page.goto(app.as_uri() + "?dance=missing.dance.yaml")
             expect(page.locator("#requested")).to_have_text("missing.dance.yaml")
@@ -402,12 +401,13 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             page.locator("#play").click()
             page.wait_for_timeout(150)
             assert page.evaluate("window.dancescore.time") > -2
-            assert dict(parse_qsl(urlsplit(page.url).query))["play"] == "1"
+            assert "play" not in dict(parse_qsl(urlsplit(page.url).query))
             page.locator("#play").click()
             paused = page.evaluate("dancescore.time")
             assert paused == int(paused)
-            assert dict(parse_qsl(urlsplit(page.url).query))["count"] == str(paused)
-            assert dict(parse_qsl(urlsplit(page.url).query))["play"] == "0"
+            assert not {"count", "tick", "play"}.intersection(
+                dict(parse_qsl(urlsplit(page.url).query))
+            )
             page.locator("#scrub").press("ArrowRight")
             assert page.evaluate("dancescore.time") == max(0, paused) + 1
             expect(page.locator("#scrub")).to_have_value(str(max(0, paused) + 1))
@@ -437,7 +437,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 expect(page.locator("#position")).to_have_text(f"{expected} / 64")
                 assert page.locator("#total-count").bounding_box()["x"] == slash
                 assert page.evaluate("dancescore.time") == int(time)
-                assert dict(parse_qsl(urlsplit(page.url).query))["count"] == str(int(time))
+                assert "count" not in dict(parse_qsl(urlsplit(page.url).query))
             page.evaluate("window.dancescore.seek(32)")
             assert page.locator("#ticks .whole").count() == 12
             assert page.locator("#ticks .fraction").count() == 36
@@ -571,7 +571,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             page.get_by_role("button", name="Source and notes").click()
             assert page.get_by_role("dialog").is_visible()
             assert "1698" in page.get_by_role("dialog").inner_text()
-            assert dict(parse_qsl(urlsplit(page.url).query))["notes"] == "1"
+            assert "notes" not in dict(parse_qsl(urlsplit(page.url).query))
             page.keyboard.press("Escape")
             assert not errors
         finally:
@@ -691,6 +691,7 @@ def test_loop_repeats_forms_without_lead_and_finishes_current_form(tmp_path):
             page = browser.new_page()
             page.clock.install()
             page.goto((tmp_path / "index.html").as_uri() + "?count=127.75&loop=1")
+            page.evaluate("seek(127)")
             loop = page.get_by_role("button", name="Loop dance")
             expect(loop).to_have_attribute("aria-pressed", "true")
             page.locator("#play").click()
@@ -747,7 +748,8 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
             page = browser.new_page()
             page.goto((tmp_path / "index.html").as_uri() + "?tick=8")
             params = dict(parse_qsl(urlsplit(page.url).query))
-            assert params["count"] == "2" and "tick" not in params
+            assert not {"count", "tick"}.intersection(params)
+            page.evaluate("seek(2)")
             focus = page.get_by_role("button", name="Focus on first set")
             labels = page.locator(".dancer-label:visible")
             floor = page.locator("#floor")
@@ -780,8 +782,8 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
             assert dict(parse_qsl(urlsplit(page.url).query))["focus"] == "1"
             page.reload()
             expect(focus).to_have_attribute("aria-pressed", "true")
-            assert page.evaluate("dancescore.time") == 34
-            assert labels.count() == 6
+            assert page.evaluate("dancescore.time") == -3
+            assert labels.count() == 4
             page.evaluate("dancescore.seek(64)")
             assert labels.all_text_contents() == ["2M", "2W", "4M", "4W"]
             focus.click()
@@ -829,7 +831,7 @@ def test_hosted_library_url_and_local_selection():
                     path=ROOT / "examples/lantern-ring.dance.yaml",
                 ),
             )
-            page.goto(base + "?score=orchard-lane&focus=1&count=34.09&theme=dark")
+            page.goto(base + "orchard-lane?focus=1&count=34.09&theme=dark")
             player = page.frame_locator("#player")
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
             expect(page).to_have_title("Orchard Lane")
@@ -845,13 +847,13 @@ def test_hosted_library_url_and_local_selection():
                 "content", "Orchard Lane"
             )
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
-            expect(player.locator(".dancer-label:visible")).to_have_count(6)
+            expect(player.locator(".dancer-label:visible")).to_have_count(4)
             expect(player.locator("#theme")).to_have_value("dark")
-            assert dict(parse_qsl(urlsplit(page.url).query))["count"] == "34"
+            assert "count" not in dict(parse_qsl(urlsplit(page.url).query))
             page.goto(base + "orchard-lane?count=22&zoom=2")
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
             assert urlsplit(page.url).path == "/dancescore/orchard-lane"
-            assert page.frames[1].evaluate("dancescore.time") == 22
+            assert page.frames[1].evaluate("dancescore.time") == -3
             assert player.locator("#zoom").count() == 0
             assert "zoom" not in dict(parse_qsl(urlsplit(page.url).query))
             player.locator("#browse").click()
