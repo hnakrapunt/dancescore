@@ -1,8 +1,10 @@
 // Frames come from the player's own drawing, so movement, colors and paths match playback.
 // Each one is posed, copied and put back before the browser paints, so the visible player never moves.
 // Frame rate and size steps, best first. An export uses the first step that fits its size budget.
-const gifPlans=[[20,640],[15,640],[12,640],[12,480],[10,480],[10,400],[10,320],[10,280]];
-const gifColors=32,gifWholeBytes=8e6,gifFormBytes=2e6,gifLongest=600;
+// Smooth motion matters more than size, so the picture shrinks before the frame rate drops.
+// GIF timing is in hundredths of a second: these rates give every frame the same delay.
+const gifPlans=[[20,640],[20,480],[20,400],[20,320],[100/6,320],[12.5,320],[12.5,280],[10,280]];
+const gifColors=32,gifWholeBytes=24e6,gifFormBytes=5e6,gifLongest=600;
 // Each pass through the compiled rounds can leave the dancers in one another's starting places.
 // List who dances each track on every pass until all of them are home again.
 function gifPasses(){

@@ -729,7 +729,7 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
             assert sum(delays) == pytest.approx(form, abs=10)
             assert len(delays) == 36
             # At full quality, one form stays small enough to share.
-            assert page.evaluate("renderFull().then(gif => gif.size)") < 2_000_000
+            assert page.evaluate("renderFull().then(gif => gif.size)") < 5_000_000
             # The GIF runs at the speed the player is set to.
             choose_menu(page, "Playback speed", "¾×")
             delays = export("Save GIF of this form")

@@ -63,7 +63,7 @@ Click the **Save GIF** arrow in the playback bar. With looping on, the GIF cover
 
 The GIF renders in the background. The floor and playback stay as they are, and you can keep using the player. The button shows the percentage done and cancels the export if pressed again. Changing the view while it renders also cancels it.
 
-The GIF uses the view, paths, color theme and playback speed set when it starts. It leaves out the lead-in, motion trails and playback controls. To keep the file easy to share, the export lowers the frame rate and size as the dance gets longer, from 20 fps at 640 pixels down to 10 fps at 280 pixels. One form stays under about 2 MB and a whole dance aims for 8 MB. A long dance with many dancers can exceed that. Everything runs locally, including for uploaded files, using the bundled MIT-licensed [gifenc 1.0.3](https://github.com/mattdesl/gifenc) encoder.
+The GIF uses the view, paths, color theme and playback speed set when it starts. It leaves out the lead-in, motion trails and playback controls. The GIF plays at 20 frames a second. To keep the file easy to share, a longer dance gets a smaller picture, from 640 pixels down to 320, and only the longest then drop to a lower frame rate. One form stays under about 5 MB and a whole dance aims for 24 MB. Everything runs locally, including for uploaded files, using the bundled MIT-licensed [gifenc 1.0.3](https://github.com/mattdesl/gifenc) encoder.
 
 ## Example dances
 
