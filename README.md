@@ -31,7 +31,7 @@ Shared links record speed, looping, paths and focused-set view. Each link opens 
 
 Double-click `DanceScore.html` in a modern browser. Choose a YAML file or drop it on the page. Select sibling figure libraries alongside the dance. Everything runs locally, including the compiler. The loading screen previews a one-line YAML title when available, falling back to the filename. Playback waits for the floor to appear.
 
-Bookmark the resulting address, for example `DanceScore.html?dance=practice.dance.yaml&speed=0.75&paths=1`. The filename refers to the most recent successful selection with that name in this browser profile for this copy of the app. The browser stores the selected YAML and libraries locally.
+Bookmark the resulting address, for example `DanceScore.html?dance=practice.dance.yaml&speed=0.75&paths=0`. The address carries only the settings that differ from their defaults: speed, looping, paths and focus. The filename refers to the most recent successful selection with that name in this browser profile for this copy of the app. The browser stores the selected YAML and libraries locally.
 
 Hover over the folder in the header to see the filename. Reloading reads the original files when the browser allows it. A gold dot on the folder marks a **Saved copy**. Use **Read original** to renew access where supported, or **Open YAML** to select the files again. On another device or after clearing browser storage, the link prompts for the files.
 

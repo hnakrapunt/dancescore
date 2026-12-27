@@ -195,7 +195,7 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 .choice-menu button[aria-checked="true"]{color:var(--accent);background:var(--wash)}
 .choice-menu button[aria-checked="true"]::after{content:"";width:5px;height:9px;
   border-bottom:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
-#speed-menu:popover-open{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:min(220px,calc(100vw - 16px))}
+#speed-menu:popover-open{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:min(275px,calc(100vw - 16px))}
 #speed-menu button{justify-content:center;gap:5px;padding:0}
 @media(prefers-reduced-motion:no-preference){
   button:not(.instruction){transition:scale .12s,background-color .15s,color .15s}
@@ -409,6 +409,7 @@ button[hidden]{display:none}
       <button role="menuitemradio" aria-checked="false" value="0.75" tabindex="-1">¾×</button>
       <button role="menuitemradio" aria-checked="true" value="1" tabindex="-1">1×</button>
       <button role="menuitemradio" aria-checked="false" value="1.25" tabindex="-1">1¼×</button>
+      <button role="menuitemradio" aria-checked="false" value="1.5" tabindex="-1">1½×</button>
     </div>
   </div>
   <p id="export-status" role="status"></p>
@@ -433,9 +434,9 @@ function choiceMenu(id,initial,change,{above=false}={}){
   const items=[...menu.querySelectorAll('button')];
   let selected=items.find(item=>item.value===initial)??items.find(item=>item.getAttribute('aria-checked')==='true');
   function mark(item){
-    selected.setAttribute('aria-checked','false');
     selected=item;
-    item.setAttribute('aria-checked','true');
+    // The markup checks the default, which a link may have overridden.
+    for(const other of items)other.setAttribute('aria-checked',other===item);
     trigger.setAttribute('aria-description',item.textContent);
     const label=trigger.querySelector('span');
     if(label)label.textContent=item.textContent;
@@ -712,14 +713,15 @@ currentCount.style.minWidth=String(roundCounts).length+'ch';
 totalCount.textContent=' / '+roundCounts;
 let linkedState;
 function syncLink(){
-  const state={speed,loop:Number(looping),paths:Number(pathsVisible)};
-  if(focused)state.focus=1;
+  // The link carries only the settings that differ from their defaults.
+  const state=[['speed',speed,1],['loop',Number(looping),1],['paths',Number(pathsVisible),1],['focus',Number(focused),0]]
+    .filter(([,value,usual])=>value!==usual).map(([name,value])=>[name,value]);
   const key=JSON.stringify(state);
   if(key===linkedState)return;
   linkedState=key;
   const url=new URL(host.location.href);
   const source=[...url.searchParams].filter(([key])=>['score','url','dance'].includes(key));
-  url.search=new URLSearchParams([...source,...Object.entries(state)]).toString();
+  url.search=new URLSearchParams([...source,...state]).toString();
   if(url.href!==host.location.href){
     try{host.history.replaceState(null,'',url);}
     catch(error){

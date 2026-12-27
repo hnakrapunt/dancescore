@@ -84,13 +84,13 @@ def test_offline_app():
             )
             expect(player.locator("#play .play")).to_be_visible()
             expect(player.locator("#beat")).to_be_hidden()
-            expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml&"))
+            expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml$"))
             player.locator("#play").click()
             expect(player.locator("#play")).to_have_accessible_name("Pause")
             page.set_input_files("#files", examples / "custom.dance.yaml")
             expect(page.locator("#notice")).to_contain_text("Select local.figures.yaml")
             expect(player.locator("h1")).to_have_text("Back Where We Started")
-            expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml&"))
+            expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml$"))
             page.set_input_files(
                 "#files", [examples / "custom.dance.yaml", examples / "local.figures.yaml"]
             )
@@ -731,9 +731,9 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
             # At full quality, one form stays small enough to share.
             assert page.evaluate("renderFull().then(gif => gif.size)") < 5_000_000
             # The GIF runs at the speed the player is set to.
-            choose_menu(page, "Playback speed", "¾×")
+            choose_menu(page, "Playback speed", "1½×")
             delays = export("Save GIF of this form")
-            assert sum(delays) == pytest.approx(form / 0.75, abs=10)
+            assert sum(delays) == pytest.approx(form / 1.5, abs=10)
         finally:
             browser.close()
 
@@ -1130,9 +1130,17 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
         browser = playwright.chromium.launch()
         try:
             page = browser.new_page()
-            page.goto((tmp_path / "index.html").as_uri() + "?tick=8")
-            params = dict(parse_qsl(urlsplit(page.url).query))
-            assert not {"count", "tick"}.intersection(params)
+            # A speed from the link is the only one checked in the menu.
+            page.goto((tmp_path / "index.html").as_uri() + "?speed=1.5")
+            assert page.locator("#speed-menu [aria-checked=true]").all_inner_texts() == ["1½×"]
+            assert urlsplit(page.url).query == "speed=1.5"
+            page.goto((tmp_path / "index.html").as_uri() + "?tick=8&speed=1&loop=1&paths=1")
+            # Settings at their defaults stay out of the address.
+            assert urlsplit(page.url).query == ""
+            page.locator("#paths").click()
+            assert urlsplit(page.url).query == "paths=0"
+            page.locator("#paths").click()
+            assert urlsplit(page.url).query == ""
             page.evaluate("seek(2)")
             focus = page.get_by_role("button", name="Focus on first set")
             labels = page.locator(".dancer-label:visible")
