@@ -34,7 +34,7 @@ a:focus-visible,#figure:focus-visible,#cue:focus-visible{outline:none;text-decor
   grid-template-columns:minmax(230px,24%) 1fr minmax(230px,24%);
   grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage .";
   padding:0 var(--gap)}
-.stage{grid-area:stage;position:relative;min-height:0;container-type:size}
+.stage{grid-area:stage;position:relative;min-height:0;container-type:size;overflow:clip}
 .stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .stage::before{content:"▲  Band / up";position:absolute;top:5px;width:100%;text-align:center;
   font:700 11px var(--text);color:var(--muted);letter-spacing:.045em}
@@ -48,12 +48,11 @@ a:focus-visible,#figure:focus-visible,#cue:focus-visible{outline:none;text-decor
 h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
   overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-.instructions{grid-area:instructions;align-self:center;--full-rise:clamp(132px,10vw,172px);
-  --compact:0px;--rise:calc(var(--full-rise) - var(--compact));
-  padding:0 12px var(--compact);font-size:clamp(21px,2vw,37px)}
-.instructions.playing{--compact:23px}
-.move-card{translate:0 var(--swipe-y,0px)}
-.cue{--signal:var(--accent);color:var(--signal);height:calc(2.2em + 34px)}
+.instructions{grid-area:instructions;align-self:center;block-size:min(100%,230px);
+  min-height:0;overflow:clip;padding:0 12px;font-size:clamp(21px,2vw,37px)}
+.move-card{display:grid;align-content:start;gap:12px;block-size:100%;overflow:auto;
+  scrollbar-width:thin;translate:0 var(--swipe-y,0px)}
+.cue{--signal:var(--accent);color:var(--signal)}
 .cue[data-phase="lead"]{--signal:color-mix(in srgb,var(--accent),var(--amber) var(--warmth,0%))}
 .cue[data-phase="ready"]{--signal:color-mix(in srgb,var(--amber),var(--coral) var(--warmth,0%))}
 .cue[data-phase="set"]{--signal:var(--coral)}
@@ -61,20 +60,16 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
   overflow-wrap:anywhere;text-wrap:balance;color:var(--ink);padding:3px 3px 0 0}
 #figure,#cue{display:block;width:100%;height:auto;min-height:0;background:none;border:0;
   border-radius:0;text-align:inherit;padding:3px 3px 0 0;touch-action:pan-x}
-#figure:disabled{cursor:default}
-#cue{position:relative;display:flex;flex-direction:column;gap:4px;max-height:100%;overflow:auto;
-  scrollbar-width:thin;color:var(--muted);font-weight:780}
+#cue{position:relative;display:flex;flex-direction:column;gap:4px;color:var(--muted);font-weight:780}
 #cue-text,#spoken-call{width:100%}
 .cue[data-calling-preview] #cue{color:var(--ink)}
 .cue[data-calling-preview] #cue:has(#spoken-call[hidden]){color:var(--signal)}
 #spoken-call{font:750 .87em/1.14 var(--text);letter-spacing:0;color:var(--signal)}
 #spoken-call::before{content:open-quote}
 #spoken-call::after{content:close-quote}
-.cue:has(#cue-text:empty){visibility:hidden}
-.movement{position:relative;height:var(--rise);display:flex;flex-direction:column;padding-bottom:16px}
-#figure{flex-shrink:0;color:var(--ink)}
-#teaching{font-size:clamp(13px,1.05vw,17px);line-height:1.3;margin-top:6px;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
-.instructions.playing #teaching{visibility:hidden}
+.cue:has(#cue-text:empty),.movement[hidden]{display:none}
+#figure{color:var(--ink)}
+#teaching{font-size:clamp(13px,1.05vw,17px);line-height:1.3;margin-top:6px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){
   .instructions:not(.swiping) .move-card{transition:translate .18s cubic-bezier(.2,.75,.25,1)}
 }
@@ -196,7 +191,7 @@ button[hidden]{display:none}
   .floor{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage" "instructions"}
   header,.controls{padding:8px 12px}
   button{width:38px;height:38px}
-  .instructions{width:min(100%,440px);text-align:center;padding:0 0 var(--compact);font-size:clamp(17px,5vw,22px)}
+  .instructions{width:min(100%,440px);block-size:166px;text-align:center;padding:0;font-size:clamp(17px,5vw,22px)}
   #teaching{font-size:12px;margin-top:3px;line-height:1.25}
   #cue,#figure{padding-right:0}
   .transport,.tools,.row{gap:5px}
@@ -236,8 +231,7 @@ button[hidden]{display:none}
   .instructions{font-size:16px}
 }
 @media(orientation:portrait) and (max-width:960px), (min-height:541px) and (max-width:960px){
-  .instructions{--full-rise:calc(2.2em + 52px);margin:6px auto 4px}
-  .movement{height:var(--rise);padding-bottom:0}
+  .instructions{margin:6px auto 4px}
   #teaching{font-size:13px;max-width:48ch;margin:3px auto 0;text-wrap:balance}
 }
 @media(orientation:landscape) and (max-height:540px){
@@ -253,12 +247,11 @@ button[hidden]{display:none}
   #strip{bottom:8px}
   .controls{grid-template-areas:"scrub scrub scrub" ". transport options"}
   #play{width:40px;height:40px}
-  .instructions{position:relative;margin:5px auto 0;width:min(100%,720px);
+  .instructions{position:relative;margin:5px auto 0;width:min(100%,720px);block-size:92px;
     font-size:clamp(14px,2.4vw,18px)}
-  .move-card{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-  .instructions.playing{--compact:0px}
-  .movement{height:auto;padding:0}
-  #teaching{font-size:12px;line-height:1.2;max-height:3.6em}
+  .move-card{grid-template-columns:1fr 1fr;gap:12px}
+  .move-card:has(.movement[hidden]){grid-template-columns:1fr}
+  #teaching{font-size:12px;line-height:1.25}
 }
 @media(orientation:landscape) and (max-width:560px){
   .controls{gap:2px}
@@ -268,18 +261,19 @@ button[hidden]{display:none}
 @media(max-width:760px) and (orientation:portrait), (orientation:landscape) and (max-height:540px){
   #previous,#next{display:none}
   .floor{padding-inline:0}
-  .instructions{width:100%;margin:0;padding:8px var(--gap) var(--compact);
+  .instructions{width:100%;margin:0;padding:8px var(--gap) 0;
     text-align:left;border-top:1px solid var(--edge);background:var(--card)}
   #teaching{margin-inline:0;text-wrap:pretty}
-  #cue{padding-inline-end:16px}
-  #cue::after{content:"";position:absolute;right:3px;top:.49em;width:.33em;height:.33em;
+  #cue{padding-inline-end:24px}
+  #cue::after{content:"";position:absolute;right:6px;top:.55em;width:.33em;height:.33em;
     border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
   .controls{--control-surface:var(--card);background:var(--control-surface)}
 }
 @media(orientation:portrait) and (max-width:760px){
-  .instructions{--full-rise:calc(2.2em + 34px)}
-  .instructions.playing{--compact:18px}
-  .cue{height:calc(2.2em + 28px);padding-top:5px;border-top:1px solid var(--edge)}
+  .instructions{block-size:clamp(128px,16dvh,144px)}
+  .move-card{gap:8px}
+  .move-card:has(.movement[hidden]){align-content:safe center}
+  .movement:not([hidden])+.cue{padding-top:6px;border-top:1px solid var(--edge)}
   #timeline{height:26px}
   #scrub{padding:0}
   #strip{bottom:9px}
@@ -287,11 +281,8 @@ button[hidden]{display:none}
 @media(orientation:landscape) and (max-height:400px){
   .floor{grid-template-columns:1.1fr 1fr;grid-template-rows:minmax(0,1fr);
     grid-template-areas:"stage instructions";padding:0 8px}
-  .instructions{height:100%;min-height:0;overflow:auto;align-content:safe center;
-    padding:6px 8px;border-top:0;border-inline-start:1px solid var(--edge)}
+  .instructions{block-size:100%;padding:6px 8px;border-top:0;border-inline-start:1px solid var(--edge)}
   .move-card{grid-template-columns:1fr;gap:8px}
-  .movement{height:74px}
-  .cue{height:calc(2.2em + 26px)}
 }
 </style>
 </head>
@@ -755,14 +746,14 @@ function drawCue(){
   }
   prompt.disabled=cueTarget===null;
   const spoken=$('spoken-call');
-  const words=speaking && spokenWords(speaking.text)!==spokenWords(wording)?speaking.text:'';
+  const words=playing && speaking && spokenWords(speaking.text)!==spokenWords(wording)?speaking.text:'';
   if(spoken.textContent!==words)spoken.textContent=words;
   spoken.hidden=!words;
-  card.toggleAttribute('data-calling-preview',Boolean(speaking && speaking['action-start']===cueTarget));
+  card.toggleAttribute('data-calling-preview',Boolean(playing && speaking && speaking['action-start']===cueTarget));
   const entering=playing && !reducedMotion.matches && cue && cue.start>firstCount;
   const entry=entering?ease((time-cue.start)/.32):1;
   if(!speaking)delete card.dataset.phase;
-  const cueStatus=speaking?'Call now':'Next move';
+  const cueStatus=playing && speaking?'Call now':'Next move';
   if($('cue-label').textContent!==cueStatus)$('cue-label').textContent=cueStatus;
   const showCountdown=playing && Boolean(cue);
   play.classList.toggle('counting',showCountdown);
@@ -950,25 +941,30 @@ function drawDancers(frame,round=Math.min(dance.events.at(-1).round,Math.floor(M
 }
 function draw(){
   const complete=!playing && stoppingAt!==null && time>=stoppingAt;
+  const leadIn=time<0;
   const index=eventAt(complete?stoppingAt-.0001:time), event=dance.events[index];
   showSet(event.round);
   const f=frameAt(Math.max(0,time));
   drawDancers(f,event.round);
-  if(event!==lastEvent||lastReady!==(time<0)){
+  const teaching=$('teaching');
+  if(event!==lastEvent||lastReady!==leadIn){
     showPaths(event);
     const figure=$('figure');
-    figure.textContent=time<0?'Ready to begin':nameOf(event);
-    figure.disabled=time<0;
-    figure.setAttribute('aria-label',time<0?'Ready to begin':'Restart '+nameOf(event));
-    $('teaching').textContent=event.teaching;
-    $('teaching').scrollTop=0;
+    const movement=figure.parentElement;
+    movement.hidden=leadIn;
+    figure.textContent=nameOf(event);
+    figure.setAttribute('aria-label','Restart '+nameOf(event));
+    const detailPanel=leadIn?document.querySelector('.cue'):movement;
+    if(teaching.parentElement!==detailPanel)detailPanel.append(teaching);
+    teaching.textContent=event.teaching;
+    document.querySelector('.move-card').scrollTop=0;
     highlight(activeIndex,'active',false);
     activeIndex=index;
     highlight(index,'active',true);
     lastEvent=event;
-    lastReady=time<0;
+    lastReady=leadIn;
   }
-  instructions.classList.toggle('playing',playing);
+  teaching.hidden=playing || !teaching.textContent;
   const moveTiming=drawMoveMeter(event,drawCue());
   drawPaths(f.poses);
   showTrails(event,f.poses);

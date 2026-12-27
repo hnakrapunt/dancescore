@@ -269,7 +269,9 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert page.locator("#info").is_hidden()
             assert page.get_by_label("Color theme").is_visible()
             assert page.locator("#cue").inner_text() == "Circle left"
-            assert page.locator("#figure").inner_text() == "Ready to begin"
+            expect(page.locator("#figure")).to_be_hidden()
+            expect(page.locator(".cue #teaching")).to_be_visible()
+            expect(page.locator("#spoken-call")).to_be_hidden()
             expect(page.locator("#move-meter")).to_be_hidden()
             play = page.locator("#play")
             icon = play.locator("svg")
@@ -439,7 +441,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             page.evaluate("dancescore.seek(6)")
             expect(call_mark).to_have_class("due")
             assert opacity(badge) == 1
-            assert page.locator("#cue-label").inner_text().lower() == "call now"
+            assert page.locator("#cue-label").inner_text().lower() == "next move"
             page.evaluate("dancescore.seek(7)")
             expect(call_mark).to_have_class("due")
             assert page.locator("#clock, #round").count() == 0
@@ -569,14 +571,19 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                         )
                 layouts = page.evaluate("""[-2, 1, 12, 24, 36, 55].map(t => {
                     window.dancescore.seek(t);
-                    return ['.cue', '.movement', '#floor'].map(selector => {
+                    return ['.instructions', '#floor'].map(selector => {
                         const el=document.querySelector(selector);
                         const {top, left, width, height} = el.getBoundingClientRect();
                         return [top, left, width, height];
                     });
                 })""")
                 assert all(layout == layouts[0] for layout in layouts)
-                cue, movement, floor = layouts[0]
+                _, floor = layouts[0]
+                page.evaluate("dancescore.seek(1)")
+                cue, movement = page.evaluate("""['.cue', '.movement'].map(selector => {
+                    const {top, left, width, height}=document.querySelector(selector).getBoundingClientRect();
+                    return [top,left,width,height];
+                })""")
                 side_by_side = width > height and height <= 400
                 if not side_by_side:
                     assert floor[1] + floor[2] / 2 == pytest.approx(width / 2, abs=1)
@@ -594,7 +601,8 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     )
                 if height >= width and width <= 960:
                     page.evaluate("dancescore.seek(-1)")
-                    for selector in ("#figure", "#cue", "#play svg"):
+                    expect(page.locator("#figure")).to_be_hidden()
+                    for selector in ("#cue", "#play svg"):
                         box = page.locator(selector).bounding_box()
                         assert box["x"] + box["width"] / 2 == pytest.approx(width / 2, abs=1)
                     assert page.locator("#beat").is_hidden()
@@ -609,7 +617,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     assert cue[0] == movement[0]
                 elif not side_by_side:
                     assert cue[1] == movement[1]
-                    assert cue[0] == pytest.approx(movement[0] + movement[3], abs=1)
+                    assert cue[0] >= movement[0] + movement[3] - 1
                 page.evaluate("dancescore.seek(5)")
                 expect(page.locator("#teaching")).to_be_visible()
                 assert page.locator("#teaching").bounding_box()["height"] > 8
@@ -820,6 +828,8 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
                 "aria-valuetext", re.compile("call in 1 count$")
             )
             page.evaluate("dancescore.seek(189)")
+            expect(page.locator("#spoken-call")).to_be_hidden()
+            page.evaluate("playing=true; draw(); playing=false")
             expect(page.locator("#cue-label")).to_have_text("Call now")
             expect(page.locator("#cue-text")).to_have_text("Walk and turn")
             expect(page.locator("#spoken-call")).to_have_text("Forward, turn, back")
@@ -853,6 +863,7 @@ def test_overlapping_calls_prioritize_the_nearest_movement(tmp_path):
                 page.evaluate("count => dancescore.seek(count)", time)
                 expect(page.locator("#cue-text")).to_have_text(prompt)
             page.evaluate("dancescore.seek(5)")
+            page.evaluate("playing=true; draw(); playing=false")
             expect(page.locator("#spoken-call")).to_have_text("Partner, back to back")
         finally:
             browser.close()
@@ -875,6 +886,16 @@ def test_phone_move_controls_and_scrub_tooltip(tmp_path):
             page.goto((tmp_path / "index.html").as_uri())
             expect(page.locator("#previous")).to_be_hidden()
             expect(page.locator("#next")).to_be_hidden()
+            expect(page.locator(".move-card button:visible")).to_have_count(1)
+            expect(page.locator(".cue #teaching")).to_be_visible()
+            expect(page.locator("#spoken-call")).to_be_hidden()
+            assert page.evaluate("""() => {
+                const panel=document.querySelector('.instructions');
+                const card=document.querySelector('.move-card');
+                return getComputedStyle(panel).overflowY==='clip' &&
+                    card.scrollHeight===card.clientHeight &&
+                    ['cue','teaching'].every(id=>getComputedStyle(document.getElementById(id)).overflowY==='visible');
+            }""")
             page.evaluate("dancescore.seek(140)")
             page.get_by_role("button", name="Restart Walk and return").tap()
             assert page.evaluate("dancescore.time") == 136
