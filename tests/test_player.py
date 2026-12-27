@@ -944,6 +944,14 @@ def test_hosted_library_url_and_local_selection():
                     path=ROOT / "examples/lantern-ring.dance.yaml",
                 ),
             )
+            page.goto(base)
+            expect(page.locator('meta[property="og:title"]')).to_have_attribute(
+                "content", "DanceScore"
+            )
+            if (site / "dancescore.png").exists():
+                expect(page.locator('meta[property="og:image"]')).to_have_attribute(
+                    "content", re.compile(r"/dancescore\.png\?v=[0-9a-f]{16}$")
+                )
             page.goto(base + "orchard-lane?focus=1&count=34.09&theme=dark")
             player = page.frame_locator("#player")
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
@@ -959,6 +967,16 @@ def test_hosted_library_url_and_local_selection():
             expect(page.locator('meta[property="og:title"]')).to_have_attribute(
                 "content", "Orchard Lane"
             )
+            if (site / "orchard-lane.png").exists():
+                expect(page.locator('meta[property="og:image"]')).to_have_attribute(
+                    "content", re.compile(r"/orchard-lane\.png\?v=[0-9a-f]{16}$")
+                )
+                expect(page.locator('meta[property="og:image:width"]')).to_have_attribute(
+                    "content", "1200"
+                )
+                expect(page.locator('meta[property="og:image:height"]')).to_have_attribute(
+                    "content", "630"
+                )
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
             expect(player.locator(".dancer-label:visible")).to_have_count(4)
             expect(player.locator("#theme")).to_have_value("dark")

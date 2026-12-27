@@ -12,12 +12,14 @@ import subprocess
 import tarfile
 import zipfile
 from html import escape
+from itertools import pairwise
+from math import dist
 from pathlib import Path
 from urllib.parse import quote
 
 from dancescore.compiler import compile_file
 from dancescore.library import load_yaml
-from dancescore.outputs import html_player, styled_template
+from dancescore.outputs import figure_paths, html_player, styled_template
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/dancescore"
@@ -25,6 +27,7 @@ TEMPLATES = SOURCE / "templates"
 CACHE = ROOT / "build/browser"
 VERSION = "0.29.3"
 SITE = ROOT / "build/site"
+PREVIEW_VIEWPORT = {"width": 1200, "height": 630}
 
 
 def download(url, sha256):
@@ -41,10 +44,8 @@ def encode(data):
     return base64.b64encode(data).decode("ascii")
 
 
-def dance_page(template, slug, entry, base):
-    title = escape(entry["title"])
-    formation = entry["formation"].replace("-", " ")
-    description = escape(f"{formation.capitalize()} dance for {entry['couples']} couples.")
+def page_metadata(template, title, description, base, slug, image, alt):
+    title, description = escape(title), escape(description)
     tags = [
         f"<title>{title}</title>",
         f'<meta name="description" content="{description}">',
@@ -53,36 +54,75 @@ def dance_page(template, slug, entry, base):
         f'<meta property="og:description" content="{description}">',
     ]
     if base:
-        url = escape(base.rstrip("/") + "/" + quote(slug))
-        version = hashlib.sha256((SITE / f"{slug}.png").read_bytes()).hexdigest()[:16]
+        root = base.rstrip("/") + "/"
+        url = escape(root + quote(slug))
+        image_url = escape(root + quote(image) + ".png")
+        version = hashlib.sha256((SITE / f"{image}.png").read_bytes()).hexdigest()[:16]
         tags.extend(
             [
                 f'<meta property="og:url" content="{url}">',
-                f'<meta property="og:image" content="{url}.png?v={version}">',
-                f'<meta property="og:image:alt" content="Dance diagram for {title}">',
+                f'<meta property="og:image" content="{image_url}?v={version}">',
+                '<meta property="og:image:type" content="image/png">',
+                f'<meta property="og:image:width" content="{PREVIEW_VIEWPORT["width"]}">',
+                f'<meta property="og:image:height" content="{PREVIEW_VIEWPORT["height"]}">',
+                f'<meta property="og:image:alt" content="{escape(alt)}">',
                 '<meta name="twitter:card" content="summary_large_image">',
             ]
         )
-    return template.replace(
-        '<html lang="en-US">', f'<html lang="en-US" data-score="{escape(slug)}">'
-    ).replace("<title>DanceScore</title>", "\n".join(tags), 1)
+    return template.replace("<title>DanceScore</title>", "\n".join(tags), 1)
 
 
-def preview_image(browser, dance, slug):
-    page = browser.new_page(
-        viewport={"width": 1200, "height": 630}, color_scheme="dark", reduced_motion="reduce"
+def dance_page(template, slug, entry, base):
+    title = entry["title"]
+    formation = entry["formation"].replace("-", " ").capitalize()
+    page = page_metadata(
+        template,
+        title,
+        f"{formation} dance for {entry['couples']} couples.",
+        base,
+        slug,
+        slug,
+        f"Dance diagram for {title}",
     )
-    try:
-        page.set_content(html_player(dance))
-        page.add_style_tag(
-            content="""
-            header,.instructions,.controls,.stage::before {display:none}
-            main {grid-template-rows:1fr;padding:24px}
-            .floor {grid-template-columns:1fr;grid-template-areas:"stage";padding:0}
-            #floor {margin:auto}
-        """
+    return page.replace(
+        '<html lang="en-US">', f'<html lang="en-US" data-score="{escape(slug)}">', 1
+    )
+
+
+def preview_count(dance):
+    form = (event for event in dance["events"] if event["round"] == 1)
+
+    def path_score(figure):
+        # Favor directional changes that read clearly in a static diagram.
+        _, paths = figure
+        return sum(
+            1.15 * sum(dist(a, b) for a, b in pairwise(path)) - dist(path[0], path[-1])
+            for path in paths
         )
-        page.evaluate("dancescore.seek(1)")
+
+    event, _ = max(zip(form, figure_paths(dance)), key=path_score)
+    return event["start"] + event["counts"] / 8
+
+
+def preview_image(browser, slug, dance=None):
+    page = browser.new_page(viewport=PREVIEW_VIEWPORT, color_scheme="dark", reduced_motion="reduce")
+    try:
+        if dance is None:
+            page.set_content(styled_template("share.html"))
+        else:
+            page.set_content(html_player(dance))
+            page.add_style_tag(
+                content="""
+                header,.instructions,.controls {display:none}
+                main {grid-template-rows:1fr;padding:30px}
+                .floor {grid-template-columns:1fr;grid-template-areas:"stage";padding:12px 16px;
+                    background:var(--card);border:3px double var(--edge)}
+                .stage::before {content:"▲  Band";color:var(--amber);font-size:15px}
+                #floor {margin:auto}
+                #tracks {opacity:.78}
+                """
+            )
+            page.evaluate("count => {time=count; draw();}", preview_count(dance))
         page.screenshot(path=SITE / f"{slug}.png")
     finally:
         page.close()
@@ -109,7 +149,7 @@ def publish(worker, base="", browser=None):
         if slug.lower() in {"index", "dancescore"}:
             raise ValueError(f"Reserved library filename: {path.name}")
         if browser:
-            preview_image(browser, dance, slug)
+            preview_image(browser, slug, dance)
         catalog[slug] = {
             "title": dance["title"],
             "formation": dance["formation"],
@@ -139,7 +179,19 @@ def publish(worker, base="", browser=None):
     (dances / "index.json").write_text(json.dumps(catalog, indent=2) + "\n")
     (SITE / "compiler.gz").write_bytes(worker)
     template = page("")
-    (SITE / "index.html").write_text(template)
+    if browser:
+        preview_image(browser, "dancescore")
+    (SITE / "index.html").write_text(
+        page_metadata(
+            template,
+            "DanceScore",
+            "Animated diagrams and calls for country dances.",
+            base,
+            "",
+            "dancescore",
+            "DanceScore wordmark and dance emblem",
+        )
+    )
     for slug, entry in catalog.items():
         (SITE / f"{slug}.html").write_text(dance_page(template, slug, entry, base))
     print(output, SITE, sep="\n")

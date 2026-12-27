@@ -37,12 +37,13 @@ def theme_css():
 
 
 def styled_template(name):
-    return (
-        files("dancescore")
-        .joinpath(f"templates/{name}")
-        .read_text()
-        .replace("/* __THEME__ */", theme_css(), 1)
-    )
+    templates = files("dancescore").joinpath("templates")
+    template = templates.joinpath(name).read_text().replace("/* __THEME__ */", theme_css(), 1)
+    if "<!-- emblem -->" in template:
+        template = template.replace(
+            "<!-- emblem -->", templates.joinpath("emblem.svg").read_text().strip(), 1
+        )
+    return template
 
 
 def dancer_color(data, index, count=0):
