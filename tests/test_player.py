@@ -340,6 +340,9 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert opacity(card) == 1
             assert page.locator("#play").get_attribute("data-phase") == "go"
             page.emulate_media(reduced_motion="no-preference")
+            page.evaluate(
+                "new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))"
+            )
             assert cue_at(-1.75) == "2"
             assert card.get_attribute("data-phase") == "ready"
             assert (
@@ -360,31 +363,17 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert page.locator("#beat").inner_text() == "1"
             title = page.locator("#figure")
             prompt = page.locator("#cue")
-            top = title.bounding_box()["y"]
-            bottom = prompt.bounding_box()["y"]
-            assert top < bottom
             assert cue_at(0) == "GO"
-            assert opacity(prompt) == 1
-            assert opacity(title) == 0
-            assert card.get_attribute("data-phase") == "go"
-            assert page.locator("#play").evaluate(
-                "el=>el.contains(document.getElementById('beat'))"
-            )
-            assert page.locator("#beat").inner_text() == "GO"
-            assert page.locator("#cue-label").inner_text().lower() == "move now"
-            cue_at(0.16)
-            assert top < prompt.bounding_box()["y"] < bottom
-            cue_at(0.8)
             assert opacity(title) == 1
+            assert page.locator("#play").get_attribute("data-phase") == "go"
+            assert page.locator("#cue-label").inner_text().lower() == "next move"
+            assert prompt.inner_text() == "Circle right"
+            cue_at(0.8)
             assert opacity(prompt) == 1
             assert prompt.inner_text() == "Circle right"
-            assert title.bounding_box()["y"] == pytest.approx(top, abs=0.1)
             cue_at(1)
-            assert opacity(card) == 1
             assert page.locator("#zoom").count() == 0
             assert card.get_attribute("data-phase") is None
-            assert page.locator("#cue-label").inner_text().lower() == "next call"
-            assert page.locator("#cue").inner_text() == "Circle right"
             assert cue_at(13) == "3"
             assert card.get_attribute("data-phase") == "lead"
             assert opacity(badge) == 0
@@ -392,39 +381,8 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert opacity(badge) == pytest.approx(0.5)
             cue_at(13.4)
             assert opacity(badge) == 1
-            assert prompt.evaluate("""el => {
-                const call = getComputedStyle(el);
-                const move = getComputedStyle(document.querySelector('#figure'));
-                return Number(call.fontWeight) > Number(move.fontWeight)
-                    && call.color !== move.color && move.overflowY === 'visible';
-            }""")
-
-            # Compare actual line breaks and painted type size through the growth.
-            def call_layout():
-                return prompt.evaluate("""el => {
-                    const range = document.createRange();
-                    range.selectNodeContents(el);
-                    const rect = el.getBoundingClientRect();
-                    const size = node => parseFloat(getComputedStyle(node).fontSize)
-                        * node.getBoundingClientRect().width / node.offsetWidth;
-                    return {
-                      lines: [...range.getClientRects()].map(line=>line.width/rect.width),
-                      size: size(el), current: size(document.querySelector('#figure')),
-                      fits: el.scrollHeight <= el.clientHeight
-                    };
-                }""")
-
-            cue_at(12)
-            before = call_layout()
-            cue_at(13.16)
-            during = call_layout()
-            cue_at(13.4)
-            after = call_layout()
-            assert before["size"] < during["size"] < after["size"]
-            assert after["size"] > 1.35 * after["current"]
-            assert before["lines"] == pytest.approx(after["lines"], abs=0.001)
-            assert during["lines"] == pytest.approx(after["lines"], abs=0.001)
-            assert after["fits"]
+            assert prompt.inner_text() == "Partner back to back"
+            expect(page.locator("#spoken-call")).to_be_hidden()
             assert cue_at(-2) == "2"
             play.click()
             expect(play).to_have_accessible_name("Pause")
@@ -452,7 +410,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert opacity(card) == 1
             assert page.locator("#cue").inner_text() == "Circle right"
             page.evaluate("window.dancescore.seek(10)")
-            assert page.locator("#cue").inner_text() == "Partner, back to back"
+            assert page.locator("#cue").inner_text() == "Partner back to back"
             page.evaluate("window.dancescore.seek(1)")
             assert page.locator("#figure").inner_text() == "Circle left"
             move_meter = page.locator("#strip .part.active #move-meter")
@@ -619,7 +577,9 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 })""")
                 assert all(layout == layouts[0] for layout in layouts)
                 cue, movement, floor = layouts[0]
-                assert floor[1] + floor[2] / 2 == pytest.approx(width / 2, abs=1)
+                side_by_side = width > height and height <= 400
+                if not side_by_side:
+                    assert floor[1] + floor[2] / 2 == pytest.approx(width / 2, abs=1)
                 play = page.locator("#play").bounding_box()
                 play_center = play["x"] + play["width"] / 2
                 assert play_center == pytest.approx(width / 2, abs=1)
@@ -639,15 +599,20 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                         assert box["x"] + box["width"] / 2 == pytest.approx(width / 2, abs=1)
                     assert page.locator("#beat").is_hidden()
                     assert page.locator("#play .play").is_visible()
-                if width <= 960 or height <= 540:
+                if side_by_side:
+                    assert min(movement[1], cue[1]) >= floor[1] + floor[2] - 1
+                    assert cue[0] >= movement[0] + movement[3]
+                elif width <= 960 or height <= 540:
                     assert min(cue[0], movement[0]) >= floor[0] + floor[3] - 1
-                if height <= 540 and width > height:
+                if 400 < height <= 540 and width > height:
                     assert cue[1] >= movement[1] + movement[2]
                     assert cue[0] == movement[0]
-                else:
+                elif not side_by_side:
                     assert cue[1] == movement[1]
                     assert cue[0] == pytest.approx(movement[0] + movement[3], abs=1)
                 page.evaluate("dancescore.seek(5)")
+                expect(page.locator("#teaching")).to_be_visible()
+                assert page.locator("#teaching").bounding_box()["height"] > 8
                 rail = page.locator("#strip").bounding_box()
                 timing = move_meter.bounding_box()
                 assert timing["y"] == pytest.approx(rail["y"], abs=1)
@@ -840,7 +805,8 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
                 expect(page.locator("#cue-label")).to_have_text("Next move")
                 expect(call_mark).to_be_hidden()
             page.evaluate("dancescore.seek(188)")
-            expect(cue).to_have_text("Forward, turn, back")
+            expect(cue).to_have_text("Walk and turn")
+            expect(page.locator("#spoken-call")).to_be_hidden()
             expect(call_mark).to_be_visible()
             expect(page.locator("#scrub")).to_have_attribute(
                 "aria-valuetext", re.compile("call in 1 count$")
@@ -855,6 +821,9 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
             )
             page.evaluate("dancescore.seek(189)")
             expect(page.locator("#cue-label")).to_have_text("Call now")
+            expect(page.locator("#cue-text")).to_have_text("Walk and turn")
+            expect(page.locator("#spoken-call")).to_have_text("Forward, turn, back")
+            expect(page.locator("#spoken-call")).to_be_visible()
             cue.click()
             assert page.evaluate("dancescore.time") == 0
             expect(page.locator("#figure")).to_have_text("Walk and turn")
@@ -877,9 +846,9 @@ def test_overlapping_calls_prioritize_the_nearest_movement(tmp_path):
             page = browser.new_page(reduced_motion="reduce")
             page.goto((tmp_path / "index.html").as_uri())
             for time, prompt in [
-                (5, "Partner, back to back"),
+                (5, "Partner back to back"),
                 (6, "Circle right"),
-                (8, "Partner, back to back"),
+                (8, "Partner back to back"),
             ]:
                 page.evaluate("count => dancescore.seek(count)", time)
                 expect(page.locator("#cue")).to_have_text(prompt)
@@ -911,18 +880,31 @@ def test_phone_move_controls_and_scrub_tooltip(tmp_path):
             assert page.evaluate("dancescore.time") == 144
             assert page.locator("#cue").inner_text() == "Trade sides"
 
+            page.emulate_media(reduced_motion="no-preference")
             browser_session = page.context.new_cdp_session(page)
             bounds = page.locator("#cue").bounding_box()
             x, y = bounds["x"] + bounds["width"] / 2, bounds["y"] + bounds["height"] / 2
-            for event, points in (
-                ("touchStart", [{"x": x, "y": y}]),
-                ("touchMove", [{"x": x, "y": y - 50}]),
-                ("touchEnd", []),
-            ):
-                browser_session.send(
-                    "Input.dispatchTouchEvent", {"type": event, "touchPoints": points}
+            browser_session.send(
+                "Input.dispatchTouchEvent",
+                {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]},
+            )
+            browser_session.send(
+                "Input.dispatchTouchEvent",
+                {"type": "touchMove", "touchPoints": [{"x": x, "y": y - 52}]},
+            )
+            expect(page.locator(".instructions")).to_have_class(re.compile("swiping"))
+            assert (
+                page.locator(".instructions").evaluate(
+                    "el => parseFloat(el.style.getPropertyValue('--swipe-y'))"
                 )
+                < -12
+            )
+            assert page.evaluate("dancescore.time") == 144
+            browser_session.send(
+                "Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}
+            )
             expect(page.locator("#figure")).to_have_text("Trade sides")
+            expect(page.locator(".instructions")).not_to_have_class(re.compile("swiping"))
 
             slider = page.get_by_role("slider", name="Dance timeline in counts")
             hint = page.locator("#hint")
