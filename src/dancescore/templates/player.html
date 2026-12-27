@@ -20,6 +20,8 @@
 *{box-sizing:border-box;min-width:0;overscroll-behavior:none}
 body,h1,h2,p{margin:0}
 html,body{overflow:hidden;touch-action:pan-x pan-y}
+html{-webkit-tap-highlight-color:transparent}
+button,select,.theme,.controls{user-select:none;-webkit-user-select:none}
 main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .row,.tools,.transport{display:flex;align-items:center;gap:10px}
 header{display:grid;grid-template-columns:98px 1fr 98px;align-items:center;gap:10px;text-align:center;
@@ -37,6 +39,7 @@ h1{font:bold clamp(19px,2.1vw,32px)/1.2 Georgia,serif;letter-spacing:-.02em;over
 .tools,.transport{flex-shrink:0}
 button,select{font:inherit;font-weight:600;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+a:focus-visible,#cue:focus-visible{outline:none;text-decoration:underline;text-underline-offset:.18em}
 .floor{min-height:0;display:grid;overflow:hidden;position:relative;
   grid-template-columns:minmax(230px,24%) 1fr minmax(230px,24%);
   grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage .";
@@ -124,6 +127,8 @@ h2{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:650}
 #timeline{grid-area:scrub;position:relative;height:38px;--thumb:14px;--bar:8px}
 #strip{position:absolute;inset:auto calc(var(--thumb)/2) 9px;display:flex;height:var(--bar);
   background:linear-gradient(90deg,var(--accent) var(--played),var(--edge) 0);border-radius:5px}
+#timeline:has(#scrub:focus-visible) #strip{outline:2px solid var(--accent);outline-offset:3px}
+#scrub:focus-visible{outline:none}
 .section{display:flex;position:relative;container-type:inline-size}
 .caption{position:absolute;bottom:calc(100% + 3px);inset-inline:3px;overflow:hidden;
   text-align:center;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:650;color:var(--muted)}
@@ -163,12 +168,11 @@ button:active{scale:.94}
 #beat{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:750 25px system-ui}
 #beat[hidden]{display:none}
 #play.counting{background:var(--signal)}
-#play.counting>svg{opacity:.13}
+#play.counting>svg{display:none}
 #play.counting::after{content:"";position:absolute;inset:calc(-3px - 5px * var(--approach,0));
   border:2px solid var(--signal);border-radius:50%;pointer-events:none;opacity:var(--entry,1)}
 #play[data-phase="go"] #beat{font-size:17px}
 #play[data-phase="go"]::after{scale:calc(1 + .2 * var(--ripple,0));opacity:calc(1 - var(--ripple,0))}
-@media(hover:hover){#play.counting:hover>svg{opacity:1}#play.counting:hover #beat{opacity:0}}
 .instructions{touch-action:pan-x;user-select:none;-webkit-user-select:none}
 #cue{cursor:pointer}
 #play[aria-label="Play"] .pause,#play[aria-label="Pause"] .play{display:none}
@@ -190,7 +194,8 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
   border-radius:22px;font-variant-numeric:tabular-nums;color:var(--accent);text-align:center}
 #speed option,#theme option{background:var(--card);color:var(--ink)}
 #theme{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0}
-.theme:focus-within{outline:2px solid var(--accent)}
+.theme:has(#theme:focus-visible){outline:2px solid var(--accent)}
+#theme:focus-visible{outline:none}
 @media(prefers-reduced-motion:no-preference){
   button{transition:scale .12s,background-color .15s,color .15s}
 }
@@ -599,7 +604,7 @@ updateLoop();
 $('loop').onclick=()=>{
   looping=!looping;
   updateLoop();
-  syncLink();
+  draw();
 };
 const slider=$('scrub');
 slider.min=0;slider.max=Math.ceil(cycle);
@@ -663,8 +668,12 @@ function animateCue(card,digit,left,lead,elapsed,hold){
 function drawCue(){
   const end=stoppingAt??roundStart()+cycle;
   const cues=looping?loopCues:dance.cues.filter(c=>c['action-start']<end);
-  const index=cues.findLastIndex(c=>c.start<=time);
-  const current=cues[index], upcoming=cues[index+1];
+  const nextMoveStart=dance.events[activeIndex+1]?.start??dance['duration-counts'];
+  // Prefer the nearest movement when authored call windows overlap.
+  const current=cues.find(c=>c.start<=time && time<c['action-start'])
+    ??cues.findLast(c=>c['action-start']<=time);
+  // A silent form stays silent until the next called movement is actually next.
+  const upcoming=cues.find(c=>c.start>time && (c['action-start']<end || c['action-start']===nextMoveStart));
   const elapsed=current?time-current['action-start']:Infinity;
   const hold=current?Math.min(1,(upcoming?.start??Infinity)-current['action-start']):0;
   const cue=elapsed<1?current:null;
@@ -693,7 +702,7 @@ function drawCue(){
     $('cue').setAttribute('aria-label',next?'Jump to '+next.text:'Upcoming move');
     $('cue').scrollTop=0;
     $('cue-time').hidden=!cue;
-    if(!cue)delete card.dataset.phase;
+    delete card.dataset.phase;
     beats.replaceChildren();
     if(cue){
       // Anchor the divisions to the movement. Only the first can be a partial count.
@@ -897,7 +906,7 @@ let ignoreTapUntil=0;
 $('cue').onclick=()=>{
   if(performance.now()<ignoreTapUntil)return;
   const next=lastCue??lastUpcoming;
-  if(next)seek(Math.ceil(next['action-start']));
+  if(next)seek(Math.ceil(next['action-start']%dance['duration-counts']));
 };
 $('cue').onkeydown=e=>{
   if(e.key==='Enter' || e.code==='Space'){e.preventDefault();e.stopPropagation();$('cue').click();}

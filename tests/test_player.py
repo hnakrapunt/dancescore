@@ -257,6 +257,26 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert page.locator("#figure").inner_text() == "Ready to begin"
             assert page.locator("#beats span").count() == 2
             assert page.locator("#beat").inner_text() == "2"
+            play = page.get_by_role("button", name="Play")
+            icon = play.locator("svg")
+            expect(icon).to_be_hidden()
+            play.hover()
+            expect(icon).to_be_hidden()
+            assert play.locator("#beat").evaluate("el => Number(getComputedStyle(el).opacity)") == 1
+            assert play.evaluate("""el => {
+                const style=getComputedStyle(el);
+                return style.webkitTapHighlightColor === 'rgba(0, 0, 0, 0)'
+                    && style.userSelect === 'none' && style.borderRadius === '50%';
+            }""")
+            page.locator("#previous").focus()
+            page.keyboard.press("Tab")
+            assert play.evaluate(
+                "el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle === 'solid'"
+            )
+            page.evaluate("dancescore.seek(1)")
+            expect(icon).to_be_visible()
+            expect(play.locator("#beat")).to_be_hidden()
+            page.evaluate("dancescore.seek(-2)")
             card = page.locator(".cue")
             badge = page.locator("#beat")
             assert card.get_attribute("data-phase") == "ready"
@@ -704,6 +724,65 @@ def test_loop_repeats_forms_without_lead_and_finishes_current_form(tmp_path):
             assert page.evaluate("dancescore.time") == 32
             assert dict(parse_qsl(urlsplit(page.url).query))["loop"] == "0"
             expect(page.locator("#progress")).to_have_text("Complete")
+        finally:
+            browser.close()
+
+
+def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    result = compile_file(ROOT / "examples/la-chapelloise.dance.yaml")
+    write_artifacts(result, tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(reduced_motion="reduce")
+            page.goto((tmp_path / "index.html").as_uri() + "?loop=1")
+            cue = page.locator("#cue")
+            call_entry = page.locator("#call-entry")
+            loop = page.get_by_role("button", name="Loop dance")
+            for count in (126, 140, 160, 187):
+                page.evaluate("count => dancescore.seek(count)", count)
+                expect(cue).to_be_empty()
+                expect(call_entry).to_be_hidden()
+            page.evaluate("dancescore.seek(188)")
+            expect(cue).to_have_text("Forward, turn, back")
+            expect(call_entry).to_have_text("Call in 1 count")
+            loop.click()
+            expect(cue).to_be_empty()
+            expect(call_entry).to_be_hidden()
+            loop.click()
+            expect(call_entry).to_have_text("Call in 1 count")
+            page.evaluate("dancescore.seek(189)")
+            expect(page.locator("#cue-label")).to_have_text("Call now")
+            cue.click()
+            assert page.evaluate("dancescore.time") == 0
+            expect(page.locator("#figure")).to_have_text("Walk and turn")
+        finally:
+            browser.close()
+
+
+def test_overlapping_calls_prioritize_the_nearest_movement(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    source = tmp_path / "overlapping.dance.yaml"
+    practice = (ROOT / "examples/practice.dance.yaml").read_text()
+    source.write_text(
+        practice.replace("- partner-back-to-back", "- partner-back-to-back: {lead: 12}")
+    )
+    write_artifacts(compile_file(source), tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(reduced_motion="reduce")
+            page.goto((tmp_path / "index.html").as_uri())
+            for time, prompt in [
+                (5, "Partner, back to back"),
+                (6, "Circle right"),
+                (8, "Partner, back to back"),
+            ]:
+                page.evaluate("count => dancescore.seek(count)", time)
+                expect(page.locator("#cue")).to_have_text(prompt)
         finally:
             browser.close()
 

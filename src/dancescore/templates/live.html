@@ -16,6 +16,9 @@ try{
     --accent:light-dark(#266760,#99d1c5);--gold:light-dark(#906115,#e9bc73)}
   * {overscroll-behavior:none}
   html,body {overflow:hidden;touch-action:pan-x pan-y}
+  html {-webkit-tap-highlight-color:transparent}
+  button,a {-webkit-user-select:none;user-select:none}
+  a:focus-visible {outline:none;text-decoration:underline;text-underline-offset:.18em}
   body {margin:0;height:100dvh;display:flex;flex-direction:column}
   header {display:flex;align-items:center;gap:12px;padding:6px clamp(12px,3vw,54px);background:light-dark(#eeeae0,#202c2e)}
   header[hidden]{display:none}
