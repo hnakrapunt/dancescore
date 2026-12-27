@@ -205,8 +205,8 @@ async function compile(files,name) {
 }
 async function revealFloor() {
   if(!loading.open || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const rim=frame.contentDocument.getElementById('rim'), heading=frame.contentDocument.querySelector('h1');
-  if(!rim || !heading)return;
+  const heading=frame.contentDocument.querySelector('h1');
+  if(!heading)return;
   const emblem=loading.querySelector('.emblem');
   const title=$('loading-name');
   const viewport=frame.getBoundingClientRect();
@@ -218,15 +218,6 @@ async function revealFloor() {
     return title.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${titleScale})`}],
       {...timing,duration:410});
   }
-  // Convert the actual timer outline into the spinner's SVG coordinates.
-  // Animate the same two rotating strokes until they meet along that outline.
-  const bounds=rim.getBoundingClientRect();
-  const matrix=emblem.getScreenCTM().inverse();
-  const corner=new DOMPoint(viewport.left+bounds.left,viewport.top+bounds.top).matrixTransform(matrix);
-  const radius=Number(rim.dataset.radius)*rim.getScreenCTM().a*matrix.a;
-  const outline={x:corner.x+'px',y:corner.y+'px',width:bounds.width*matrix.a+'px',
-    height:bounds.height*matrix.d+'px',rx:radius+'px',ry:radius+'px'};
-  const expand={...timing,delay:60,duration:390};
   const titleSize=parseFloat(getComputedStyle(title).fontSize);
   const titleScale=parseFloat(getComputedStyle(heading).fontSize)/titleSize;
   const reflow=Math.abs(title.offsetHeight*titleScale-heading.offsetHeight)>2
@@ -234,13 +225,9 @@ async function revealFloor() {
   const fade=node=>node.animate([{opacity:1},{opacity:0}],{...timing,duration:140});
   loading.classList.add('revealing');
   const animations=[
-    emblem.querySelector('.guide').animate([{...outline,opacity:0}],expand),
-    emblem.querySelector('.arc').animate([{...outline,strokeDasharray:'264px 0px',
-      strokeWidth:matrix.a+'px'}],expand),
-    emblem.querySelector('.arc').animate([{opacity:1},{opacity:getComputedStyle(rim).opacity}],
-      {...timing,delay:375,duration:205}),
+    fade(emblem),
     title.textContent===heading.textContent ? liftTitle() : fade(title),
-    ...Array.from(loading.querySelectorAll('.pair, .emblem > circle, #loading-title'),fade),
+    fade($('loading-title')),
     loading.animate([{opacity:1,offset:.54,easing:'ease-in-out'},{opacity:0}],{...timing,easing:'linear'})
   ];
   // Different line breaks must never be superimposed during the handoff.

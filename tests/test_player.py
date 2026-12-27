@@ -123,21 +123,15 @@ def test_offline_app():
                 previewTitle("title: |\\n  Two lines"),
                 previewTitle("source:\\n  title: Nested"),
             ]""") == ["Sam's #1", "Turn #2", "Circle left", "", ""]
-            # Before the spinner disappears, its edge and title must actually
-            # meet the player's rim and heading, including the iframe offset.
+            # Align the loading title with the player heading before the reveal ends.
             page.wait_for_function(
                 """() => {
                 if(!document.querySelector('#loading.revealing'))return false;
                 const frame=document.getElementById('player');
                 const offset=frame.getBoundingClientRect();
-                const box=selector=>frame.contentDocument.querySelector(selector).getBoundingClientRect();
-                const arc=document.querySelector('#loading .arc').getBoundingClientRect();
                 const title=document.querySelector('#loading-name').getBoundingClientRect();
-                const rim=box('#rim'), heading=box('h1');
-                return Math.abs(arc.left-offset.left-rim.left)<1 &&
-                    Math.abs(arc.top-offset.top-rim.top)<1 &&
-                    Math.abs(arc.width-rim.width)<1 && Math.abs(arc.height-rim.height)<1 &&
-                    Math.abs(title.top+title.height/2-offset.top-heading.top-heading.height/2)<1;
+                const heading=frame.contentDocument.querySelector('h1').getBoundingClientRect();
+                return Math.abs(title.top+title.height/2-offset.top-heading.top-heading.height/2)<1;
             }""",
                 timeout=15000,
             )
@@ -418,18 +412,25 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert page.locator("#cue").inner_text() == "Partner, back to back"
             page.evaluate("window.dancescore.seek(1)")
             assert page.locator("#figure").inner_text() == "Circle left"
-            assert page.locator("#ticks .whole").count() == 8
-            assert page.locator("#ticks .fraction").count() == 24
-            assert page.locator("#ticks .current").count() == 1
+            move_progress = page.get_by_role("progressbar", name="Current move progress")
+            call_entry = page.locator("#call-entry")
+            assert page.locator("#rim, #sweep, #ticks, #call-mark").count() == 0
+            assert move_progress.evaluate("el => [el.value, el.max]") == [1, 8]
+            assert call_entry.inner_text() == "Call in 5 counts"
             page.evaluate("dancescore.seek(5.75)")
-            marker = page.locator("#call-mark circle").last
-            assert marker.get_attribute("fill") == "var(--bg)"
+            assert move_progress.evaluate("el => el.value") == 5
+            assert call_entry.inner_text() == "Call in 1 count"
+            assert page.evaluate("""() => {
+                time=5.75;
+                draw();
+                return document.querySelector('#move-progress').value;
+            }""") == pytest.approx(5.75)
             page.evaluate("dancescore.seek(6)")
-            assert marker.get_attribute("fill") == "currentColor"
+            assert call_entry.is_hidden()
             assert opacity(badge) == 1
             assert page.locator("#cue-label").inner_text().lower() == "call now"
             page.evaluate("dancescore.seek(7)")
-            assert not marker.is_visible()
+            assert call_entry.is_hidden()
             assert page.locator("#clock, #round").count() == 0
             slash = page.locator("#total-count").bounding_box()["x"]
             for time, expected in [(3.87, 4), (4, 5), (9, 10), (63.75, 64), (64, 1), (256, 64)]:
@@ -439,8 +440,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 assert page.evaluate("dancescore.time") == int(time)
                 assert "count" not in dict(parse_qsl(urlsplit(page.url).query))
             page.evaluate("window.dancescore.seek(32)")
-            assert page.locator("#ticks .whole").count() == 12
-            assert page.locator("#ticks .fraction").count() == 36
+            assert move_progress.evaluate("el => [el.value, el.max]") == [0, 12]
             tracks = page.locator("#floor polyline")
             assert tracks.count() == 8
             page.locator("#settings").click()
@@ -547,6 +547,13 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 else:
                     assert cue[1] == movement[1]
                     assert cue[0] == pytest.approx(movement[0] + movement[3], abs=1)
+                page.evaluate("dancescore.seek(5)")
+                progress_box = move_progress.bounding_box()
+                figure_box = page.locator("#figure").bounding_box()
+                assert progress_box["y"] >= figure_box["y"] + figure_box["height"] - 1
+                assert progress_box["y"] + progress_box["height"] <= movement[0] + movement[3] + 1
+                assert call_entry.is_visible()
+                assert call_entry.bounding_box()["y"] < page.locator("#cue").bounding_box()["y"]
                 for top, left, w, h in (cue, movement):
                     assert (
                         top + h <= floor[0]
@@ -797,8 +804,10 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
                 )
                 assert page.evaluate("dancescore.time") == 64
                 assert labels.first.evaluate("el => el.getScreenCTM().b") == pytest.approx(0)
-                ring = page.locator("#rim").bounding_box()
-                assert (ring["width"] > ring["height"]) == (band == "left")
+                view_width, view_height = floor.evaluate(
+                    "el => [el.viewBox.baseVal.width, el.viewBox.baseVal.height]"
+                )
+                assert (view_width > view_height) == (band == "left")
         finally:
             browser.close()
 
