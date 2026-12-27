@@ -308,11 +308,14 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     """count => {
                     // Sample the continuous animation between user-selectable counts.
                     const saved=time;
+                    const savedIndex=activeIndex;
                     const wasPlaying=playing;
                     playing=true;
                     time=count;
+                    activeIndex=eventAt(count);
                     drawCue();
                     time=saved;
+                    activeIndex=savedIndex;
                     playing=wasPlaying;
                     return document.querySelector('#digit').textContent;
                 }""",
@@ -373,19 +376,15 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert top < prompt.bounding_box()["y"] < bottom
             cue_at(0.8)
             assert opacity(title) == 1
-            assert opacity(prompt) == 0
+            assert opacity(prompt) == 1
+            assert prompt.inner_text() == "Circle right"
             assert title.bounding_box()["y"] == pytest.approx(top, abs=0.1)
-            assert opacity(card) == pytest.approx(0.5)
             cue_at(1)
-            assert opacity(card) == 0
+            assert opacity(card) == 1
             assert page.locator("#zoom").count() == 0
             assert card.get_attribute("data-phase") is None
             assert page.locator("#cue-label").inner_text().lower() == "next call"
             assert page.locator("#cue").inner_text() == "Circle right"
-            cue_at(1.125)
-            assert opacity(card) == pytest.approx(0.5)
-            cue_at(1.25)
-            assert opacity(card) == 1
             assert cue_at(13) == "3"
             assert card.get_attribute("data-phase") == "lead"
             assert opacity(badge) == 0
@@ -448,6 +447,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             page.locator("#scrub").press("ArrowRight")
             assert page.evaluate("dancescore.time") == max(0, paused) + 1
             expect(page.locator("#scrub")).to_have_value(str(max(0, paused) + 1))
+            expect(page.locator("#position")).to_be_visible()
             page.evaluate("window.dancescore.seek(1)")
             assert opacity(card) == 1
             assert page.locator("#cue").inner_text() == "Circle right"
@@ -485,11 +485,9 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             page.evaluate("dancescore.seek(7)")
             expect(call_mark).to_have_class("due")
             assert page.locator("#clock, #round").count() == 0
-            slash = page.locator("#total-count").bounding_box()["x"]
             for time, expected in [(3.87, 4), (4, 5), (9, 10), (63.75, 64), (64, 1), (256, 64)]:
                 page.evaluate("t => window.dancescore.seek(t)", time)
                 expect(page.locator("#position")).to_have_text(f"{expected} / 64")
-                assert page.locator("#total-count").bounding_box()["x"] == slash
                 assert page.evaluate("dancescore.time") == int(time)
                 assert "count" not in dict(parse_qsl(urlsplit(page.url).query))
             page.evaluate("window.dancescore.seek(32)")
@@ -532,8 +530,14 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert page.locator("#after").inner_text() == "Partner set"
             assert "preview" in parts.nth(4).get_attribute("class")
             assert page.evaluate("dancescore.time") == 32
-            page.mouse.click(x, y)
+            expect(page.locator("#position")).to_be_hidden()
+            page.mouse.down()
             assert page.evaluate("dancescore.time") == 38
+            expect(page.locator("#position")).to_be_visible()
+            expect(page.locator("#position")).to_have_text("39 / 64")
+            expect(page.locator("#preview")).to_have_text("B1 · Three changes")
+            page.mouse.up()
+            expect(page.locator("#position")).to_be_hidden()
             assert "active" in parts.nth(4).get_attribute("class")
             page.mouse.move(0, 0)
             assert page.locator("#hint").is_hidden()
@@ -619,11 +623,15 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 play = page.locator("#play").bounding_box()
                 play_center = play["x"] + play["width"] / 2
                 assert play_center == pytest.approx(width / 2, abs=1)
-                previous = page.locator("#previous").bounding_box()
-                next_move = page.locator("#next").bounding_box()
-                assert play_center - (previous["x"] + previous["width"] / 2) == pytest.approx(
-                    next_move["x"] + next_move["width"] / 2 - play_center, abs=1
-                )
+                if (width <= 760 and height >= width) or (height <= 540 and width > height):
+                    expect(page.locator("#previous")).to_be_hidden()
+                    expect(page.locator("#next")).to_be_hidden()
+                else:
+                    previous = page.locator("#previous").bounding_box()
+                    next_move = page.locator("#next").bounding_box()
+                    assert play_center - (previous["x"] + previous["width"] / 2) == pytest.approx(
+                        next_move["x"] + next_move["width"] / 2 - play_center, abs=1
+                    )
                 if height >= width and width <= 960:
                     page.evaluate("dancescore.seek(-1)")
                     for selector in ("#figure", "#cue", "#play svg"):
@@ -821,9 +829,15 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
             cue = page.locator("#cue")
             call_mark = page.locator("#call-mark")
             loop = page.get_by_role("button", name="Loop dance")
-            for count in (126, 140, 160, 187):
+            for count, move in (
+                (126, "Walk and turn"),
+                (140, "Balance"),
+                (160, "Walk and return"),
+                (187, "Turn under"),
+            ):
                 page.evaluate("count => dancescore.seek(count)", count)
-                expect(cue).to_be_empty()
+                expect(cue).to_have_text(move)
+                expect(page.locator("#cue-label")).to_have_text("Next move")
                 expect(call_mark).to_be_hidden()
             page.evaluate("dancescore.seek(188)")
             expect(cue).to_have_text("Forward, turn, back")
@@ -869,6 +883,66 @@ def test_overlapping_calls_prioritize_the_nearest_movement(tmp_path):
             ]:
                 page.evaluate("count => dancescore.seek(count)", time)
                 expect(page.locator("#cue")).to_have_text(prompt)
+        finally:
+            browser.close()
+
+
+def test_phone_move_controls_and_scrub_tooltip(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    result = compile_file(ROOT / "examples/la-chapelloise.dance.yaml")
+    write_artifacts(result, tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(
+                viewport={"width": 390, "height": 844},
+                is_mobile=True,
+                has_touch=True,
+                reduced_motion="reduce",
+            )
+            page.goto((tmp_path / "index.html").as_uri())
+            expect(page.locator("#previous")).to_be_hidden()
+            expect(page.locator("#next")).to_be_hidden()
+            page.evaluate("dancescore.seek(140)")
+            page.get_by_role("button", name="Restart Walk and return").tap()
+            assert page.evaluate("dancescore.time") == 136
+            page.get_by_role("button", name="Jump to Balance").tap()
+            assert page.evaluate("dancescore.time") == 144
+            assert page.locator("#cue").inner_text() == "Trade sides"
+
+            browser_session = page.context.new_cdp_session(page)
+            bounds = page.locator("#cue").bounding_box()
+            x, y = bounds["x"] + bounds["width"] / 2, bounds["y"] + bounds["height"] / 2
+            for event, points in (
+                ("touchStart", [{"x": x, "y": y}]),
+                ("touchMove", [{"x": x, "y": y - 50}]),
+                ("touchEnd", []),
+            ):
+                browser_session.send(
+                    "Input.dispatchTouchEvent", {"type": event, "touchPoints": points}
+                )
+            expect(page.locator("#figure")).to_have_text("Trade sides")
+
+            slider = page.get_by_role("slider", name="Dance timeline in counts")
+            hint = page.locator("#hint")
+            position = page.locator("#position")
+            bounds = slider.bounding_box()
+            y = bounds["y"] + bounds["height"] / 2
+            page.mouse.move(bounds["x"] + bounds["width"] * 0.2, y)
+            expect(position).to_be_hidden()
+            page.mouse.down()
+            expect(position).to_be_visible()
+            before = hint.bounding_box()["x"]
+            page.mouse.move(bounds["x"] + bounds["width"] * 0.8, y)
+            expect(position).to_be_visible()
+            expect(page.locator("#current-count")).to_be_visible()
+            expect(page.locator("#total-count")).to_be_visible()
+            expect(position).to_have_text(re.compile(r"\d+ / 32"))
+            assert hint.bounding_box()["x"] > before
+            assert page.locator("#preview").is_visible()
+            page.mouse.up()
+            expect(position).to_be_hidden()
         finally:
             browser.close()
 

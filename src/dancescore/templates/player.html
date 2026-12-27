@@ -29,7 +29,7 @@ h1{font:740 clamp(21px,2.65vw,41px)/1.04 var(--display);letter-spacing:-.02em;
 .tools,.transport{flex-shrink:0}
 button{font:inherit;font-weight:600;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-a:focus-visible,#cue:focus-visible{outline:none;text-decoration:underline;text-underline-offset:.18em}
+a:focus-visible,#figure:focus-visible,#cue:focus-visible{outline:none;text-decoration:underline;text-underline-offset:.18em}
 .floor{min-height:0;display:grid;overflow:hidden;position:relative;
   grid-template-columns:minmax(230px,24%) 1fr minmax(230px,24%);
   grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage .";
@@ -53,7 +53,7 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
   padding:0 12px var(--compact);font-size:clamp(21px,2vw,37px)}
 .instructions.playing{--compact:23px}
 .cue{--signal:var(--accent);color:var(--signal);
-  --call-size:1.24;--call-height:calc(2.2em * var(--call-size) + 6px);
+  --call-size:1.24;--call-height:calc(2.2em * var(--call-size) + 9px);
   display:grid;grid-template-rows:var(--call-height)}
 .cue[data-phase="lead"]{--signal:color-mix(in srgb,var(--accent),var(--amber) var(--warmth,0%))}
 .cue[data-phase="ready"]{--signal:color-mix(in srgb,var(--amber),var(--coral) var(--warmth,0%))}
@@ -61,13 +61,18 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
 .cue[data-phase="go"]{--signal:var(--go)}
 .instruction{font-family:var(--display);font-weight:690;letter-spacing:-.013em;line-height:1.1;
   overflow-wrap:anywhere;text-wrap:balance;color:var(--ink);padding:3px 3px 0 0}
+#figure,#cue{display:block;width:100%;height:auto;min-height:0;background:none;border:0;
+  border-radius:0;text-align:inherit;padding:3px 3px 0 0;touch-action:pan-x}
+#figure:disabled{cursor:default}
 /* Wrap once at the largest size. Only the painted text grows during the call. */
-#cue{grid-row:1;transform-origin:top left;overflow:auto;scrollbar-width:none;
+#cue{grid-row:1;display:flex;align-items:flex-start;
+  transform-origin:top left;overflow:auto;scrollbar-width:none;
   font-size:calc(1em * var(--call-size));font-weight:780;
   scale:calc(.78 + .22 * var(--focus,0))}
+#cue-text{width:100%}
 .cue[data-phase] #cue{color:var(--signal)}
 .cue:not([data-phase]){color:var(--muted)}
-.cue:has(#cue:empty){visibility:hidden}
+.cue:has(#cue-text:empty){visibility:hidden}
 .cue:not([data-phase]) #cue{color:var(--muted)}
 .cue[data-phase="go"] #cue{scale:none;
   transform:translateY(calc((var(--lift,0) - 1)*var(--rise))) scale(calc(.78 + .22 * var(--lift,0)));
@@ -93,17 +98,21 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
 .source a{color:var(--accent);font-weight:650;text-decoration:none}
 .source a:hover{text-decoration:underline}
 .controls{position:relative;padding:0 var(--gap) 14px;display:grid;align-items:center;grid-template-columns:1fr auto 1fr;
-  grid-template-areas:"scrub scrub scrub" "timing transport options";gap:4px 12px}
+  grid-template-areas:"scrub scrub scrub" ". transport options";gap:4px 12px}
 .transport{grid-area:transport;position:relative;gap:clamp(6px,1vw,16px);justify-content:center}
 #restart{position:absolute;right:calc(100% + clamp(6px,1vw,16px))}
 .row{grid-area:options;justify-self:end}
-#position{grid-area:timing;justify-self:start;white-space:nowrap;
-  font-variant-numeric:tabular-nums;font-size:15px;font-weight:650}
+#position{display:none;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;
+  padding-inline-start:8px;border-inline-start:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+#timeline.show-count #position:not([hidden]){display:block}
+#timeline.show-count #hint :is(#before,#after){display:none}
+#timeline.show-count #hint{max-width:min(255px,100%)}
+#timeline.show-count #preview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #current-count{display:inline-block;text-align:right}
-#total-count{color:var(--muted);font-weight:500}
+#total-count{font-weight:550}
 #timeline{grid-area:scrub;position:relative;height:38px;--thumb:14px;--bar:8px}
 #strip{position:absolute;inset:auto calc(var(--thumb)/2) 9px;display:flex;height:var(--bar);
-  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 68%,var(--edge)) var(--played),var(--edge) 0);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 68%,var(--edge)) var(--played,0%),var(--edge) 0);
   border-radius:5px}
 #timeline:has(#scrub:focus-visible) #strip{outline:2px solid var(--accent);outline-offset:3px}
 #scrub:focus-visible{outline:none}
@@ -120,16 +129,16 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
   left:-2px;width:2px;background:var(--muted);box-shadow:0 0 0 2px var(--bg);z-index:1}
 @container (max-width:34px){.caption{inset-inline:1px;font-size:10px}}
 @container (max-width:17px){.caption{display:none}}
-#hint{position:absolute;bottom:calc(100% + 4px);width:max-content;max-width:100%;
+#hint{position:absolute;bottom:calc(100% + 4px);left:var(--hint-x,0px);width:max-content;max-width:100%;
   pointer-events:none;z-index:2;background:var(--ink);color:var(--bg);border-radius:9px;
   padding:7px 12px;font-size:13px;font-weight:600;text-align:center;overflow-wrap:anywhere;
   box-shadow:0 4px 18px #0002}
 #hint:not([hidden]){display:flex;align-items:center;gap:14px}
-#hint span{font-weight:450;opacity:.75}
-#hint span:empty{display:none}
+#hint>span{font-weight:450;opacity:.75}
+#hint>span:empty{display:none}
 #before:not(:empty)::after{content:"›";margin-left:10px}
 #after:not(:empty)::before{content:"›";margin-right:10px}
-@media(max-width:760px){#hint span{display:none}}
+@media(max-width:760px){#hint>span{display:none}}
 #scrub{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;appearance:none;
   background:transparent;padding:12px 0 0;z-index:1;touch-action:none}
 #scrub::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--bg)}
@@ -138,9 +147,9 @@ button{display:grid;place-items:center;position:relative;background:transparent;
   width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;cursor:pointer}
 button svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 button:hover,#speed:hover{color:var(--ink);background:var(--wash)}
-button:active{scale:.94}
+button:not(#figure,#cue):active{scale:.94}
 #play{width:60px;height:60px;background:var(--accent);color:var(--bg);outline-offset:4px;
-  box-shadow:0 0 0 4px var(--bg),0 0 0 5px color-mix(in srgb,var(--accent) 45%,transparent)}
+  box-shadow:0 0 0 4px var(--control-surface,var(--bg)),0 0 0 5px color-mix(in srgb,var(--accent) 45%,transparent)}
 #play svg{width:28px;height:28px;fill:currentColor;stroke:none}
 #play{--signal:var(--accent);isolation:isolate;font-variant-numeric:tabular-nums}
 #beat{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:750 25px var(--text)}
@@ -182,7 +191,7 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 #speed-menu:popover-open{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:min(220px,calc(100vw - 16px))}
 #speed-menu button{justify-content:center;gap:5px;padding:0}
 @media(prefers-reduced-motion:no-preference){
-  button{transition:scale .12s,background-color .15s,color .15s}
+  button:not(#figure,#cue){transition:scale .12s,background-color .15s,color .15s}
 }
 dialog{background:var(--card);border:1px solid var(--edge);border-radius:8px;color:var(--ink);padding:0;width:min(440px,95vw);max-height:88dvh}
 dialog::backdrop{background:var(--dialog-shade)}
@@ -202,32 +211,27 @@ button[hidden]{display:none}
   .tools:has(#focus:not([hidden])):has(#info:not([hidden]))>button{width:32px}
   #play{width:48px;height:48px;margin:0 6px}
   .controls{gap:2px 6px;padding-top:0}
-  #position{font-size:13px}
 }
 @media(max-width:760px) and (orientation:portrait), (max-width:560px){
   header .title{display:contents}
   h1{white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:20px}
   #meta{font-size:11px;grid-column:1/-1;grid-row:2}
-  .controls{--skip-width:38px;
-    grid-template-columns:repeat(2,minmax(0,1fr)) var(--skip-width) 60px var(--skip-width) repeat(3,minmax(0,.6667fr));
-    grid-template-areas:"timing timing timing timing timing timing timing timing" "scrub scrub scrub scrub scrub scrub scrub scrub"
-      "loop restart previous play next paths gif speed";justify-items:center;gap:2px 0;padding:0 10px 10px}
+  .controls{grid-template-columns:repeat(2,minmax(0,1fr)) 60px repeat(3,minmax(0,.6667fr));
+    grid-template-areas:"scrub scrub scrub scrub scrub scrub" "loop restart play paths gif speed";
+    justify-items:center;gap:2px 0;padding:0 10px 10px}
   .transport,.row{display:contents}
   #loop{grid-area:loop}
   #restart{grid-area:restart;position:relative;right:auto}
-  #previous{grid-area:previous}
   #play{grid-area:play;margin:0}
-  #next{grid-area:next}
   #paths{grid-area:paths}
   #export-gif{grid-area:gif}
   #speed{grid-area:speed;min-height:38px;font-size:14px;padding:0 6px;max-width:100%}
   .controls :is(.transport,.row)>button:not(#play){max-width:100%}
   #timeline{width:100%}
-  #position{justify-self:center}
 }
 @media(max-width:350px){
   h1{font-size:15px;-webkit-line-clamp:3}
-  .controls{--skip-width:36px;padding:0 6px 8px}
+  .controls{padding:0 6px 8px}
   .transport,.row{gap:2px}
   .controls :is(.transport,.row)>button:not(#play,#speed){width:36px}
   #speed{padding:0 2px;font-size:13px}
@@ -249,12 +253,11 @@ button[hidden]{display:none}
   .controls{grid-template-columns:1fr auto 1fr;padding-bottom:6px;justify-items:stretch}
   .transport,.row{display:flex}
   #restart{position:absolute;right:calc(100% + 5px)}
-  #position{justify-self:start;font-size:12px}
   #timeline{height:22px;--bar:6px}
   .caption{display:none}
   #scrub{padding:0}
   #strip{bottom:8px}
-  .controls{grid-template-areas:"scrub scrub scrub" "timing transport options"}
+  .controls{grid-template-areas:"scrub scrub scrub" ". transport options"}
   #play{width:40px;height:40px}
   .instructions{--full-rise:0px;
     position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:5px auto 0;width:min(100%,720px);
@@ -276,6 +279,20 @@ button[hidden]{display:none}
   .controls{gap:2px}
   #speed{padding:0 4px}
   .transport,.row{gap:2px}
+}
+@media(max-width:760px) and (orientation:portrait), (orientation:landscape) and (max-height:540px){
+  #previous,#next{display:none}
+  .floor{padding-inline:0}
+  .instructions{width:100%;margin:0;padding:8px var(--gap) var(--compact);
+    border-top:1px solid var(--edge);background:var(--card)}
+  .controls{--control-surface:var(--card);background:var(--control-surface)}
+}
+@media(orientation:portrait) and (max-width:760px){
+  .instructions{--full-rise:calc(2.2em + 28px)}
+  .instructions.playing{--compact:14px}
+  #timeline{height:26px}
+  #scrub{padding:0}
+  #strip{bottom:9px}
 }
 </style>
 </head>
@@ -308,13 +325,13 @@ button[hidden]{display:none}
   <div class="instructions">
   <section class="movement">
     <h2 class="visually-hidden" id="progress"></h2>
-    <p class="instruction" id="figure"></p>
+    <button class="instruction" id="figure"></button>
     <p class="explain" id="teaching"></p>
   </section>
   <section class="cue">
     <h2 class="visually-hidden" id="cue-label">Call now</h2>
-    <p class="instruction" id="cue" role="button" tabindex="0" aria-label="Jump to the upcoming move"
-      aria-describedby="cue-label" aria-live="polite"></p>
+    <button class="instruction" id="cue" aria-label="Jump to the upcoming move"
+      aria-describedby="cue-label" aria-live="polite"><span id="cue-text"></span></button>
   </section>
   </div>
 </section>
@@ -335,14 +352,16 @@ button[hidden]{display:none}
       <svg viewBox="0 0 24 24"><path d="M19 5v14"/><path fill="currentColor" d="M6 5l10 7-10 7Z"/></svg>
     </button>
   </div>
-  <div id="position" title="← / → Step one count"><span id="current-count"></span><span id="total-count"></span></div>
   <div id="timeline">
     <div id="strip" aria-hidden="true"></div>
     <div id="move-meter" aria-hidden="true" hidden>
       <div id="move-cells"></div>
       <span id="call-mark" hidden></span>
     </div>
-    <div id="hint" aria-hidden="true" hidden><span id="before"></span><strong id="preview"></strong><span id="after"></span></div>
+    <div id="hint" aria-hidden="true" hidden>
+      <span id="before"></span><strong id="preview"></strong><span id="after"></span>
+      <div id="position"><span id="current-count"></span><span id="total-count"></span></div>
+    </div>
     <input id="scrub" type="range" step="1" aria-label="Dance timeline in counts">
   </div>
   <div class="row">
@@ -682,7 +701,7 @@ function seek(count){
   last=null;
   draw();
 }
-let lastEvent=null,lastReady=null,lastCue,lastUpcoming;
+let lastEvent=null,lastReady=null,cueTarget=null;
 // Ease against the dance clock so a seek or a pause always gives the same frame.
 function ease(t){
   t=Math.max(0,Math.min(1,t));
@@ -691,7 +710,6 @@ function ease(t){
 function animateCue(card,digit,left,lead,elapsed,hold){
   const motion=!reducedMotion.matches;
   const exit=motion && elapsed>0?ease((elapsed/hold-.6)/.4):0;
-  card.style.opacity=1-exit;
   if(left>0){
     // Lift the outgoing number and settle its successor inside the stationary target.
     const age=Math.ceil(left)-left;
@@ -704,30 +722,40 @@ function animateCue(card,digit,left,lead,elapsed,hold){
   }else{
     digit.style.transform='';
     digit.style.opacity='';
-    const pulse=motion?ease(elapsed/.16)-ease((elapsed-.16)/.28):0;
-    card.style.setProperty('--landing',1+.085*pulse-.12*exit);
     card.style.setProperty('--ripple',motion?ease(elapsed/.58):1);
   }
+  return 1-exit;
 }
 function drawCue(){
   const end=stoppingAt??roundStart()+cycle;
   const cues=looping?loopCues:dance.cues.filter(c=>c['action-start']<end);
-  const nextMoveStart=dance.events[activeIndex+1]?.start??dance['duration-counts'];
+  const nextEvent=dance.events[time<0?0:activeIndex+1];
+  const nextStart=nextEvent?.start??dance['duration-counts'];
+  const nextMove=looping?(nextEvent??dance.events[0]):nextStart<end?nextEvent:null;
   // Prefer the nearest movement when authored call windows overlap.
   const current=cues.find(c=>c.start<=time && time<c['action-start'])
     ??cues.findLast(c=>c['action-start']<=time);
-  // A silent form stays silent until the next called movement is actually next.
-  const upcoming=cues.find(c=>c.start>time && (c['action-start']<end || c['action-start']===nextMoveStart));
+  const upcoming=nextMove?cues.find(c=>c['action-start']===nextStart):null;
   const elapsed=current?time-current['action-start']:Infinity;
   const hold=current?Math.min(1,(upcoming?.start??Infinity)-current['action-start']):0;
   const cue=elapsed<0 || (playing && elapsed<1)?current:null;
-  const next=cue??upcoming;
   const badge=$('beat'), digit=$('digit'), card=document.querySelector('.cue'),play=$('play');
   // Both titles travel on the same baseline. Blend the spoken prompt into the
   // figure name near the top, where the two phrases can differ.
   const style=card.parentElement.style;
   const moving=playing && !reducedMotion.matches && cue;
-  const landing=moving && elapsed>=0;
+  const landing=moving && elapsed>=0 && elapsed<Math.min(.55,hold);
+  const displayed=elapsed<0 || landing?cue:upcoming;
+  const wording=displayed?.text??(nextMove?nameOf(nextMove):'');
+  cueTarget=displayed?.['action-start']??(nextMove?nextStart:null);
+  const prompt=$('cue');
+  const promptText=$('cue-text');
+  if(promptText.textContent!==wording){
+    promptText.textContent=wording;
+    prompt.setAttribute('aria-label',wording?'Jump to '+wording:'Upcoming move');
+    prompt.scrollTop=0;
+  }
+  prompt.disabled=cueTarget===null;
   const fade=moving && elapsed<0?ease(1+elapsed/.28):0;
   const progress=landing?Math.max(0,elapsed)/Math.min(.55,hold):1;
   const spoken=landing?1-ease((progress-.62)/.38):0;
@@ -737,41 +765,31 @@ function drawCue(){
   style.setProperty('--lift',1-ease(progress));
   style.setProperty('--spoken',spoken);
   style.setProperty('--title-opacity',1-spoken-fade);
-  if(cue!==lastCue || upcoming!==lastUpcoming){
-    lastCue=cue;
-    lastUpcoming=upcoming;
-    $('cue-label').textContent=cue?'Call now':next?'Next call':'';
-    $('cue').textContent=next?.text??'';
-    $('cue').setAttribute('aria-label',next?'Jump to '+next.text:'Upcoming move');
-    $('cue').scrollTop=0;
-    delete card.dataset.phase;
-  }
+  delete card.dataset.phase;
+  const cueStatus=elapsed<0?'Call now':landing?'Move now':upcoming?'Next call':'Next move';
+  if($('cue-label').textContent!==cueStatus)$('cue-label').textContent=cueStatus;
   const showCountdown=playing && Boolean(cue);
   play.classList.toggle('counting',showCountdown);
   badge.hidden=!showCountdown;
   if(!cue){
-    card.style.opacity=!playing || reducedMotion.matches?1:ease((elapsed-hold)/.25);
     delete play.dataset.phase;
-    return next;
+    return upcoming;
   }
   const left=Math.max(0,-elapsed);
   const label=left?String(Math.ceil(left)):'GO';
   if(digit.textContent!==label)digit.textContent=label;
   const phase=left>2?'lead':left>1?'ready':left>0?'set':'go';
-  if(card.dataset.phase!==phase){
-    card.dataset.phase=phase;
-    $('cue-label').textContent=left?'Call now':'Move now';
-  }
+  if(left || landing)card.dataset.phase=phase;
   const lead=cue['action-start']-cue.start;
-  animateCue(card,digit,left,lead,elapsed,hold);
+  const opacity=animateCue(card,digit,left,lead,elapsed,hold);
   play.dataset.phase=phase;
-  play.style.setProperty('--signal',getComputedStyle(card).color);
+  play.style.setProperty('--signal',phase==='go'?'var(--go)':getComputedStyle(card).color);
   play.style.setProperty('--entry',entry);
   play.style.setProperty('--ripple',card.style.getPropertyValue('--ripple')||0);
-  badge.style.opacity=Number(card.style.opacity)*entry;
+  badge.style.opacity=opacity*entry;
   const approach=reducedMotion.matches?Math.ceil(left):left;
   play.style.setProperty('--approach',Math.min(1,approach/Math.min(4,lead)));
-  return next;
+  return left?cue:upcoming;
 }
 const moveMeter=$('move-meter'),moveCells=$('move-cells'),callMark=$('call-mark');
 let meterEvent,meterStep,currentCell;
@@ -804,7 +822,7 @@ function drawMoveMeter(event,next){
     currentCell=cell;
   }
   const entry=next?.start-event.start;
-  const marked=entry>=0 && entry<event.counts;
+  const marked=elapsed<event.counts && entry>=0 && entry<event.counts;
   callMark.hidden=!marked;
   if(marked){
     callMark.style.setProperty('--entry',`${100*entry/event.counts}%`);
@@ -816,7 +834,7 @@ function drawMoveMeter(event,next){
   return until>0?`${status}, call in ${until} ${until===1?'count':'counts'}`:
     marked?`${status}, call now`:status;
 }
-const strip=$('strip'), hint=$('hint');
+const strip=$('strip'), hint=$('hint'), timeline=$('timeline');
 let stripWidth=strip.clientWidth;
 new ResizeObserver(([entry])=>{
   if(stripWidth===entry.contentRect.width)return;
@@ -826,6 +844,7 @@ new ResizeObserver(([entry])=>{
 const nameOf=e=>e.figure.replaceAll('-',' ').replace(/^./,c=>c.toUpperCase());
 const eventAt=count=>Math.max(0,dance.events.findLastIndex(e=>e.start<=count));
 let activeIndex=0, previewIndex;
+let scrubPointer=null,countTimer,previewWithCount;
 const sections=new Map(dance.sections.map(s=>[s.start,s]));
 const parts=formEvents.map(e=>{
   const section=sections.get(e.start);
@@ -857,27 +876,61 @@ function preview(index){
   highlight(index,'preview',true);
   hint.hidden=true;
 }
-function inspectTimeline(pointer){
-  const bounds=strip.getBoundingClientRect();
-  const offset=(pointer.clientX-bounds.left)/bounds.width;
-  const count=roundStart()+Math.max(0,Math.min(Math.ceil(cycle)-1,Math.round(offset*cycle)));
-  const index=count<0?null:eventAt(count);
-  if(previewIndex!==index || hint.hidden){
+function showTimelineHint(index,clientX){
+  const withCount=timeline.classList.contains('show-count');
+  if(previewIndex!==index || hint.hidden || previewWithCount!==withCount){
+    previewWithCount=withCount;
     preview(index);
     const e=dance.events[index];
     $('before').textContent=e && index>0?nameOf(dance.events[index-1]):'';
     $('after').textContent=e && dance.events[index+1]?nameOf(dance.events[index+1]):'';
     $('preview').textContent=e?[roundLabel(e),e.section==='Dance'?'':e.section,nameOf(e),
-      Number.isInteger(e.counts)?`${e.counts} ${e.counts===1?'count':'counts'}`:''].filter(Boolean).join(' · '):'Lead-in';
+      !withCount && Number.isInteger(e.counts)?`${e.counts} ${e.counts===1?'count':'counts'}`:''].filter(Boolean).join(' · '):'Lead-in';
     hint.hidden=false;
   }
   const width=hint.offsetWidth;
-  const x=pointer.clientX-slider.getBoundingClientRect().left;
-  hint.style.left=Math.max(0,Math.min(slider.clientWidth-width,x-width/2))+'px';
+  const x=clientX-slider.getBoundingClientRect().left;
+  hint.style.setProperty('--hint-x',Math.max(0,Math.min(slider.clientWidth-width,x-width/2))+'px');
 }
-slider.onpointerdown=slider.onpointermove=inspectTimeline;
-slider.onpointerleave=slider.onpointercancel=()=>preview();
-slider.onpointerup=e=>{if(e.pointerType!=='mouse')preview();};
+function showCurrentHint(){
+  const bounds=strip.getBoundingClientRect();
+  showTimelineHint(time<0?null:activeIndex,bounds.left+bounds.width*Number(slider.value)/Number(slider.max));
+}
+function endScrubHint(){
+  clearTimeout(countTimer);
+  timeline.classList.remove('show-count');
+  preview();
+}
+slider.onpointermove=pointer=>{
+  if(timeline.classList.contains('show-count'))return;
+  const bounds=strip.getBoundingClientRect();
+  const offset=(pointer.clientX-bounds.left)/bounds.width;
+  const count=roundStart()+Math.max(0,Math.min(Math.ceil(cycle)-1,Math.round(offset*cycle)));
+  showTimelineHint(eventAt(count),pointer.clientX);
+};
+slider.onpointerleave=()=>{if(!timeline.classList.contains('show-count'))preview();};
+slider.onpointerdown=event=>{
+  if(event.button!==0)return;
+  clearTimeout(countTimer);
+  scrubPointer=event.pointerId;
+  timeline.classList.add('show-count');
+  showCurrentHint();
+};
+function endPointerScrub(event){
+  if(event.pointerId!==scrubPointer)return;
+  scrubPointer=null;
+  endScrubHint();
+}
+document.addEventListener('pointerup',endPointerScrub,true);
+document.addEventListener('pointercancel',endPointerScrub,true);
+slider.onkeydown=event=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(event.key))return;
+  clearTimeout(countTimer);
+  timeline.classList.add('show-count');
+  showCurrentHint();
+  countTimer=setTimeout(endScrubHint,900);
+};
+slider.onblur=()=>{if(scrubPointer===null)endScrubHint();};
 function frameAt(t){const frames=dance.frames;let lo=0,hi=frames.length-1;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(frames[mid].count<=t)lo=mid;else hi=mid-1;}const a=frames[lo],b=frames[Math.min(lo+1,frames.length-1)],u=Math.max(0,Math.min(1,(t-a.count)/(b.count-a.count||1)));return {poses:a.poses.map((p,i)=>p.map((v,k)=>v+(b.poses[i][k]-v)*u)),hands:a.hands};}
 function drawDancers(frame,round=Math.min(dance.events.at(-1).round,Math.floor(Math.max(0,time)/cycle)+1)){
   nodes.forEach(({g,body},i)=>{
@@ -906,7 +959,10 @@ function draw(){
   drawDancers(f,event.round);
   if(event!==lastEvent||lastReady!==(time<0)){
     showPaths(event);
-    $('figure').textContent=time<0?'Ready to begin':nameOf(event);
+    const figure=$('figure');
+    figure.textContent=time<0?'Ready to begin':nameOf(event);
+    figure.disabled=time<0;
+    figure.setAttribute('aria-label',time<0?'Ready to begin':'Restart '+nameOf(event));
     $('teaching').textContent=event.teaching;
     $('teaching').scrollTop=0;
     highlight(activeIndex,'active',false);
@@ -922,8 +978,8 @@ function draw(){
   $('progress').textContent=complete?'Complete':'Current move';
   const elapsed=time-(event.round-1)*cycle;
   const current=Math.min(roundCounts,1+Math.floor(elapsed));
-  currentCount.textContent=time<0?'Lead-in':current;
-  totalCount.hidden=time<0;
+  $('position').hidden=time<0;
+  currentCount.textContent=current;
   const formTime=stoppingAt!==null && time===stoppingAt?cycle:Math.max(0,time-roundStart());
   slider.value=Math.floor(formTime);
   const sliderText=time<0?'Lead-in':
@@ -945,6 +1001,7 @@ slider.oninput=()=>{
   const value=Number(slider.value),base=roundStart();
   seek(base+value);
   if(value===Number(slider.max) && !playing){stoppingAt=base+cycle;draw();}
+  if(timeline.classList.contains('show-count'))showCurrentHint();
 };
 $('restart').onclick=()=>seek(firstCount);
 function previousMove(){
@@ -966,13 +1023,11 @@ function nextMove(){
 $('previous').onclick=previousMove;
 $('next').onclick=nextMove;
 let ignoreTapUntil=0;
-$('cue').onclick=()=>{
-  if(performance.now()<ignoreTapUntil)return;
-  const next=lastCue??lastUpcoming;
-  if(next)seek(Math.ceil(next['action-start']%dance['duration-counts']));
+$('figure').onclick=()=>{
+  if(performance.now()>=ignoreTapUntil)seek(Math.ceil(dance.events[activeIndex].start));
 };
-$('cue').onkeydown=e=>{
-  if(e.key==='Enter' || e.code==='Space'){e.preventDefault();e.stopPropagation();$('cue').click();}
+$('cue').onclick=()=>{
+  if(performance.now()>=ignoreTapUntil && cueTarget!==null)seek(Math.ceil(cueTarget%dance['duration-counts']));
 };
 let swipe;
 const instructions=document.querySelector('.instructions');
@@ -986,13 +1041,17 @@ document.addEventListener('pointerup',e=>{
   swipe=null;
   if(Math.abs(dy)>40 && Math.abs(dy)>Math.abs(dx)*1.5){
     ignoreTapUntil=performance.now()+400;
-    if(dy<0)nextMove();else previousMove();
+    if(dy<0)nextMove();else seek(Math.ceil(dance.events[activeIndex-1]?.start??firstCount));
   }
 });
 document.addEventListener('pointercancel',()=>{swipe=null;});
 document.addEventListener('keydown',e=>{
   if(exporting||notes.open||['INPUT','BUTTON'].includes(e.target.tagName))return;
   if(e.code==='Space'){e.preventDefault();toggle();}
+  else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+    e.preventDefault();
+    if(e.key==='ArrowUp')previousMove();else nextMove();
+  }
   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();
     seek(time+(e.key==='ArrowRight'?1:-1));
