@@ -99,7 +99,7 @@ def preview_image(browser, site, slug, dance=None, count=0):
             page.set_content(player_page(dance))
             page.add_style_tag(
                 content="""
-                header,.instructions,.controls {display:none}
+                header,.instructions,.controls,.band {display:none}
                 main {grid-template-rows:1fr;padding:30px}
                 .floor {grid-template-columns:1fr;grid-template-areas:"stage";padding:12px 16px;
                     background:var(--card);border:3px double var(--edge)}
