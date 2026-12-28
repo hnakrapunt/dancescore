@@ -12,6 +12,8 @@ from dancescore.outputs import html_player, normalise_angles
 from dancescore.schema import dance_schema
 
 ROOT = Path(__file__).resolve().parents[1]
+# The tests keep their own copies of dances, so the published examples can change freely.
+DANCES = Path(__file__).parent / "dances"
 
 
 @pytest.mark.parametrize(
@@ -29,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
     ],
 )
 def test_new_dances_have_clear_tracks_and_no_call_warnings(name):
-    result = compile_file(ROOT / f"examples/{name}.dance.yaml")
+    result = compile_file(DANCES / f"{name}.dance.yaml")
     assert not result.warnings
     # The dancer symbols extend at most 22 units from their centers.
     for frame in result.data["frames"]:
@@ -38,7 +40,7 @@ def test_new_dances_have_clear_tracks_and_no_call_warnings(name):
 
 
 def test_physical_snob_three_couple_order():
-    data = compile_file(ROOT / "examples/physical-snob.dance.yaml").data
+    data = compile_file(DANCES / "physical-snob.dance.yaml").data
     assert data["cycle-counts"] == 72
     positions = {f["count"]: f["poses"] for f in data["frames"]}
     for count, order in [
@@ -61,17 +63,17 @@ def test_physical_snob_three_couple_order():
 
 
 def test_places_follow_progression_and_waiting():
-    data = compile_file(ROOT / "examples/orchard-lane.dance.yaml").data
+    data = compile_file(DANCES / "orchard-lane.dance.yaml").data
     # The second couple becomes neutral while out, then rejoins in first position.
     assert [row[2] for row in data["places"][:3]] == [1, -1, 0]
-    data = compile_file(ROOT / "examples/physical-snob.dance.yaml").data
+    data = compile_file(DANCES / "physical-snob.dance.yaml").data
     assert [row[0] for row in data["places"][:3]] == [0, 2, 1]
 
 
 @pytest.mark.parametrize("name", ["la-chapelloise", "toss-the-duchess"])
 @pytest.mark.parametrize("couples", [2, 6, 16])
 def test_mixers_progress_without_reset(name, couples):
-    doc = load_yaml(ROOT / f"examples/{name}.dance.yaml")
+    doc = load_yaml(DANCES / f"{name}.dance.yaml")
     doc.update(couples=couples, repeats=3)
     data = compile_document(doc, Library()).data
     assert data["cycle-counts"] == 32
@@ -88,7 +90,7 @@ def test_mixers_progress_without_reset(name, couples):
 
 
 def test_king_and_corner_figures():
-    kings = compile_file(ROOT / "examples/march-of-the-three-kings.dance.yaml").data
+    kings = compile_file(DANCES / "march-of-the-three-kings.dance.yaml").data
     assert kings["source"]["tune"] == "O'Carolan's Welcome"
     frames = {f["count"]: f for f in kings["frames"]}
     home = [p[:2] for p in frames[0]["poses"][:4]]
@@ -97,19 +99,19 @@ def test_king_and_corner_figures():
     for count in [32, 44, 48]:
         assert [p[:2] for p in frames[count]["poses"][:4]] == home
     assert [p[:2] for p in frames[64]["poses"][:4]] == home[2:] + home[:2]
-    yellow = compile_file(ROOT / "examples/yellow-stockings.dance.yaml").data
+    yellow = compile_file(DANCES / "yellow-stockings.dance.yaml").data
     assert yellow["cycle-counts"] == 48
     for count, diagonal in [(3, [0, 3]), (15, [1, 2])]:
         frame = next(f for f in yellow["frames"] if f["count"] == count)
         assert frame["hands"][0][:2] == diagonal
-    comical = compile_file(ROOT / "examples/comical-fellow.dance.yaml").data
+    comical = compile_file(DANCES / "comical-fellow.dance.yaml").data
     assert [
         e["start"] for e in comical["events"] if e["figure"] == "clap-four" and e["round"] == 1
     ] == [48, 72]
 
 
 def test_hole_in_the_wall_first_round():
-    data = compile_file(ROOT / "examples/hole-in-the-wall.dance.yaml").data
+    data = compile_file(DANCES / "hole-in-the-wall.dance.yaml").data
     positions = {f["count"]: [p[:2] for p in f["poses"][:4]] for f in data["frames"]}
     a, b, c, d = positions[0]
     assert positions[12] == positions[24] == positions[42] == positions[0]
@@ -120,7 +122,7 @@ def test_hole_in_the_wall_first_round():
 
 @pytest.mark.parametrize("couples", [2, 6, 16])
 def test_single_circle_links_every_dancer_and_returns_home(couples):
-    dance = load_yaml(ROOT / "examples/lantern-ring.dance.yaml")
+    dance = load_yaml(DANCES / "lantern-ring.dance.yaml")
     dance.update(couples=couples, repeats=1)
     frames = compile_document(dance, Library()).data["frames"]
     links = frames[1]["hands"]
@@ -198,7 +200,7 @@ def test_schema_and_compiler_agree_on_every_identifier():
 
 
 def test_fixed_set_exact_positions_and_no_boundary_jumps():
-    result = compile_file(ROOT / "examples/practice.dance.yaml").data
+    result = compile_file(DANCES / "practice.dance.yaml").data
     assert result["cycle-counts"] == 32
     for index in [0, 256, 512]:
         assert [p[:2] for p in result["frames"][index]["poses"]] == [
@@ -215,7 +217,7 @@ def test_fixed_set_exact_positions_and_no_boundary_jumps():
 @pytest.mark.parametrize("couples", [2, 3, 4, 5, 6])
 @pytest.mark.parametrize("improper", [False, True])
 def test_progression_and_end_effects(couples, improper):
-    document = deepcopy(load_yaml(ROOT / "examples/a-change-of-neighbors.dance.yaml"))
+    document = deepcopy(load_yaml(DANCES / "a-change-of-neighbors.dance.yaml"))
     document["formation"] = "duple-minor-improper" if improper else "duple-minor-proper"
     document["couples"] = couples
     document["repeats"] = 6
@@ -268,7 +270,7 @@ def test_bad_section_duration_and_precondition():
 
 
 def test_aliases_and_macros_are_loaded_into_editor_schema():
-    library = Library([ROOT / "examples/local.figures.yaml"])
+    library = Library([DANCES / "local.figures.yaml"])
     expanded = list(library.expand(["circle-there-and-back", "left-first-three-changes"]))
     assert [e[0] for e in expanded] == ["circle-left", "circle-right", "left-first-three-changes"]
     assert expanded[-1][2]["hands"] == "none"
@@ -307,7 +309,7 @@ def test_invalid_library_definitions(tmp_path, definition, message):
 
 def test_automatic_and_explicit_call_leads():
     library = Library()
-    document = load_yaml(ROOT / "examples/practice.dance.yaml")
+    document = load_yaml(DANCES / "practice.dance.yaml")
     document["repeats"] = 1
 
     def leads():
@@ -352,7 +354,7 @@ def test_preroll_fade_and_call_timing():
 
 
 def test_player_page_escapes_html_and_unwinds_angles():
-    data = compile_file(ROOT / "examples/practice.dance.yaml").data
+    data = compile_file(DANCES / "practice.dance.yaml").data
     data["title"] = "</script><script>window.bad=true</script>__DATA__"
     assert data["duration-counts"] == 128
     html = html_player(normalise_angles(data))

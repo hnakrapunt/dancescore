@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../schemas/library.schema.yaml
+format: dancescore-library/0.1
+id: local-practice/1
+figures:
+  left-first-three-changes:
+    extends: three-changes
+    description: Three changes starting left, without hands.
+    defaults: {first-pass: left, hands: none}
+    call: "Left first, {changes} changes"
+  circle-there-and-back:
+    description: Circle left and right, returning to place.
+    sequence:
+      - circle-left
+      - circle-right

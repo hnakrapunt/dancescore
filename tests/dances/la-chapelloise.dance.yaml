@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: La Chapelloise
+formation: double-circle-mixer
+couples: 6
+repeats: 6
+tempo: 116
+source:
+  url: https://www.barndances.org.uk/detail.php?Title=English_Gay_Gordons
+  tune: Gay Gordons
+  aliases: [All American Promenade, Progressive Gay Gordons, English Gay Gordons, Gay Gordon]
+  notes: Start counterclockwise with men inside. Women move back one partner each round. Colors and labels show original couples.
+sections:
+  - {label: A, counts: 16, sequence: [walk-and-turn, walk-and-return]}
+  - {label: B, counts: 16, sequence: [balance, trade-sides, balance, turn-under]}

@@ -2,6 +2,8 @@
 
 import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 from time import time as now
 from urllib.parse import parse_qsl, urlsplit
@@ -15,6 +17,18 @@ pytestmark = pytest.mark.skipif(
     not os.getenv("DANCESCORE_BROWSER_TESTS"), reason="opt-in headless browser check"
 )
 ROOT = Path(__file__).resolve().parents[1]
+# The tests keep their own copies of dances, so the published examples can change freely.
+DANCES = Path(__file__).parent / "dances"
+
+
+@pytest.fixture(scope="session")
+def built(tmp_path_factory):
+    """The offline app and the website, built from the test dances."""
+    out = tmp_path_factory.mktemp("build")
+    subprocess.run(
+        [sys.executable, ROOT / "tools/build_app.py", "--dances", DANCES, "--out", out], check=True
+    )
+    return out
 
 
 def choose_menu(container, trigger, option):
@@ -27,13 +41,10 @@ def write_player(compiled, directory):
     (directory / "index.html").write_text(html_player(normalise_angles(compiled.data)))
 
 
-def test_offline_app():
+def test_offline_app(built):
     from playwright.sync_api import expect, sync_playwright
 
-    app = ROOT / "build/DanceScore.html"
-    if not app.exists():
-        pytest.skip("Build the offline app with python tools/build_app.py")
-    examples = ROOT / "examples"
+    app = built / "DanceScore.html"
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
@@ -42,7 +53,7 @@ def test_offline_app():
             page.on("request", lambda req: requests.append(req.url))
             page.goto(app.as_uri())
             player = page.frame_locator("#player")
-            page.set_input_files("#files", examples / "practice.dance.yaml")
+            page.set_input_files("#files", DANCES / "practice.dance.yaml")
             expect(page.locator("#loading")).to_be_visible()
             assert page.locator("#loading").evaluate(
                 "el => el.offsetWidth === innerWidth && el.offsetHeight === innerHeight"
@@ -87,12 +98,12 @@ def test_offline_app():
             expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml$"))
             player.locator("#play").click()
             expect(player.locator("#play")).to_have_accessible_name("Pause")
-            page.set_input_files("#files", examples / "custom.dance.yaml")
+            page.set_input_files("#files", DANCES / "custom.dance.yaml")
             expect(page.locator("#notice")).to_contain_text("Select local.figures.yaml")
             expect(player.locator("h1")).to_have_text("Back Where We Started")
             expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml$"))
             page.set_input_files(
-                "#files", [examples / "custom.dance.yaml", examples / "local.figures.yaml"]
+                "#files", [DANCES / "custom.dance.yaml", DANCES / "local.figures.yaml"]
             )
             expect(player.locator("h1")).to_have_text("Library Example")
             page.evaluate("window.showOpenFilePicker = undefined")
@@ -135,14 +146,12 @@ def test_offline_app():
             browser.close()
 
 
-def test_offline_bookmark_reads_updated_file(tmp_path):
+def test_offline_bookmark_reads_updated_file(tmp_path, built):
     from playwright.sync_api import expect, sync_playwright
 
-    app = ROOT / "build/DanceScore.html"
-    if not app.exists():
-        pytest.skip("Build the offline app with python tools/build_app.py")
+    app = built / "DanceScore.html"
     dance = tmp_path / "Left & Right.dance.yaml"
-    source = (ROOT / "examples/practice.dance.yaml").read_text()
+    source = (DANCES / "practice.dance.yaml").read_text()
     dance.write_text(source)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -180,7 +189,7 @@ def test_offline_bookmark_reads_updated_file(tmp_path):
 def test_player_playback_scrubbing_and_mobile(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
-    result = compile_file(ROOT / "examples/a-change-of-neighbors.dance.yaml")
+    result = compile_file(DANCES / "a-change-of-neighbors.dance.yaml")
     write_player(result, tmp_path)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
@@ -591,7 +600,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 )
             page.goto((tmp_path / "index.html").as_uri() + "?sequence=1")
             assert "sequence" not in dict(parse_qsl(urlsplit(page.url).query))
-            write_player(compile_file(ROOT / "examples/hole-in-the-wall.dance.yaml"), tmp_path)
+            write_player(compile_file(DANCES / "hole-in-the-wall.dance.yaml"), tmp_path)
             page.reload()
             page.get_by_role("button", name="Source and notes").click()
             assert page.get_by_role("dialog").is_visible()
@@ -607,7 +616,7 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
     from PIL import Image
     from playwright.sync_api import expect, sync_playwright
 
-    write_player(compile_file(ROOT / "examples/orchard-lane.dance.yaml"), tmp_path)
+    write_player(compile_file(DANCES / "orchard-lane.dance.yaml"), tmp_path)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
@@ -748,7 +757,7 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
 def test_previous_figure_near_start_and_across_rounds(tmp_path):
     from playwright.sync_api import sync_playwright
 
-    write_player(compile_file(ROOT / "examples/practice.dance.yaml"), tmp_path)
+    write_player(compile_file(DANCES / "practice.dance.yaml"), tmp_path)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
@@ -774,7 +783,7 @@ def test_previous_figure_near_start_and_across_rounds(tmp_path):
 def test_loop_repeats_forms_without_lead_and_finishes_current_form(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
-    result = compile_file(ROOT / "examples/practice.dance.yaml")
+    result = compile_file(DANCES / "practice.dance.yaml")
     write_player(result, tmp_path)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -805,7 +814,7 @@ def test_loop_repeats_forms_without_lead_and_finishes_current_form(tmp_path):
 def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
-    result = compile_file(ROOT / "examples/la-chapelloise.dance.yaml")
+    result = compile_file(DANCES / "la-chapelloise.dance.yaml")
     write_player(result, tmp_path)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -887,7 +896,7 @@ def test_overlapping_calls_prioritize_the_nearest_movement(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
     source = tmp_path / "overlapping.dance.yaml"
-    practice = (ROOT / "examples/practice.dance.yaml").read_text()
+    practice = (DANCES / "practice.dance.yaml").read_text()
     source.write_text(
         practice.replace("- partner-back-to-back", "- partner-back-to-back: {lead: 12}")
     )
@@ -914,7 +923,7 @@ def test_overlapping_calls_prioritize_the_nearest_movement(tmp_path):
 def test_phone_move_controls_and_scrub_tooltip(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
-    result = compile_file(ROOT / "examples/la-chapelloise.dance.yaml")
+    result = compile_file(DANCES / "la-chapelloise.dance.yaml")
     write_player(result, tmp_path)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -992,7 +1001,7 @@ def touch_drag(page, selector, dy, *, steps=8, pause=16, release=True):
 
 
 def phone_page(browser, tmp_path, dance="la-chapelloise", **options):
-    write_player(compile_file(ROOT / f"examples/{dance}.dance.yaml"), tmp_path)
+    write_player(compile_file(DANCES / f"{dance}.dance.yaml"), tmp_path)
     page = browser.new_page(
         viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, **options
     )
@@ -1161,7 +1170,7 @@ def test_move_stepper_and_reduced_motion_swipe(tmp_path):
 def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
-    write_player(compile_file(ROOT / "examples/orchard-lane.dance.yaml"), tmp_path)
+    write_player(compile_file(DANCES / "orchard-lane.dance.yaml"), tmp_path)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
@@ -1245,12 +1254,10 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
             browser.close()
 
 
-def test_hosted_page_reloads_once_when_the_site_has_a_newer_build():
+def test_hosted_page_reloads_once_when_the_site_has_a_newer_build(built):
     from playwright.sync_api import expect, sync_playwright
 
-    site = ROOT / "build/site"
-    if not (site / "build.txt").exists():
-        pytest.skip("Build the website first with tools/build_app.py")
+    site = built / "site"
     base = "https://example.org/dancescore/"
     current = (site / "build.txt").read_text().strip()
     published, pages = [current], []
@@ -1295,12 +1302,10 @@ def test_hosted_page_reloads_once_when_the_site_has_a_newer_build():
             browser.close()
 
 
-def test_hosted_library_url_and_local_selection():
+def test_hosted_library_url_and_local_selection(built):
     from playwright.sync_api import expect, sync_playwright
 
-    site = ROOT / "build/site"
-    if not (site / "index.html").exists():
-        pytest.skip("Build the website first with tools/build_app.py")
+    site = built / "site"
     base = "https://example.org/dancescore/"
     remote = "https://music.example.org/raw.yaml?version=1&lang=en"
     with sync_playwright() as playwright:
@@ -1320,7 +1325,7 @@ def test_hosted_library_url_and_local_selection():
                 remote,
                 lambda route: route.fulfill(
                     headers={"Access-Control-Allow-Origin": "*"},
-                    path=ROOT / "examples/lantern-ring.dance.yaml",
+                    path=DANCES / "lantern-ring.dance.yaml",
                 ),
             )
             page.goto(base)
@@ -1403,7 +1408,7 @@ def test_hosted_library_url_and_local_selection():
             page.get_by_role("button", name="Open URL").click()
             expect(page.locator("#notice")).to_contain_text("HTTPS")
             expect(player.locator("h1")).to_have_text("Lantern Ring")
-            page.set_input_files("#files", ROOT / "examples/practice.dance.yaml")
+            page.set_input_files("#files", DANCES / "practice.dance.yaml")
             expect(player.locator("h1")).to_have_text("Back Where We Started")
             params = dict(parse_qsl(urlsplit(page.url).query))
             assert params["dance"] == "practice.dance.yaml" and "url" not in params
@@ -1415,7 +1420,7 @@ def test_hosted_library_url_and_local_selection():
 def test_looping_carries_every_dancer_on_from_where_they_finished(tmp_path, name):
     from playwright.sync_api import sync_playwright
 
-    write_player(compile_file(ROOT / f"examples/{name}.dance.yaml"), tmp_path)
+    write_player(compile_file(DANCES / f"{name}.dance.yaml"), tmp_path)
     snapshot = """() => [...document.querySelectorAll('[data-dancer]')].map(g => {
         const [x, y] = g.getAttribute('transform').match(/-?[\\d.]+(?:e-?\\d+)?/g).map(Number);
         return [x, y, g.querySelector('.dancer-body').getAttribute('fill'),

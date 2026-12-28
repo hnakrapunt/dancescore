@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: The Comical Fellow
+formation: duple-minor-proper
+tempo: 112
+source:
+  url: http://dominiondance.com/dance-terms-and-tips/comical-fellow/
+  author: Charles and Samuel Thompson, 1776
+  interpreter: Old Dominion Dance
+  tune: The Comical Fellow
+  notes: Both corners advance together. Clap your own hands four times before each half turn.
+sections:
+  - {label: A1, counts: 16, sequence: [first-corners-set, first-corners-turn]}
+  - {label: A2, counts: 16, sequence: [second-corners-set, second-corners-turn]}
+  - label: B1
+    counts: 24
+    sequence: [lead-down-and-back, {cast-and-lead: {counts: 4}}, clap-and-turn]
+  - {label: B2, counts: 24, sequence: [circle-left, circle-right, clap-and-turn]}

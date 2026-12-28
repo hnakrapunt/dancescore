@@ -1,5 +1,6 @@
 """Build the self-contained file:// player and the static GitHub Pages site."""
 
+import argparse
 import base64
 import gzip
 import hashlib
@@ -26,7 +27,6 @@ SOURCE = ROOT / "src/dancescore"
 TEMPLATES = SOURCE / "templates"
 CACHE = ROOT / "build/browser"
 VERSION = "0.29.3"
-SITE = ROOT / "build/site"
 PREVIEW_VIEWPORT = {"width": 1200, "height": 630}
 
 
@@ -44,7 +44,7 @@ def encode(data):
     return base64.b64encode(data).decode("ascii")
 
 
-def page_metadata(template, title, description, base, slug, image, alt):
+def page_metadata(site, template, title, description, base, slug, image, alt):
     title, description = escape(title), escape(description)
     tags = [
         f"<title>{title}</title>",
@@ -57,7 +57,7 @@ def page_metadata(template, title, description, base, slug, image, alt):
         root = base.rstrip("/") + "/"
         url = escape(root + quote(slug))
         image_url = escape(root + quote(image) + ".png")
-        version = hashlib.sha256((SITE / f"{image}.png").read_bytes()).hexdigest()[:16]
+        version = hashlib.sha256((site / f"{image}.png").read_bytes()).hexdigest()[:16]
         tags.extend(
             [
                 f'<meta property="og:url" content="{url}">',
@@ -72,10 +72,11 @@ def page_metadata(template, title, description, base, slug, image, alt):
     return template.replace("<title>DanceScore</title>", "\n".join(tags), 1)
 
 
-def dance_page(template, slug, entry, base):
+def dance_page(site, template, slug, entry, base):
     title = entry["title"]
     formation = entry["formation"].replace("-", " ").capitalize()
     page = page_metadata(
+        site,
         template,
         title,
         f"{formation} dance for {entry['couples']} couples.",
@@ -104,7 +105,7 @@ def preview_count(dance):
     return event["start"] + event["counts"] / 8
 
 
-def preview_image(browser, slug, dance=None):
+def preview_image(browser, site, slug, dance=None):
     page = browser.new_page(viewport=PREVIEW_VIEWPORT, color_scheme="dark", reduced_motion="reduce")
     try:
         if dance is None:
@@ -123,21 +124,23 @@ def preview_image(browser, slug, dance=None):
                 """
             )
             page.evaluate("count => {time=count; draw();}", preview_count(dance))
-        page.screenshot(path=SITE / f"{slug}.png")
+        page.screenshot(path=site / f"{slug}.png")
     finally:
         page.close()
 
 
-def publish(worker, base="", browser=None):
+def publish(worker, library, out, base="", browser=None):
     # The offline edition embeds the same YAML and compiler the website fetches on demand.
-    dances = SITE / "dances"
-    if SITE.exists():
-        shutil.rmtree(SITE)
+    site = out / "site"
+    dances = site / "dances"
+    out.mkdir(parents=True, exist_ok=True)
+    if site.exists():
+        shutil.rmtree(site)
     dances.mkdir(parents=True)
-    shutil.copytree(ROOT / "schemas", SITE / "schemas")
+    shutil.copytree(ROOT / "schemas", site / "schemas")
     catalog = {}
     sources = {}
-    for path in sorted((ROOT / "examples").glob("*.dance.yaml")):
+    for path in sorted(library.glob("*.dance.yaml")):
         filenames = [path.name, *load_yaml(path).get("libraries", [])]
         for filename in filenames:
             if Path(filename).name != filename or not filename.endswith((".yaml", ".yml")):
@@ -149,7 +152,7 @@ def publish(worker, base="", browser=None):
         if slug.lower() in {"index", "dancescore"}:
             raise ValueError(f"Reserved library filename: {path.name}")
         if browser:
-            preview_image(browser, slug, dance)
+            preview_image(browser, site, slug, dance)
         catalog[slug] = {
             "title": dance["title"],
             "formation": dance["formation"],
@@ -176,17 +179,18 @@ def publish(worker, base="", browser=None):
             f'<script id="offline" type="application/octet-stream"{source}>{compiler}</script>',
         )
 
-    output = ROOT / "build/DanceScore.html"
+    output = out / "DanceScore.html"
     output.write_text(page(encode(worker)))
-    shutil.copyfile(output, SITE / output.name)
+    shutil.copyfile(output, site / output.name)
     (dances / "index.json").write_text(json.dumps(catalog, indent=2) + "\n")
-    (SITE / "compiler.gz").write_bytes(worker)
-    (SITE / "build.txt").write_text(version + "\n")
+    (site / "compiler.gz").write_bytes(worker)
+    (site / "build.txt").write_text(version + "\n")
     template = page("")
     if browser:
-        preview_image(browser, "dancescore")
-    (SITE / "index.html").write_text(
+        preview_image(browser, site, "dancescore")
+    (site / "index.html").write_text(
         page_metadata(
+            site,
             template,
             "DanceScore",
             "Animated diagrams and calls for country dances.",
@@ -197,11 +201,11 @@ def publish(worker, base="", browser=None):
         )
     )
     for slug, entry in catalog.items():
-        (SITE / f"{slug}.html").write_text(dance_page(template, slug, entry, base))
-    print(output, SITE, sep="\n")
+        (site / f"{slug}.html").write_text(dance_page(site, template, slug, entry, base))
+    print(output, site, sep="\n")
 
 
-def build():
+def build(library, out):
     CACHE.mkdir(exist_ok=True, parents=True)
     runtime = download(
         f"https://registry.npmjs.org/pyodide/-/pyodide-{VERSION}.tgz",
@@ -265,12 +269,18 @@ def build():
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=shutil.which("google-chrome"))
             try:
-                publish(worker, base, browser)
+                publish(worker, library, out, base, browser)
             finally:
                 browser.close()
     else:
-        publish(worker)
+        publish(worker, library, out)
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dances", type=Path, default=ROOT / "examples", help="dances to publish")
+    parser.add_argument(
+        "--out", type=Path, default=ROOT / "build", help="where the app and site go"
+    )
+    args = parser.parse_args()
+    build(args.dances.resolve(), args.out.resolve())

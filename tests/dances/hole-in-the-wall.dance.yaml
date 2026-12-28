@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: The Hole in the Wall
+source:
+  url: https://www.upadouble.info/dance.php?id=HoleInTheWall
+  notes: "The Dancing Master, 1698. This reading uses right-shoulder corner crossings."
+formation: duple-minor-proper
+couples: 4
+tempo: 95
+counts-per-bar: 3
+sections:
+  - label: A1
+    counts: 12
+    sequence: [cast-down-and-return]
+  - label: A2
+    counts: 12
+    sequence: [cast-up-and-return]
+  - label: B
+    counts: 24
+    sequence:
+      - first-corners-cross
+      - second-corners-cross
+      - half-circle-left
+      - cast-and-lead
