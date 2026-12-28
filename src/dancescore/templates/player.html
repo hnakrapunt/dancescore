@@ -224,7 +224,9 @@ button[aria-pressed="false"] .off{display:inline}
 #export-status.error{width:max-content;max-width:calc(100vw - 24px);height:auto;clip-path:none;
   bottom:100%;right:12px;z-index:3;padding:6px 10px;border-radius:6px;
   background:var(--card);color:var(--ink);border:1px solid var(--edge)}
-.choice-menu{position:fixed;inset:auto;margin:0;width:min(170px,calc(100vw - 16px));
+/* A menu's right edge meets its key's, unless that would push its left edge off the screen. */
+.choice-menu{--wide:170px;--width:min(var(--wide),calc(100vw - 16px));position:fixed;inset:auto;margin:0;
+  right:min(var(--key-right,8px),calc(100vw - var(--width) - 8px));width:var(--width);
   padding:4px;overflow:auto;border:1px solid var(--edge);border-radius:8px;background:var(--card);color:var(--ink);
   box-shadow:0 6px 18px var(--dialog-shade)}
 .choice-menu:popover-open{display:grid}
@@ -233,7 +235,8 @@ button[aria-pressed="false"] .off{display:inline}
 .choice-menu button[aria-checked="true"]{color:var(--accent);background:var(--wash)}
 .choice-menu button[aria-checked="true"]::after{content:"";width:5px;height:9px;
   border-bottom:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
-#speed-menu:popover-open{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:min(275px,calc(100vw - 16px))}
+#speed-menu{--wide:330px}
+#speed-menu:popover-open{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
 #speed-menu button{justify-content:center;gap:5px;padding:0}
 @media(prefers-reduced-motion:no-preference){
   button:not(.instruction){transition:scale .12s,background-color .15s,color .15s}
@@ -421,6 +424,7 @@ button[hidden]{display:none}
       <button role="menuitemradio" aria-checked="true" value="1" tabindex="-1">1×</button>
       <button role="menuitemradio" aria-checked="false" value="1.25" tabindex="-1">1¼×</button>
       <button role="menuitemradio" aria-checked="false" value="1.5" tabindex="-1">1½×</button>
+      <button role="menuitemradio" aria-checked="false" value="2" tabindex="-1">2×</button>
     </div>
     <button id="export-gif" data-caption="GIF" aria-label="Save GIF" title="Save GIF">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="save" d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>
@@ -468,7 +472,7 @@ function choiceMenu(id,initial,change,{above=false}={}){
   function positionMenu(){
     const box=trigger.getBoundingClientRect();
     const offset=above?innerHeight-box.top:box.bottom;
-    menu.style.right=Math.max(8,innerWidth-box.right)+'px';
+    menu.style.setProperty('--key-right',Math.max(8,innerWidth-box.right)+'px');
     menu.style[above?'bottom':'top']=(offset+6)+'px';
     menu.style.maxHeight=(innerHeight-offset-14)+'px';
   }
@@ -1008,7 +1012,8 @@ new ResizeObserver(([entry])=>{
   stripWidth=entry.contentRect.width;
   draw();
 }).observe(strip);
-const nameOf=e=>e.figure.replaceAll('-',' ').replace(/^./,c=>c.toUpperCase());
+// A move goes by its call, the words a caller says for it. A move with nothing to say goes by its figure's name.
+const nameOf=e=>e.call || e.figure.replaceAll('-',' ').replace(/^./,c=>c.toUpperCase());
 const spokenWords=text=>text.toLowerCase().replace(/[\p{P}\s]+/gu,' ').trim();
 const eventAt=count=>Math.max(0,dance.events.findLastIndex(e=>e.start<=count));
 let activeIndex=0, previewIndex;

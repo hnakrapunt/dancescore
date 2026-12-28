@@ -61,7 +61,7 @@ figures:
       corners:
         enum:
           - first
-    call: "First corners cross"
+    call: "First corners, cross"
     teaching: "Top left and bottom right change places by the right shoulder."
   second-corners-cross:
     extends: first-corners-cross
@@ -72,7 +72,7 @@ figures:
       corners:
         enum:
           - second
-    call: "Second corners cross"
+    call: "Second corners, cross"
     teaching: "Top right and bottom left change places by the right shoulder."
   half-circle-left:
     extends: circle-left
@@ -84,7 +84,7 @@ figures:
       turns:
         enum:
           - 0.5
-    call: "Circle halfway"
+    call: "Circle {direction} halfway"
     teaching: "Join hands and circle left halfway."
   circle-left:
     description: Circle left and finish facing the center.
@@ -315,7 +315,7 @@ figures:
       corners:
         enum:
           - first
-    call: "Corners, turn"
+    call: "First corners, turn"
     teaching: "First corners turn {turns}× with both hands and retire to place."
   second-corners-turn:
     extends: first-corners-turn
@@ -326,6 +326,7 @@ figures:
       corners:
         enum:
           - second
+    call: "Second corners, turn"
     teaching: "Second corners turn {turns}× with both hands and retire to place."
   first-corners-twice:
     extends: first-corners-turn
@@ -392,7 +393,7 @@ figures:
         enum:
           - lead
     description: Ones lead down between the twos and return.
-    call: "Ones lead down"
+    call: "Ones, lead down"
     teaching: "Ones take inside hands, lead down the middle, turn in and return."
   slip-down-and-back:
     extends: lead-down-and-back
@@ -404,7 +405,7 @@ figures:
         enum:
           - slip
     description: Ones take two hands and slip down the middle and back.
-    call: "Ones slip down"
+    call: "Ones, slip down"
     teaching: "Ones face each other, join both hands and slip down and back."
   clap-four:
     motion: clap
@@ -483,7 +484,7 @@ figures:
       hands:
         enum:
           - alternating
-    call: "Two changes"
+    call: "{changes} changes"
     teaching: "Right hand to partner, then left to neighbor. Finish diagonally opposite."
   star-right-half:
     motion: half-star
@@ -528,7 +529,7 @@ figures:
         enum:
           - left
     description: Dance a small individual loop to the left.
-    call: "Single left"
+    call: "Turn single left"
     teaching: "Turn individually over your left shoulder into a small loop."
   turn-single-right:
     extends: turn-single-left
@@ -539,7 +540,7 @@ figures:
         enum:
           - right
     description: Dance a small individual loop to the right.
-    call: "Single right"
+    call: "Turn single right"
     teaching: "Turn individually over your right shoulder into a small loop."
   women-around:
     motion: line-around
