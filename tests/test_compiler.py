@@ -1,6 +1,7 @@
 from copy import deepcopy
+from functools import cache
 from itertools import combinations
-from math import dist
+from math import cos, dist, pi, radians, sin
 from pathlib import Path
 
 import pytest
@@ -16,27 +17,75 @@ ROOT = Path(__file__).resolve().parents[1]
 DANCES = Path(__file__).parent / "dances"
 
 
+# The player's dancer at life size: a body 36 across and 22 deep (square for men, oval for
+# women) with a head of radius 8 on its front edge, each inside an outline 1.7 wide. It draws
+# them at up to twice that.
+EDGE = 0.85
+HEAD = [((8 + EDGE) * cos(t), -11 + (8 + EDGE) * sin(t)) for t in (k * pi / 8 for k in range(16))]
+OUTLINES = {
+    "men": [(x * (18 + EDGE), y * (11 + EDGE)) for x in (-1, 1) for y in (-1, 1)] + HEAD,
+    "women": [
+        ((18 + EDGE) * cos(t), (11 + EDGE) * sin(t)) for t in (k * pi / 16 for k in range(32))
+    ]
+    + HEAD,
+}
+AXES = [(cos(t), sin(t)) for t in (k * pi / 36 for k in range(72))]
+
+
+@cache
+def reach(role, angle):
+    """How far a dancer facing `angle` extends from its center along each axis."""
+    turned = [
+        (x * cos(angle) - y * sin(angle), x * sin(angle) + y * cos(angle))
+        for x, y in OUTLINES[role]
+    ]
+    return [max(x * ax + y * ay for x, y in turned) for ax, ay in AXES]
+
+
+def room(a, b, roles):
+    """The largest size at which two dancers' outlines stay apart."""
+    (ax, ay, facing_a), (bx, by, facing_b) = a, b
+    mine = reach(roles[0], radians(round(facing_a) % 360))
+    theirs = reach(roles[1], radians(round(facing_b) % 360))
+    return max(
+        ((bx - ax) * x + (by - ay) * y) / (mine[k] + theirs[k - len(AXES) // 2])
+        for k, (x, y) in enumerate(AXES)
+    )
+
+
+def tightest(data):
+    roles = [dancer["role"] for dancer in data["dancers"]]
+    return min(
+        (room(a, b, (roles[i], roles[j])), frame["count"], i, j)
+        for frame in data["frames"]
+        for (i, a), (j, b) in combinations(enumerate(frame["poses"]), 2)
+        if dist(a[:2], b[:2]) < 90
+    )
+
+
+@pytest.mark.parametrize("path", sorted(DANCES.glob("*.dance.yaml")), ids=lambda path: path.name)
+def test_dancers_touch_but_never_overlap_at_full_size(path):
+    result = compile_file(path)
+    assert not result.warnings
+    assert tightest(result.data)[0] >= 2
+
+
 @pytest.mark.parametrize(
-    "name",
+    "name,couples",
     [
-        "hole-in-the-wall",
-        "lantern-ring",
-        "orchard-lane",
-        "yellow-stockings",
-        "physical-snob",
-        "comical-fellow",
-        "toss-the-duchess",
-        "march-of-the-three-kings",
-        "la-chapelloise",
+        ("lantern-ring", 2),
+        ("lantern-ring", 3),
+        ("toss-the-duchess", 2),
+        ("toss-the-duchess", 4),
+        ("la-chapelloise", 2),
+        ("la-chapelloise", 8),
+        ("la-chapelloise", 16),
+        ("hole-in-the-wall", 5),
     ],
 )
-def test_new_dances_have_clear_tracks_and_no_call_warnings(name):
-    result = compile_file(DANCES / f"{name}.dance.yaml")
-    assert not result.warnings
-    # The dancer symbols extend at most 22 units from their centers.
-    for frame in result.data["frames"]:
-        for a, b in combinations(frame["poses"], 2):
-            assert dist(a[:2], b[:2]) >= 44
+def test_other_set_sizes_leave_the_same_room(name, couples):
+    document = {**load_yaml(DANCES / f"{name}.dance.yaml"), "couples": couples, "repeats": 2}
+    assert tightest(compile_document(document, Library()).data)[0] >= 2
 
 
 def test_physical_snob_three_couple_order():

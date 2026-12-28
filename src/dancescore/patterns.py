@@ -1,7 +1,7 @@
 """Floor geometry for longways sets and traveling circles. Angles use SVG axes."""
 
 from itertools import pairwise
-from math import atan2, cos, degrees, hypot, pi, sin
+from math import atan2, cos, degrees, hypot, pi, sin, tan
 
 from .library import DanceError
 
@@ -22,16 +22,52 @@ def rotate(point, centre, radians):
     ]
 
 
+# The player draws a dancer at up to twice life size: 72 units across the shoulders, 22
+# behind the center and 38 in front to the tip of the head, with an outline. Paths keep them apart.
+ABREAST = 78  # two dancers side by side
+FACING = 80  # two dancers face to face
+PASSING = 80  # the lane two dancers share as they pass by the shoulder
+ROOM = 40  # how far a standing dancer steps back for a couple leading past abreast
+
+
+def ease(x):
+    x = min(1, max(0, x))
+    return x * x * (3 - 2 * x)
+
+
+def window(u, start, full, until, end):
+    """Rise from start to full, hold until `until`, and fall away by end."""
+    return ease((u - start) / (full - start)) * (1 - ease((u - until) / (end - until)))
+
+
+def swell(t):
+    """A sine arch that reaches full width early, so dancers are clear before they draw level."""
+    return sin(pi * t) * (1 + cos(pi * t) ** 2 / 2)
+
+
+def heading(track, u, step=1e-3):
+    return angle_to(track(u - step), track(u + step))
+
+
+def make_room(poses, row, amount):
+    """A standing couple steps back from the middle, facing in."""
+    for side, i in zip((-1, 1), row):
+        poses[i][0] += side * amount
+        poses[i][2] = -side * 90
+
+
 def both_hands(hands, a, b):
     hands.extend([[a, b, "left", "right"], [a, b, "right", "left"]])
 
 
 def down_and_back(poses, hands, slots, style, u):
-    # Narrow before passing between the twos, then widen again at home.
+    # Narrow before passing between the twos, who step back to let the ones through.
     t = 1 - abs(2 * u - 1)
     slip = style == "slip"
+    make_room(poses, slots[2:], (ROOM - 12 * slip) * ease((t - 0.15) / 0.3))
+    # The ones turn toward each other at the bottom, so they keep room to face.
     for side, i in zip((-1, 1), slots[:2]):
-        poses[i][0] -= side * 51 * sin(min(1, 2 * t) * pi / 2)
+        poses[i][0] -= side * (80 - FACING / 2) * sin(min(1, 2 * t) * pi / 2)
         poses[i][1] += (164 if slip else 208) * t
         if slip:
             poses[i][2] = -side * 90
@@ -81,16 +117,23 @@ def cast(poses, hands, slots, params, u):
     if direction < 0:
         active, other = other, active
     if params["return"]:
-        # Go far enough beyond the standing couple to turn the corner safely.
-        angle = 2 * pi * u
+        # Square off the loop: wide past the standing couple, round below them, and back up
+        # the middle abreast while they step back.
+        def track(v, side):
+            out, up = swell(2 * v), cos(2 * pi * v) * (1 + sin(2 * pi * v) ** 2 / 2)
+            return side * (53 * out + 11 * out**2), direction * 120 * (1 - up)
+
         for side, i in zip((-1, 1), active):
-            poses[i][0] += side * 56 * sin(angle)
-            poses[i][1] += direction * 111 * (1 - cos(angle))
-            poses[i][2] = angle_to((0, 0), (side * 56 * cos(angle), direction * 111 * sin(angle)))
+            x, y = track(u, side)
+            poses[i][0] += x
+            poses[i][1] += y
+            poses[i][2] = heading(lambda v, side=side: track(v, side), u)
+        make_room(poses, other, ROOM * window(u, 0.42, 0.58, 0.79, 0.94))
         leading = active
     else:
         angle = pi * u
-        for pair, width, dy in [(active, 66, direction * 80), (other, -45, -direction * 80)]:
+        lead = ABREAST / 2 - 80
+        for pair, width, dy in [(active, 66, direction * 80), (other, lead, -direction * 80)]:
             for side, i in zip((-1, 1), pair):
                 poses[i][0] += side * width * sin(angle)
                 poses[i][1] += dy * (1 - cos(angle))
@@ -109,21 +152,47 @@ def cross_and_cast(poses, hands, slots, u):
     t = min(1, 2 * u)
     for side, i in [(-1, a), (1, b)]:
         poses[i][0] = side * 80 * (1 - 2 * t)
-        poses[i][1] += side * 32 * sin(pi * t)
+        poses[i][1] += side * ABREAST / 2 * swell(t)
         poses[i][2] = -side * 90
     if u > 0.5:
         cast(poses, hands, [b, a, c, d], {"direction": "down", "return": False}, 2 * u - 1)
 
 
 def lead_up_and_cast(poses, hands, slots, u):
-    # The two standing couples have moved up during the two preceding crosses.
+    # The two standing couples have moved up during the two preceding crosses. Each steps back
+    # as the threes lead up between them abreast, and is home again before the cast comes by.
+    def track(v, side):
+        lead = (80 - ABREAST / 2) * window(v, 0, 0.14, 0.38, 0.56)
+        cast = 64 * window(v, 0.44, 0.62, 0.85, 1)
+        return side * (80 - lead + cast), -222 * (1 - cos(2 * pi * v))
+
     for side, i in zip((-1, 1), slots[-2:]):
-        theta = 2 * pi * u
-        poses[i][0] = side * (80 - 54 * sin(theta))
-        poses[i][1] -= 222 * (1 - cos(theta))
-        poses[i][2] = angle_to((0, 0), (-side * 54 * cos(theta), -222 * sin(theta)))
+        x, y = track(u, side)
+        poses[i][0] = x
+        poses[i][1] += y
+        poses[i][2] = heading(lambda v, side=side: track(v, side), u)
+    for row, times in [
+        (slots[:2], (0.16, 0.27, 0.38, 0.5)),
+        (slots[2:4], (0.02, 0.15, 0.25, 0.38)),
+    ]:
+        make_room(poses, row, ROOM * window(u, *times))
     if u < 0.46:
         hands.append([*slots[-2:], "right", "left"])
+
+
+# A woman passing in front of a man clears his head by her own depth.
+PASS_INSIDE = 84
+
+
+def circle_ring(couples):
+    """Neighbors stand 100 apart, or further in a small ring so its pairs can pass inside."""
+    inside = PASSING / 2 + 39 + 22 / tan(pi / couples)
+    return max(50 / sin(pi / (2 * couples)), inside / cos(pi / (2 * couples)))
+
+
+def mixer_ring(couples):
+    """Neighbors stand 100 apart, with room for every woman to pass inside at once."""
+    return max(50 / sin(pi / (2 * couples)), PASS_INSIDE + ABREAST / 2 / sin(pi / couples))
 
 
 MIXERS = {
@@ -134,7 +203,9 @@ MIXERS = {
 
 def promenade_place(couple, couples, member):
     angle = -pi / 2 - couple * 2 * pi / couples
-    radius = 52 / sin(pi / couples) + 48 + (96 if member else 0)
+    # A large ring is nearly straight, so its couples stand further apart to change places.
+    step = sin(pi / couples)
+    radius = max(52, 100 - 96 * step) / step + 48 + (96 if member else 0)
     return [radius * cos(angle), radius * sin(angle), degrees(angle)]
 
 
@@ -145,7 +216,7 @@ def branle(poses, hands, pairs, motion, params, u):
         for man, woman in pairs:
             # Move in front of the current partner and out to the next man's right.
             point = rotate(poses[woman], (0, 0), 2 * pitch * u)
-            scale = 1 - 50 * sin(pi * u) / hypot(*point)
+            scale = 1 - PASS_INSIDE * swell(u) / hypot(*point)
             poses[woman][:2] = [v * scale for v in point]
             # Turn in to meet hands, then open out toward the next partner.
             poses[woman][2] = angle_to(poses[woman], (0, 0)) - 360 * u
@@ -181,9 +252,10 @@ def promenade(poses, hands, pairs, motion, params, u):
                     degrees(angle) + (0 if direction == 1 else 180) + direction * sign * 180 * turn
                 )
             elif motion == "balance":
-                radius += sign * (1 if inside else -1) * 22 * sin(pi * u) ** 2
+                # Partners stand 96 apart and close until their shoulders nearly meet.
+                radius += sign * (1 if inside else -1) * (96 - ABREAST) / 2 * sin(pi * u) ** 2
             elif motion == "trade-sides":
-                angle += sign * 46 * sin(pi * u) / radius
+                angle += sign * 50 * sin(pi * u) / radius
                 radius += sign * 48 * (1 - cos(pi * u))
                 if i == woman:
                     facing -= 360 * u

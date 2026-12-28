@@ -70,7 +70,7 @@ CONTRACTS = {
         "hands": {"enum": ["both", "right", "left", "none"]},
     },
     "back-to-back": {"shoulder": {"enum": ["right", "left"]}},
-    "forward-and-back": {"distance": {"type": "number", "minimum": 10, "maximum": 50}},
+    "forward-and-back": {"distance": {"type": "number", "minimum": 10, "maximum": 40}},
     "changes": {
         "changes": {"type": "integer", "minimum": 1, "maximum": 8},
         "first-pass": {"enum": ["left", "right"]},

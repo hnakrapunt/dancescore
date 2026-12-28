@@ -96,7 +96,7 @@ figures:
     motion: forward-and-back
     defaults: {counts: 8, distance: 40}
     parameters:
-      distance: {type: number, minimum: 10, maximum: 50}
+      distance: {type: number, minimum: 10, maximum: 40}
     call: "Forward and back"
     teaching: "Join hands along the lines, forward and back in {counts} counts."
   circular-hey:

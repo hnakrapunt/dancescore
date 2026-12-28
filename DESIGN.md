@@ -12,6 +12,8 @@ Fixed sets return to place. Duple-minor couples trade rows and keep sides. Three
 
 The positional timeline is sampled at eight frames per count and interpolated by players. The compiled motion runs at a steady pace and turns corners in an instant, so the player averages each pose over a third of a count either side to ease every start, stop and change of direction. Library primitives compute their positions analytically, including exact intended endpoints. Heading follows the relevant figure with a short transition into its facing. Hand links illustrate the connection; they do not constrain arm length or model limbs. Setting is represented by a small side-to-side displacement, not detailed footwork. The player is silent; audio is not part of the first implementation.
 
+The player draws dancers at up to twice life size: 72 units across the shoulders, 22 behind the center and 38 in front to the tip of the head, inside an outline 3.4 wide. Every primitive's path keeps dancers that size apart, which is why turns close to 80 units, passing lanes are 80 wide and standing couples step back 40 for a couple leading through. `patterns.py` names these distances, and a test fails when any two outlines in a test dance overlap at full size.
+
 ## Grow from verified dances
 
 Use a small representative set of real dances to drive each extension. For each dance:

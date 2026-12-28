@@ -608,7 +608,7 @@ definitions:
           long-lines-forward-and-back:
             type: object
             properties:
-              distance: {type: number, minimum: 10, maximum: 50, default: 40}
+              distance: {type: number, minimum: 10, maximum: 40, default: 40}
               counts:
                 type: number
                 minimum: 0.25

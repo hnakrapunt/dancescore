@@ -4,27 +4,34 @@ import itertools
 import re
 from copy import deepcopy
 from dataclasses import dataclass
-from math import atan2, ceil, cos, hypot, pi, sin
+from math import atan2, ceil, cos, dist, hypot, pi, sin
 from pathlib import Path
 
 from jsonschema import Draft7Validator
 
 from .library import DanceError, Library, load_yaml
 from .patterns import (
+    ABREAST,
+    FACING,
     MIXERS,
+    PASSING,
     angle_to,
     blend_angle,
     both_hands,
     branle,
     cast,
+    circle_ring,
     cross_and_cast,
     down_and_back,
     half_poussette,
     lead_up_and_cast,
     line_around,
+    mixer_ring,
     promenade,
     promenade_place,
     rotate,
+    swell,
+    window,
 )
 from .schema import dance_schema
 
@@ -92,6 +99,14 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
     }
     changes = []
     squares = []
+    waiting = []
+
+    def give_way(poses, standing, centre, amount):
+        """Standing corners ease away from the middle while the others turn or pass there."""
+        for i in standing:
+            out = [v - c for v, c in zip(initial[i], centre)]
+            poses[i][:2] = [v + amount * d / hypot(*out) for v, d in zip(initial[i], out)]
+
     if motion in (
         "cast",
         "corner-cross",
@@ -122,6 +137,10 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
         if motion == "corner-turn":
             motion = "turn"
             partner_pairs = diagonals
+            waiting = [
+                (set(slots) - set(pair), centres[tuple(g)])
+                for g, slots, pair in zip(groups, squares, diagonals)
+            ]
             params = {**params, "direction": "right", "hands": "both"}
     if motion == "changes":
         for g in groups:
@@ -164,7 +183,7 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
             for a, b in partner_pairs:
                 left, right = sorted((a, b), key=lambda i: initial[i][0])
                 for i in (left, right):
-                    poses[i][1] += direction * 98 * sin(pi * u)
+                    poses[i][1] += direction * 80 * sin(pi * u)
                     poses[i][2] = blend_angle(
                         0 if direction < 0 else 180, 90 if i == left else 270, max(0, 8 * u - 7)
                     )
@@ -207,13 +226,15 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
             for slots in squares:
                 cast(poses, hands, slots, params, u)
         elif motion == "corner-cross":
-            for slots in squares:
+            for group, slots in zip(groups, squares):
                 a, b = (
                     (slots[0], slots[3]) if params["corners"] == "first" else (slots[1], slots[2])
                 )
+                room = 8 * window(u, 0.1, 0.36, 0.64, 0.9)
+                give_way(poses, set(slots) - {a, b}, centres[tuple(group)], room)
                 for i, j in [(a, b), (b, a)]:
                     dx, dy = initial[j][0] - initial[i][0], initial[j][1] - initial[i][1]
-                    offset = 0.15 * sin(pi * u)
+                    offset = ABREAST / 2 / hypot(dx, dy) * swell(u)
                     poses[i][0] += u * dx + offset * dy
                     poses[i][1] += u * dy - offset * dx
                     poses[i][2] = blend_angle(
@@ -233,15 +254,19 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
                     poses[i][2] = angle_to(poses[i], centre)
                 hands.extend([a, b, "left", "right"] for a, b in zip(ring, ring[1:] + ring[:1]))
         elif motion in ("turn", "back-to-back", "set"):
+            for standing, centre in waiting:
+                closed = min(1, min(u, 1 - u) * 8 * params["turns"])
+                give_way(poses, standing, centre, 8 * sin(closed * pi / 2) ** 2)
             for a, b in partner_pairs:
                 centre = [(initial[a][0] + initial[b][0]) / 2, (initial[a][1] + initial[b][1]) / 2]
                 if motion == "turn":
                     theta = (
                         2 * pi * params["turns"] * u * (1 if params["direction"] == "right" else -1)
                     )
-                    # Close to turning distance before the adjacent pairs pass abreast.
+                    # Close until face to face before the adjacent pairs pass abreast.
                     approach = min(1, min(u, 1 - u) * 8 * params["turns"])
-                    radius_scale = 1 - 0.45 * sin(approach * pi / 2) ** 2
+                    closing = max(0, 1 - FACING / dist(initial[a][:2], initial[b][:2]))
+                    radius_scale = 1 - closing * sin(approach * pi / 2) ** 2
                     for i in (a, b):
                         point = rotate(initial[i], centre, theta)
                         poses[i][:2] = [c + (v - c) * radius_scale for v, c in zip(point, centre)]
@@ -253,7 +278,8 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
                     for i, j in [(a, b), (b, a)]:
                         dx, dy = initial[j][0] - initial[i][0], initial[j][1] - initial[i][1]
                         along = sin(pi * u) ** 2
-                        side = -0.3 * sin(2 * pi * u) * (1 if params["shoulder"] == "right" else -1)
+                        lane = -PASSING / 2 / hypot(dx, dy) * swell(2 * u)
+                        side = lane * (1 if params["shoulder"] == "right" else -1)
                         poses[i][0] += along * dx - side * dy
                         poses[i][1] += along * dy + side * dx
                 else:
@@ -304,7 +330,8 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
                     ia, ib = occupants[sa], occupants[sb]
                     for i, start, end in [(ia, slots[sa], slots[sb]), (ib, slots[sb], slots[sa])]:
                         dx, dy = end[0] - start[0], end[1] - start[1]
-                        offset = -0.22 * sin(pi * t) * (1 if right else -1)
+                        lane = -PASSING / 2 / hypot(dx, dy) * swell(t)
+                        offset = lane * (1 if right else -1)
                         poses[i][:2] = [
                             start[0] + t * dx - offset * dy,
                             start[1] + t * dy + offset * dx,
@@ -452,10 +479,7 @@ def compile_document(document, library, samples=8):
                 poses.append(promenade_place(c, couples, member))
             elif circle or formation == "circle-mixer":
                 # Keep neighboring dancers 100 units apart at any circle size.
-                radius = 50 / sin(pi / (2 * couples))
-                if mixer:
-                    # Leave room for both women to pass inside a four-person ring.
-                    radius = max(90, radius)
+                radius = (mixer_ring if mixer else circle_ring)(couples)
                 theta = -pi / 2 - (i - 0.5) * pi / couples
                 point = [radius * cos(theta), radius * sin(theta)]
                 poses.append([*point, angle_to(point, [0, 0])])
