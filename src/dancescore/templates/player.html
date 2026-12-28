@@ -30,7 +30,7 @@ button{font:inherit;font-weight:600;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underline;text-underline-offset:.18em}
 .floor{min-height:0;display:grid;overflow:hidden;position:relative;
-  grid-template-columns:minmax(230px,24%) 1fr;
+  grid-template-columns:minmax(230px,30%) 1fr;
   grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage";
   padding:0 var(--gap)}
 .stage{grid-area:stage;position:relative;min-height:0;container-type:size;overflow:clip}
@@ -57,8 +57,8 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
   overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .instructions{grid-area:instructions;align-self:center;position:relative;
-  --label:clamp(11px,.9vw,14px);
-  font-size:clamp(21px,2vw,37px)}
+  --label:clamp(11px,1.6vmin,14px);
+  font-size:clamp(21px,4vmin,37px)}
 /* The move names are a reel in dance order: the move before, the current one and the next.
    A second page joins it while a move changes. */
 .instructions,.instructions *{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -81,7 +81,7 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
 .page .earlier{height:1.7em;font-size:.6em;line-height:1.7;white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis;color:var(--muted);mask-image:linear-gradient(#0004,#000)}
 .movement{position:relative;display:flex;flex-direction:column}
-.teaching{font-size:clamp(13px,1.05vw,17px);line-height:1.3;margin-top:6px;overflow-wrap:anywhere}
+.teaching{font-size:clamp(13px,1.9vmin,17px);line-height:1.3;margin-top:6px;overflow-wrap:anywhere}
 .playing .teaching{display:none}
 /* The next move is smaller and quieter until its call begins. The room above it is for the call's label. */
 .cue{--signal:var(--accent);display:flex;flex-direction:column;font-size:.76em;
@@ -133,10 +133,12 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
 .source{padding:0 20px 20px;overflow-wrap:anywhere;line-height:1.6}
 .source a{color:var(--accent);font-weight:650;text-decoration:none}
 .source a:hover{text-decoration:underline}
-/* Play sits in the middle of the bar, with the other controls banked on either side of it. */
-.controls{position:relative;padding:0 var(--gap) 14px;display:grid;align-items:center;
-  grid-template:"scrub scrub scrub" auto "before play after" auto/minmax(0,1fr) auto minmax(0,1fr);
+/* Play sits between the other controls, banked on either side of it. Where the bar is wide
+   enough they share the timeline's row, at the right, in reach of a right thumb. */
+.controls{position:relative;padding:4px var(--gap) 10px;display:grid;align-items:center;
+  grid-template:"scrub before play after" auto/minmax(0,1fr) auto auto auto;
   gap:4px clamp(6px,1vw,16px);--key:44px}
+#timeline{margin-inline-end:clamp(8px,2vw,28px)}
 .bank{display:flex;align-items:center;gap:clamp(2px,.6vw,8px)}
 .bank.before{grid-area:before;justify-content:flex-end}
 .bank.after{grid-area:after}
@@ -260,7 +262,10 @@ button[hidden]{display:none}
   .tools:has(#focus:not([hidden])):has(#info:not([hidden])){gap:0}
   .tools:has(#focus:not([hidden])):has(#info:not([hidden]))>button{width:32px}
   #play{width:48px;height:48px;margin:0 6px}
-  .controls{gap:2px 6px;padding-top:0;--key:40px}
+  /* A narrower bar gives the timeline a row of its own, with play in the middle below it. */
+  .controls{gap:2px 6px;padding-top:0;--key:40px;
+    grid-template:"scrub scrub scrub" auto "before play after" auto/minmax(0,1fr) auto minmax(0,1fr)}
+  #timeline{margin-inline-end:0}
 }
 @media(max-width:760px) and (orientation:portrait), (max-width:560px){
   header .title{display:contents}

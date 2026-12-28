@@ -513,7 +513,6 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     assert floor[1] + floor[2] / 2 == pytest.approx(width / 2, abs=1)
                 play = page.locator("#play").bounding_box()
                 play_center = play["x"] + play["width"] / 2
-                assert play_center == pytest.approx(width / 2, abs=1)
                 # Back and Next sit either side of Play at every size, in one row with the rest.
                 previous = page.locator("#previous").bounding_box()
                 next_move = page.locator("#next").bounding_box()
@@ -525,6 +524,20 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 assert [key["x"] for key in keys] == sorted(key["x"] for key in keys)
                 assert all(a["x"] + a["width"] <= b["x"] + 0.5 for a, b in pairwise(keys))
                 assert keys[0]["x"] >= 0 and keys[-1]["x"] + keys[-1]["width"] <= width
+                timeline = page.locator("#timeline").bounding_box()
+                if width > 960 and height > 540:
+                    # A wide bar holds the timeline and the keys in one row, the keys at the right.
+                    assert timeline["x"] + timeline["width"] <= keys[0]["x"]
+                    assert (
+                        timeline["y"]
+                        < play["y"] + play["height"] / 2
+                        < (timeline["y"] + timeline["height"])
+                    )
+                    assert width - keys[-1]["x"] - keys[-1]["width"] <= 48
+                else:
+                    # A narrower one gives the timeline its own row, with Play in the middle below.
+                    assert play_center == pytest.approx(width / 2, abs=1)
+                    assert timeline["y"] + timeline["height"] <= keys[0]["y"] + 0.5
                 if height >= width and width <= 960:
                     page.evaluate("dancescore.seek(-1)")
                     expect(page.locator("#figure")).to_be_hidden()
