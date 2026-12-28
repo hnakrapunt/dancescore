@@ -170,6 +170,7 @@ def publish(worker, library, out, base="", browser=None):
             "couples": len(dance["dancers"]) // 2,
             "aliases": dance["source"].get("aliases", []),
             "tune": dance["source"].get("tune", ""),
+            "author": dance["source"].get("author", ""),
             "files": filenames,
         }
 

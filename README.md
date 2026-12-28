@@ -19,7 +19,7 @@ sequence:
 
 ## Browse and share dances
 
-Search the [dance library](https://hnakrapunt.github.io/dancescore/) by title, alternate name, tune, formation or number of couples. Try “Gay Gordons” for La Chapelloise. Select a title to play it, or use the download arrows for its YAML and any figure library. During playback, the book reopens the library and the folder opens a local file. Library dances are published already compiled, so they open at once. Your own YAML, from a file or a link, is compiled in your browser and stays on your device; the compiler is fetched the first time you open one.
+Search the [dance library](https://hnakrapunt.github.io/dancescore/) by title, alternate name, tune, formation or number of couples. Try “Gay Gordons” for La Chapelloise. Dances are listed by the shape of the set, each with a small plan of how it starts: squares for men, dots for women. Select a title to play it, or use the download arrow for its YAML and “Figures” for a figure library it brings along. Your own dance opens from a link or a local file at the end of the list. During playback, the book reopens the library and the folder opens a local file. Library dances are published already compiled, so they open at once. Your own YAML, from a file or a link, is compiled in your browser and stays on your device; the compiler is fetched the first time you open one.
 
 Each hosted library dance has a shareable page such as [Orchard Lane](https://hnakrapunt.github.io/dancescore/orchard-lane), with its title and diagram available to link preview services. Share the address from the player or copy the title link in the library.
 

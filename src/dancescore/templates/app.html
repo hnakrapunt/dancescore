@@ -40,35 +40,48 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
   @media(max-width:440px){header{gap:4px}button{font-size:13px;padding:9px}strong{font-size:19px}}
   iframe {flex:1;min-height:0;width:100%;border:0}
-  main,#chooser {margin:auto;text-align:center;padding:20px;width:min(460px,100%);box-sizing:border-box;overflow:auto}
-  #chooser{border:1px solid var(--edge);border-radius:8px;
-    max-height:92dvh;background:var(--card);color:inherit}
+  /* The library is one page that scrolls, in a column narrow enough to read down. */
+  main {flex:1;min-height:0;overflow:auto;text-align:center;padding:20px 20px 32px;box-sizing:border-box;
+    --column:min(520px,100%)}
+  #welcome>*{width:var(--column);margin-inline:auto;box-sizing:border-box}
+  #chooser {margin:auto;text-align:center;padding:20px;width:min(520px,100%);box-sizing:border-box;overflow:auto;
+    border:1px solid var(--edge);border-radius:8px;max-height:92dvh;background:var(--card);color:inherit}
   #chooser::backdrop{background:var(--dialog-shade)}
   #dismiss{position:absolute;right:12px;top:12px;background:transparent;color:inherit;font-size:20px}
-  #library{margin-top:18px}
-  #scores{display:grid;max-height:min(372px,43dvh);overflow:auto;border-block:1px solid var(--edge)}
-  #scores div[hidden]{display:none}
-  #scores small{display:block;font:13px var(--text);color:var(--muted);margin-top:2px}
-  #filter{width:100%;box-sizing:border-box;margin-bottom:10px}
-  #status{font-size:13px;margin:6px}
+  #library{margin-top:14px;text-align:left}
+  /* The search stays in reach while the list scrolls under it. */
+  #search{position:sticky;top:-20px;z-index:1;padding:6px 0 10px;background:var(--bg)}
+  #chooser #search{background:var(--card)}
+  #filter{display:block;width:100%;box-sizing:border-box}
+  #status{font-size:13px;margin:6px 0;text-align:center}
   #status:empty{display:none}
+  #scores [hidden]{display:none}
+  #library h3{margin:18px 0 0;padding:0 0 5px;font:700 12px var(--text);letter-spacing:.02em;color:var(--muted);
+    border-bottom:1px solid var(--edge)}
   #scores div,#remote{display:flex;align-items:center;gap:6px}
-  #scores div+div{border-top:1px solid var(--edge)}
+  #scores div{border-bottom:1px solid var(--edge)}
   #scores div:hover{background:var(--wash)}
-  #scores a{color:inherit;text-decoration:none;padding:12px 14px}
-  #scores a:first-child{flex:1;text-align:left;font:700 22px/1.12 var(--display);padding:8px 12px;overflow-wrap:anywhere}
-  #scores a[download]{font:700 11px var(--text);letter-spacing:.055em;color:var(--accent);padding:12px 8px}
-  #scores a:hover{text-decoration:underline}
-  #remote{margin:16px 0 4px}
+  #scores a{color:inherit;text-decoration:none}
+  #scores a:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:9px 6px}
+  #scores a:first-child svg{flex:none;width:34px;height:34px;color:var(--accent)}
+  #scores b{display:block;font:700 21px/1.14 var(--display);overflow-wrap:anywhere}
+  #scores small{display:block;font:13px/1.3 var(--text);color:var(--muted);margin-top:2px}
+  #scores a:first-child:hover b,#scores a:first-child:focus-visible b{text-decoration:underline;text-underline-offset:.16em}
+  #scores a[download]{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--accent)}
+  #scores a[download]:hover{background:color-mix(in srgb,var(--accent) 13%,transparent)}
+  #scores a[download]{order:1}
+  #scores a.figures{order:0;width:auto;padding:0 8px;border-radius:20px;font:700 12px var(--text)}
+  #scores a[download] svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #remote{margin:10px 0 4px}
   #library input{flex:1;min-width:0;padding:10px;border-radius:5px;background:var(--card);color:inherit;
     border:1px solid var(--edge);font:16px var(--text)}
   #remote button{height:40px}
   #download{font-size:12px;color:var(--accent);white-space:nowrap}
-  #welcome .emblem {width:clamp(52px,11dvh,100px);margin-bottom:10px}
+  #welcome .emblem {width:clamp(48px,9dvh,72px);margin-bottom:8px}
   #welcome #hint{margin:8px auto;font-size:13px}
   h1,dialog h2 {letter-spacing:-.02em;font:740 clamp(30px,5vw,46px)/1.04 var(--display);margin:0}
   p {line-height:1.55;opacity:.8;text-wrap:balance;overflow-wrap:anywhere}
-  #choose {padding:12px 22px;margin-top:6px}
+  #choose {display:block;width:var(--column);padding:12px 22px;margin-top:8px}
   #notice {margin:10px clamp(12px,3vw,54px);white-space:pre-wrap;overflow-wrap:anywhere;max-height:18dvh;overflow:auto;
     color:var(--amber);font-size:13px;line-height:1.5}
   #notice:empty {display:none}
@@ -109,9 +122,10 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   <span id="requested"></span>
   <p id="hint">Choose a dance, paste a link, or drop a YAML file.</p>
   <section id="library">
-    <input id="filter" type="search" placeholder="Search dances, tunes or formations" aria-label="Search dances" autocomplete="off">
+    <div id="search"><input id="filter" type="search" placeholder="Search dances, tunes or formations" aria-label="Search dances" autocomplete="off"></div>
     <div id="status" role="status">Loading library…</div>
     <div id="scores"></div>
+    <h3>Your own dance</h3>
     <form id="remote">
       <input type="url" required id="address" placeholder="https://…/dance.yaml" aria-label="Dance YAML URL" autocomplete="off">
       <button>Open URL</button>
@@ -441,6 +455,39 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
     if(id===generation)stopLoading();
   }
 }
+// How each formation reads in the list, and the heading it is listed under.
+const SETS={
+  'duple-minor-improper':{label:'',group:'Longways, improper'},
+  'duple-minor-proper':{label:'',group:'Longways, proper'},
+  'longways-proper':{label:'Whole set',group:'Set dances'},
+  'three-couple-proper':{label:'',group:'Set dances'},
+  'two-couple-proper':{label:'',group:'Set dances'},
+  'two-couple-improper':{label:'Improper',group:'Set dances'},
+  'circle':{label:'Circle',group:'Circles and mixers'},
+  'circle-mixer':{label:'Circle mixer',group:'Circles and mixers'},
+  'double-circle-mixer':{label:'Couples mixer',group:'Circles and mixers'},
+};
+// A small plan of the set as it stands at the start: squares for men, dots for women.
+function setGlyph(formation,couples){
+  const man=(x,y)=>`<rect x="${x-2.6}" y="${y-2.6}" width="5.2" height="5.2" rx=".8"/>`;
+  const woman=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.9" fill="var(--amber)"/>`;
+  let marks='';
+  if(formation.includes('circle')){
+    const pairs=Math.min(couples,4),double=formation.startsWith('double');
+    for(let i=0;i<pairs;i++){
+      const at=(turn,r)=>[15+r*Math.sin(turn),15-r*Math.cos(turn)];
+      const turn=2*Math.PI*i/pairs,half=Math.PI/pairs/(double?1:1.15);
+      marks+=double?man(...at(turn,6))+woman(...at(turn,12)):man(...at(turn-half/2,11))+woman(...at(turn+half/2,11));
+    }
+  }else{
+    const rows=Math.min(couples,4),gap=rows>1?Math.min(8,22/(rows-1)):0;
+    for(let i=0;i<rows;i++){
+      const y=15+(i-(rows-1)/2)*gap,crossed=formation.endsWith('improper') && i%2===0;
+      marks+=man(crossed?21:9,y)+woman(crossed?9:21,y);
+    }
+  }
+  return `<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">${marks}</svg>`;
+}
 async function setupLibrary(){
   $('download').hidden=!hosted;
   const browse=$('browse'), chooser=$('chooser');
@@ -471,17 +518,26 @@ async function setupLibrary(){
     $('filter').hidden=true;
     return;
   }
-  const entries=Object.entries(catalog).sort((a,b)=>a[1].title.localeCompare(b[1].title));
+  // Dances are grouped by the shape of the set, and sorted by title without a leading article.
+  const sortKey=title=>title.replace(/^(the|an?|la|le) /i,'');
+  const entries=Object.entries(catalog).sort((a,b)=>sortKey(a[1].title).localeCompare(sortKey(b[1].title)));
   const searchable=text=>text.toLowerCase().replaceAll("’","'");
+  const groups=new Map(Object.values(SETS).map(({group})=>[group,[]]));
   for(const [slug,entry] of entries){
     const row=document.createElement('div');
     const play=document.createElement('a');
-    play.textContent=entry.title;
+    const {label,group}=SETS[entry.formation];
+    const name=document.createElement('b');
+    name.textContent=entry.title;
     play.setAttribute('aria-label',entry.title);
     const detail=document.createElement('small');
-    detail.textContent=`${entry.formation.replaceAll('-',' ')} · ${entry.couples} couples`;
-    play.append(detail);
-    row.dataset.search=searchable([slug,entry.title,detail.textContent,entry.tune,...(entry.aliases||[])].join(' '));
+    detail.textContent=[label,`${entry.couples} couples`,entry.author||(entry.tune!==entry.title && entry.tune)].filter(Boolean).join(' · ');
+    const words=document.createElement('span');
+    words.append(name,detail);
+    play.innerHTML=setGlyph(entry.formation,entry.couples);
+    play.append(words);
+    row.dataset.search=searchable([slug,entry.title,entry.formation.replaceAll('-',' '),label,group,
+      `${entry.couples} couples`,entry.author,entry.tune,...(entry.aliases||[])].join(' '));
     play.href=hosted?scorePath(slug):'?score='+encodeURIComponent(slug);
     play.onclick=event=>{
       if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -494,17 +550,37 @@ async function setupLibrary(){
       source.href=hosted?'dances/'+encodeURIComponent(name):
         'data:application/yaml;charset=utf-8,'+encodeURIComponent(embedded.files[name]);
       source.download=name;
-      source.textContent=name===slug+'.dance.yaml'?'YAML ↓':'Figures ↓';
+      // The dance's own file is the plain download; a figure library it brings along is named.
+      if(name===slug+'.dance.yaml'){
+        source.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
+        source.title='Download YAML';
+      }else{
+        source.textContent='Figures';
+        source.className='figures';
+        source.title='Download figure library';
+      }
       source.setAttribute('aria-label','Download '+name);
       row.append(source);
     }
-    $('scores').append(row);
+    groups.get(group).push(row);
+  }
+  for(const [group,rows] of groups){
+    if(!rows.length)continue;
+    const heading=document.createElement('h3');
+    heading.textContent=group;
+    $('scores').append(heading,...rows);
   }
   function filterScores(){
     const words=searchable($('filter').value).trim().split(/\s+/);
-    const rows=$('scores').children;
+    const rows=[...$('scores').querySelectorAll('div')];
     for(const row of rows)row.hidden=!words.every(word=>row.dataset.search.includes(word));
-    $('status').textContent=[...rows].some(row=>!row.hidden)?'':'No matching dances.';
+    // A heading shows while any dance under it does.
+    for(const heading of $('scores').querySelectorAll('h3')){
+      let shown=false;
+      for(let row=heading.nextElementSibling;row && row.tagName==='DIV';row=row.nextElementSibling)shown||=!row.hidden;
+      heading.hidden=!shown;
+    }
+    $('status').textContent=rows.some(row=>!row.hidden)?'':'No matching dances.';
   }
   $('filter').oninput=filterScores;
   filterScores();

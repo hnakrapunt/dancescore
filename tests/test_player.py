@@ -1657,8 +1657,11 @@ def test_hosted_library_url_and_local_selection(built):
             search.fill("improper 6")
             expect(page.locator("#scores div:visible")).to_have_count(1)
             expect(page.locator("#scores div:visible")).to_contain_text("Orchard Lane")
+            # A search leaves only the headings that still have a dance under them.
+            expect(page.locator("#scores h3:visible")).to_have_text(["Longways, improper"])
             search.fill("unlisted")
             expect(page.locator("#status")).to_have_text("No matching dances.")
+            expect(page.locator("#scores h3:visible")).to_have_count(0)
             for term, title in [
                 ("gay gordons", "La Chapelloise"),
                 ("O’Carolan’s Welcome", "March of the Three Kings"),
