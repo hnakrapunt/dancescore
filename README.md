@@ -29,7 +29,7 @@ Shared links record speed, looping, paths and focused-set view. Each link opens 
 
 ## Open a dance offline
 
-Double-click `DanceScore.html` in a modern browser. Choose a YAML file or drop it on the page. Select sibling figure libraries alongside the dance. Everything runs locally, including the compiler. The loading screen previews a one-line YAML title when available, falling back to the filename. When the dance is ready, the title lifts into the player's heading word by word. Playback waits for the floor to appear.
+Double-click `DanceScore.html` in a modern browser. Choose a YAML file or drop it on the page. Select sibling figure libraries alongside the dance. Everything runs locally, including the compiler. A dance that is ready within 0.4 seconds, as library dances are, simply appears. One that takes longer, usually your own YAML while the compiler starts, brings up a loading screen. It previews a one-line YAML title when available, falling back to the filename, and when the dance is ready the title lifts into the player's heading word by word. Playback waits for the floor to appear.
 
 Bookmark the resulting address, for example `DanceScore.html?dance=practice.dance.yaml&speed=0.75&paths=0`. The address carries only the settings that differ from their defaults: speed, looping, paths and focus. The filename refers to the most recent successful selection with that name in this browser profile for this copy of the app. The browser stores the selected YAML and libraries locally.
 

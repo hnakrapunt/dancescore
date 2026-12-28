@@ -1514,6 +1514,14 @@ def test_hosted_library_url_and_local_selection(built):
                 expect(page.locator('meta[property="og:image"]')).to_have_attribute(
                     "content", re.compile(r"/dancescore\.png\?v=[0-9a-f]{16}$")
                 )
+            page.add_init_script(
+                """window.shown=0;
+                const show=HTMLDialogElement.prototype.showModal;
+                HTMLDialogElement.prototype.showModal=function(){
+                    if(this.id==='loading')shown++;
+                    return show.call(this);
+                };"""
+            )
             page.goto(base + "orchard-lane?focus=1&count=34.09&theme=dark")
             player = page.frame_locator("#player")
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
@@ -1570,7 +1578,9 @@ def test_hosted_library_url_and_local_selection(built):
             expect(page).to_have_title("Library Example")
             assert urlsplit(page.url).path == "/dancescore/custom"
             expect(player.locator("#focus")).to_be_hidden()
-            # Library dances arrive compiled. Only a visitor's own YAML needs the compiler.
+            # Library dances arrive compiled, too soon for the loading screen to show.
+            assert page.evaluate("shown") == 0
+            # Only a visitor's own YAML needs the compiler.
             assert "/dancescore/compiled/custom.json" in fetched
             assert "/dancescore/compiler.gz" not in fetched
             player.locator("#browse").click()
@@ -1648,6 +1658,9 @@ def test_loading_title_lands_on_the_heading_word_for_word(built, size):
             def serve(route):
                 name = urlsplit(route.request.url).path.removeprefix("/dancescore/")
                 target = site / name
+                # A slow dance brings up the loading screen, as a visitor's own file does.
+                if name.startswith("compiled/"):
+                    page.wait_for_timeout(700)
                 route.fulfill(path=target if target.is_file() else target.with_suffix(".html"))
 
             page.route(base + "**", serve)

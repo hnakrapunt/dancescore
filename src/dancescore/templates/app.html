@@ -9,6 +9,9 @@ try{
   const theme=localStorage.getItem('dancescore.theme');
   if(theme==='light' || theme==='dark')document.documentElement.style.colorScheme=theme;
 }catch{} // Storage can be unavailable in local files.
+// A page that opens on a dance never paints the library first.
+if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(location.search))
+  document.documentElement.classList.add('opening');
 </script>
 <link rel="icon" href="data:,">
 <style>
@@ -22,6 +25,8 @@ try{
   header {display:flex;align-items:center;gap:12px;padding:6px clamp(12px,3vw,54px);
     background:var(--card);border-bottom:3px double var(--edge)}
   header[hidden]{display:none}
+  /* Nothing of the library shows while a dance is on its way. */
+  .opening body>header,.opening body>main{visibility:hidden}
   #file-tools{display:flex;gap:4px}
   strong {font:760 22px/1 var(--display);letter-spacing:-.035em;color:var(--accent)}
   #name {flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.8;font-size:12px}
@@ -178,12 +183,22 @@ function loadPlayer() {
   playerPage.catch(()=>{playerPage=null;});
   return playerPage;
 }
+// Most dances are ready at once, so the player simply appears. The loading screen shows only
+// when one takes longer, such as a visitor's own file while the compiler starts.
+let slow;
 function startLoading() {
   endReveal();
   loadPlayer();
   $('notice').textContent='';
   $('loading-name').textContent='';
-  if(!loading.open)loading.showModal();
+  document.documentElement.classList.add('opening');
+  clearTimeout(slow);
+  if(!loading.open)slow=setTimeout(()=>loading.showModal(),400);
+}
+function stopLoading() {
+  clearTimeout(slow);
+  document.documentElement.classList.remove('opening');
+  loading.close();
 }
 // Preview common one-line titles while Python starts. The compiler owns YAML parsing.
 function previewTitle(text) {
@@ -423,7 +438,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
       ?'Unable to load the dance. Check the connection and that the server allows cross-origin requests (CORS).'
       :error.message;
   }finally{
-    if(id===generation)loading.close();
+    if(id===generation)stopLoading();
   }
 }
 async function setupLibrary(){
@@ -444,6 +459,7 @@ async function setupLibrary(){
   if(score)openScore('score',score,hosted?document.title:undefined);
   else if(query.has('url'))openScore('url',query.get('url'));
   else restoreDance(query.get('dance'));
+  if(!generation)document.documentElement.classList.remove('opening');
   try{
     if(hosted){
       const response=await fetch('dances/index.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)});
@@ -529,7 +545,7 @@ async function restoreDance(name) {
   } catch {
     // Permission can expire or the file may have moved. The picker can reconnect it.
   } finally {
-    if(generation===id)loading.close();
+    if(generation===id)stopLoading();
   }
   if(generation===id){
     $('welcome-title').textContent='Locate your dance';
@@ -555,7 +571,7 @@ async function openFiles(files, handles) {
   } catch {
     if (generation === id) $('notice').textContent = 'Could not open the dance in this browser.';
   } finally {
-    if(generation===id)loading.close();
+    if(generation===id)stopLoading();
   }
 }
 openButton.onclick=async ()=>{
