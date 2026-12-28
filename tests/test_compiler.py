@@ -268,6 +268,24 @@ def test_single_circle_links_every_dancer_and_returns_home(couples):
         assert end[:2] == pytest.approx(start[:2], abs=0.001)
 
 
+def test_hooked_elbows_turn_partners_side_by_side():
+    for name, figure in FIGURES.items():
+        hold, _, elbows = str(figure["defaults"].get("hands", "")).partition("-")
+        if not elbows:
+            continue
+        counts = figure["defaults"]["counts"]
+        document = {"title": "Elbows", "repeats": 1, "sequence": [name]}
+        frames = compile_document(document, Library()).data["frames"]
+        (ax, ay, a), (bx, by, b) = next(f for f in frames if f["count"] == counts / 2)["poses"][:2]
+        # Shoulders touch, the two face opposite ways, and the hooked elbow is the near one.
+        assert dist((ax, ay), (bx, by)) == pytest.approx(76, abs=0.01)
+        assert (a - b) % 360 == pytest.approx(180, abs=1)
+        right = (bx - ax) * cos(radians(a)) + (by - ay) * sin(radians(a))
+        assert right == pytest.approx(76 if hold == "right" else -76, abs=0.5)
+        # They face each other again as they finish.
+        assert [pose[2] for pose in frames[-1]["poses"][:2]] == [90, 270]
+
+
 @pytest.mark.parametrize("turns", [0.5, 1, 1.5, 2])
 def test_adjacent_turns_keep_separate_tracks(turns):
     step = {"partner-two-hand-turn": {"turns": turns}}

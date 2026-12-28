@@ -18,6 +18,7 @@ from .patterns import (
     MIXERS,
     PASSING,
     REEL,
+    TOUCHING,
     angle_to,
     blend_angle,
     both_hands,
@@ -27,6 +28,7 @@ from .patterns import (
     circle_ring,
     cross_and_cast,
     down_and_back,
+    ease,
     half_poussette,
     lead_up_and_cast,
     line_around,
@@ -328,21 +330,25 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
             for a, b in partner_pairs:
                 centre = [(initial[a][0] + initial[b][0]) / 2, (initial[a][1] + initial[b][1]) / 2]
                 if motion == "turn":
-                    theta = (
-                        2 * pi * params["turns"] * u * (1 if params["direction"] == "right" else -1)
-                    )
+                    way = 1 if params["direction"] == "right" else -1
+                    theta = 2 * pi * params["turns"] * u * way
                     # Close to half the distance, or until face to face, before the adjacent
                     # pairs pass abreast. Corners keep a round turn in the middle of their set.
                     approach = min(1, min(u, 1 - u) * 8 * params["turns"])
-                    closing = min(0.5, max(0, 1 - FACING / dist(initial[a][:2], initial[b][:2])))
+                    apart = dist(initial[a][:2], initial[b][:2])
+                    # With elbows hooked the two are side by side, shoulders touching.
+                    hold, _, elbows = params["hands"].partition("-")
+                    closing = max(
+                        0, 1 - TOUCHING / apart if elbows else min(0.5, 1 - FACING / apart)
+                    )
                     radius_scale = 1 - closing * sin(approach * pi / 2) ** 2
                     for i in (a, b):
                         point = rotate(initial[i], centre, theta)
                         poses[i][:2] = [c + (v - c) * radius_scale for v, c in zip(point, centre)]
-                    if params["hands"] == "both":
+                    if hold == "both":
                         both_hands(hands, a, b)
-                    elif params["hands"] != "none":
-                        hands.append([a, b, params["hands"], params["hands"]])
+                    elif hold != "none":
+                        hands.append([a, b, hold, hold])
                 elif motion == "back-to-back":
                     for i, j in [(a, b), (b, a)]:
                         dx, dy = initial[j][0] - initial[i][0], initial[j][1] - initial[i][1]
@@ -357,16 +363,15 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
                         offset = 10 * sin(2 * pi * u)
                         poses[i][0] += offset * cos(face)
                         poses[i][1] += offset * sin(face)
-                poses[a][2] = (
-                    angle_to(poses[a], poses[b])
-                    if motion == "turn"
-                    else angle_to(initial[a], initial[b])
-                )
-                poses[b][2] = (
-                    angle_to(poses[b], poses[a])
-                    if motion == "turn"
-                    else angle_to(initial[b], initial[a])
-                )
+                for i, j in [(a, b), (b, a)]:
+                    poses[i][2] = angle_to(
+                        *((poses[i], poses[j]) if motion == "turn" else (initial[i], initial[j]))
+                    )
+                    if motion == "turn" and elbows:
+                        # Hooked elbows turn each dancer to face the way they walk. They have
+                        # turned before they close, and face each other again as they part.
+                        onward = angle_to(poses[i], rotate(poses[i], centre, 0.01 * way))
+                        poses[i][2] = blend_angle(poses[i][2], onward, ease(2 * approach))
         elif motion == "forward-and-back":
             for i in indices:
                 poses[i][0] -= (1 if initial[i][0] > 0 else -1) * params["distance"] * sin(pi * u)
@@ -420,9 +425,9 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
                     )
         # Ease the transition into a new facing, without changing positional timing.
         if motion != "wait":
-            ease = min(1, u * counts)
+            turned = min(1, u * counts)
             for i in indices:
-                poses[i][2] = blend_angle(initial[i][2], poses[i][2], ease)
+                poses[i][2] = blend_angle(initial[i][2], poses[i][2], turned)
         frames.append(
             {
                 "count": round(u * counts, 6),

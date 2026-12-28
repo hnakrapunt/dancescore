@@ -97,7 +97,7 @@ CONTRACTS = {
     "turn": {
         "turns": {"type": "number", "enum": [0.5, 1, 1.5, 2]},
         "direction": {"enum": ["left", "right"]},
-        "hands": {"enum": ["both", "right", "left", "none"]},
+        "hands": {"enum": ["both", "right", "left", "none", "right-elbow", "left-elbow"]},
     },
     "back-to-back": {"shoulder": {"enum": ["right", "left"]}},
     "forward-and-back": {"distance": {"type": "number", "minimum": 10, "maximum": 40}},

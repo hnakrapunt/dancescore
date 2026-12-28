@@ -195,12 +195,24 @@ figures:
     call: "Partner, {hands}-hand turn"
   partner-right-elbow-swing:
     extends: partner-right-hand-turn
-    description: Hook right elbows with partner and turn once.
+    description: Hook right elbows with partner and turn once, side by side and facing opposite ways.
+    defaults:
+      hands: right-elbow
+    parameters:
+      hands:
+        enum:
+          - right-elbow
     call: "Right elbow swing"
     teaching: "Hook right elbows with your partner and turn {turns}× in {counts} counts."
   partner-left-elbow-swing:
     extends: partner-left-hand-turn
-    description: Hook left elbows with partner and turn once.
+    description: Hook left elbows with partner and turn once, side by side and facing opposite ways.
+    defaults:
+      hands: left-elbow
+    parameters:
+      hands:
+        enum:
+          - left-elbow
     call: "Left elbow swing"
     teaching: "Hook left elbows with your partner and turn {turns}× in {counts} counts."
   partner-two-hand-swing:

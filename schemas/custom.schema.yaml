@@ -525,11 +525,19 @@ definitions:
                       - left
                 default: right
               hands:
-                enum:
-                  - both
-                  - right
-                  - left
-                  - none
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
                 default: both
               counts:
                 type: number
@@ -575,11 +583,19 @@ definitions:
                       - left
                 default: right
               hands:
-                enum:
-                  - both
-                  - right
-                  - left
-                  - none
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
                 default: right
               counts:
                 type: number
@@ -625,11 +641,19 @@ definitions:
                       - left
                 default: left
               hands:
-                enum:
-                  - both
-                  - right
-                  - left
-                  - none
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
                 default: left
               counts:
                 type: number
@@ -651,7 +675,7 @@ definitions:
         description: Left-hand turn with partner.
       - type: string
         const: partner-right-elbow-swing
-        description: Hook right elbows with partner and turn once.
+        description: Hook right elbows with partner and turn once, side by side and facing opposite ways.
       - type: object
         properties:
           partner-right-elbow-swing:
@@ -675,12 +699,17 @@ definitions:
                       - left
                 default: right
               hands:
-                enum:
-                  - both
-                  - right
-                  - left
-                  - none
-                default: right
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - right-elbow
+                default: right-elbow
               counts:
                 type: number
                 minimum: 0.25
@@ -698,10 +727,10 @@ definitions:
         required:
           - partner-right-elbow-swing
         additionalProperties: false
-        description: Hook right elbows with partner and turn once.
+        description: Hook right elbows with partner and turn once, side by side and facing opposite ways.
       - type: string
         const: partner-left-elbow-swing
-        description: Hook left elbows with partner and turn once.
+        description: Hook left elbows with partner and turn once, side by side and facing opposite ways.
       - type: object
         properties:
           partner-left-elbow-swing:
@@ -725,12 +754,17 @@ definitions:
                       - left
                 default: left
               hands:
-                enum:
-                  - both
-                  - right
-                  - left
-                  - none
-                default: left
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - left-elbow
+                default: left-elbow
               counts:
                 type: number
                 minimum: 0.25
@@ -748,7 +782,7 @@ definitions:
         required:
           - partner-left-elbow-swing
         additionalProperties: false
-        description: Hook left elbows with partner and turn once.
+        description: Hook left elbows with partner and turn once, side by side and facing opposite ways.
       - type: string
         const: partner-two-hand-swing
         description: Join both hands with partner and turn once.
@@ -775,11 +809,19 @@ definitions:
                       - left
                 default: right
               hands:
-                enum:
-                  - both
-                  - right
-                  - left
-                  - none
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
                 default: both
               counts:
                 type: number
@@ -1375,11 +1417,19 @@ definitions:
                       - left
                 default: right
               hands:
-                enum:
-                  - both
-                  - right
-                  - left
-                  - none
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
                 default: both
               counts:
                 type: number
