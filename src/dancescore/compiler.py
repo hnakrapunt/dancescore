@@ -2,6 +2,7 @@
 
 import itertools
 import re
+from bisect import bisect_left
 from copy import deepcopy
 from dataclasses import dataclass
 from math import atan2, ceil, cos, dist, hypot, pi, sin
@@ -666,3 +667,31 @@ def compile_document(document, library, samples=8):
         },
         warnings,
     )
+
+
+def normalise_angles(data):
+    """Unwind each dancer's facing so a player can interpolate it without spinning the long way."""
+    data = deepcopy(data)
+    previous = data["frames"][0]["poses"]
+    for frame in data["frames"][1:]:
+        for i, p in enumerate(frame["poses"]):
+            p[2] = previous[i][2] + ((p[2] - previous[i][2] + 180) % 360 - 180)
+        previous = frame["poses"]
+    return data
+
+
+def figure_paths(data):
+    """Use the same sampled tracks as playback, including both boundary poses."""
+    frames = data["frames"]
+    start = 0
+    for event in data["events"]:
+        stop = bisect_left(
+            frames, event["start"] + event["counts"], lo=start, key=lambda frame: frame["count"]
+        )
+        paths = []
+        for i in range(len(data["dancers"])):
+            points = [frame["poses"][i][:2] for frame in frames[start : stop + 1]]
+            if any(point != points[0] for point in points):
+                paths.append(points)
+        yield paths
+        start = stop

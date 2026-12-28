@@ -2,7 +2,7 @@
 <html lang="en-US">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>__TITLE__</title>
+<title>DanceScore</title>
 <style>
 /* __THEME__ */
 :root{--gap:clamp(14px,3vw,54px)}
@@ -321,7 +321,7 @@ button[hidden]{display:none}
 </head>
 <body><main>
 <header>
-  <div class="title"><h1>__TITLE__</h1><p id="meta"></p></div>
+  <div class="title"><h1></h1><p id="meta"></p></div>
   <div class="tools">
     <button id="focus" hidden aria-label="Focus on first set" aria-pressed="false" title="Focus on first set">
       <svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>
@@ -432,14 +432,19 @@ button[hidden]{display:none}
 </main>
 <dialog id="notes" aria-label="Source and notes">
   <h2>Source and notes<button id="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
-  <p class="source">__SOURCE__</p>
+  <p class="source"></p>
 </dialog>
+<script id="dance" type="application/json"></script>
 <script>
 __GIFENC__
-const dance=__DATA__;
+const $=id=>document.getElementById(id);
+// The app hands the player its compiled dance. A page that stands alone carries the dance itself.
+const dance=frameElement?.dance?structuredClone(frameElement.dance):JSON.parse($('dance').textContent);
+// Everything from the dance reaches the page as text, never as markup.
+document.title=dance.title;
+document.querySelector('h1').textContent=dance.title;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const ns='http://www.w3.org/2000/svg';
-const $=id=>document.getElementById(id);
 const svg=$('floor');
 const host=window.frameElement?.id==='player'?parent:window;
 const loader=host.document.getElementById('loading');
@@ -515,6 +520,17 @@ document.documentElement.style.colorScheme=choiceMenu('theme',preference,value=>
 });
 const notes=$('notes');
 $('info').hidden=!Object.keys(dance.source).length;
+// Only a web address becomes a link.
+notes.querySelector('.source').replaceChildren(...Object.entries(dance.source).flatMap(([key,value],i)=>{
+  let part=key[0].toUpperCase()+key.slice(1)+' · '+value;
+  if(key==='notes')part=value;
+  else if(key==='aliases')part='Also called '+value.join(', ');
+  else if(key==='url' && /^https?:\/\//.test(value)){
+    part=document.createElement('a');
+    Object.assign(part,{href:value,target:'_blank',rel:'noreferrer',textContent:'Source ↗'});
+  }
+  return i?[' · ',part]:[part];
+}));
 $('info').onclick=()=>notes.showModal();
 $('close').onclick=()=>notes.close();
 const palette=__PALETTE__;

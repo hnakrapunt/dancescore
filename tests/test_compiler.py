@@ -9,7 +9,8 @@ from jsonschema import Draft7Validator
 
 from dancescore.compiler import compile_document, compile_file
 from dancescore.library import DanceError, Library, load_yaml
-from dancescore.outputs import html_player, normalise_angles
+from dancescore.outputs import player_page
+from dancescore.preview import open_selection
 from dancescore.schema import dance_schema
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -408,18 +409,26 @@ def test_preroll_fade_and_call_timing():
     assert not result.data["cues"]
 
 
-def test_player_page_escapes_html_and_unwinds_angles():
-    data = compile_file(DANCES / "practice.dance.yaml").data
-    data["title"] = "</script><script>window.bad=true</script>__DATA__"
-    assert data["duration-counts"] == 128
-    html = html_player(normalise_angles(data))
-    assert "<script>window.bad=true</script>" not in html
-    assert "\\u003c/script\\u003e" in html
-    assert "window.bad=true" in html
-    normalised = normalise_angles(data)
-    for a, b in zip(normalised["frames"], normalised["frames"][1:]):
+def test_compiler_returns_data_and_the_player_page_never_changes():
+    source = (DANCES / "practice.dance.yaml").read_text()
+    hostile = "</script><script>window.bad=true</script>"
+    answer = open_selection(
+        {"practice.dance.yaml": source.replace("Back Where We Started", hostile)}
+    )
+    assert set(answer) == {"dance", "warnings"}
+    dance = answer["dance"]
+    assert dance["title"] == hostile and dance["duration-counts"] == 128
+    # Facings are unwound, so a player never turns a dancer the long way round.
+    for a, b in zip(dance["frames"], dance["frames"][1:]):
         assert all(abs(p[2] - q[2]) <= 180 for p, q in zip(a["poses"], b["poses"]))
-    assert html_player(data).startswith("<!doctype html>")
+    # The app's player is the same page whatever the dance.
+    page = player_page()
+    assert page.startswith("<!doctype html>") and hostile not in page
+    # A copy that stands alone carries the dance where its text cannot end the script.
+    alone = player_page(dance)
+    assert "<script>window.bad=true</script>" not in alone
+    assert "\\u003c/script\\u003e\\u003cscript\\u003ewindow.bad=true" in alone
+    assert alone != page
 
 
 def test_checked_in_schemas_match_their_libraries():

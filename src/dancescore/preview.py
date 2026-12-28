@@ -1,17 +1,16 @@
-"""Compile a selection of YAML files into a player page for the browser worker."""
+"""Compile a selection of YAML files into a dance for the app to play."""
 
 import json
 from pathlib import Path
 
-from .compiler import compile_source
+from .compiler import compile_source, normalise_angles
 from .library import DanceError, parse_yaml
-from .outputs import html_player, normalise_angles
 
 
 def render(path, loader):
     try:
         result = compile_source(path, loader)
-        return {"html": html_player(normalise_angles(result.data)), "warnings": result.warnings}
+        return {"dance": normalise_angles(result.data), "warnings": result.warnings}
     except (DanceError, ValueError, TypeError, RecursionError) as exc:
         return {"error": str(exc)}
 

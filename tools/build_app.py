@@ -18,9 +18,9 @@ from math import dist
 from pathlib import Path
 from urllib.parse import quote
 
-from dancescore.compiler import compile_file
+from dancescore.compiler import compile_file, figure_paths
 from dancescore.library import load_yaml
-from dancescore.outputs import figure_paths, html_player, styled_template
+from dancescore.outputs import embedded_json, player_page, styled_template
 from dancescore.preview import open_selection
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,7 +112,7 @@ def preview_image(browser, site, slug, dance=None):
         if dance is None:
             page.set_content(styled_template("share.html"))
         else:
-            page.set_content(html_player(dance))
+            page.set_content(player_page(dance))
             page.add_style_tag(
                 content="""
                 header,.instructions,.controls {display:none}
@@ -134,12 +134,12 @@ def publish(worker, library, out, base="", browser=None):
     # The offline edition embeds the same YAML and compiler the website fetches on demand.
     site = out / "site"
     dances = site / "dances"
-    players = site / "players"
+    compiled = site / "compiled"
     out.mkdir(parents=True, exist_ok=True)
     if site.exists():
         shutil.rmtree(site)
     dances.mkdir(parents=True)
-    players.mkdir()
+    compiled.mkdir()
     shutil.copytree(ROOT / "schemas", site / "schemas")
     catalog = {}
     sources = {}
@@ -156,10 +156,12 @@ def publish(worker, library, out, base="", browser=None):
             raise ValueError(f"Reserved library filename: {path.name}")
         # The website opens a library dance from this ready-made answer, the same one the
         # compiler gives in the browser, so a visitor need not fetch and start the compiler.
-        player = open_selection({name: sources[name] for name in filenames})
-        if "error" in player:
-            raise ValueError(f"{path.name}: {player['error']}")
-        (players / f"{slug}.json").write_text(json.dumps(player, ensure_ascii=False))
+        answer = open_selection({name: sources[name] for name in filenames})
+        if "error" in answer:
+            raise ValueError(f"{path.name}: {answer['error']}")
+        (compiled / f"{slug}.json").write_text(
+            json.dumps(answer, separators=(",", ":"), ensure_ascii=False)
+        )
         if browser:
             preview_image(browser, site, slug, dance)
         catalog[slug] = {
@@ -172,19 +174,27 @@ def publish(worker, library, out, base="", browser=None):
         }
 
     shell = styled_template("app.html")
+    player = player_page()
     # One id for everything a visitor runs. The site publishes it so open pages can tell they are old.
-    version = hashlib.sha256(worker + shell.encode()).hexdigest()[:16]
+    version = hashlib.sha256(worker + shell.encode() + player.encode()).hexdigest()[:16]
 
     def page(compiler):
-        source = "" if compiler else f' data-src="compiler.gz?v={version}" data-build="{version}"'
-        data = (
-            json.dumps({"scores": catalog, "files": sources}).replace("<", "\\u003c")
+        # The offline file carries the player and library. The website names where to fetch them.
+        source = (
+            ""
             if compiler
-            else "null"
+            else f' data-src="compiler.gz?v={version}" data-player="player.html?v={version}"'
+            f' data-build="{version}"'
+        )
+        data = embedded_json({"scores": catalog, "files": sources}) if compiler else "null"
+        embedded = (
+            f'<script id="player-page" type="application/json">{embedded_json(player)}</script>'
+            if compiler
+            else ""
         )
         return shell.replace(
             "<!-- offline -->",
-            f'<script id="catalog" type="application/json">{data}</script>'
+            f'<script id="catalog" type="application/json">{data}</script>{embedded}'
             f'<script id="offline" type="application/octet-stream"{source}>{compiler}</script>',
         )
 
@@ -193,6 +203,7 @@ def publish(worker, library, out, base="", browser=None):
     shutil.copyfile(output, site / output.name)
     (dances / "index.json").write_text(json.dumps(catalog, indent=2) + "\n")
     (site / "compiler.gz").write_bytes(worker)
+    (site / "player.html").write_text(player)
     (site / "build.txt").write_text(version + "\n")
     template = page("")
     if browser:
@@ -252,14 +263,7 @@ def build(library, out):
             "patterns.py",
             "library.py",
             "schema.py",
-            "outputs.py",
             "data/english-country.yaml",
-            "templates/player.html",
-            "templates/theme.css",
-            *(f"templates/fonts/{path.name}" for path in sorted((TEMPLATES / "fonts").iterdir())),
-            "templates/gifenc.js",
-            "templates/gifenc.LICENSE.md",
-            "templates/export-gif.js",
         ):
             # Keep the cache key independent of the build time.
             app.writestr(zipfile.ZipInfo("dancescore/" + name), (SOURCE / name).read_bytes())

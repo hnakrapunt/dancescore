@@ -133,8 +133,8 @@ document.addEventListener('wheel',e=>{
 },{passive:false});
 const fileTools=$('file-tools'), openButton=$('open'), reconnect=$('reconnect');
 let generation = 0;
-// The offline file embeds the library and compiler. The website serves its library dances
-// already compiled, and fetches the compiler only for a visitor's own file or link.
+// The offline file embeds the library, the player and the compiler. The website serves its
+// library dances already compiled, and fetches the compiler only for a visitor's own file or link.
 const offline = $('offline');
 const embedded=JSON.parse($('catalog').textContent);
 const hosted=!embedded;
@@ -166,8 +166,21 @@ let catalog=embedded?.scores;
 const loading=$('loading');
 loading.prepend(document.querySelector('.emblem').cloneNode(true));
 loading.oncancel=e=>e.preventDefault();
+// The player is one fixed page for every dance. The website fetches it once.
+let playerPage;
+function loadPlayer() {
+  playerPage ??= hosted
+    ? fetch(offline.dataset.player).then(response=>{
+        if(!response.ok)throw Error('Could not load the player. Reload to try again.');
+        return response.text();
+      })
+    : Promise.resolve(JSON.parse($('player-page').textContent));
+  playerPage.catch(()=>{playerPage=null;});
+  return playerPage;
+}
 function startLoading() {
   endReveal();
+  loadPlayer();
   $('notice').textContent='';
   $('loading-name').textContent='';
   if(!loading.open)loading.showModal();
@@ -286,6 +299,7 @@ async function display(result, name) {
     $('notice').textContent = result.error;
     return;
   }
+  const page=await loadPlayer();
   $('notice').textContent = result.warnings.join('\n');
   $('name').textContent = name;
   openButton.title='Open YAML · '+name;
@@ -299,7 +313,9 @@ async function display(result, name) {
   $('welcome').hidden = true;
   frame.hidden = false;
   const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
-  frame.srcdoc = result.html;
+  // The player reads its dance from the frame. No page is ever assembled from a dance's text.
+  frame.dance = result.dance;
+  frame.srcdoc = page;
   await loaded;
   await revealFloor();
 }
@@ -373,7 +389,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
       name=value+'.dance.yaml';
       $('loading-name').textContent=title;
       if(hosted){
-        const response=await fetch('players/'+encodeURIComponent(value)+'.json',
+        const response=await fetch('compiled/'+encodeURIComponent(value)+'.json',
           {cache:'no-cache',signal:AbortSignal.timeout(15000)});
         if(response.status===404)throw unknown;
         if(!response.ok)throw Error(`Could not load the dance (HTTP ${response.status}).`);

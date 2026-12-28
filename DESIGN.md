@@ -2,6 +2,8 @@
 
 The immediate implementation keeps the dance documents concise and owns shared behavior in one place: a library definition supplies defaults, parameter schemas, teaching language, and prompt templates. The generated JSON Schema and the compiler both consume those definitions. A single compiled timeline feeds the player.
 
+The compiler returns data only. The player is one fixed page, built once, and the app hands it a compiled dance as an object. A dance's title, notes and source reach the page through text properties, so no page is assembled from a dance's text. The website publishes each library dance's compiled data, so only a visitor's own YAML needs the compiler in the browser.
+
 A general choreography solver or a second custom schema language would add complexity before the corpus demonstrates a need. JSON Schema plus a semantic compiler is sufficient for the first vocabulary. Native movement contracts enforce what the geometry actually supports, even for custom library definitions.
 
 ## Current boundary

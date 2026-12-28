@@ -11,8 +11,8 @@ from urllib.parse import parse_qsl, urlsplit
 
 import pytest
 
-from dancescore.compiler import compile_file
-from dancescore.outputs import html_player, normalise_angles
+from dancescore.compiler import compile_file, normalise_angles
+from dancescore.outputs import player_page
 
 pytestmark = pytest.mark.skipif(
     not os.getenv("DANCESCORE_BROWSER_TESTS"), reason="opt-in headless browser check"
@@ -41,7 +41,7 @@ def choose_menu(container, trigger, option):
 
 def write_player(compiled, directory):
     """Write the standalone player page the app shows for a compiled dance."""
-    (directory / "index.html").write_text(html_player(normalise_angles(compiled.data)))
+    (directory / "index.html").write_text(player_page(normalise_angles(compiled.data)))
 
 
 def test_offline_app(built):
@@ -1571,7 +1571,7 @@ def test_hosted_library_url_and_local_selection(built):
             assert urlsplit(page.url).path == "/dancescore/custom"
             expect(player.locator("#focus")).to_be_hidden()
             # Library dances arrive compiled. Only a visitor's own YAML needs the compiler.
-            assert "/dancescore/players/custom.json" in fetched
+            assert "/dancescore/compiled/custom.json" in fetched
             assert "/dancescore/compiler.gz" not in fetched
             player.locator("#browse").click()
             page.locator("#address").fill(remote)
@@ -1594,6 +1594,42 @@ def test_hosted_library_url_and_local_selection(built):
             expect(player.locator("h1")).to_have_text("Back Where We Started")
             params = dict(parse_qsl(urlsplit(page.url).query))
             assert params["dance"] == "practice.dance.yaml" and "url" not in params
+        finally:
+            browser.close()
+
+
+def test_text_from_a_dance_is_shown_as_text(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    markup = '<img src=x onerror="window.bad=1"><script>window.bad=1</script>'
+    compiled = compile_file(DANCES / "practice.dance.yaml")
+    compiled.data["title"] = markup
+    compiled.data["source"] = {
+        "url": "https://example.org/dance?a=1&b=2",
+        "author": markup,
+        "aliases": ["One", markup],
+        "notes": "javascript:window.bad=1",
+    }
+    write_player(compiled, tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.goto((tmp_path / "index.html").as_uri())
+            expect(page.locator("h1")).to_have_text(markup)
+            expect(page).to_have_title(markup)
+            page.locator("#info").click()
+            source = page.locator("#notes .source")
+            expect(source).to_have_text(
+                f"Source ↗ · Author · {markup} · Also called One, {markup} · javascript:window.bad=1"
+            )
+            # Only the web address is a link, and nothing from the dance became an element.
+            expect(source.locator("*")).to_have_count(1)
+            expect(source.locator("a")).to_have_attribute(
+                "href", "https://example.org/dance?a=1&b=2"
+            )
+            assert page.locator("h1 *").count() == 0
+            assert page.evaluate("window.bad") is None
         finally:
             browser.close()
 
