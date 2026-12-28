@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import sys
+from itertools import pairwise
 from pathlib import Path
 from time import time as now
 from urllib.parse import parse_qsl, urlsplit
@@ -19,6 +20,8 @@ pytestmark = pytest.mark.skipif(
 ROOT = Path(__file__).resolve().parents[1]
 # The tests keep their own copies of dances, so the published examples can change freely.
 DANCES = Path(__file__).parent / "dances"
+# Every control in the playback bar but Play, in order.
+KEYS = ["#loop", "#restart", "#previous", "#next", "#paths", "#speed", "#export-gif"]
 
 
 @pytest.fixture(scope="session")
@@ -215,20 +218,20 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             expect(play.locator(".play")).to_be_visible()
             play.hover()
             expect(play.locator(".play")).to_be_visible()
-            expect(play.locator("#beat")).to_be_hidden()
+            expect(page.locator("#beat")).to_be_hidden()
             assert play.evaluate("""el => {
                 const style=getComputedStyle(el);
                 return style.webkitTapHighlightColor === 'rgba(0, 0, 0, 0)'
                     && style.userSelect === 'none' && style.borderRadius === '50%';
             }""")
-            page.locator("#previous").focus()
+            page.locator("#restart").focus()
             page.keyboard.press("Tab")
             assert play.evaluate(
                 "el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle === 'solid'"
             )
             page.evaluate("dancescore.seek(1)")
             expect(icon).to_be_visible()
-            expect(play.locator("#beat")).to_be_hidden()
+            expect(page.locator("#beat")).to_be_hidden()
             page.evaluate("dancescore.seek(0)")
             expect(page.locator("#cue")).to_have_text("Circle right")
             expect(page.locator("#call-mark")).to_be_visible()
@@ -260,36 +263,28 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     count,
                 )
 
+            # The count rides on the upcoming move, and Play stays a play button.
             assert cue_at(-1.75) == "2"
-            expect(icon).to_be_hidden()
             expect(badge).to_be_visible()
-            cue_at(6)
-            assert opacity(badge) == 1
-            cue_at(-1.75)
-            assert (
-                page.locator("#play").evaluate(
-                    "el => Number(el.style.getPropertyValue('--approach'))"
-                )
-                == 1
+            expect(play.locator(".play")).to_be_visible()
+            assert play.evaluate("el => !el.querySelector('#beat') && !el.dataset.phase")
+            box, frame = badge.bounding_box(), page.locator(".cue-frame").bounding_box()
+            assert box["x"] + box["width"] / 2 > frame["x"] + frame["width"]
+            assert box["y"] + box["height"] / 2 == pytest.approx(
+                frame["y"] + frame["height"] / 2, abs=1
             )
             cue_at(-1.05)
             assert opacity(digit) == 1
+            # Once the move has begun there is nothing left to count.
             cue_at(0.8)
-            assert opacity(card) == 1
-            assert page.locator("#play").get_attribute("data-phase") == "go"
+            expect(badge).to_be_hidden()
+            assert card.get_attribute("data-phase") is None
             page.emulate_media(reduced_motion="no-preference")
             page.evaluate(
                 "new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))"
             )
             assert cue_at(-1.75) == "2"
             assert card.get_attribute("data-phase") == "ready"
-            assert (
-                0
-                < page.locator("#play").evaluate(
-                    "el => Number(el.style.getPropertyValue('--approach'))"
-                )
-                < 1
-            )
             assert page.locator("#beat").inner_text() == "2"
             cue_at(-1.05)
             assert 0 < opacity(digit) < 1
@@ -301,10 +296,10 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert page.locator("#beat").inner_text() == "1"
             title = page.locator("#figure")
             prompt = page.locator("#cue")
-            assert cue_at(0) == "GO"
+            cue_at(0)
+            expect(badge).to_be_hidden()
             assert opacity(title) == 1
-            assert page.locator("#play").get_attribute("data-phase") == "go"
-            assert page.locator("#cue-label").inner_text().lower() == "next move"
+            assert page.locator("#cue-label").text_content() == "Next move"
             assert prompt.inner_text() == "Circle right"
             cue_at(0.8)
             assert opacity(prompt) == 1
@@ -314,18 +309,14 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert card.get_attribute("data-phase") is None
             assert cue_at(13) == "3"
             assert card.get_attribute("data-phase") == "lead"
-            assert opacity(badge) == 0
-            cue_at(13.16)
-            assert opacity(badge) == pytest.approx(0.5)
-            cue_at(13.4)
-            assert opacity(badge) == 1
+            expect(badge).to_be_visible()
             assert prompt.inner_text() == "Partner back to back"
             expect(page.locator("#spoken-call")).to_be_hidden()
             assert cue_at(-2) == "2"
             play.click()
             expect(play).to_have_accessible_name("Pause")
             expect(badge).to_be_visible()
-            expect(icon).to_be_hidden()
+            expect(play.locator(".pause")).to_be_visible()
             expect(page.locator("#teaching")).to_be_hidden()
             page.wait_for_timeout(150)
             assert page.evaluate("window.dancescore.time") > -2
@@ -376,8 +367,8 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             }""") == pytest.approx(5.75)
             page.evaluate("dancescore.seek(6)")
             expect(call_mark).to_have_class("due")
-            assert opacity(badge) == 1
-            assert page.locator("#cue-label").inner_text().lower() == "next move"
+            expect(badge).to_be_hidden()
+            assert page.locator("#cue-label").text_content() == "Next move"
             page.evaluate("dancescore.seek(7)")
             expect(call_mark).to_have_class("due")
             assert page.locator("#clock, #round").count() == 0
@@ -497,6 +488,8 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 (1280, 720),
             ]:
                 page.set_viewport_size({"width": width, "height": height})
+                # Measure the reel at rest, after the last step between moves has settled.
+                expect(page.locator(".ghost")).to_have_count(0)
                 for selector in ("h1", "#meta"):
                     box = page.locator(selector).bounding_box()
                     if box:
@@ -529,15 +522,17 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 play = page.locator("#play").bounding_box()
                 play_center = play["x"] + play["width"] / 2
                 assert play_center == pytest.approx(width / 2, abs=1)
-                if (width <= 760 and height >= width) or (height <= 540 and width > height):
-                    expect(page.locator("#previous")).to_be_hidden()
-                    expect(page.locator("#next")).to_be_hidden()
-                else:
-                    previous = page.locator("#previous").bounding_box()
-                    next_move = page.locator("#next").bounding_box()
-                    assert play_center - (previous["x"] + previous["width"] / 2) == pytest.approx(
-                        next_move["x"] + next_move["width"] / 2 - play_center, abs=1
-                    )
+                # Back and Next sit either side of Play at every size, in one row with the rest.
+                previous = page.locator("#previous").bounding_box()
+                next_move = page.locator("#next").bounding_box()
+                assert play_center - (previous["x"] + previous["width"] / 2) == pytest.approx(
+                    next_move["x"] + next_move["width"] / 2 - play_center, abs=1
+                )
+                keys = [page.locator(key).bounding_box() for key in KEYS]
+                assert len({(key["y"], key["width"], key["height"]) for key in keys}) == 1
+                assert [key["x"] for key in keys] == sorted(key["x"] for key in keys)
+                assert all(a["x"] + a["width"] <= b["x"] + 0.5 for a, b in pairwise(keys))
+                assert keys[0]["x"] >= 0 and keys[-1]["x"] + keys[-1]["width"] <= width
                 if height >= width and width <= 960:
                     page.evaluate("dancescore.seek(-1)")
                     expect(page.locator("#figure")).to_be_hidden()
@@ -564,7 +559,16 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 page.evaluate("dancescore.seek(5)")
                 expect(page.locator("#teaching")).to_be_visible()
                 assert page.locator("#teaching").bounding_box()["height"] > 8
-                # The instruction is plain text that fits its row. As a scroller it would
+                # The three lines of the reel stack inside the panel: before, current, next.
+                reel = page.evaluate("""['.instructions', '#earlier', '#figure', '#cue'].map(
+                    selector => (({top, bottom}) => [top, bottom])(
+                        document.querySelector(selector).getBoundingClientRect()))""")
+                assert reel[0][0] <= reel[1][0] and reel[3][1] <= reel[0][1] + 0.5
+                assert all(above[1] <= below[0] + 0.5 for above, below in pairwise(reel[1:]))
+                sizes = page.evaluate("""['#earlier', '#cue', '#figure'].map(
+                    selector => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize))""")
+                assert sizes == sorted(sizes) and sizes[1] < sizes[2]
+                # The instruction is plain text that fits the panel. As a scroller it would
                 # show a scrollbar on phones whenever rounding left it a pixel short.
                 assert page.evaluate("""() => {
                     const text=document.querySelector('#teaching'), lines=document.createRange();
@@ -572,7 +576,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     const end=Math.max(...[...lines.getClientRects()].map(({bottom})=>bottom));
                     return ['overflowX','overflowY'].every(
                             axis=>getComputedStyle(text)[axis]==='visible') &&
-                        end<=text.parentElement.getBoundingClientRect().bottom+.5;
+                        end<=text.closest('.instructions').getBoundingClientRect().bottom+.5;
                 }""")
                 rail = page.locator("#strip").bounding_box()
                 timing = move_meter.bounding_box()
@@ -626,6 +630,8 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
                 is_mobile=True,
                 reduced_motion="reduce",
             )
+            # This browser saves the GIF as a download: it has no share sheet.
+            page.add_init_script("navigator.canShare = undefined")
             page.goto((tmp_path / "index.html").as_uri() + "?count=6&zoom=2&pan=0,0")
             assert page.locator("#zoom").count() == 0
             assert not {"zoom", "pan"}.intersection(dict(parse_qsl(urlsplit(page.url).query)))
@@ -647,7 +653,7 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
             }""")
                 == 1
             )
-            assert page.locator("#play #beat").count() == 1
+            assert page.locator(".cue #beat").count() == 1
             assert page.locator("#strip .part").count() == 4
             expect(page.locator("#scrub")).to_have_attribute("max", "32")
             page.evaluate("seek(8)")
@@ -868,6 +874,7 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
                         getComputedStyle(document.querySelector('#cue')).color,
                         document.querySelector('#beat').hidden,
                         document.querySelector('#cue-label').textContent,
+                        getComputedStyle(document.querySelector('#cue-label')).visibility,
                         document.querySelector('#spoken-call').hidden];
                 })()""")
 
@@ -875,11 +882,12 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
             # move's name, taking in the words to say when the call uses others.
             ink = page.evaluate("getComputedStyle(document.querySelector('#figure')).color")
             # A call that matches the move name.
-            assert announced(15) == [True, True, True, ink, False, "Call now", True]
+            assert announced(15) == [True, True, True, ink, False, "Call now", "visible", True]
             # A call with other words, shown under the name inside the frame.
-            assert announced(26.5) == [True, True, True, ink, False, "Call now", False]
-            # After the calls fade there is nothing to say, and the name is still framed.
-            assert announced(175) == [True, True, True, ink, False, "Next move", True]
+            assert announced(26.5) == [True, True, True, ink, False, "Call now", "visible", False]
+            # After the calls fade there is nothing to say: the name is still framed and
+            # counted down, without the label.
+            assert announced(175) == [True, True, True, ink, False, "Next move", "hidden", True]
             assert page.evaluate("""(() => {
                 const frame=document.querySelector('.cue-frame').getBoundingClientRect();
                 const words=document.querySelector('#spoken-call');
@@ -944,8 +952,8 @@ def test_phone_move_controls_and_scrub_tooltip(tmp_path):
                 reduced_motion="reduce",
             )
             page.goto((tmp_path / "index.html").as_uri())
-            expect(page.locator("#previous")).to_be_hidden()
-            expect(page.locator("#next")).to_be_hidden()
+            expect(page.locator("#previous")).to_be_disabled()
+            expect(page.locator("#next")).to_be_enabled()
             # Before the first move, its name and instruction stand alone.
             expect(page.locator("#page button:visible")).to_have_count(1)
             expect(page.locator(".cue #teaching")).to_be_visible()
@@ -1060,29 +1068,45 @@ def test_swipe_follows_the_finger_and_previews_the_neighboring_move(tmp_path):
             )
             expect(figure).to_have_text("Balance")
             rest = live.bounding_box()["y"]
+            upcoming = page.locator("#cue")
 
-            # The names move with the finger and the next move rises under it.
-            session = touch_drag(page, "#teaching", -40, steps=20, pause=8, release=False)
-            assert live.bounding_box()["y"] == pytest.approx(rest - 40, abs=9)
+            def name(locator):
+                """Where a name starts and how large its type is drawn."""
+                return locator.evaluate("""el => {
+                    const {top, height} = el.getBoundingClientRect();
+                    return [top, height / el.offsetHeight * parseFloat(getComputedStyle(el).fontSize)];
+                }""")
+
+            (current_top, current_size), (next_top, next_size) = name(figure), name(upcoming)
+            assert next_top > current_top and next_size < current_size
+
+            # The names move with the finger: the next move rises toward the current place,
+            # growing as it goes, and the move after it comes into view below.
+            session = touch_drag(page, "#teaching", -30, steps=20, pause=8, release=False)
+            expect(ghost.locator(".earlier")).to_have_text("Balance")
             expect(ghost.locator(".figure")).to_have_text("Trade sides")
             expect(ghost.locator(".cue-text")).to_have_text("Balance")
-            upcoming, arriving = (
-                page.locator("#cue").bounding_box(),
-                ghost.locator(".figure").bounding_box(),
+            rising_top, rising_size = name(upcoming)
+            assert current_top < rising_top < next_top
+            assert next_size < rising_size < current_size
+            # The same name on the arriving page lies exactly over it.
+            assert name(ghost.locator(".figure")) == pytest.approx(
+                [rising_top, rising_size], abs=0.5
             )
-            assert arriving["y"] == pytest.approx(upcoming["y"], abs=1)
+            assert name(figure)[0] < current_top
             assert page.evaluate("dancescore.time") == 144
             # A slow drag that stops short of halfway returns to the current move.
             session.lift()
             expect(ghost).to_have_count(0)
             expect(figure).to_have_text("Balance")
-            assert live.bounding_box()["y"] == pytest.approx(rest, abs=0.5)
+            assert name(upcoming) == pytest.approx([next_top, next_size], abs=0.5)
 
             # A short flick is enough, and the panel settles without leftovers.
             touch_drag(page, "#cue", -36, steps=3, pause=10)
             expect(figure).to_have_text("Trade sides")
             expect(ghost).to_have_count(0)
-            assert live.bounding_box()["y"] == pytest.approx(rest, abs=0.5)
+            assert name(figure) == pytest.approx([current_top, current_size], abs=0.5)
+            expect(page.locator("#earlier")).to_have_text("Balance")
             assert page.evaluate("dancescore.time") == 148
 
             # A swipe steps from the move on show when the finger landed,
@@ -1131,7 +1155,7 @@ def test_swipe_follows_the_finger_and_previews_the_neighboring_move(tmp_path):
             browser.close()
 
 
-def test_move_stepper_and_reduced_motion_swipe(tmp_path):
+def test_move_keys_and_reduced_motion_swipe(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
     with sync_playwright() as playwright:
@@ -1146,8 +1170,17 @@ def test_move_stepper_and_reduced_motion_swipe(tmp_path):
             expect(figure).to_have_text("Walk and turn")
             forward.tap()
             expect(figure).to_have_text("Walk and return")
-            page.evaluate("dancescore.seek(10)")
+            # Back returns to the start of a move that is under way, then to the move before.
+            page.evaluate("dancescore.seek(11)")
             back.tap()
+            assert page.evaluate("dancescore.time") == 8
+            back.tap()
+            expect(figure).to_have_text("Walk and turn")
+            assert page.evaluate("dancescore.time") == 0
+            # The faint line above the current move names the move before and goes to it.
+            expect(page.locator("#earlier")).to_be_disabled()
+            page.evaluate("dancescore.seek(11)")
+            page.get_by_role("button", name="Back to Walk and turn").tap()
             expect(figure).to_have_text("Walk and turn")
             assert page.evaluate("dancescore.time") == 0
 
@@ -1170,8 +1203,130 @@ def test_move_stepper_and_reduced_motion_swipe(tmp_path):
             back.tap()
             assert page.evaluate("dancescore.time") == 28
             page.set_viewport_size({"width": 1280, "height": 800})
-            expect(back).to_be_hidden()
-            expect(page.locator("#previous")).to_be_visible()
+            expect(back).to_be_visible()
+            expect(forward).to_be_visible()
+        finally:
+            browser.close()
+
+
+def test_reel_rolls_on_as_each_move_begins(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    watch = """() => {
+        window.rolls = 0;
+        new MutationObserver(records => {
+            rolls += records.flatMap(({addedNodes}) => [...addedNodes])
+                .filter(node => node.classList?.contains('ghost')).length;
+        }).observe(document.querySelector('.pages'), {childList: true});
+    }"""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = phone_page(browser, tmp_path)
+            page.evaluate(watch)
+            page.evaluate("dancescore.seek(7)")
+            page.locator("#play").tap()
+            # The page that was showing leaves as the next move takes the current place.
+            page.wait_for_function("rolls === 1")
+            expect(page.locator("#figure")).to_have_text("Walk and return")
+            expect(page.locator(".ghost")).to_have_count(0)
+            assert page.evaluate("""['.earlier', '.movement', '.cue'].every(line => {
+                const {translate, scale, opacity} = document.querySelector('#page ' + line).style;
+                return !translate && !scale && !opacity;
+            })""")
+            page.close()
+
+            # With reduced motion the names change in place.
+            page = phone_page(browser, tmp_path, reduced_motion="reduce")
+            page.evaluate(watch)
+            page.evaluate("dancescore.seek(7)")
+            page.locator("#play").tap()
+            expect(page.locator("#figure")).to_have_text("Walk and return")
+            assert page.evaluate("rolls") == 0
+        finally:
+            browser.close()
+
+
+def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            write_player(compile_file(DANCES / "practice.dance.yaml"), tmp_path)
+            page = browser.new_page(
+                viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True
+            )
+            # A phone with a share sheet, where a tap stops counting before the GIF is done.
+            page.add_init_script("""
+                navigator.canShare = data => data.files.every(file => file.type === 'image/gif');
+                navigator.share = async data => { (window.shared ??= []).push(data); };
+                Object.defineProperty(navigator, 'userActivation', {get: () => ({isActive: window.tapped})});
+            """)
+            page.goto((tmp_path / "index.html").as_uri())
+
+            # Every key but Play carries its name. A switch that is off is struck through.
+            def caption(key):
+                return page.locator(key).evaluate("el => getComputedStyle(el, '::after').content")
+
+            assert [caption(key) for key in KEYS] == [
+                '"Loop"',
+                '"Restart"',
+                '"Back"',
+                '"Next"',
+                '"Paths"',
+                '"Speed"',
+                '"GIF"',
+            ]
+            for switch in ("#loop", "#paths"):
+                strike = page.locator(f"{switch} .off").last
+                expect(strike).to_be_hidden()
+                page.locator(switch).tap()
+                expect(strike).to_be_visible()
+                page.locator(switch).tap()
+            speed = page.locator("#speed")
+            assert speed.get_attribute("data-changed") is None
+            choose_menu(page, "Playback speed", "¾×")
+            assert speed.get_attribute("data-changed") == ""
+            choose_menu(page, "Playback speed", "1×")
+
+            page.evaluate("""() => {
+                window.renderFull=renderGif;
+                renderGif=options=>renderFull({...options,fps:2,width:160});
+            }""")
+            gif = page.locator("#export-gif")
+            expect(gif).to_have_attribute("data-share", "")
+            expect(gif.locator(".share")).to_be_visible()
+            gif.tap()
+            # The finished GIF waits on the button for a tap that can open the share sheet.
+            expect(gif).to_have_accessible_name("Share GIF")
+            expect(gif).to_have_attribute("data-ready", "")
+            assert caption("#export-gif") == '"Share"'
+            assert page.evaluate("window.shared") is None
+            page.evaluate("window.tapped = true")
+            gif.tap()
+            expect(page.locator("#export-status")).to_have_text("GIF shared.")
+            assert page.evaluate(
+                "shared.map(({files, title}) => [files.length, files[0].name, files[0].type, title])"
+            ) == [[1, "back-where-we-started.gif", "image/gif", "Back Where We Started"]]
+            expect(gif).not_to_have_attribute("data-ready", "")
+
+            # While a tap still counts, the share sheet opens as soon as the GIF is done.
+            gif.tap()
+            expect(page.locator("#export-status")).to_have_text("GIF shared.")
+            page.wait_for_function("shared.length === 2")
+
+            # A GIF made before the speed changed is not shared: the next tap makes a new one.
+            page.evaluate("window.tapped = false")
+            gif.tap()
+            expect(gif).to_have_accessible_name("Share GIF")
+            choose_menu(page, "Playback speed", "1½×")
+            page.evaluate("window.tapped = true")
+            gif.tap()
+            page.wait_for_function("shared.length === 3")
+            assert page.evaluate("shared.map(({files}) => files[0].size)")[2] != page.evaluate(
+                "shared[1].files[0].size"
+            )
         finally:
             browser.close()
 

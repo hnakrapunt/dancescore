@@ -185,20 +185,55 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
     return new Blob([output.bytes()],{type:'image/gif'});
   }finally{gifRendering=false;}
 }
-let exportController;
+let exportController,readyGif=null;
 const exportButton=$('export-gif'),exportPercent=$('export-percent'),exportStatus=$('export-status');
+// A touch device that can hand a file to other apps shares the GIF. Elsewhere it downloads.
+const gifFile=gif=>new File([gif],
+  (dance.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'dance')+'.gif',{type:'image/gif'});
+const sharesGif=matchMedia('(pointer:coarse)').matches && Boolean(navigator.canShare?.({files:[gifFile('')]}));
+exportButton.toggleAttribute('data-share',sharesGif);
+// Everything a finished GIF depends on. One made before any of it changed is not shared.
+const gifMade=()=>[gifLook(),speed,looping,gifScope().whole || dance.events[activeIndex].round].join();
 function labelExport(){
-  const label=exportController?'Cancel GIF export':gifScope().label;
+  const label=exportController?'Cancel GIF export':readyGif?'Share GIF':gifScope().label;
   exportButton.setAttribute('aria-label',label);
   exportButton.title=label;
+  exportButton.toggleAttribute('data-ready',Boolean(readyGif));
+  exportButton.dataset.caption=readyGif?'Share':'GIF';
 }
 labelExport();
 // The loop button's own handler runs first, so this reads the new setting.
 $('loop').addEventListener('click',labelExport);
+function downloadGif(gif){
+  const file=gifFile(gif),url=URL.createObjectURL(file);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download=file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  exportStatus.textContent='GIF download started.';
+}
+async function shareGif(gif){
+  try{
+    await navigator.share({files:[gifFile(gif)],title:dance.title});
+    exportStatus.textContent='GIF shared.';
+  }catch(error){
+    if(error.name==='AbortError')exportStatus.textContent='GIF not shared.';
+    else downloadGif(gif);
+  }
+}
 exportButton.onclick=async()=>{
   if(exportController){
     exportController.abort();
     return;
+  }
+  if(readyGif){
+    const {gif,made}=readyGif;
+    readyGif=null;
+    labelExport();
+    if(made===gifMade())return shareGif(gif);
   }
   exportController=new AbortController();
   exportButton.dataset.exporting='';
@@ -207,6 +242,7 @@ exportButton.onclick=async()=>{
   exportStatus.classList.remove('error');
   exportStatus.textContent='Preparing GIF.';
   try{
+    const made=gifMade();
     const gif=await renderGif({
       signal:exportController.signal,
       onProgress:value=>{
@@ -215,16 +251,14 @@ exportButton.onclick=async()=>{
       },
     });
     exportController.signal.throwIfAborted();
-    const url=URL.createObjectURL(gif);
-    const link=document.createElement('a');
-    link.href=url;
-    const filename=dance.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-    link.download=(filename||'dance')+'.gif';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-    exportStatus.textContent='GIF download started.';
+    if(!sharesGif)downloadGif(gif);
+    // A browser opens the share sheet only in answer to a tap. A GIF that took longer
+    // than a tap lasts waits on the button for the next one.
+    else if(navigator.userActivation?.isActive)await shareGif(gif);
+    else{
+      readyGif={gif,made};
+      exportStatus.textContent='GIF ready to share.';
+    }
   }catch(error){
     if(error.name==='AbortError')exportStatus.textContent='GIF export canceled.';
     else{

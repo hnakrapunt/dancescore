@@ -31,7 +31,6 @@
   --accent:light-dark(#803747,#efad9e);
   --amber:light-dark(#805008,#efc186);
   --coral:light-dark(#a63825,#ff977c);
-  --go:light-dark(#315e46,#aed3a2);
   --wash:color-mix(in srgb,var(--accent) 9%,transparent);
   --dialog-shade:light-dark(#29182285,#0f0b11bd);
   font:15px/1.4 var(--text);color:var(--ink);background:var(--bg);
