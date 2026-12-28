@@ -81,15 +81,14 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
 .page .instruction:disabled{cursor:default}
 .page .figure{flex-shrink:0}
 .page .call{display:flex;flex-direction:column;flex-shrink:0;gap:4px;color:var(--muted);cursor:pointer}
-.cue-line,.spoken-call{width:100%}
-/* An announced move is marked like a line on a caller's card: it jumps as the call begins,
-   and the marker fills along the name until the move starts. */
-.cue-text{margin-inline:-.2em;padding:.02em .2em;border-radius:.16em}
-.cue[data-calling-preview] .call{color:var(--ink);scale:calc(1 + .08*var(--pop,0));transform-origin:var(--origin,left) 60%}
-.cue[data-calling-preview] .cue-text{
-  --band:linear-gradient(#0000 12%,var(--marker) 12% 94%,#0000 94%);
-  --wash:linear-gradient(#0000 12%,color-mix(in srgb,var(--marker) 34%,#0000) 12% 94%,#0000 94%);
-  background:var(--band) 0 0/var(--fill,100%) 100% no-repeat,var(--wash)}
+.cue-line,.spoken-line{width:100%}
+.spoken-line:has([hidden]){display:none}
+/* As a call begins, one line is marked like a line on a caller's card: the words to say.
+   That is the move's name, or the quoted words under it when the call uses others. */
+.cue-text,.spoken-call{margin-inline:-.2em;padding:.02em .2em;border-radius:.16em}
+.cue[data-calling-preview] .call{color:var(--ink)}
+.cue[data-calling-preview] :is(.call:has(.spoken-call[hidden]) .cue-text,.spoken-call){
+  color:var(--ink);background:linear-gradient(#0000 12%,var(--marker) 12% 94%,#0000 94%)}
 .spoken-call{font:750 .87em/1.14 var(--text);letter-spacing:0;color:var(--signal)}
 .spoken-call::before{content:open-quote}
 .spoken-call::after{content:close-quote}
@@ -216,7 +215,7 @@ button[hidden]{display:none}
   .floor{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage" "instructions"}
   header,.controls{padding:8px 12px}
   button{width:38px;height:38px}
-  .instructions{width:min(100%,440px);text-align:center;font-size:clamp(17px,5vw,22px);--origin:center}
+  .instructions{width:min(100%,440px);text-align:center;font-size:clamp(17px,5vw,22px)}
   /* Below the floor, a turning page fades at the panel's edges instead of crossing the dancers. */
   .pages{overflow:clip}
   .turning .pages{mask-image:linear-gradient(#0000,#000 8px,#000 calc(100% - 12px),#0000)}
@@ -353,7 +352,7 @@ button[hidden]{display:none}
           <h2 class="cue-label" id="cue-label">Next move</h2>
           <button class="instruction call" id="cue" aria-label="Jump to the upcoming move"
             aria-describedby="cue-label spoken-call" aria-live="polite">
-            <span class="cue-line"><span class="cue-text" id="cue-text"></span></span><span class="spoken-call" id="spoken-call" hidden></span>
+            <span class="cue-line"><span class="cue-text" id="cue-text"></span></span><span class="spoken-line"><span class="spoken-call" id="spoken-call" hidden></span></span>
           </button>
         </section>
       </div>
@@ -874,11 +873,6 @@ function drawCue(){
   spoken.hidden=!words;
   const announced=Boolean(calling && speaking['action-start']===cueTarget);
   card.toggleAttribute('data-calling-preview',announced);
-  if(announced){
-    const since=time-speaking.start,motion=!reducedMotion.matches;
-    card.style.setProperty('--fill',motion?100*Math.min(1,since/(speaking['action-start']-speaking.start))+'%':'100%');
-    card.style.setProperty('--pop',motion?Math.sin(Math.PI*Math.min(1,since/.6)):0);
-  }
   const entering=playing && !reducedMotion.matches && cue && cue.start>firstCount;
   const entry=entering?ease((time-cue.start)/.32):1;
   if(!speaking)delete card.dataset.phase;
