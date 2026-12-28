@@ -12,6 +12,7 @@ from jsonschema import Draft7Validator
 from dancescore.compiler import ProgressionError, compile_document, compile_file
 from dancescore.library import FORMATIONS, DanceError, Library, load_yaml
 from dancescore.outputs import player_page
+from dancescore.patterns import angle_to
 from dancescore.preview import open_selection
 from dancescore.schema import dance_schema
 
@@ -359,6 +360,21 @@ def test_corners_who_cross_turn_toward_each_other():
             # They walk straight across, then make the half turn to the right as they arrive.
             turned = turns(frames[len(frames) // 2 :], i)
             assert min(turned) == 0 and turned[-1] == pytest.approx(180)
+
+
+def test_a_chain_ends_with_each_man_wheeling_beside_the_woman_he_turns():
+    """In the courtesy turn the two stand side by side and face the same way."""
+    for name, figure in FIGURES.items():
+        if figure["motion"] != "chain":
+            continue
+        frames = danced(name, times=2)  # over and back makes a round
+        for frame in frames[len(frames) * 5 // 8 : len(frames) * 7 // 8]:
+            hands = [(i, j) for i, j, *_ in frame["hands"]]
+            assert len(hands) == 2
+            for i, j in hands:
+                man, woman = frame["poses"][i], frame["poses"][j]
+                assert man[2] == pytest.approx(woman[2])
+                assert (angle_to(man, woman) - man[2]) % 180 == pytest.approx(90, abs=1)
 
 
 @pytest.mark.parametrize("turns", [0.5, 1, 1.5, 2])

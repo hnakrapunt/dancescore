@@ -129,28 +129,66 @@ def swing(poses, hands, initial, pair, lady, counts, balance, u):
 
 
 def chain(poses, hands, initial, women, men, u):
-    """The women change places across the set, passing by the right shoulder, and each man
-    turns the woman who arrives round to the left to face back across."""
-    for i, j in (women, women[::-1]):
-        dx, dy = initial[j][0] - initial[i][0], initial[j][1] - initial[i][1]
-        t = ease(u / 0.7)
-        offset = ABREAST / 2 / hypot(dx, dy) * swell(t)
-        poses[i][0] += t * dx + offset * dy
-        poses[i][1] += t * dy - offset * dx
-        # She turns left with the man, from the way she came to face back across.
-        walking = angle_to(initial[i], initial[j])
-        across = 90 if initial[j][0] < 0 else 270
-        poses[i][2] = (walking - (walking - across) % 360 * ease((u - 0.6) / 0.4)) % 360
+    """The women pull by the right across the set. Each man comes to the left side of the
+    woman who arrives, facing out of the set as she does, and the two wheel to the left, the
+    man backing up, until both face across with her in the place the other woman left."""
     for man in men:
-        across = 90 if initial[man][0] < 0 else 270
-        # He steps back a little as the woman beside him sets off past his shoulder.
-        poses[man][0] += (-1 if initial[man][0] < 0 else 1) * 14 * window(u, 0, 0.2, 0.3, 0.55)
-        poses[man][2] = (across - 360 * ease((u - 0.45) / 0.55)) % 360
-        arriving = next(w for w in women if (initial[w][0] < 0) != (initial[man][0] < 0))
-        if 0.6 < u < 0.95:
-            hands.append([man, arriving, "left", "left"])
-    if 0.2 < u < 0.5:
+        near = initial[man][0] < 0
+        woman, leaving = sorted(women, key=lambda w: (initial[w][0] < 0) == near)
+        courtesy_turn(poses, hands, initial, man, woman, leaving, u)
+    if 0.15 < u < 0.38:
         hands.append([*women, "right", "right"])
+
+
+def courtesy_turn(poses, hands, initial, man, woman, leaving, u, arrive=0.5):
+    """One side of a chain: the woman crosses to the man, and they wheel to the left. Where
+    the women stand at the left of the men, the whole figure is drawn as its mirror image."""
+    side = -1 if initial[man][0] < 0 else 1
+    home, place = initial[man], initial[leaving]
+    centre = [(home[0] + place[0]) / 2, (home[1] + place[1]) / 2]
+    gap = hypot(place[0] - home[0], place[1] - home[1])
+    along = [(place[0] - home[0]) / gap, (place[1] - home[1]) / gap]
+    out = 90 * side % 360
+    hand = 1 if side * along[1] < 0 else -1  # 1 with the woman's place at the man's right
+    wheel = ease((u - arrive) / (1 - arrive))
+
+    def arm(reach, turned):
+        """A point `reach` from the centre toward the woman's place, wheeled left."""
+        return [
+            centre[0] + reach * (cos(turned) * along[0] - sin(turned) * side),
+            centre[1] + reach * cos(turned) * along[1],
+        ]
+
+    start, end = initial[woman], arm(-CHAIN_HER, 0)
+
+    def walk(v):
+        """Her way across, swinging over to pass the other woman by the right."""
+        t = ease(v / arrive)
+        dx, dy = end[0] - start[0], end[1] - start[1]
+        swing = hand * CHAIN_PASS / hypot(dx, dy) * sin(pi * t)
+        return start[0] + t * dx + swing * dy, start[1] + t * dy - swing * dx
+
+    if u < arrive:
+        # He steps back as the women pass, then turns by way of the line to face out.
+        step = ease((u - CHAIN_WAIT) / (arrive - 0.05 - CHAIN_WAIT))
+        there = arm(CHAIN_HIS, 0)
+        wide = side * CHAIN_WIDE * window(u, 0, 0.15, 0.4, arrive)
+        poses[man][0] = home[0] + (there[0] - home[0]) * step + wide
+        poses[man][1] = home[1] + (there[1] - home[1]) * step
+        line = angle_to(home, place)
+        poses[man][2] = (out + 180 + 2 * ((line - out) % 360 - 180) * step) % 360
+        poses[woman][:2] = walk(u)
+        poses[woman][2] = blend_angle(heading(walk, u), out, ease((u / arrive - 0.6) / 0.4))
+    else:
+        # The wheel starts close and opens out to the two places as it comes round.
+        his = CHAIN_HIS + (CHAIN_TURN - CHAIN_HIS) * ease(wheel / 0.35)
+        his += (gap / 2 - CHAIN_TURN) * ease((wheel - 0.5) / 0.5)
+        hers = CHAIN_HER + (gap / 2 - CHAIN_HER) * ease((wheel - 0.2) / 0.8)
+        poses[man][:2] = arm(his, pi * wheel)
+        poses[woman][:2] = arm(-hers, pi * wheel)
+        poses[man][2] = poses[woman][2] = (out - hand * 180 * wheel) % 360
+    if arrive - 0.04 < u < 0.96:
+        hands.append([man, woman, *(["left"] * 2 if hand > 0 else ["right"] * 2)])
 
 
 def outside_and_back(poses, slots, u):
@@ -175,6 +213,15 @@ def outside_and_back(poses, slots, u):
 
 
 LINE = 3 * ABREAST / 2  # where the ends of a line of four stand, the middles being abreast
+# A ladies chain. The women swing CHAIN_PASS over to pass by the right. The man waits
+# CHAIN_WAIT of the figure, standing CHAIN_WIDE back while they pass. The wheel starts with
+# him CHAIN_HIS and her CHAIN_HER from the middle of their side, and he comes in to CHAIN_TURN.
+CHAIN_PASS = 126
+CHAIN_HIS = 80
+CHAIN_HER = 40
+CHAIN_TURN = 33
+CHAIN_WAIT = 0.2
+CHAIN_WIDE = 38
 LOOP = 38  # how far below the line its ends turn in: clear of the middles backing up, and
 # of a couple waiting a place below
 LINE_ROW = 40  # how far below the twos' places a line of four walks before the arch
