@@ -108,7 +108,7 @@ def outside_and_back(poses, slots, u):
 
 
 LINE = 3 * ABREAST / 2  # where the ends of a line of four stand, the middles being abreast
-LOOP = 40.5  # how far below the line its ends turn in: clear of the middles backing up, and
+LOOP = 38  # how far below the line its ends turn in: clear of the middles backing up, and
 # of a couple waiting a place below
 LINE_ROW = 40  # how far below the twos' places a line of four walks before the arch
 
@@ -138,7 +138,7 @@ def arch_and_under(poses, hands, line, u):
     row = poses[left][1]
     for side, i, j in zip((-1, 1), (left, right), (out_left, out_right)):
         # The middles back up and open the arch once the ends are in front of them, then close.
-        wide = ease((u - 0.1) / 0.3) * (1 - ease((u - 0.75) / 0.25))
+        wide = ease((u - 0.08) / 0.22) * (1 - ease((u - 0.75) / 0.25))
         poses[i][0] = side * (ABREAST / 2 + (ARCH - ABREAST / 2) * wide)
         poses[i][0] += side * (80 - ABREAST / 2) * ease((u - 0.75) / 0.25)
         poses[i][1] = row - LINE_ROW * ease(u / 0.18)

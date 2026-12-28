@@ -333,6 +333,19 @@ def test_a_cast_turns_out_the_long_way():
             assert direction * (early[facing_away + 1]["poses"][i][1] - y) < -5
 
 
+@pytest.mark.parametrize("path", sorted(DANCES.glob("*.dance.yaml")), ids=lambda path: path.name)
+def test_a_couple_waiting_out_does_not_stand_facing_out_of_the_set(path):
+    data = compile_file(path).data
+    cycle = data["cycle-counts"]
+    for round_, places in enumerate(data["places"]):
+        frame = next(f for f in data["frames"] if f["count"] >= (round_ + 0.5) * cycle)
+        middle = sum(pose[1] for pose in frame["poses"]) / len(frame["poses"])
+        for (_, y, facing), place in zip(frame["poses"], places):
+            if place == -1:
+                out = 0 if y < middle else 180
+                assert abs((facing - out + 180) % 360 - 180) > 45
+
+
 def test_corners_who_cross_turn_toward_each_other():
     """After passing by the right shoulder, each turns right to face back across."""
     for name, figure in FIGURES.items():

@@ -637,6 +637,21 @@ def compile_document(document, library, samples=8):
                                 frame["poses"][i][:2] = [round(x, 5), round(y + aside, 5)]
                             frame["poses"][a][2] = angle_to(frame["poses"][a], frame["poses"][b])
                             frame["poses"][b][2] = angle_to(frame["poses"][b], frame["poses"][a])
+                elif waiting:
+                    # A couple who arrive at an end facing out of the set, as after leading up
+                    # from an arch, turn toward each other to face back in while they wait.
+                    middle = sum(pose[1] for pose in before) / len(before)
+                    for frame in local:
+                        t = ease((waiting_progress + frame["count"]) / 4)
+                        for i in (i for pair in waiting for i in pair):
+                            out = 0 if before[i][1] < middle else 180
+                            if abs((before[i][2] - out + 180) % 360 - 180) < 45:
+                                partner = 90 if before[i][0] < 0 else 270
+                                way = 1 if (partner - before[i][2]) % 360 < 180 else -1
+                                frame["poses"][i][2] = round(
+                                    (before[i][2] + way * 180 * t) % 360, 5
+                                )
+                if waiting:
                     waiting_progress += params["counts"]
             except DanceError as exc:
                 raise DanceError(f"Round {repetition + 1}, {section}, {name}: {exc}") from exc
