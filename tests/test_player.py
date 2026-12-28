@@ -89,7 +89,8 @@ def test_offline_app(built):
                 "title", "Open YAML · practice.dance.yaml"
             )
             expect(player.locator("#play .play")).to_be_visible()
-            expect(player.locator("#beat")).to_be_hidden()
+            # A dance opens paused where its first call begins, and shows that call's count.
+            expect(player.locator("#beat")).to_be_visible()
             expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml$"))
             player.locator("#play").click()
             expect(player.locator("#play")).to_have_accessible_name("Pause")
@@ -210,7 +211,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             expect(play.locator(".play")).to_be_visible()
             play.hover()
             expect(play.locator(".play")).to_be_visible()
-            expect(page.locator("#beat")).to_be_hidden()
+            expect(page.locator("#beat")).to_be_visible()
             assert play.evaluate("""el => {
                 const style=getComputedStyle(el);
                 return style.webkitTapHighlightColor === 'rgba(0, 0, 0, 0)'
@@ -309,14 +310,15 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             expect(play).to_have_accessible_name("Pause")
             expect(badge).to_be_visible()
             expect(play.locator(".pause")).to_be_visible()
-            expect(page.locator("#teaching")).to_be_hidden()
+            # The list shows the same thing playing or paused: it depends on the count alone.
+            expect(page.locator("#teaching")).to_be_visible()
             page.wait_for_timeout(150)
             assert page.evaluate("window.dancescore.time") > -2
             assert "play" not in dict(parse_qsl(urlsplit(page.url).query))
             play.click()
             expect(play).to_have_accessible_name("Play")
             expect(play.locator(".play")).to_be_visible()
-            expect(badge).to_be_hidden()
+            expect(badge).to_be_visible()
             expect(page.locator("#teaching")).to_be_visible()
             paused = page.evaluate("dancescore.time")
             assert paused == int(paused)
@@ -359,8 +361,9 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             }""") == pytest.approx(5.75)
             page.evaluate("dancescore.seek(6)")
             expect(call_mark).to_have_class("due")
-            expect(badge).to_be_hidden()
-            assert page.locator("#cue-label").text_content() == "Next move"
+            # Paused where a call is due, the list shows that call as it does while playing.
+            expect(badge).to_be_visible()
+            assert page.locator("#cue-label").text_content() == "Call now"
             page.evaluate("dancescore.seek(7)")
             expect(call_mark).to_have_class("due")
             assert page.locator("#clock, #round").count() == 0
@@ -480,8 +483,12 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 (1280, 720),
             ]:
                 page.set_viewport_size({"width": width, "height": height})
-                # Measure the reel at rest, after the last step between moves has settled.
+                # Measure the reel at rest, after the last step between moves has settled and
+                # the page has fitted the move list and the floor to the new size.
                 expect(page.locator(".ghost")).to_have_count(0)
+                page.evaluate(
+                    "() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))"
+                )
                 for selector in ("h1", "#meta"):
                     box = page.locator(selector).bounding_box()
                     if box:
@@ -544,7 +551,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     for selector in ("#cue", "#play svg"):
                         box = page.locator(selector).bounding_box()
                         assert box["x"] + box["width"] / 2 == pytest.approx(width / 2, abs=1)
-                    assert page.locator("#beat").is_hidden()
+                    assert page.locator("#beat").is_visible()
                     assert page.locator("#play .play").is_visible()
                 if side_by_side or width > 960:
                     # Beside the floor, the moves are on its right, over the keys.
@@ -866,7 +873,7 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
                 page.evaluate(
                     """count => {
                         dancescore.seek(Math.floor(count));
-                        playing=true; time=count; draw(); playing=false;
+                        time=count; draw();
                     }""",
                     count,
                 )
@@ -897,13 +904,12 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
             assert page.evaluate("""(() => {
                 const frame=document.querySelector('.cue-frame').getBoundingClientRect();
                 const words=document.querySelector('#spoken-call');
-                dancescore.seek(26); playing=true; time=26.5; draw(); playing=false;
+                dancescore.seek(26); time=26.5; draw();
                 const box=words.getBoundingClientRect(),now=document.querySelector('.cue-frame').getBoundingClientRect();
                 return box.bottom<=now.bottom+1 && box.top>=now.top && now.height>frame.height;
             })()""")
             page.evaluate("dancescore.seek(189)")
-            expect(page.locator("#spoken-call")).to_be_hidden()
-            page.evaluate("playing=true; draw(); playing=false")
+            # Paused inside a call, the words to say are on show as they are while playing.
             expect(page.locator("#cue-label")).to_have_text("Call now")
             expect(page.locator("#cue-text")).to_have_text("Walk and turn")
             expect(page.locator("#spoken-call")).to_have_text("Forward, turn, back")
@@ -937,7 +943,6 @@ def test_overlapping_calls_prioritize_the_nearest_movement(tmp_path):
                 page.evaluate("count => dancescore.seek(count)", time)
                 expect(page.locator("#cue-text")).to_have_text(prompt)
             page.evaluate("dancescore.seek(5)")
-            page.evaluate("playing=true; draw(); playing=false")
             expect(page.locator("#spoken-call")).to_have_text("Partner, back to back")
         finally:
             browser.close()
@@ -960,19 +965,20 @@ def test_phone_move_controls_and_scrub_tooltip(tmp_path):
             page.goto((tmp_path / "index.html").as_uri())
             expect(page.locator("#previous")).to_be_disabled()
             expect(page.locator("#next")).to_be_enabled()
-            # The panel is as tall as the dance's tallest page: every move fits, the tallest
-            # leaves nothing spare above the controls, and the floor has the rest of the height.
+            # The panel is as tall as the dance's tallest page, a move with the next call under
+            # way: every move fits, the tallest leaves nothing spare above the controls, and the
+            # floor has the rest of the height.
             spare = page.evaluate("""dance.events.filter(event => event.round === 1).map(event => {
-                dancescore.seek(event.start);
+                dancescore.seek(event.start + event.counts - 1);
                 const bottom = selector => document.querySelector(selector).getBoundingClientRect().bottom;
                 return bottom('#page') - bottom('#cue');
             })""")
             assert 13 < min(spare) < 16 and max(spare) > min(spare)
             page.evaluate("dancescore.seek(-4)")
-            # Before the first move, its name and instruction stand alone.
+            # Before the first move, its name stands alone with its call and instruction.
             expect(page.locator("#page button:visible")).to_have_count(1)
             expect(page.locator(".cue #teaching")).to_be_visible()
-            expect(page.locator("#spoken-call")).to_be_hidden()
+            expect(page.locator("#spoken-call")).to_be_visible()
             page.evaluate("dancescore.seek(140)")
             page.get_by_role("button", name="Restart Walk and return").tap()
             assert page.evaluate("dancescore.time") == 136
@@ -1032,6 +1038,42 @@ def touch_drag(page, selector, dy, *, steps=8, pause=16, release=True):
     return session
 
 
+@pytest.mark.parametrize("path", sorted(DANCES.glob("*.dance.yaml")), ids=lambda path: path.name)
+def test_paths_never_come_and_go_within_a_move(tmp_path, path):
+    from playwright.sync_api import sync_playwright
+
+    write_player(compile_file(path), tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": 900, "height": 800})
+            page.goto((tmp_path / "index.html").as_uri())
+            # From one eighth of a count to the next, the length of path drawn for a dancer
+            # changes by what the dancers walk, never by a whole stretch appearing or going.
+            jumps = page.evaluate("""() => dance.events.filter(e => e.round === 1).flatMap(event => {
+                seek(event.start);
+                let before = null;
+                const jumps = [];
+                for (let t = event.start; t < event.start + event.counts - .01; t += .125) {
+                    time = t;
+                    draw();
+                    const now = new Map(remainingPaths.map(({i, path}) => {
+                        const points = [...path.points].map(({x, y}) => [x, y]);
+                        return [i, path.style.visibility === 'hidden' ? 0 : points.slice(1).reduce(
+                            (sum, [x, y], k) => sum + Math.hypot(x - points[k][0], y - points[k][1]), 0)];
+                    }));
+                    if (before) for (const [i, length] of now)
+                        if (Math.abs(length - before.get(i)) > 40)
+                            jumps.push([event.figure, t, i, before.get(i), length]);
+                    before = now;
+                }
+                return jumps;
+            })""")
+            assert jumps == []
+        finally:
+            browser.close()
+
+
 def phone_page(browser, tmp_path, dance="la-chapelloise", **options):
     write_player(compile_file(DANCES / f"{dance}.dance.yaml"), tmp_path)
     page = browser.new_page(
@@ -1055,7 +1097,6 @@ def test_swipe_steps_moves_from_anywhere_in_the_move_panel(tmp_path, start, play
             if playing:
                 page.locator("#play").tap()
                 page.evaluate("dancescore.seek(5)")
-                start = "#page .movement" if start == "#teaching" else start
             expect(figure).to_have_text("Walk and turn")
             touch_drag(page, start, -80)
             expect(figure).to_have_text("Walk and return")

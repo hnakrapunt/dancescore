@@ -68,7 +68,6 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
 .page{display:flex;flex-direction:column;height:var(--reel);padding:6px 16px 14px}
 .page.ghost{position:absolute;inset:0;pointer-events:none}
 .page.sizing{position:absolute;inset:0 0 auto;height:auto;visibility:hidden;pointer-events:none}
-.instructions .sizing .teaching{display:block}
 /* A line changes size about the top of its name as it moves from one place on the reel to the next. */
 .line{flex:none;transform-origin:var(--line-origin,left) var(--name-top,0)}
 .turning .line{will-change:translate,scale,opacity}
@@ -82,7 +81,6 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
   text-overflow:ellipsis;color:var(--muted);mask-image:linear-gradient(#0004,#000)}
 .movement{position:relative;display:flex;flex-direction:column}
 .teaching{font-size:clamp(13px,1.9vmin,17px);line-height:1.3;margin-top:6px;overflow-wrap:anywhere}
-.playing .teaching{display:none}
 /* The next move is smaller and quieter until its call begins. The room above it is for the call's label. */
 .cue{--signal:var(--accent);display:flex;flex-direction:column;font-size:.76em;
   padding-top:calc(var(--label)*1.2 + 9px)}
@@ -667,28 +665,80 @@ function showPaths(event){
     if(points.some(p=>p!==points[0]))remainingPaths.push({i,
       path:el('polyline',{fill:'none',stroke:inks[i]},tracks),head:el('path',{fill:inks[i]},tracks)});
   });
+  const moving=remainingPaths.map(track=>track.i);
+  for(const track of remainingPaths)
+    track.cut=cutPoints(track.i,leadersOf(track.i,moving.filter(o=>o!==track.i)));
+}
+const lane=12;
+// The distance still to go from each point of a track.
+function remaining(points){
+  const left=new Float64Array(points.length);
+  for(let k=points.length-2;k>=0;k--)
+    left[k]=left[k+1]+Math.hypot(points[k+1][0]-points[k][0],points[k+1][1]-points[k][1]);
+  return left;
+}
+// A dancer follows another when, for much of the move, the other is on the line ahead and
+// travelling along it the same way, as in a ring or a turn. A dancer who crosses the line,
+// stands on it or comes the other way is not followed. This is settled once for the move,
+// so a path never comes and goes while the move is danced.
+function leadersOf(i,others){
+  const track=pathFrames.map(f=>f.poses[i]),left=remaining(track),last=track.length-1;
+  const sample=Math.max(1,Math.ceil(last/32)),thin=Math.max(1,Math.ceil(last/128));
+  const tally=new Map(others.map(o=>[o,{along:0,against:0}]));
+  let asked=0;
+  for(let t=0;t<last && left[t+1]>2*lane;t+=sample){
+    asked++;
+    for(const o of others){
+      const [ox,oy]=pathFrames[t].poses[o],[nx,ny]=pathFrames[t+1].poses[o];
+      const vx=nx-ox,vy=ny-oy,speed=Math.hypot(vx,vy);
+      for(let k=t+1;k<last && left[k]>2*lane;k+=thin){
+        const [x,y]=track[k];
+        if(Math.hypot(ox-x,oy-y)>=1.5*lane)continue;
+        const dx=track[k+1][0]-x,dy=track[k+1][1]-y;
+        tally.get(o)[speed>.2 && dx*vx+dy*vy>.5*speed*Math.hypot(dx,dy)?'along':'against']++;
+        break;
+      }
+    }
+  }
+  return others.filter(o=>(({along,against})=>asked>1 && along>=.3*asked && against<=along/2)(tally.get(o)));
+}
+// For each frame of the move, how far along the track a dancer's path is drawn. A follower's
+// path runs to the dancer in front: the first point ahead that is as near to them as any. It
+// never comes back towards the follower. Once the one in front stops or is past the end, the
+// path runs on to its own end, growing steadily and never all at once.
+function cutPoints(i,leaders){
+  const track=pathFrames.map(f=>f.poses[i]),last=track.length-1;
+  const togo=new Map(leaders.map(o=>[o,remaining(pathFrames.map(f=>f.poses[o]))]));
+  const stopped=(o,t)=>togo.get(o)[t]-togo.get(o)[Math.min(last,t+8)]<2;
+  let reached=0;
+  return pathFrames.map((frame,t)=>{
+    const from=Math.max(reached,t+1);
+    const stop=from>=last?last:Math.min(last,...leaders.filter(o=>!stopped(o,t)).map(o=>{
+      const far=track.slice(from).map(([x,y])=>Math.hypot(frame.poses[o][0]-x,frame.poses[o][1]-y));
+      const nearest=Math.min(...far);
+      return from+far.findIndex(d=>d<=nearest+lane/3);
+    }));
+    return reached=t?Math.min(stop,reached+3):stop;
+  });
 }
 // Where each dancer goes in the rest of this move: a dashed line to an arrowhead.
-const lane=12;
 function drawPaths(poses){
   if(!pathsVisible)return;
   const coming=pathFrames.filter(f=>f.count>Math.max(time,pathFrames[0].count));
   const width=3.4*bounds.dancerScale,size=7*bounds.dancerScale;
   tracks.setAttribute('stroke-width',width);
   tracks.setAttribute('stroke-dasharray',`${width*.6} ${width*2.2}`);
-  for(const {i,path,head} of remainingPaths){
+  // The frame at or before now. The points ahead are the dancer, then the frames after it.
+  const at=pathFrames.length-coming.length-1;
+  for(const {i,path,head,cut} of remainingPaths){
     const ahead=[poses[i],...coming.map(f=>f.poses[i])].map(p=>p.slice(0,2));
-    // The distance still to go from each point.
-    const left=ahead.reduceRight((after,[x,y],k)=>
-      [k<ahead.length-1?after[0]+Math.hypot(ahead[k+1][0]-x,ahead[k+1][1]-y):0,...after],[]);
-    // A dancer following another along one line draws only as far as the dancer in front.
-    const stop=ahead.findIndex(([x,y],k)=>k && left[k]>2*lane &&
-      poses.some(([ox,oy],other)=>other!==i && included(other) && Math.hypot(ox-x,oy-y)<lane));
+    const left=remaining(ahead),end=ahead.length-1;
+    const stop=Math.max(Math.min(1,end),cut[at]-at);
     // Listed from the far end, so the dashes stay still while the dancer uses them up.
-    const shown=(stop<0?ahead:ahead.slice(0,stop)).reverse();
-    const [x,y]=shown[0],back=stop<0 && shown.find(([px,py])=>Math.hypot(px-x,py-y)>2);
+    const shown=ahead.slice(0,stop+1).reverse();
+    const [x,y]=shown[0],back=stop===end && shown.find(([px,py])=>Math.hypot(px-x,py-y)>2);
     path.setAttribute('points',shown.map(p=>p.join(',')).join(' '));
-    path.setAttribute('stroke-dashoffset',stop<0?0:left[stop-1]);
+    path.setAttribute('stroke-dashoffset',left[stop]);
     path.style.visibility=coming.length?'':'hidden';
     head.style.visibility=coming.length && back?'':'hidden';
     if(!back)continue;
@@ -884,8 +934,8 @@ function drawCue(){
   }
   prompt.disabled=cueTarget===null;
   const spoken=$('spoken-call');
-  // The words to say, their label and the count show only while the dance runs.
-  const calling=playing && speaking;
+  // What the list shows depends on the place in the dance alone, playing or paused.
+  const calling=speaking;
   const called=calling && !speaking.silent;
   const words=called && spokenWords(speaking.text)!==spokenWords(wording)?speaking.text:'';
   if(spoken.textContent!==words)spoken.textContent=words;
@@ -1129,7 +1179,6 @@ function draw(){
     lastEvent=event;
     lastReady=leadIn;
   }
-  instructions.classList.toggle('playing',playing);
   backKey.disabled=time<=firstCount;
   nextKey.disabled=!stepTarget(1);
   const moveTiming=drawMoveMeter(event,drawCue());
@@ -1268,21 +1317,20 @@ function pageCopy(view){
   if(view)fill(copy,view);
   return copy;
 }
-// Every page the dance can show: each move with its instruction, as it reads while paused,
-// and with the words of the next call in place of the instruction, as it reads while playing.
+// Every page the dance can show, at its fullest: each move with its instruction, and under the
+// next move's name the words of its call when they differ from the name.
 function reelViews(){
   const called=i=>{
     const {silent,text}=prompts[i],name=nameOf(dance.events[i]);
     return !silent && spokenWords(text)!==spokenWords(name)?text:'';
   };
-  const either=(view,words)=>[view,...(words?[{...view,teaching:'',words}]:[])];
   const first=dance.events[0];
   const views=[
-    ...either({leadIn:true,earlier:'',figure:'',teaching:first.teaching,upcoming:nameOf(first)},called(0)),
-    ...dance.events.flatMap((event,i)=>{
+    {leadIn:true,earlier:'',figure:'',teaching:first.teaching,upcoming:nameOf(first),words:called(0)},
+    ...dance.events.map((event,i)=>{
       const next=(i+1)%dance.events.length;
-      return either({leadIn:false,earlier:'',figure:nameOf(event),teaching:event.teaching,
-        upcoming:nameOf(dance.events[next])},called(next));
+      return {leadIn:false,earlier:'',figure:nameOf(event),teaching:event.teaching,
+        upcoming:nameOf(dance.events[next]),words:called(next)};
     }),
   ];
   return [...new Map(views.map(view=>[JSON.stringify(view),view])).values()];
