@@ -35,7 +35,6 @@ from .patterns import (
 )
 from .schema import dance_schema
 
-
 # How far standing corners ease back while the other corners turn in the middle of the set.
 CORNER_ROOM = 20
 
