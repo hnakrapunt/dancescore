@@ -85,6 +85,7 @@ The GIF uses the view, paths, color theme and playback speed set when it starts.
 | [glossary-contra.dance.yaml](examples/glossary-contra.dance.yaml) | Contra by Ted Sannella: the basic figures in turn, with the ladies chain over and back |
 | [jeffersons-reel.dance.yaml](examples/jeffersons-reel.dance.yaml) | A beginners’ American longways: circles, stars, ones down the outside, then a line of four down the hall with an arch to progress |
 | [hole-in-the-wall.dance.yaml](examples/hole-in-the-wall.dance.yaml) | Casts, corner crossings, and progression in 48 counts |
+| [the-dashing-white-sergeant.dance.yaml](examples/the-dashing-white-sergeant.dance.yaml) | A Scottish ceilidh dance for lines of three: circle, set and turn, reels of three, then pass through to the next three |
 | [yellow-stockings.dance.yaml](examples/yellow-stockings.dance.yaml) | Double corner turns, slipping down the middle and four changes |
 | [toss-the-duchess.dance.yaml](examples/toss-the-duchess.dance.yaml) | The progressive [Official Bransle](https://www.pbm.com/~lindahl/dance/Official_Bransle.html) with one exchange per round |
 | [march-of-the-three-kings.dance.yaml](examples/march-of-the-three-kings.dance.yaml) | [Old Dominion’s version](http://dominiondance.com/dance-terms-and-tips/carolans-welcome/) to O’Carolan’s Welcome, with estimated rehearsal counts |
@@ -185,6 +186,8 @@ The defaults are `formation: two-couple-proper`, `tempo: 112`, `repeats: 4`, and
 In `three-couple-proper` and `longways-proper`, the whole set dances together and each round ends with the top couple at the bottom and every other couple one place up: 2, 3, 1 for three couples. `reel-the-set` takes four counts a turn, which is 28 counts for four couples and 8 more for each further couple, and is followed by `sashay-back`. In `circle-mixer` and `double-circle-mixer`, finish each round with one exchange (`toss` or `turn-under`, respectively). Numbers and the default couple colors stay with the original dancers. Each man meets the next woman in sequence, wrapping from the last to the first. The compiled `mixer-pairs` lists dancer indices by round.
 
 Dance authors can set `appearance.color-by` to `couple`, `role` or `position`. Position colors follow the dancers’ roles in each form. Couples waiting out are gray. The compiled `places` lists each dancer’s place in the set by round. It drives those colors and the numbers on the dancers.
+
+In `threes-facing-threes`, `couples` counts lines of three: a man between two women, each line facing another down the room. A line passes through the one it faces each round, and at either end turns about and waits a round. The middle dancer’s right and left partners are whoever stands on that side as the line faces.
 
 Duple-minor end effects are explicit: an unpaired couple waits out a round and reverses progression direction for re-entry. In improper formation, that couple crosses over during the first eight counts waiting out. Movements continue in place through the timeline; progression never resets the picture. Other end-effect conventions require future formation definitions.
 

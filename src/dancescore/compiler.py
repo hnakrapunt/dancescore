@@ -19,7 +19,9 @@ from .patterns import (
     MIXERS,
     PASSING,
     REEL,
+    THREE,
     TOUCHING,
+    advance_and_retire,
     angle_to,
     arch_and_under,
     blend_angle,
@@ -38,8 +40,10 @@ from .patterns import (
     line_of_four_down,
     mixer_ring,
     outside_and_back,
+    pass_through,
     promenade,
     promenade_place,
+    reel_of_three,
     reel_the_set,
     rotate,
     sashay_the_set,
@@ -57,6 +61,10 @@ WAITING_ROOM = 24
 WHOLE_SET = ("sashay-the-set", "reel-the-set", "cast-off-and-arch")
 # Longways sets danced as one, where the top couple finishes at the bottom.
 WHOLE_SETS = ("three-couple-proper", "longways-proper")
+# Motions danced by two dancers together.
+PAIRED = ("swing", "clap", "double-and-back", "turn", "back-to-back", "set", "changes")
+# Motions danced by a line of three.
+THREES = ("reel-of-three", "advance-and-retire", "pass-through")
 
 
 class ProgressionError(DanceError):
@@ -87,6 +95,45 @@ def pairs(dancers, indices):
     if any(len(p) != 2 for p in by_couple.values()):
         raise DanceError("Partner figure requires both members of each couple")
     return list(by_couple.values())
+
+
+def lines_of_three(dancers, poses, group):
+    """Each line of three in a set of two that face each other: its middle dancer, then the
+    partners on the right and left, with the ways along the line to the right and forward."""
+    by_three = {}
+    for i in group:
+        by_three.setdefault(dancers[i]["couple"], []).append(i)
+    if len(by_three) != 2 or any(len(three) != 3 for three in by_three.values()):
+        raise DanceError("Figure requires two lines of three facing each other")
+    centre = [sum(poses[i][axis] for i in group) / len(group) for axis in (0, 1)]
+    lines = []
+    for three in by_three.values():
+        middle = min(three, key=lambda i: sum(dist(poses[i][:2], poses[j][:2]) for j in three))
+        x, y = poses[middle][:2]
+        travel = dist((x, y), centre)
+        if travel < 1:
+            raise DanceError("Figure requires two lines of three facing each other")
+        forward = [(centre[0] - x) / travel, (centre[1] - y) / travel]
+        along = [-forward[1], forward[0]]
+        ends = sorted(
+            (i for i in three if i != middle),
+            key=lambda i: -sum((poses[i][k] - poses[middle][k]) * along[k] for k in (0, 1)),
+        )
+        if any(
+            not close(poses[i], [v + side * THREE * a for v, a in zip((x, y), along)])
+            for i, side in zip(ends, (1, -1))
+        ):
+            raise DanceError("Figure requires two lines of three facing each other")
+        lines.append(
+            {
+                "dancers": [middle, *ends],
+                "middle": [x, y],
+                "along": along,
+                "forward": forward,
+                "travel": 2 * travel,
+            }
+        )
+    return lines
 
 
 def close(a, b):
@@ -161,9 +208,21 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
     mixer = any(motion in motions for motions in MIXERS.values())
     if mixer and any(len(g) != 2 for g in groups):
         raise DanceError("Figure requires partners side by side around a circle")
-    partner_pairs = groups if mixer else pairs(dancers, indices)
     who = params.get("with", "partner")
-    if who != "partner":
+    threes = (
+        [line for g in groups for line in lines_of_three(dancers, initial, g)]
+        if motion in THREES or who.endswith("-partner")
+        else []
+    )
+    partner_pairs = (
+        groups if mixer else pairs(dancers, indices) if motion in PAIRED and not threes else []
+    )
+    if threes:
+        partner_pairs = [
+            [line["dancers"][0], line["dancers"][1 if who == "right-partner" else 2]]
+            for line in threes
+        ]
+    elif who != "partner":
         # Within each hands four: the two on each side of the set, or the two men or women.
         if any(len(g) != 4 for g in groups):
             raise DanceError(f"A figure with {who} requires hands four")
@@ -267,6 +326,15 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
             branle(poses, hands, groups, motion, params, u)
         elif motion in MIXERS["double-circle-mixer"]:
             promenade(poses, hands, groups, motion, params, u)
+        elif motion == "reel-of-three":
+            for line in threes:
+                reel_of_three(poses, line, params["shoulder"], u)
+        elif motion == "advance-and-retire":
+            for line in threes:
+                advance_and_retire(poses, hands, line, params["distance"], u)
+        elif motion == "pass-through":
+            for line in threes:
+                pass_through(poses, line, u)
         elif motion == "line-around":
             line_around(poses, hands, rows, params["line"], u)
         elif motion == "half-poussette":
@@ -381,11 +449,26 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
                 ring = sorted(
                     g, key=lambda i: atan2(initial[i][1] - centre[1], initial[i][0] - centre[0])
                 )
-                for i in g:
-                    poses[i][:2] = rotate(initial[i], centre, theta)
+                # A set that does not stand in a ring rounds out into one as it circles.
+                reach = [dist(initial[i][:2], centre) for i in ring]
+                turn = [atan2(initial[i][1] - centre[1], initial[i][0] - centre[0]) for i in ring]
+                step = 2 * pi / len(ring)
+                first = sum(a - k * step for k, a in enumerate(turn)) / len(ring)
+                round_ = window(u, 0, 0.15, 0.85, 1)
+                for k, i in enumerate(ring):
+                    radius = reach[k] + (sum(reach) / len(ring) - reach[k]) * round_
+                    angle = turn[k] + (first + k * step - turn[k]) * round_ + theta
+                    poses[i][:2] = [
+                        centre[0] + radius * cos(angle),
+                        centre[1] + radius * sin(angle),
+                    ]
                     poses[i][2] = angle_to(poses[i], centre)
                 hands.extend([a, b, "left", "right"] for a, b in zip(ring, ring[1:] + ring[:1]))
         elif motion in ("turn", "back-to-back", "set"):
+            for line in threes:
+                # The partner not dancing faces the other line.
+                for i in set(line["dancers"]) - {i for pair in partner_pairs for i in pair}:
+                    poses[i][2] = angle_to([0, 0], line["forward"])
             for standing, centre in waiting:
                 closed = min(1, min(u, 1 - u) * 8 * params["turns"])
                 give_way(poses, standing, centre, CORNER_ROOM * sin(closed * pi / 2) ** 2)
@@ -543,7 +626,12 @@ def compile_source(path, loader, samples=8):
 
 def compile_document(document, library, samples=8):
     formation = document.get("formation", "two-couple-proper")
-    progressive = formation.startswith("duple-minor")
+    size = FORMATIONS[formation].get("size", 2)
+    progressive = formation.startswith("duple-minor") or size == 3
+
+    def members(c):
+        return list(range(size * c, size * c + size))
+
     improper = formation.endswith("improper")
     circle = formation == "circle"
     mixer = formation in MIXERS
@@ -587,17 +675,22 @@ def compile_document(document, library, samples=8):
     dancers, poses = [], []
     directions = {c: 1 if c % 2 == 0 else -1 for c in range(couples)}
     for c in range(couples):
-        for member, role in enumerate(("men", "women")):
+        for member, role in enumerate(("men", "women", "women")[:size]):
             i = len(dancers)
             x = (-80 if member == 0 else 80) * (-1 if improper and c % 2 == 0 else 1)
             dancers.append(
                 {
-                    "id": f"{c + 1}{'M' if member == 0 else 'W'}",
+                    "id": f"{c + 1}{('M', 'W', 'V')[member]}",
                     "couple": c,
                     "role": role,
-                    "partner": i + 1 if member == 0 else i - 1,
+                    "partner": i + 1 if member == 0 else size * c,
                 }
             )
+            if size == 3:
+                poses.append(
+                    [(0, -THREE, THREE)[member], c * 160, 180 if directions[c] == 1 else 0]
+                )
+                continue
             if formation == "double-circle-mixer":
                 poses.append(promenade_place(c, couples, member))
             elif circle or formation == "circle-mixer":
@@ -621,12 +714,12 @@ def compile_document(document, library, samples=8):
     }
     for repetition in range(repeats):
         # Resolve grouping from physical positions; never teleport dancers to implement progression.
-        order = sorted(range(couples), key=lambda c: (poses[2 * c][1] + poses[2 * c + 1][1]) / 2)
+        order = sorted(range(couples), key=lambda c: sum(poses[i][1] for i in members(c)))
         groups, active_couples = [], set()
         if progressive:
             for a, b in itertools.pairwise(order):
                 if directions[a] == 1 and directions[b] == -1:
-                    groups.append([2 * a, 2 * a + 1, 2 * b, 2 * b + 1])
+                    groups.append(members(a) + members(b))
                     active_couples.update((a, b))
         elif mixer:
             # IDs and colors stay with the original dancers. Each woman moves one
@@ -637,10 +730,12 @@ def compile_document(document, library, samples=8):
         else:
             groups = [list(range(2 * couples))]
             active_couples = set(range(couples))
-        waiting = [[2 * c, 2 * c + 1] for c in order if c not in active_couples]
+        waiting = [members(c) for c in order if c not in active_couples]
         if progressive:
             # In floor order, each group is a hands four or a couple waiting out.
-            longways_groups.append(sorted(groups + waiting, key=lambda g: order.index(g[0] // 2)))
+            longways_groups.append(
+                sorted(groups + waiting, key=lambda g: order.index(g[0] // size))
+            )
         # A couple's place is the number a caller uses for it this round: ones and twos
         # within each minor set, with -1 for a couple waiting out.
         positions = [order.index(d["couple"]) if whole else d["couple"] for d in dancers]
@@ -648,7 +743,7 @@ def compile_document(document, library, samples=8):
             positions = [-1] * len(dancers)
             for group in groups:
                 for slot, dancer in enumerate(group):
-                    positions[dancer] = slot // 2
+                    positions[dancer] = slot // size
         places.append(positions)
         before = deepcopy(poses)
         waiting_progress = 0
@@ -743,19 +838,21 @@ def compile_document(document, library, samples=8):
                 cues.append(cue)
         if progressive:
             for group in groups:
-                a, b = group[0] // 2, group[2] // 2
-                for c, target in [(a, before[2 * b][1]), (b, before[2 * a][1])]:
-                    for i in (2 * c, 2 * c + 1):
+                a, b = group[0] // size, group[size] // size
+                for c, target in [(a, before[size * b][1]), (b, before[size * a][1])]:
+                    for i in members(c):
                         expected_x = before[i][0]
                         if not close(poses[i], [expected_x, target]):
                             raise ProgressionError(
                                 f"Round {repetition + 1}: progression failed for {dancers[i]['id']}; "
-                                "the choreography must exchange the couples' rows and preserve sides"
+                                "the choreography must exchange the two rows and preserve sides"
                             )
-            for a, b in waiting:
-                directions[a // 2] *= -1
-                if abs(poses[a][1] - before[a][1]) > 0.01 or abs(poses[b][1] - before[b][1]) > 0.01:
-                    raise ProgressionError("Waiting couples must remain at their end of the set")
+            for out in waiting:
+                directions[out[0] // size] *= -1
+                if any(abs(poses[i][1] - before[i][1]) > 0.01 for i in out):
+                    raise ProgressionError(
+                        "Dancers waiting out must remain at their end of the set"
+                    )
         elif whole:
             for row, c in enumerate(order[1:] + order[:1]):
                 if not close(poses[2 * c], [-80, 160 * row]) or not close(

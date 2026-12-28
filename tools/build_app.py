@@ -17,7 +17,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from dancescore.compiler import compile_file
-from dancescore.library import Library, load_yaml
+from dancescore.library import FORMATIONS, Library, load_yaml
 from dancescore.outputs import embedded_json, player_page, styled_template
 from dancescore.preview import open_selection
 from dancescore.thumbnail import defining_moments, thumbnail
@@ -80,7 +80,7 @@ def dance_page(site, template, slug, entry, base):
         site,
         template,
         title,
-        f"{formation} dance for {entry['couples']} couples.",
+        f"{formation} dance for {entry['couples']} {entry['units']}.",
         base,
         slug,
         slug,
@@ -148,7 +148,8 @@ def publish(worker, library, out, base="", browser=None):
         catalog[slug] = {
             "title": dance["title"],
             "formation": dance["formation"],
-            "couples": len(dance["dancers"]) // 2,
+            "couples": len({dancer["couple"] for dancer in dance["dancers"]}),
+            "units": "threes" if FORMATIONS[dance["formation"]].get("size") == 3 else "couples",
             "aliases": dance["source"].get("aliases", []),
             "tune": dance["source"].get("tune", ""),
             "author": dance["source"].get("author", ""),

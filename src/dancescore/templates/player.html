@@ -561,12 +561,14 @@ function colorOf(d,round,index){
 }
 function el(tag,attrs={},parent=svg){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;}
 const cycle=dance['cycle-counts'];
-const longways=dance.dancers.length>4 && (dance.formation.startsWith('duple-minor') || ['three-couple-proper','longways-proper'].includes(dance.formation));
+const longways=dance.dancers.length>4 && (dance.formation.startsWith('duple-minor') || ['three-couple-proper','longways-proper','threes-facing-threes'].includes(dance.formation));
+// Dancers stand in couples, or in lines of three.
+const unitSize=dance.dancers.filter(d=>d.couple===0).length,unitName=unitSize===3?'threes':'couples';
 const focusButton=$('focus');
-focusButton.hidden=!longways || dance.dancers.length<=6 || !dance['longways-groups'].length;
+focusButton.hidden=!longways || dance.dancers.length<=3*unitSize || !dance['longways-groups'].length;
 let focused=!focusButton.hidden && prefs.get('focus')==='1';
 const firstSets=focusButton.hidden?[]:dance['longways-groups'].map(groups=>
-  new Set(groups[0].length===2?[...groups[0],...groups[1]]:groups[0]));
+  new Set(groups[0].length===unitSize?[...groups[0],...groups[1]]:groups[0]));
 let visibleSet;
 const included=i=>!visibleSet || visibleSet.has(i);
 const stage=svg.parentElement,bandstand=stage.querySelector('.band');
@@ -577,7 +579,7 @@ let bounds;
 // Use one scale for an entire play-through. Never crop a cast or a waiting crossover.
 function fitFloor(){
   focusButton.setAttribute('aria-pressed',focused);
-  focusButton.title=focused?'Show all couples':'Focus on first set';
+  focusButton.title=focused?`Show all ${unitName}`:'Focus on first set';
   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
   for(const frame of dance.frames){
     const group=focused?firstSets[Math.min(firstSets.length-1,Math.floor(frame.count/cycle))]:null;
@@ -819,8 +821,8 @@ function showSet(round){
     g.style.display=included(i)?'':'none';
     ribbons[i].group.style.display=g.style.display;
   });
-  const couples=(group?`${group.size/2} of `:'')+dance.dancers.length/2;
-  $('meta').textContent=[dance.formation.replaceAll('-',' '),couples+' couples',
+  const units=(group?`${group.size/unitSize} of `:'')+dance.dancers.length/unitSize;
+  $('meta').textContent=[dance.formation.replaceAll('-',' '),`${units} ${unitName}`,
     Number.isInteger(cycle)?cycle+' counts':'',dance.tempo+' counts/min'].filter(Boolean).join(' · ');
 }
 // Playback is continuous. Navigation uses the start of the current count.

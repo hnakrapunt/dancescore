@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft7Validator
 
-from dancescore.compiler import ProgressionError, compile_document, compile_file
+from dancescore.compiler import ProgressionError, close, compile_document, compile_file
 from dancescore.library import FORMATIONS, DanceError, Library, load_yaml
 from dancescore.outputs import player_page
 from dancescore.patterns import angle_to
@@ -424,6 +424,21 @@ def test_a_chain_ends_with_each_man_wheeling_beside_the_woman_he_turns():
                 man, woman = frame["poses"][i], frame["poses"][j]
                 assert man[2] == pytest.approx(woman[2])
                 assert (angle_to(man, woman) - man[2]) % 180 == pytest.approx(90, abs=1)
+
+
+def test_lines_of_three_pass_on_and_wait_a_round_at_each_end():
+    data = compile_document(SCORES["the-dashing-white-sergeant"], Library()).data
+    first, last = data["frames"][0]["poses"], data["frames"][-1]["poses"]
+    # Four lines down the room: after four rounds each stands where its opposite began.
+    assert [d["role"] for d in data["dancers"][:3]] == ["men", "women", "women"]
+    assert all(close(a, b) for a, b in zip(last[:3], first[9:]))
+    # Having waited the last round out at the foot, the line has turned about to face up.
+    assert last[0][2] % 360 == first[9][2] == 0
+    assert [sorted(set(places)) for places in data["places"]] == [[0, 1], [-1, 0, 1]] * 2
+    # In a reel the middle dancer first passes the partner on the right, who heads in to meet them.
+    reel = next(e for e in data["events"] if e["figure"] == "reel-of-three")
+    early = next(f for f in data["frames"] if f["count"] >= reel["start"] + 2)["poses"]
+    assert early[0][0] < first[0][0] - 20 and early[1][0] > first[1][0] + 20
 
 
 @pytest.mark.parametrize("turns", [0.5, 1, 1.5, 2])

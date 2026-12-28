@@ -64,6 +64,9 @@ properties:
               - forward-and-back
               - changes
               - set
+              - reel-of-three
+              - advance-and-retire
+              - pass-through
               - wait
           sequence:
             type: array
@@ -92,6 +95,7 @@ properties:
                 - two-couple-improper
                 - duple-minor-proper
                 - duple-minor-improper
+                - threes-facing-threes
             description: The formations this figure can be danced in.
           after:
             type: string

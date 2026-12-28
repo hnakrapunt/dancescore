@@ -97,6 +97,7 @@ figures:
       - three-couple-proper
       - longways-proper
       - circle
+      - threes-facing-threes
     defaults:
       counts: 8
       turns: 1
@@ -344,6 +345,11 @@ figures:
       - circle
     defaults:
       counts: 4
+      with: partner
+    parameters:
+      with:
+        enum:
+          - partner
     call: "Set to partner"
     teaching: "Face your partner and set right and left for {counts} counts."
   long-lines-forward-and-back:
@@ -950,6 +956,109 @@ figures:
     description: Turn under joined hands to meet the next partner.
     call: "Under to next"
     teaching: "Woman turns right under the arch to the man behind. Man moves ahead and in."
+  set-on-the-right:
+    description: The middle dancer of each three sets to the partner on their right.
+    motion: set
+    formations:
+      - threes-facing-threes
+    defaults:
+      counts: 4
+      with: right-partner
+    parameters:
+      with:
+        enum:
+          - right-partner
+    call: "Set right"
+    teaching: "Middles, face the partner on your right and set for {counts} counts."
+  set-on-the-left:
+    extends: set-on-the-right
+    description: The middle dancer of each three sets to the partner on their left.
+    defaults:
+      with: left-partner
+    parameters:
+      with:
+        enum:
+          - left-partner
+    call: "Set left"
+    teaching: "Middles, face the partner on your left and set for {counts} counts."
+  turn-on-the-right:
+    description: The middle dancer of each three turns the partner on their right by both hands.
+    motion: turn
+    formations:
+      - threes-facing-threes
+    defaults:
+      counts: 4
+      turns: 1
+      direction: right
+      hands: both
+      with: right-partner
+    parameters:
+      turns:
+        enum:
+          - 1
+      direction:
+        enum:
+          - right
+      hands:
+        enum:
+          - both
+          - right
+          - left
+      with:
+        enum:
+          - right-partner
+    call: "And turn"
+    teaching: "Middles, turn the partner on your right once round in {counts} counts."
+  turn-on-the-left:
+    extends: turn-on-the-right
+    description: The middle dancer of each three turns the partner on their left by both hands.
+    defaults:
+      with: left-partner
+    parameters:
+      with:
+        enum:
+          - left-partner
+    call: "And turn"
+    teaching: "Middles, turn the partner on your left once round in {counts} counts."
+  reel-of-three:
+    description: Each line of three dances a figure of eight along its own line.
+    motion: reel-of-three
+    formations:
+      - threes-facing-threes
+    defaults:
+      counts: 16
+      shoulder: left
+    parameters:
+      shoulder:
+        enum:
+          - left
+          - right
+    call: "Reel of three"
+    teaching: "Middles pass the partner on your right by the {shoulder} shoulder to begin a reel of three."
+  advance-and-retire:
+    description: Lines of three walk toward each other and fall back.
+    motion: advance-and-retire
+    formations:
+      - threes-facing-threes
+    defaults:
+      counts: 8
+      distance: 40
+    parameters:
+      distance:
+        type: number
+        minimum: 10
+        maximum: 40
+    call: "Advance and retire"
+    teaching: "Join hands in threes, advance for {counts} counts and retire."
+  pass-through:
+    description: Lines of three pass through each other to meet the next three.
+    motion: pass-through
+    formations:
+      - threes-facing-threes
+    defaults:
+      counts: 8
+    call: "Pass through"
+    teaching: "Advance again and pass the three you face by the right shoulder to meet the next three."
   wait:
     description: Remain in place, preserving facing.
     motion: wait

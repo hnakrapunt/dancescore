@@ -36,13 +36,14 @@ properties:
       - two-couple-improper
       - duple-minor-proper
       - duple-minor-improper
+      - threes-facing-threes
     default: two-couple-proper
     description: Starting positions; up is toward the band at the top.
   couples:
     type: integer
     minimum: 2
     maximum: 16
-    description: Fixed sets use their named size. Other formations default to four couples.
+    description: Fixed sets use their named size. Other formations default to four couples, or four lines of three.
   tempo:
     type: number
     minimum: 30
@@ -488,6 +489,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - partner
                 default: partner
@@ -556,6 +559,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - partner
                 default: partner
@@ -624,6 +629,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - partner
                 default: partner
@@ -692,6 +699,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - partner
                 default: partner
@@ -757,6 +766,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - partner
                 default: partner
@@ -822,6 +833,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - partner
                 default: partner
@@ -890,6 +903,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - partner
                 default: partner
@@ -931,6 +946,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - partner
                 default: partner
@@ -972,6 +989,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - neighbor
                 default: neighbor
@@ -1040,6 +1059,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - neighbor
                 default: neighbor
@@ -1108,6 +1129,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - neighbor
                 default: neighbor
@@ -1144,6 +1167,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - neighbor
                 default: neighbor
@@ -1183,6 +1208,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - neighbor
                 default: neighbor
@@ -1222,6 +1249,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - partner
                 default: partner
@@ -1261,6 +1290,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - partner
                 default: partner
@@ -1364,6 +1395,18 @@ definitions:
           partner-set:
             type: object
             properties:
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                  - enum:
+                      - partner
+                default: partner
               counts:
                 type: number
                 minimum: 0.25
@@ -1922,6 +1965,8 @@ definitions:
                       - neighbor
                       - men
                       - women
+                      - right-partner
+                      - left-partner
                   - enum:
                       - partner
                 default: partner
@@ -3114,6 +3159,312 @@ definitions:
           - turn-under
         additionalProperties: false
         description: Turn under joined hands to meet the next partner.
+      - type: string
+        const: set-on-the-right
+        description: The middle dancer of each three sets to the partner on their right.
+      - type: object
+        properties:
+          set-on-the-right:
+            type: object
+            properties:
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                  - enum:
+                      - right-partner
+                default: right-partner
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - set-on-the-right
+        additionalProperties: false
+        description: The middle dancer of each three sets to the partner on their right.
+      - type: string
+        const: set-on-the-left
+        description: The middle dancer of each three sets to the partner on their left.
+      - type: object
+        properties:
+          set-on-the-left:
+            type: object
+            properties:
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                  - enum:
+                      - left-partner
+                default: left-partner
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - set-on-the-left
+        additionalProperties: false
+        description: The middle dancer of each three sets to the partner on their left.
+      - type: string
+        const: turn-on-the-right
+        description: The middle dancer of each three turns the partner on their right by both hands.
+      - type: object
+        properties:
+          turn-on-the-right:
+            type: object
+            properties:
+              turns:
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.5
+                      - 1
+                      - 1.5
+                      - 2
+                  - enum:
+                      - 1
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                default: right
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - both
+                      - right
+                      - left
+                default: both
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                  - enum:
+                      - right-partner
+                default: right-partner
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - turn-on-the-right
+        additionalProperties: false
+        description: The middle dancer of each three turns the partner on their right by both hands.
+      - type: string
+        const: turn-on-the-left
+        description: The middle dancer of each three turns the partner on their left by both hands.
+      - type: object
+        properties:
+          turn-on-the-left:
+            type: object
+            properties:
+              turns:
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.5
+                      - 1
+                      - 1.5
+                      - 2
+                  - enum:
+                      - 1
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                default: right
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - both
+                      - right
+                      - left
+                default: both
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                  - enum:
+                      - left-partner
+                default: left-partner
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - turn-on-the-left
+        additionalProperties: false
+        description: The middle dancer of each three turns the partner on their left by both hands.
+      - type: string
+        const: reel-of-three
+        description: Each line of three dances a figure of eight along its own line.
+      - type: object
+        properties:
+          reel-of-three:
+            type: object
+            properties:
+              shoulder:
+                enum:
+                  - left
+                  - right
+                default: left
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 16
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - reel-of-three
+        additionalProperties: false
+        description: Each line of three dances a figure of eight along its own line.
+      - type: string
+        const: advance-and-retire
+        description: Lines of three walk toward each other and fall back.
+      - type: object
+        properties:
+          advance-and-retire:
+            type: object
+            properties:
+              distance:
+                type: number
+                minimum: 10
+                maximum: 40
+                default: 40
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - advance-and-retire
+        additionalProperties: false
+        description: Lines of three walk toward each other and fall back.
+      - type: string
+        const: pass-through
+        description: Lines of three pass through each other to meet the next three.
+      - type: object
+        properties:
+          pass-through:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - pass-through
+        additionalProperties: false
+        description: Lines of three pass through each other to meet the next three.
       - type: string
         const: wait
         description: Remain in place, preserving facing.

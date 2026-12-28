@@ -76,7 +76,7 @@ def dance_schema(library: Library):
                 "type": "integer",
                 "minimum": 2,
                 "maximum": 16,
-                "description": "Fixed sets use their named size. Other formations default to four couples.",
+                "description": "Fixed sets use their named size. Other formations default to four couples, or four lines of three.",
             },
             "tempo": {
                 "type": "number",

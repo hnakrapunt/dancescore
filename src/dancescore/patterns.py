@@ -648,3 +648,54 @@ def promenade(poses, hands, pairs, motion, params, u):
         if motion == "trade-sides" and u > 0.5:
             right = False
         hands.append([man, woman, "right" if right else "left", "left" if right else "right"])
+
+
+THREE = 82  # between neighbors in a line of three, with room for its middle to turn to either
+REEL_LOOP = 52  # how far a reel of three swings to each side of its line
+REEL_WAIT = 0.02  # how much of a reel its middle dancer stands at each end of it
+
+
+def reel_of_three(poses, trio, shoulder, u):
+    """All three follow one figure of eight along their line, the middle dancer first passing
+    the partner on the right. The ends start at its two ends and soon fall in evenly spaced."""
+    (x, y), along, forward = trio["middle"], trio["along"], trio["forward"]
+    side = REEL_LOOP * (1 if shoulder == "left" else -1)
+    facing = angle_to([0, 0], forward)
+    for i, phase, drift, wait in zip(
+        trio["dancers"], (0, 0.25, 0.75), (0, 1 / 12, -1 / 12), (REEL_WAIT, 0, 0)
+    ):
+
+        def track(v, phase=phase, drift=drift, wait=wait):
+            # The middle dancer leaves a moment after the ends and is home a moment before them.
+            v = min(1, max(0, (v - wait) / (1 - 2 * wait)))
+            turn = 2 * pi * (phase + v + drift * window(v, 0, 0.15, 0.85, 1))
+            reach, swing = THREE * sin(turn), side * sin(2 * turn)
+            return [
+                x + reach * along[0] - swing * along[1],
+                y + reach * along[1] + swing * along[0],
+            ]
+
+        poses[i][:2] = track(u)
+        poses[i][2] = blend_angle(heading(track, u), facing, ease((u - 0.95) / 0.05))
+
+
+def advance_and_retire(poses, hands, trio, distance, u):
+    """A line of three walks toward the line it faces and falls back, hands joined."""
+    middle, right, left = trio["dancers"]
+    for i in trio["dancers"]:
+        poses[i][:2] = [v + distance * sin(pi * u) * f for v, f in zip(poses[i], trio["forward"])]
+        poses[i][2] = angle_to([0, 0], trio["forward"])
+    hands.extend([[left, middle, "right", "left"], [middle, right, "right", "left"]])
+
+
+def pass_through(poses, trio, u):
+    """A line of three walks through the line it faces to the place behind it. Both lines open
+    out and keep left, so everyone passes the dancers they meet by the right shoulder."""
+    along, forward = trio["along"], trio["forward"]
+    open_ = window(u, 0, 0.25, 0.75, 1)
+    for i, place in zip(trio["dancers"], (0, 1, -1)):
+        aside = (place * THREE - PASSING / 2) * open_
+        poses[i][:2] = [
+            v + aside * a + trio["travel"] * u * f for v, a, f in zip(poses[i], along, forward)
+        ]
+        poses[i][2] = angle_to([0, 0], forward)

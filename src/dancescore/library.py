@@ -61,13 +61,18 @@ FORMATIONS = {
     },
     "duple-minor-proper": {"description": "Progressive longways, proper, hands four from the top."},
     "duple-minor-improper": {"description": "Progressive longways; the ones cross over."},
+    "threes-facing-threes": {
+        "description": "Lines of three, a man between two women, facing each other down the "
+        "room. Each three passes on to meet the next, and waits a round at either end.",
+        "size": 3,
+    },
 }
 CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16}
 DIAGONAL = {"enum": ["first", "second"]}
 ROWS = {"enum": ["top", "bottom"]}
 # Who dances a figure together: partners, the two on each side of a hands four, or its two men
-# or two women.
-WITH = {"enum": ["partner", "neighbor", "men", "women"]}
+# or two women. In a line of three, the middle dancer and the one on their right or left.
+WITH = {"enum": ["partner", "neighbor", "men", "women", "right-partner", "left-partner"]}
 # Primitive contracts also constrain custom libraries. Defaults must satisfy these.
 CONTRACTS = {
     "cast": {"direction": {"enum": ["down", "up"]}, "return": {"type": "boolean"}},
@@ -115,7 +120,10 @@ CONTRACTS = {
         "first-pass": {"enum": ["left", "right"]},
         "hands": {"enum": ["alternating", "none"]},
     },
-    "set": {},
+    "set": {"with": WITH},
+    "reel-of-three": {"shoulder": {"enum": ["left", "right"]}},
+    "advance-and-retire": {"distance": {"type": "number", "minimum": 10, "maximum": 40}},
+    "pass-through": {},
     "wait": {},
 }
 # Where and when a figure may be danced. An alias inherits these with everything else.
