@@ -1662,6 +1662,11 @@ def test_hosted_library_url_and_local_selection(built):
             # Where two fit side by side the dances are cards with a still; narrower, rows.
             expect(page.locator("#scores .thumb svg").first).to_be_visible()
             expect(page.locator("#scores .plan").first).to_be_hidden()
+            # The wheel scrolls the page with the pointer over a card.
+            page.locator("#scores .thumb").first.hover()
+            page.mouse.wheel(0, 200)
+            page.wait_for_function("document.querySelector('main').scrollTop === 200")
+            page.evaluate("document.querySelector('main').scrollTop = 0")
             wide = page.viewport_size
             page.set_viewport_size({"width": 390, "height": 844})
             expect(page.locator("#scores .thumb").first).to_be_hidden()

@@ -69,13 +69,14 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #scores a.figures{order:0;width:auto;padding:0 8px;border-radius:20px;font:700 12px var(--text)}
   #scores a[download] svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   /* One rule for width: where two cards fit side by side, the rows become cards. */
+  /* A card clips its corners without becoming a scroller, which would swallow the wheel. */
   @media(min-width:720px){
     #welcome>#library{width:min(1080px,100%)}
     #filter,#status{max-width:520px;margin-inline:auto}
     #scores{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:0 16px}
     #scores h3{grid-column:1/-1;margin-bottom:14px}
     #scores div{position:relative;flex-direction:column;align-items:stretch;gap:0;margin-bottom:16px;
-      border:1px solid var(--edge);border-radius:8px;background:var(--card);overflow:hidden}
+      border:1px solid var(--edge);border-radius:8px;background:var(--card);overflow:clip}
     #scores div:hover{background:var(--card);border-color:var(--accent)}
     #scores a:first-child{flex-direction:column;align-items:stretch;gap:0;padding:0}
     #scores .plan{display:none}
