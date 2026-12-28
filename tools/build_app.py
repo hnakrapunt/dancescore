@@ -103,7 +103,6 @@ def preview_image(browser, site, slug, dance=None, count=0):
                 main {grid-template-rows:1fr;padding:30px}
                 .floor {grid-template-columns:1fr;grid-template-areas:"stage";padding:12px 16px;
                     background:var(--card);border:3px double var(--edge)}
-                .stage::before {content:"▲  Band";color:var(--amber);font-size:15px}
                 #floor {margin:auto}
                 #tracks {opacity:.78}
                 """
