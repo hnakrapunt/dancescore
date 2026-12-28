@@ -37,7 +37,10 @@ properties:
               - down-and-back
               - clap
               - double-and-back
-              - half-star
+              - star
+              - outside-and-back
+              - line-of-four-down
+              - arch-and-under
               - turn-single
               - line-around
               - half-poussette

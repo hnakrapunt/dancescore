@@ -1595,6 +1595,15 @@ definitions:
                   - enum:
                       - right
                 default: right
+              turns:
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.5
+                      - 1
+                  - enum:
+                      - 0.5
+                default: 0.5
               counts:
                 type: number
                 minimum: 0.25
@@ -1629,6 +1638,15 @@ definitions:
                   - enum:
                       - left
                 default: left
+              turns:
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.5
+                      - 1
+                  - enum:
+                      - 0.5
+                default: 0.5
               counts:
                 type: number
                 minimum: 0.25
@@ -1647,6 +1665,170 @@ definitions:
           - star-left-half
         additionalProperties: false
         description: Four dancers star halfway by the left hand.
+      - type: string
+        const: star-right
+        description: Four dancers star once round by the right hand.
+      - type: object
+        properties:
+          star-right:
+            type: object
+            properties:
+              hand:
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - enum:
+                      - right
+                default: right
+              turns:
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.5
+                      - 1
+                  - enum:
+                      - 1
+                default: 1
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - star-right
+        additionalProperties: false
+        description: Four dancers star once round by the right hand.
+      - type: string
+        const: star-left
+        description: Four dancers star once round by the left hand.
+      - type: object
+        properties:
+          star-left:
+            type: object
+            properties:
+              hand:
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - enum:
+                      - left
+                default: left
+              turns:
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.5
+                      - 1
+                  - enum:
+                      - 1
+                default: 1
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - star-left
+        additionalProperties: false
+        description: Four dancers star once round by the left hand.
+      - type: string
+        const: ones-outside-and-back
+        description: Ones separate, walk down the outside past the twos, turn alone and return.
+      - type: object
+        properties:
+          ones-outside-and-back:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 16
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - ones-outside-and-back
+        additionalProperties: false
+        description: Ones separate, walk down the outside past the twos, turn alone and return.
+      - type: string
+        const: line-of-four-down
+        description: Ones come down the middle between the twos and all four walk down in a line.
+      - type: object
+        properties:
+          line-of-four-down:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - line-of-four-down
+        additionalProperties: false
+        description: Ones come down the middle between the twos and all four walk down in a line.
+      - type: string
+        const: arch-and-under
+        description: From a line of four, the ones arch and back up while the twos come under to the top.
+      - type: object
+        properties:
+          arch-and-under:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - arch-and-under
+        additionalProperties: false
+        description: From a line of four, the ones arch and back up while the twos come under to the top.
       - type: string
         const: turn-single-left
         description: Dance a small individual loop to the left.

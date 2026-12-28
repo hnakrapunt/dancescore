@@ -86,6 +86,85 @@ def down_and_back(poses, hands, slots, style, u):
         hands.append([*slots[:2], *grips])
 
 
+def outside_and_back(poses, slots, u):
+    """The ones part, walk down the outside past the twos, turn alone and come back."""
+    t = 1 - abs(2 * u - 1)
+
+    def track(v, side):
+        along = 1 - abs(2 * v - 1)
+        return side * 68 * ease(along / 0.3), 208 * ease(along)
+
+    for side, i, j in zip((-1, 1), slots[:2], slots[2:]):
+        x, y = track(u, side)
+        poses[i][0] += x
+        poses[i][1] += y
+        poses[j][2] = -side * 90 % 360  # the twos stand facing their partners
+        # Walking forward both ways, each turns in toward the set at the bottom.
+        poses[i][2] = (
+            heading(lambda v, side=side: track(v, side), u)
+            if t < 0.88
+            else 180 + side * 180 * ease((u - 0.44) / 0.12)
+        ) % 360
+
+
+LINE = 3 * ABREAST / 2  # where the ends of a line of four stand, the middles being abreast
+LOOP = 40.5  # how far below the line its ends turn in: clear of the middles backing up, and
+# of a couple waiting a place below
+LINE_ROW = 40  # how far below the twos' places a line of four walks before the arch
+
+
+def line_of_four_down(poses, hands, slots, u):
+    """The ones come down the middle and take the twos, who have stepped out, into a line of
+    four that walks on down the hall. All finish facing down."""
+    ones, twos = slots[:2], slots[2:]
+    down = (160 + LINE_ROW) * ease(u)
+    for side, i, j in zip((-1, 1), ones, twos):
+        poses[i][0] -= side * (80 - ABREAST / 2) * ease(u / 0.4)
+        poses[i][1] += down
+        poses[j][0] += side * (LINE - 80) * ease(u / 0.5)
+        poses[j][1] += max(0, down - 160)
+        poses[i][2] = poses[j][2] = 180
+    if down >= 160:
+        left, right = ones
+        hands.extend(
+            [a, b, "left", "right"] for a, b in [(twos[0], left), (left, right), (right, twos[1])]
+        )
+
+
+def arch_and_under(poses, hands, line, u):
+    """From a line of four facing down: the middles arch and back up a place while the ends
+    turn in, come under the arch and lead up to the places above."""
+    out_left, left, right, out_right = line
+    row = poses[left][1]
+    for side, i, j in zip((-1, 1), (left, right), (out_left, out_right)):
+        # The middles back up and open the arch once the ends are in front of them, then close.
+        wide = ease((u - 0.1) / 0.3) * (1 - ease((u - 0.75) / 0.25))
+        poses[i][0] = side * (ABREAST / 2 + (ARCH - ABREAST / 2) * wide)
+        poses[i][0] += side * (80 - ABREAST / 2) * ease((u - 0.75) / 0.25)
+        poses[i][1] = row - LINE_ROW * ease(u / 0.18)
+        poses[i][2] = 180
+
+        def track(v, side=side):
+            if v <= 0.4:
+                bend = pi * v / 0.4
+                return [
+                    side * (ABREAST + ABREAST / 2 * cos(bend) + 8 * max(0, sin(2 * bend))),
+                    row + LOOP * sin(bend),
+                ]
+            up = (v - 0.4) / 0.6
+            return [
+                side * (ABREAST / 2 + (80 - ABREAST / 2) * ease((up - 0.55) / 0.45)),
+                row - (160 + LINE_ROW) * up,
+            ]
+
+        poses[j][:2] = track(u)
+        poses[j][2] = heading(track, min(u, 0.999))
+    if u < 0.8:
+        hands.append([left, right, "left", "right"])
+    if 0.45 < u < 0.9:
+        hands.append([out_left, out_right, "right", "left"])
+
+
 def line_around(poses, hands, slots, line, u):
     """Each follower takes the leader's track one row behind, including on the bends."""
     side = 1 if line == "women" else -1

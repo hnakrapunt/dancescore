@@ -15,11 +15,13 @@ from .patterns import (
     ABREAST,
     ALLEY,
     FACING,
+    LINE,
     MIXERS,
     PASSING,
     REEL,
     TOUCHING,
     angle_to,
+    arch_and_under,
     blend_angle,
     both_hands,
     branle,
@@ -32,7 +34,9 @@ from .patterns import (
     half_poussette,
     lead_up_and_cast,
     line_around,
+    line_of_four_down,
     mixer_ring,
+    outside_and_back,
     promenade,
     promenade_place,
     reel_the_set,
@@ -175,12 +179,24 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
         "corner-turn",
         "corner-set",
         "down-and-back",
-        "half-star",
+        "star",
         "turn-single",
+        "outside-and-back",
+        "line-of-four-down",
     ):
-        squares = [
-            square_slots(initial, g, motion in ("cast", "down-and-back"), dancers) for g in groups
-        ]
+        partners = motion in ("cast", "down-and-back", "outside-and-back", "line-of-four-down")
+        squares = [square_slots(initial, g, partners, dancers) for g in groups]
+    if motion == "arch-and-under":
+        lines = [sorted(g, key=lambda i: initial[i][0]) for g in groups]
+        if any(
+            len(line) != 4
+            or any(
+                not close(initial[i], [x, initial[line[0]][1]])
+                for i, x in zip(line, (-LINE, -ABREAST / 2, ABREAST / 2, LINE))
+            )
+            for line in lines
+        ):
+            raise DanceError("Figure requires a line of four across the set")
     if motion == "half-poussette" and all(len(g) == 4 for g in groups):
         squares = [square_slots(initial, g, True, dancers) for g in groups]
     elif motion in ("line-around", "half-poussette", "cross-and-cast", "lead-up-and-cast"):
@@ -262,12 +278,21 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
                     if direction < 0
                     else [left, right, "left", "right"]
                 )
-        elif motion == "half-star":
+        elif motion == "outside-and-back":
+            for slots in squares:
+                outside_and_back(poses, slots, u)
+        elif motion == "line-of-four-down":
+            for slots in squares:
+                line_of_four_down(poses, hands, slots, u)
+        elif motion == "arch-and-under":
+            for line in lines:
+                arch_and_under(poses, hands, line, u)
+        elif motion == "star":
             sign = 1 if params["hand"] == "right" else -1
             for group, slots in zip(groups, squares):
                 centre = centres[tuple(group)]
                 for i in slots:
-                    point = rotate(initial[i], centre, sign * pi * u)
+                    point = rotate(initial[i], centre, sign * 2 * pi * params["turns"] * u)
                     poses[i][:2] = [
                         c + (v - c) * (1 - 0.32 * sin(pi * u)) for c, v in zip(centre, point)
                     ]

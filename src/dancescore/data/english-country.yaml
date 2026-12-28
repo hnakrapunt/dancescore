@@ -487,7 +487,7 @@ figures:
     call: "{changes} changes"
     teaching: "Right hand to partner, then left to neighbor. Finish diagonally opposite."
   star-right-half:
-    motion: half-star
+    motion: star
     formations:
       - two-couple-proper
       - two-couple-improper
@@ -496,10 +496,14 @@ figures:
     defaults:
       counts: 4
       hand: right
+      turns: 0.5
     parameters:
       hand:
         enum:
           - right
+      turns:
+        enum:
+          - 0.5
     description: Four dancers star halfway by the right hand.
     call: "Right star halfway"
     teaching: "Join right hands across the set and star halfway."
@@ -514,6 +518,63 @@ figures:
     description: Four dancers star halfway by the left hand.
     call: "Left star halfway"
     teaching: "Join left hands across the set and star halfway."
+  star-right:
+    extends: star-right-half
+    defaults:
+      counts: 8
+      turns: 1
+    parameters:
+      turns:
+        enum:
+          - 1
+    description: Four dancers star once round by the right hand.
+    call: "Right-hand star"
+    teaching: "Join right hands across the set and star once round."
+  star-left:
+    extends: star-left-half
+    defaults:
+      counts: 8
+      turns: 1
+    parameters:
+      turns:
+        enum:
+          - 1
+    description: Four dancers star once round by the left hand.
+    call: "Left-hand star"
+    teaching: "Join left hands across the set and star back to place."
+  ones-outside-and-back:
+    motion: outside-and-back
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 16
+    description: Ones separate, walk down the outside past the twos, turn alone and return.
+    call: "Ones, down the outside"
+    teaching: "Ones separate and walk down the outside. Turn alone and come back to place."
+  line-of-four-down:
+    motion: line-of-four-down
+    formations:
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+    description: Ones come down the middle between the twos and all four walk down in a line.
+    call: "Down the hall in fours"
+    teaching: "Ones come down the middle and take the twos in a line of four. Walk down the hall."
+  arch-and-under:
+    motion: arch-and-under
+    formations:
+      - duple-minor-proper
+      - duple-minor-improper
+    after: line-of-four-down
+    defaults:
+      counts: 8
+    description: From a line of four, the ones arch and back up while the twos come under to the top.
+    call: "Ones arch, twos under"
+    teaching: "Ones arch and back up. Twos turn in, come under the arch and lead up a place."
   turn-single-left:
     motion: turn-single
     formations:

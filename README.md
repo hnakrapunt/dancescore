@@ -83,6 +83,7 @@ The GIF uses the view, paths, color theme and playback speed set when it starts.
 | [a-change-of-neighbors.dance.yaml](examples/a-change-of-neighbors.dance.yaml) | A Change of Neighbors, four couples progressing in a proper set |
 | [orchard-lane.dance.yaml](examples/orchard-lane.dance.yaml) | Six couples in an improper longways set |
 | [lantern-ring.dance.yaml](examples/lantern-ring.dance.yaml) | Six couples in one circle with partner turns |
+| [jeffersons-reel.dance.yaml](examples/jeffersons-reel.dance.yaml) | A beginners’ American longways: circles, stars, ones down the outside, then a line of four down the hall with an arch to progress |
 | [hole-in-the-wall.dance.yaml](examples/hole-in-the-wall.dance.yaml) | Casts, corner crossings, and progression in 48 counts |
 | [yellow-stockings.dance.yaml](examples/yellow-stockings.dance.yaml) | Double corner turns, slipping down the middle and four changes |
 | [toss-the-duchess.dance.yaml](examples/toss-the-duchess.dance.yaml) | The progressive [Official Bransle](https://www.pbm.com/~lindahl/dance/Official_Bransle.html) with one exchange per round |
@@ -127,7 +128,7 @@ sequence:
 
 Both half turns together return the dancers to their original places. Fixed-set dances must return everyone home; progressive dances must actually exchange the two couples’ rows while preserving their current sides. Unsupported arrangements produce errors rather than invented movement.
 
-The built-in vocabulary includes circles, partner back-to-back, two-hand and single-hand partner turns, setting, long lines forward and back, three/four changes, and waiting. For a longways set danced as one, such as the [Virginia Reel](examples/virginia-reel.dance.yaml), the top couple can sashay down the set and back, reel the set and cast off to an arch at the foot. The dance schema lists every identifier with its description, and your editor offers them as completions. The default is a full turn/circle, eight counts for most traveling figures, four for setting/waiting, and four counts per change in the named three/four-change aliases. If you override the number of changes, also set the intended duration.
+The built-in vocabulary includes circles, partner back-to-back, two-hand and single-hand partner turns, setting, long lines forward and back, three/four changes, right- and left-hand stars, and waiting. In a duple minor the ones can go down the outside and back, and a line of four can walk down the hall and progress with the ones arching for the twos. For a longways set danced as one, such as the [Virginia Reel](examples/virginia-reel.dance.yaml), the top couple can sashay down the set and back, reel the set and cast off to an arch at the foot. The dance schema lists every identifier with its description, and your editor offers them as completions. The default is a full turn/circle, eight counts for most traveling figures, four for setting/waiting, and four counts per change in the named three/four-change aliases. If you override the number of changes, also set the intended duration.
 
 Load local libraries relative to the dance file:
 

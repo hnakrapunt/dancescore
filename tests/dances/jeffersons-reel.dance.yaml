@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Jefferson's Reel
+formation: duple-minor-proper
+couples: 4
+tempo: 120
+source:
+  url: https://www.lloydshaw.org/uploads/3/4/2/3/3423313/jeffersons_reel.pdf
+  interpreter: Lloyd Shaw Foundation, as danced at the Twelfth Night English Country Dance
+  notes: >-
+    A traditional American longways dance for beginners. The ones arch on the last counts of
+    the walk down the hall. The twos come under and lead up, and the ones back up to meet the
+    next twos. Video: https://youtu.be/JMXw2LibH94
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - circle-left
+      - circle-right
+  - label: A2
+    counts: 16
+    sequence:
+      - star-right
+      - star-left
+  - label: B1
+    counts: 16
+    sequence:
+      - ones-outside-and-back
+  - label: B2
+    counts: 16
+    sequence:
+      - line-of-four-down
+      - arch-and-under
