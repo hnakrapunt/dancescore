@@ -87,7 +87,7 @@ def down_and_back(poses, hands, slots, style, u):
 
 
 def swing(poses, hands, initial, pair, lady, counts, balance, u):
-    """Two dancers swing clockwise, side by side. On one side of the set they finish facing
+    """Two dancers swing clockwise, right sides together and turned in toward each other. On one side of the set they finish facing
     across with the lady on the right; across the set they finish where they began, facing.
     With a balance, they first step in and out for 4 counts."""
     a, b = pair
@@ -116,14 +116,15 @@ def swing(poses, hands, initial, pair, lady, counts, balance, u):
     across = 90 if side < 0 else 270
     for i in pair:
         x, y = rotate(initial[i], centre, 2 * pi * turns * v)
-        scale = 1 - (1 - TOUCHING / apart) * close
+        scale = 1 - (1 - SWING_APART / apart) * close
         poses[i][:2] = [c + (p - c) * scale for p, c in zip((x, y), centre)]
         onward = angle_to(poses[i], rotate(poses[i], centre, 0.01))
         other = b if i == a else a
-        # They turn from facing each other to walk round, and open out to face across.
+        # They turn from facing each other to walk round, each turned in toward the other as
+        # in a ballroom hold, and open out to face across.
         facing = angle_to(initial[i], initial[other]) if balance else initial[i][2]
         still = across if beside and v > 0.5 else facing
-        poses[i][2] = blend_angle(still, onward, ease(2 * approach))
+        poses[i][2] = blend_angle(still, onward + SWING_IN, ease(2 * approach))
     if close > 0.5:
         both_hands(hands, a, b)
 
@@ -216,6 +217,8 @@ LINE = 3 * ABREAST / 2  # where the ends of a line of four stand, the middles be
 # A ladies chain. The women swing CHAIN_PASS over to pass by the right. The man waits
 # CHAIN_WAIT of the figure, standing CHAIN_WIDE back while they pass. The wheel starts with
 # him CHAIN_HIS and her CHAIN_HER from the middle of their side, and he comes in to CHAIN_TURN.
+SWING_APART = TOUCHING + 1  # turned in, their shoulders need a little more room
+SWING_IN = 40  # how far each partner in a swing turns from the way they walk toward the other
 LINE_TILT = 20  # how far a dancer in a hand-held line turns in from the way it travels
 CHAIN_PASS = 126
 CHAIN_HIS = 52
