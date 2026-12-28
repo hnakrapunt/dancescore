@@ -43,7 +43,7 @@ GitHub Pages lets browsers reuse a page for ten minutes, and a phone that restor
 
 ## Playback
 
-A small bandstand marks where the band sits. For longways sets, the player puts it on the left when that makes the dancers larger. Otherwise it stays at the top. Its arrow marks the direction of “up” in both layouts.
+A small bandstand marks where the band sits, and grows a little with the floor on larger screens. For longways sets, the player puts it on the left when that makes the dancers larger. Otherwise it stays at the top. Its arrow marks the direction of “up” in both layouts.
 
 The floor fits the available space automatically, with a margin just wide enough for a dancer. Rectangles represent men and ovals represent women. The heads show which way the dancers face. Dancers are drawn large, so the figures are laid out to keep them a body apart: passing dancers brush shoulders without overlapping, and a standing couple steps back while another leads between them. Each color follows one original couple through the dance. The colors differ in lightness as well as hue, so they stay distinct with color-vision deficiency. The number is the one a caller uses: in a longways set, ones and twos within each minor set for the current round, so a couple that waits out at the end has no number and returns in the other role. Three-couple sets number the couples by their place each round. Circles and mixers number the original couples. The player is silent: it generates no speech or music.
 

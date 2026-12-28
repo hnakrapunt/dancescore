@@ -36,7 +36,9 @@ a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underlin
 .stage{grid-area:stage;position:relative;min-height:0;container-type:size;overflow:clip}
 .stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* The bandstand: musicians drawn like the dancers, seated along the edge that dancers call up. */
-.band{position:absolute;top:2px;left:50%;height:20px;translate:-50% 0;pointer-events:none;overflow:visible;
+/* It grows with the stage, from 20px on a phone to 32px on a large screen. */
+.band,#floor{--band:clamp(20px,4.8cqmin,32px)}
+.band{position:absolute;top:2px;left:50%;height:var(--band);translate:-50% 0;pointer-events:none;overflow:visible;
   fill:none;stroke:var(--muted);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 .band-left .band{top:50%;left:var(--band-x);translate:-50% -50%;rotate:-90deg}
 .band .dais{fill:var(--card);stroke:var(--edge)}
@@ -46,8 +48,8 @@ a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underlin
 .band text{stroke:none;fill:var(--muted);font:700 10.5px var(--text);letter-spacing:.03em}
 .band .name{fill:var(--ink);font:800 14px var(--display);letter-spacing:0}
 .band .up{fill:var(--accent);stroke:none}
-#floor{position:absolute;inset:0;margin:auto auto 0;width:100%;height:calc(100% - 24px);overflow:visible}
-.band-left #floor{width:calc(100% - 44px);height:calc(100% - 6px)}
+#floor{position:absolute;inset:0;margin:auto auto 0;width:100%;height:calc(100% - var(--band) - 4px);overflow:visible}
+.band-left #floor{width:calc(100% - 2*var(--band) - 4px);height:calc(100% - 6px)}
 .band-left .dancer-label{transform:rotate(90deg)}
 .dancer-label{font:750 16px system-ui;text-anchor:middle;fill:#fff9ed;paint-order:stroke;stroke:#281e28bc;stroke-width:1.8;stroke-linejoin:round}
 .dancer-label.dark{fill:#2a1f2a;stroke:#fff9ed80}
@@ -550,7 +552,7 @@ const firstSets=focusButton.hidden?[]:dance['longways-groups'].map(groups=>
   new Set(groups[0].length===2?[...groups[0],...groups[1]]:groups[0]));
 let visibleSet;
 const included=i=>!visibleSet || visibleSet.has(i);
-const stage=svg.parentElement;
+const stage=svg.parentElement,bandstand=stage.querySelector('.band');
 const windowPath=el('path',{},el('clipPath',{id:'floor-window'}));
 const orientation=el('g',{},el('g',{'clip-path':'url(#floor-window)'}));
 const scene=el('g',{},orientation);
@@ -580,12 +582,12 @@ function fitFloor(){
 const dancerReach=23;
 function layoutFloor(){
   const {cx,cy,reachX,reachY}=bounds;
-  const width=stage.clientWidth,height=stage.clientHeight;
+  const width=stage.clientWidth,height=stage.clientHeight,band=bandstand.clientHeight;
   // Allow for the bandstand above, or on the left with matching space on the right.
   const fit=margin=>{
     const w=reachX+margin,h=reachY+margin;
-    const upright=Math.min(width/(2*w),(height-24)/(2*h));
-    const sideways=Math.min((width-44)/(2*h),(height-6)/(2*w));
+    const upright=Math.min(width/(2*w),(height-band-4)/(2*h));
+    const sideways=Math.min((width-2*band-4)/(2*h),(height-6)/(2*w));
     const left=longways && sideways>upright;
     return {left,margin,scale:Math.max(.001,left?sideways:upright)};
   };
@@ -609,7 +611,7 @@ function layoutFloor(){
   bounds.left=left;
   bounds.scale=scale;
   bounds.dancerScale=dancerScale;
-  if(left)stage.style.setProperty('--band-x',`${width/2-w*scale-11}px`);
+  if(left)stage.style.setProperty('--band-x',`${width/2-w*scale-band/2-1}px`);
   const radius=longways?margin:w;
   const arc=`A${radius} ${radius} 0 0 1`;
   const d=`M0 ${-h} H${w-radius} ${arc} ${w} ${radius-h}
