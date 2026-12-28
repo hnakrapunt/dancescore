@@ -64,8 +64,7 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
   flex-direction:column;justify-content:center}
 .stepper button{color:var(--muted)}
 .stepper button:disabled{opacity:.28;cursor:default;background:none}
-.cue{--signal:var(--accent);--marker:light-dark(#f6c445,#7d5d12);color:var(--signal);
-  grid-area:2/1;display:flex;flex-direction:column}
+.cue{--signal:var(--accent);color:var(--signal);grid-area:2/1;display:flex;flex-direction:column}
 /* Before the first move the page is that move alone, with its instruction. */
 .lead-in .movement{visibility:hidden}
 .lead-in .cue{grid-row:1/3}
@@ -83,12 +82,14 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
 .page .call{display:flex;flex-direction:column;flex-shrink:0;gap:4px;color:var(--muted);cursor:pointer}
 .cue-line,.spoken-line{width:100%}
 .spoken-line:has([hidden]){display:none}
-/* As a call begins, one line is marked like a line on a caller's card: the words to say.
-   That is the move's name, or the quoted words under it when the call uses others. */
-.cue-text,.spoken-call{margin-inline:-.2em;padding:.02em .2em;border-radius:.16em}
+/* As a call begins, one line is set in a fine frame: the words to say. That is the move's
+   name, or the quoted words under it when the call uses others. */
+.cue-text,.spoken-call{margin-inline:-.36em;padding:.06em .36em .1em;border-radius:.3em;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
 .cue[data-calling-preview] .call{color:var(--ink)}
 .cue[data-calling-preview] :is(.call:has(.spoken-call[hidden]) .cue-text,.spoken-call){
-  color:var(--ink);background:linear-gradient(#0000 12%,var(--marker) 12% 94%,#0000 94%)}
+  color:var(--ink);background:color-mix(in srgb,var(--accent) 11%,#0000);
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 62%,#0000)}
 .spoken-call{font:750 .87em/1.14 var(--text);letter-spacing:0;color:var(--signal)}
 .spoken-call::before{content:open-quote}
 .spoken-call::after{content:close-quote}
@@ -1053,15 +1054,34 @@ function poseAt(t){
   return {...frame,poses:frame.poses.map((pose,i)=>
     pose.map((_,k)=>taps.reduce((sum,[poses,weight])=>sum+poses[i][k]*weight,0)))};
 }
+// One pass through the compiled rounds can leave the dancers in one another's starting places.
+// `handOn[track]` is the track that starts where this one finishes, when every track has one.
+const handOn=(()=>{
+  const start=dance.frames[0].poses,finish=dance.frames.at(-1).poses;
+  const next=finish.map(([x,y],i)=>start.findIndex(([x0,y0],j)=>
+    Math.hypot(x-x0,y-y0)<.5 && dance.dancers[j].role===dance.dancers[i].role));
+  return next.includes(-1) || new Set(next).size<next.length?null:next;
+})();
+const home=()=>dance.dancers.map((_,track)=>track);
+// The dancer on each track. Going round again, everyone carries on from where they
+// finished, so a loop never sends them back to their first places.
+let wearing=home();
+function lapOn(){
+  if(handOn)wearing=handOn.map((_,track)=>wearing[handOn.indexOf(track)]);
+}
+// A circle or mixer numbers each dancer's own couple, so the number travels with the dancer.
+// A longways number is the place danced this round, so it stays with the track.
+const ownNumbers=dance.places.every(round=>round.every((place,i)=>place===dance.dancers[i].couple));
 function drawDancers(frame,round=Math.min(dance.events.at(-1).round,Math.floor(Math.max(0,time)/cycle)+1)){
   nodes.forEach(({g,body,label},i)=>{
     if(!included(i))return;
     const [x,y,angle]=frame.poses[i];
-    const place=placeOf(round,i),number=place<0?'':String(place+1);
+    const who=ownNumbers?wearing[i]:i;
+    const place=placeOf(round,who),number=place<0?'':String(place+1);
     if(label.textContent!==number)label.textContent=number;
     g.setAttribute('transform',`translate(${x} ${y}) scale(${bounds.dancerScale})`);
     body.setAttribute('transform',`rotate(${angle})`);
-    tint(i,colorOf(dance.dancers[i],round,i));
+    tint(i,colorOf(dance.dancers[wearing[i]],round,who));
   });
   hands.replaceChildren();
   for(const [a,b,ah,bh] of frame.hands){
@@ -1112,6 +1132,7 @@ function draw(){
   syncLink();
 }
 function toggle(){
+  if(time>=dance['duration-counts'])lapOn();
   if(time>=dance['duration-counts'] || (stoppingAt!==null && time===stoppingAt)){time=0;stoppingAt=null;}
   playing=!playing;
   if(playing && stoppingAt===null)stoppingAt=(Math.floor(Math.max(0,time)/cycle)+1)*cycle;
@@ -1126,7 +1147,7 @@ slider.oninput=()=>{
   if(value===Number(slider.max) && !playing){stoppingAt=base+cycle;draw();}
   if(timeline.classList.contains('show-count'))showCurrentHint();
 };
-$('restart').onclick=()=>seek(firstCount);
+$('restart').onclick=()=>{wearing=home();seek(firstCount);};
 function previousMove(){
   const {start,counts}=dance.events[activeIndex];
   const nearStart=time-start<Math.min(2,counts/2);
@@ -1134,6 +1155,8 @@ function previousMove(){
 }
 // Seek to a move. Without looping, the end of the form stops on its final count.
 function goTo(count){
+  // Past the last move, a looping dance goes round again.
+  if(looping && count>=dance['duration-counts']){lapOn();count-=dance['duration-counts'];}
   const end=roundStart()+cycle;
   seek(count);
   if(!looping && count>=end){
@@ -1144,7 +1167,7 @@ function goTo(count){
 }
 function nextTarget(){
   const wrap=looping && activeIndex===dance.events.length-1;
-  return time<0 || wrap?0:Math.ceil(dance.events[activeIndex+1]?.start??endCount);
+  return time<0?0:wrap?dance['duration-counts']:Math.ceil(dance.events[activeIndex+1]?.start??endCount);
 }
 const nextMove=()=>goTo(nextTarget());
 const atEnd=()=>!playing && stoppingAt!==null && time>=stoppingAt;
@@ -1163,6 +1186,7 @@ function stepTarget(side){
 }
 // What the panel will read after a step, to show under the finger before it is taken.
 function pageAt({count,finish}){
+  if(looping)count%=dance['duration-counts'];
   const index=finish?activeIndex:eventAt(count),event=dance.events[index];
   const form=Math.max(0,Math.min(dance['duration-counts']-cycle,Math.floor(count/cycle)*cycle));
   const {nextMove}=finish?{}:callAt(count,index,form+cycle);
@@ -1273,7 +1297,7 @@ stepBack.onclick=()=>stepMove(-1);
 stepNext.onclick=()=>stepMove(1);
 $('figure').onclick=()=>seek(Math.ceil(dance.events[activeIndex].start));
 $('cue').onclick=()=>{
-  if(cueTarget!==null)turnPage(1,()=>seek(Math.ceil(cueTarget%dance['duration-counts'])));
+  if(cueTarget!==null)turnPage(1,()=>goTo(Math.ceil(cueTarget)));
 };
 let drag=null,swiped=false;
 // The panel owns its touches: no browser pan may cancel a swipe that starts on the text.
@@ -1354,7 +1378,7 @@ function tick(now){
     time+=(now-last)/1000*dance.tempo/60*speed;
     if(time>=stoppingAt){
       if(looping){
-        if(time>=dance['duration-counts'])time%=dance['duration-counts'];
+        if(time>=dance['duration-counts']){time%=dance['duration-counts'];lapOn();}
         stoppingAt=(Math.floor(time/cycle)+1)*cycle;
       }else{
         time=Math.ceil(stoppingAt);

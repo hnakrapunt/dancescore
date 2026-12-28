@@ -852,7 +852,7 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
                 return page.evaluate("""(() => {
                     const marked=id=>{
                         const el=document.querySelector(id);
-                        return !el.hidden && getComputedStyle(el).backgroundImage!=='none';
+                        return !el.hidden && getComputedStyle(el).boxShadow!=='none';
                     };
                     return [document.querySelector('.cue').hasAttribute('data-calling-preview'),
                         marked('#cue-text'), marked('#spoken-call'),
@@ -1407,5 +1407,61 @@ def test_hosted_library_url_and_local_selection():
             expect(player.locator("h1")).to_have_text("Back Where We Started")
             params = dict(parse_qsl(urlsplit(page.url).query))
             assert params["dance"] == "practice.dance.yaml" and "url" not in params
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("name", ["la-chapelloise", "orchard-lane"])
+def test_looping_carries_every_dancer_on_from_where_they_finished(tmp_path, name):
+    from playwright.sync_api import sync_playwright
+
+    write_player(compile_file(ROOT / f"examples/{name}.dance.yaml"), tmp_path)
+    snapshot = """() => [...document.querySelectorAll('[data-dancer]')].map(g => {
+        const [x, y] = g.getAttribute('transform').match(/-?[\\d.]+(?:e-?\\d+)?/g).map(Number);
+        return [x, y, g.querySelector('.dancer-body').getAttribute('fill'),
+            g.querySelector('text').textContent];
+    })"""
+
+    def worn(dancers, numbered):
+        # Who stands at each place: their color, and their number where it is their own.
+        return sorted(
+            (round(x), round(y), color, number if numbered else "")
+            for x, y, color, number in dancers
+        )
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            # Without easing, a dancer stands exactly on the compiled place.
+            page = browser.new_page(reduced_motion="reduce")
+            page.goto((tmp_path / "index.html").as_uri())
+            # A circle numbers each dancer's own couple. A longways number is this round's place.
+            numbered = page.evaluate("ownNumbers")
+            page.evaluate("seek(0)")
+            home = worn(page.evaluate(snapshot), numbered)
+            page.evaluate("time=dance['duration-counts']; draw()")
+            finish = worn(page.evaluate(snapshot), numbered)
+            assert finish != home
+
+            # Stepping past the last move goes round again from where everyone finished.
+            page.evaluate("seek(dance.events.at(-1).start); nextMove()")
+            assert page.evaluate("time") == 0
+            assert worn(page.evaluate(snapshot), numbered) == finish
+
+            # So does playing through the end.
+            page.locator("#restart").click()
+            page.evaluate("seek(0)")
+            assert worn(page.evaluate(snapshot), numbered) == home
+            page.evaluate("time=dance['duration-counts']-.2; stoppingAt=null")
+            page.locator("#play").click()
+            page.wait_for_function("time<1")
+            page.locator("#play").click()
+            assert page.evaluate("time") == 0
+            assert worn(page.evaluate(snapshot), numbered) == finish
+
+            # Enough laps bring everyone home, as the whole-dance GIF does.
+            for _ in range(page.evaluate("gifPasses().length") - 1):
+                page.evaluate("seek(dance.events.at(-1).start); nextMove()")
+            assert worn(page.evaluate(snapshot), numbered) == home
         finally:
             browser.close()

@@ -5,22 +5,16 @@
 // GIF timing is in hundredths of a second: these rates give every frame the same delay.
 const gifPlans=[[20,640],[20,480],[20,400],[20,320],[100/6,320],[12.5,320],[12.5,280],[10,280]];
 const gifColors=32,gifWholeBytes=24e6,gifFormBytes=5e6,gifLongest=600;
-// Each pass through the compiled rounds can leave the dancers in one another's starting places.
-// List who dances each track on every pass until all of them are home again.
+// List who dances each track on every pass through the rounds until all of them are home again.
 function gifPasses(){
-  const start=frameAt(0).poses,finish=dance.frames.at(-1).poses;
-  const tracks=start.map((_,track)=>track);
-  const successor=finish.map(([x,y],i)=>start.findIndex(([x0,y0],j)=>
-    Math.hypot(x-x0,y-y0)<.5 && dance.dancers[j].role===dance.dancers[i].role));
-  const passes=[tracks];
-  // A cycle that is not an exchange of places, or that runs too long, exports one pass.
-  if(successor.includes(-1) || new Set(successor).size<tracks.length)return passes;
+  const passes=[home()];
+  // A finish that is not an exchange of places, or a cycle that runs too long, exports one pass.
+  if(!handOn)return passes;
   const limit=gifLongest*speed*dance.tempo/60/dance['duration-counts'];
   for(;;){
-    const next=[];
-    passes.at(-1).forEach((dancer,track)=>{next[successor[track]]=dancer;});
+    const last=passes.at(-1),next=handOn.map((_,track)=>last[handOn.indexOf(track)]);
     if(next.every((dancer,track)=>dancer===track))return passes;
-    if(passes.push(next)>limit)return [tracks];
+    if(passes.push(next)>limit)return [home()];
   }
 }
 // A dance that repeats exports whole while looping is on, and one form otherwise.
@@ -70,7 +64,7 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
   width=Math.max(160,Math.min(960,width));
   const {whole}=gifScope();
   const span=dance['duration-counts'];
-  const passes=whole?gifPasses():[dance.dancers.map((_,track)=>track)];
+  const passes=whole?gifPasses():[home()];
   const start=whole?0:(dance.events[activeIndex].round-1)*cycle;
   const counts=whole?span*passes.length:cycle;
   // The GIF runs at the playback speed set when it starts.
@@ -86,21 +80,16 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
   const properties=['fill','stroke','stroke-width','stroke-linecap','stroke-linejoin',
     'stroke-dasharray','opacity','visibility','display','font-family','font-size','font-weight',
     'text-anchor','paint-order','vector-effect'];
-  // A dancer who has changed places keeps their own couple color on the next pass.
-  // Numbers and place colors belong to the place, so they stay with the track.
-  function dress(pass){
-    if(pass===passes[0] || colorMode==='position')return;
-    nodes.forEach((_,track)=>tint(track,colorOf(dance.dancers[pass[track]])));
-  }
   function copyFloor(count){
     // Colors, paths and framing are fixed when the export starts.
     if(gifLook()!==look)throw new DOMException('The view changed during the export.','InvalidStateError');
-    const pass=whole?Math.floor(count/span):0,now=time;
+    const pass=whole?Math.floor(count/span):0,now=time,worn=wearing;
     try{
       time=count-pass*span;
+      // A dancer who has changed places keeps their own color, and number in a circle, on the next pass.
+      wearing=passes[pass%passes.length];
       // Ribbons begin and end empty, so the loop closes on a clear floor.
       poseFloor(dance.events[eventAt(time)],start,start+(whole?span:cycle));
-      dress(passes[pass%passes.length]);
       const clone=svg.cloneNode(true);
       const originals=[svg,...svg.querySelectorAll('*')];
       const copies=[clone,...clone.querySelectorAll('*')];
@@ -114,6 +103,7 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
       return clone;
     }finally{
       time=now;
+      wearing=worn;
       poseFloor(lastEvent);
     }
   }
