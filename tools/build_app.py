@@ -159,7 +159,10 @@ def publish(worker, library, out, base="", browser=None):
         }
 
     # One still stands for each dance, in the library's cards and in link previews alike.
-    moments = defining_moments(compiled_dances, Library().figures)
+    figures = Library().figures
+    moments = defining_moments(
+        compiled_dances, lambda figure: figures.get(figure, {}).get("motion", figure)
+    )
     for slug, count in moments.items():
         catalog[slug]["thumb"] = thumbnail(compiled_dances[slug], count)
         if browser:

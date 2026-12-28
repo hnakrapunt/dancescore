@@ -1,8 +1,8 @@
 """A still picture of a dance: which moment best stands for it, and that moment drawn small."""
 
-import re
 from collections import Counter
 from html import escape
+from itertools import combinations
 from math import atan2, degrees, dist, hypot
 
 from .compiler import figure_paths
@@ -10,15 +10,8 @@ from .outputs import PALETTE
 
 SHOULDERS, DEPTH, HEAD = 72, 44, 16  # a dancer as the player draws one, at floor scale
 MARGIN = 62
-
-
-def words(text):
-    """The telling words of a title or a figure's name, without plurals or small words."""
-    return {
-        word.removesuffix("s")
-        for word in re.findall(r"[a-z]+", text.lower())
-        if len(word) > 3 or word in ("set", "arm", "hey")
-    }
+FRAME = 4, 3  # the shape of the frame a thumbnail is shown in
+REACH, APART = 100, 130  # two dancers this near could take hands; this far, they are not together
 
 
 def frames_of(data, event):
@@ -26,16 +19,29 @@ def frames_of(data, event):
     return [frame for frame in data["frames"] if event["start"] <= frame["count"] <= end]
 
 
-def defining_moment(data, weight=lambda figure: 1, signature=lambda figure: False):
+def meetings(data, event):
+    """The pairs of dancers a figure brings within reach who did not start it there. A ring
+    walking round brings none. A reel, a chain or a change of partners brings many."""
+    frames = frames_of(data, event)
+
+    def within(frame, reach):
+        return {
+            (i, j)
+            for (i, a), (j, b) in combinations(enumerate(frame["poses"]), 2)
+            if dist(a[:2], b[:2]) < reach
+        }
+
+    met = set().union(*(within(frame, REACH) for frame in frames[::2]))
+    return met - within(frames[0], APART)
+
+
+def defining_moment(data, weight=lambda figure: 1):
     """The count that best stands for a dance in one still picture.
 
-    A figure the dance is named for comes first: the toss in Toss the Duchess, the reel in the
-    Virginia Reel. Next comes one the caller marks as a `signature`, such as the figure where a
-    mixer changes partners. Otherwise the figure is the one whose paths cover the most floor,
-    times whatever `weight` the caller gives it. Within the figure, the moment is early enough to
-    leave most of the way still to draw, and is the one where the most hands are joined and the
-    dancers have best left their places."""
-    named = words(data["title"])
+    The figure is the one that brings the most dancers to someone new, times whatever `weight`
+    the caller gives it; of two that tie, the one whose paths cover more floor. Within it, the
+    moment is early enough to leave most of the way still to draw, and is the one where the most
+    hands are joined and the dancers have best left their places."""
     form = [event for event in data["events"] if event["round"] == 1]
 
     def reach(path):
@@ -44,9 +50,7 @@ def defining_moment(data, weight=lambda figure: 1, signature=lambda figure: Fals
 
     def character(pair):
         event, paths = pair
-        namesake = named & words(f"{event['figure']} {event['call']}")
-        figure = event["figure"]
-        return (bool(namesake), bool(signature(figure)), sum(map(reach, paths)) * weight(figure))
+        return len(meetings(data, event)) * weight(event["figure"]), sum(map(reach, paths))
 
     event, _ = max(zip(form, figure_paths(data)), key=character)
     frames = frames_of(data, event)
@@ -60,27 +64,18 @@ def defining_moment(data, weight=lambda figure: 1, signature=lambda figure: Fals
     return max(early, key=telling)["count"]
 
 
-def defining_moments(dances, figures):
+def defining_moments(dances, kind=lambda figure: figure):
     """A moment for each dance of a collection, by name, chosen so the pictures tell the
     dances apart. A figure counts for less the more of the dances have it, since what most
     share defines none. It counts for less again once an earlier dance's picture shows a
-    movement of the same kind, so two dances seldom get the same picture. `figures` is the
-    library's definitions, which say what movement a figure is and whether it changes partners."""
-
-    def kind(figure):
-        return figures.get(figure, {}).get("motion", figure)
-
+    movement of the same `kind`, so two dances seldom get the same picture."""
     use = Counter(
         figure for data in dances.values() for figure in {e["figure"] for e in data["events"]}
     )
     shown = Counter()
     moments = {}
     for name, data in dances.items():
-        count = defining_moment(
-            data,
-            lambda figure: 1 / (use[figure] * (1 + shown[kind(figure)])) ** 2,
-            lambda figure: figures.get(figure, {}).get("changes-partners"),
-        )
+        count = defining_moment(data, lambda figure: 1 / (use[figure] * (1 + shown[kind(figure)])))
         shown[kind(figure_at(data, count)["figure"])] += 1
         moments[name] = count
     return moments
@@ -93,7 +88,9 @@ def figure_at(data, count):
 def thumbnail(data, count):
     """The floor at `count` as a small SVG: the dancers, the hands they hold, and where each
     goes in the rest of the figure. A longways set of minor sets shows its first one, which is
-    the whole pattern at twice the size. Colors other than the couples' follow the page's text."""
+    the whole pattern at twice the size. The floor lies on its side, up the hall to the left as
+    in the player, where that draws it larger in the frame. Colors other than the couples'
+    follow the page's text."""
     event = figure_at(data, count)
     frames = [frame for frame in frames_of(data, event) if frame["count"] >= count]
     now = frames[0]
@@ -104,6 +101,10 @@ def thumbnail(data, count):
     points = [point for way in ways.values() for point in way]
     left, top = (min(p[axis] for p in points) - MARGIN for axis in (0, 1))
     right, bottom = (max(p[axis] for p in points) + MARGIN for axis in (0, 1))
+    width, height = right - left, bottom - top
+    across, down = FRAME
+    sideways = min(across / height, down / width) > min(across / width, down / height)
+    box = (top, -right, height, width) if sideways else (left, top, width, height)
 
     def ahead(way, ink):
         if dist(way[0], way[-1]) < 1 and all(dist(way[0], p) < 1 for p in way):
@@ -134,13 +135,14 @@ def thumbnail(data, count):
         )
 
     return (
-        f'<svg viewBox="{left:.0f} {top:.0f} {right - left:.0f} {bottom - top:.0f}" '
+        f'<svg viewBox="{" ".join(f"{edge:.0f}" for edge in box)}" '
         f'role="img" aria-label="{escape(data["title"])}: {escape(event["call"])}">'
+        f'<g transform="rotate({-90 if sideways else 0})">'
         '<g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'
         + "".join(ahead(way, inks[i]) for i, way in ways.items())
         + '</g><g stroke="currentColor" stroke-width="4" stroke-linecap="round">'
         + "".join(held(i, j) for i, j, *_ in now["hands"] if {i, j} <= shown)
         + '</g><g stroke="currentColor" stroke-width="3.4">'
         + "".join(body(data["dancers"][i], now["poses"][i], inks[i]) for i in ways)
-        + "</g></svg>"
+        + "</g></g></svg>"
     )

@@ -15,7 +15,13 @@ from dancescore.outputs import player_page
 from dancescore.patterns import angle_to
 from dancescore.preview import open_selection
 from dancescore.schema import dance_schema
-from dancescore.thumbnail import defining_moment, defining_moments, figure_at, thumbnail, words
+from dancescore.thumbnail import (
+    defining_moment,
+    defining_moments,
+    figure_at,
+    meetings,
+    thumbnail,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 # The tests keep their own copies of dances, so the published examples can change freely.
@@ -364,43 +370,45 @@ def test_corners_who_cross_turn_toward_each_other():
 
 
 @pytest.mark.parametrize("path", sorted(DANCES.glob("*.dance.yaml")), ids=lambda path: path.name)
-def test_a_dance_is_pictured_at_a_figure_that_defines_it(path):
-    """Its namesake if it has one, else the figure where partners change, if there is one."""
+def test_a_dance_is_pictured_at_the_figure_that_brings_most_dancers_together(path):
     data = compile_file(path).data
-    count = defining_moment(data, signature=lambda name: FIGURES[name].get("changes-partners"))
+    count = defining_moment(data)
     chosen = figure_at(data, count)
     form = [event for event in data["events"] if event["round"] == 1]
     assert chosen in form and chosen["start"] < count < chosen["start"] + chosen["counts"]
-
-    def named(event):
-        return words(data["title"]) & words(f"{event['figure']} {event['call']}")
-
-    def changes(event):
-        return FIGURES.get(event["figure"], {}).get("changes-partners")
-
-    if any(map(named, form)):
-        assert named(chosen)
-    elif any(map(changes, form)):
-        assert changes(chosen)
+    assert len(meetings(data, chosen)) == max(len(meetings(data, event)) for event in form)
     # The picture shows one minor set of a longways dance, and everyone otherwise.
     shown = len(data["longways-groups"][0][0] if data["longways-groups"] else data["dancers"])
     picture = thumbnail(data, count)
-    assert picture.count("<circle") == shown and picture.startswith("<svg viewBox=")
+    assert picture.count("<circle") == shown
+    # The floor is drawn whichever way round fills a 4:3 frame better.
+    width, height = map(int, picture.split('"')[1].split()[2:])
+    assert min(4 / width, 3 / height) >= min(4 / height, 3 / width)
+
+
+def test_a_figure_everyone_dances_alike_brings_nobody_together():
+    """Walking round a ring or along the lines is no meeting; changing partners is."""
+    for path in sorted(DANCES.glob("*.dance.yaml")):
+        data = compile_file(path).data
+        for event in data["events"]:
+            if FIGURES.get(event["figure"], {}).get("changes-partners"):
+                assert meetings(data, event)
+            if FIGURES.get(event["figure"], {}).get("motion") == "wait":
+                assert not meetings(data, event)
 
 
 def test_pictures_of_a_collection_avoid_showing_the_same_movement_twice():
     dances = {path.name: compile_file(path).data for path in sorted(DANCES.glob("*.dance.yaml"))}
-    figures = Library().figures
-    moments = defining_moments(dances, figures)
-    kinds = [
-        figures.get(figure_at(dances[name], count)["figure"], {}).get("motion")
-        for name, count in moments.items()
+
+    def kind(figure):
+        return FIGURES.get(figure, {}).get("motion", figure)
+
+    together = [
+        kind(figure_at(dances[name], count)["figure"])
+        for name, count in defining_moments(dances, kind).items()
     ]
-    alone = [
-        figures.get(figure_at(data, defining_moment(data))["figure"], {}).get("motion")
-        for data in dances.values()
-    ]
-    assert len(set(kinds)) > len(set(alone))
+    alone = [kind(figure_at(data, defining_moment(data))["figure"]) for data in dances.values()]
+    assert len(set(together)) > len(set(alone))
 
 
 def test_a_chain_ends_with_each_man_wheeling_beside_the_woman_he_turns():
