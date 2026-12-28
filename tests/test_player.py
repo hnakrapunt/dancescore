@@ -1412,7 +1412,7 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
             assert labels.count() == 12
             assert page.evaluate("dancescore.time") == 64
             assert "focus" not in dict(parse_qsl(urlsplit(page.url).query))
-            for width, height, band in [(320, 568, "left"), (390, 844, "top"), (844, 390, "left")]:
+            for width, height, band in [(320, 480, "left"), (390, 844, "top"), (844, 390, "left")]:
                 page.set_viewport_size({"width": width, "height": height})
                 expect(floor).to_have_attribute(
                     "aria-label", f"Dancers viewed from above, band at the {band}"
@@ -1423,6 +1423,17 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
                     "el => [el.viewBox.baseVal.width, el.viewBox.baseVal.height]"
                 )
                 assert (view_width > view_height) == (band == "left")
+                # The bandstand sits inside the stage, on the band's side of every dancer.
+                stand, room = (page.locator(css).bounding_box() for css in (".band", ".stage"))
+                side, length = ("x", "width") if band == "left" else ("y", "height")
+                nearest = min(
+                    box[side]
+                    for box in labels.evaluate_all(
+                        "all => all.map(el => el.getBoundingClientRect().toJSON())"
+                    )
+                )
+                assert room[side] <= stand[side] and stand[side] + stand[length] < nearest
+                assert (stand["width"] < stand["height"]) == (band == "left")
         finally:
             browser.close()
 

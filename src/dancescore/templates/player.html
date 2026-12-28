@@ -35,11 +35,19 @@ a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underlin
   padding:0 var(--gap)}
 .stage{grid-area:stage;position:relative;min-height:0;container-type:size;overflow:clip}
 .stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.stage::before{content:"▲  Band / up";position:absolute;top:5px;width:100%;text-align:center;
-  font:700 11px var(--text);color:var(--muted);letter-spacing:.045em}
-.stage.band-left::before{top:50%;left:var(--band-x);width:max-content;transform:translate(-50%,-50%) rotate(-90deg)}
+/* The bandstand: musicians drawn like the dancers, seated along the edge that dancers call up. */
+.band{position:absolute;top:2px;left:50%;height:20px;translate:-50% 0;pointer-events:none;overflow:visible;
+  fill:none;stroke:var(--muted);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.band-left .band{top:50%;left:var(--band-x);translate:-50% -50%;rotate:-90deg}
+.band .dais{fill:var(--card);stroke:var(--edge)}
+.band .lip{stroke:var(--edge);stroke-width:2.2}
+.band .player{fill:color-mix(in srgb,var(--muted) 34%,var(--card));stroke-width:2.2}
+.band .instrument{fill:var(--card);stroke:var(--accent);stroke-width:2.6}
+.band text{stroke:none;fill:var(--muted);font:700 10.5px var(--text);letter-spacing:.03em}
+.band .name{fill:var(--ink);font:800 14px var(--display);letter-spacing:0}
+.band .up{fill:var(--accent);stroke:none}
 #floor{position:absolute;inset:0;margin:auto auto 0;width:100%;height:calc(100% - 24px);overflow:visible}
-.band-left #floor{width:calc(100% - 40px);height:calc(100% - 6px)}
+.band-left #floor{width:calc(100% - 44px);height:calc(100% - 6px)}
 .band-left .dancer-label{transform:rotate(90deg)}
 .dancer-label{font:750 16px system-ui;text-anchor:middle;fill:#fff9ed;paint-order:stroke;stroke:#281e28bc;stroke-width:1.8;stroke-linejoin:round}
 .dancer-label.dark{fill:#2a1f2a;stroke:#fff9ed80}
@@ -335,6 +343,16 @@ button[hidden]{display:none}
 </header>
 <section class="floor" aria-label="Animated dance floor">
   <div class="stage">
+    <svg class="band" viewBox="0 0 200 22" aria-hidden="true">
+      <rect class="dais" x="1" y="1" width="198" height="18" rx="6"/>
+      <path class="lip" d="M8 20.4H192"/>
+      <g class="player" transform="translate(20 7.6) scale(.4)"><rect x="-18" y="-11" width="36" height="22" rx="3"/><path class="instrument" d="M-22 12a5 7 -30 1 0 10 5a5 7 -30 1 0 -10 -5zM-21 21l-6 6M0 25l-30-9"/><circle cy="11" r="8"/></g>
+      <g class="player" transform="translate(47 7.6) scale(.4)"><ellipse rx="18" ry="11"/><path class="instrument" d="M-9 24l36-6"/><circle cy="11" r="8"/></g>
+      <g class="player" transform="translate(153 7.6) scale(.4)"><ellipse rx="18" ry="11"/><path class="instrument" d="M-15 15h30v11h-30zM-7.5 15v11M0 15v11M7.5 15v11"/><circle cy="11" r="8"/></g>
+      <g class="player" transform="translate(180 7.6) scale(.4)"><rect x="-18" y="-11" width="36" height="22" rx="3"/><path class="instrument" d="M18 20a7 6 0 1 0 -14 0a7 6 0 1 0 14 0zM5 21l-30 5"/><circle cy="11" r="8"/></g>
+      <path class="up" d="M71 5.8l4.6 8h-9.2z"/>
+      <text x="80.5" y="14.6"><tspan class="name">Band</tspan><tspan dx="4">/ up</tspan></text>
+    </svg>
     <svg id="floor" role="img" aria-label="Dancers viewed from above, band at the top"></svg>
   </div>
   <div class="instructions">
@@ -563,16 +581,16 @@ const dancerReach=23;
 function layoutFloor(){
   const {cx,cy,reachX,reachY}=bounds;
   const width=stage.clientWidth,height=stage.clientHeight;
-  // Allow for the band label above, or on the left with matching space on the right.
+  // Allow for the bandstand above, or on the left with matching space on the right.
   const fit=margin=>{
     const w=reachX+margin,h=reachY+margin;
     const upright=Math.min(width/(2*w),(height-24)/(2*h));
-    const sideways=Math.min((width-40)/(2*h),(height-6)/(2*w));
+    const sideways=Math.min((width-44)/(2*h),(height-6)/(2*w));
     const left=longways && sideways>upright;
     return {left,margin,scale:Math.max(.001,left?sideways:upright)};
   };
   // Aim for one tenth of the floor's long side, with a 32px target on small screens.
-  // Dancers pass within about fifty units of each other, so twice life size is the limit.
+  // The figures keep dancers 78 units apart, twice a body and its outline, so twice life size is the limit.
   const sized=({scale,margin})=>
     Math.max(1,Math.min(2,Math.max(32,2*(Math.max(reachX,reachY)+margin)*scale/10)/(36*scale)));
   // The margin holds one dancer and a dancer's size follows the floor's, so settle them together.
@@ -591,7 +609,7 @@ function layoutFloor(){
   bounds.left=left;
   bounds.scale=scale;
   bounds.dancerScale=dancerScale;
-  if(left)stage.style.setProperty('--band-x',`${width/2-w*scale-10}px`);
+  if(left)stage.style.setProperty('--band-x',`${width/2-w*scale-11}px`);
   const radius=longways?margin:w;
   const arc=`A${radius} ${radius} 0 0 1`;
   const d=`M0 ${-h} H${w-radius} ${arc} ${w} ${radius-h}
