@@ -423,8 +423,9 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
                         angle_to(poses[a], poses[b]),
                         angle_to(poses[b], poses[a]),
                     )
-        # Ease the transition into a new facing, without changing positional timing.
-        if motion != "wait":
+        # Ease the transition into a new facing, without changing positional timing. This takes
+        # the shorter way round, so a cast makes its own turn, which is the longer way.
+        if motion not in ("wait", "cast"):
             turned = min(1, u * counts)
             for i in indices:
                 poses[i][2] = blend_angle(initial[i][2], poses[i][2], turned)

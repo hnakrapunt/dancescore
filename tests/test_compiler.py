@@ -1,7 +1,8 @@
 import json
+from contextlib import suppress
 from copy import deepcopy
 from functools import cache
-from itertools import combinations
+from itertools import accumulate, combinations, pairwise
 from math import cos, dist, pi, radians, sin
 from pathlib import Path
 
@@ -284,6 +285,45 @@ def test_hooked_elbows_turn_partners_side_by_side():
         assert right == pytest.approx(76 if hold == "right" else -76, abs=0.5)
         # They face each other again as they finish.
         assert [pose[2] for pose in frames[-1]["poses"][:2]] == [90, 270]
+
+
+def test_a_cast_turns_out_the_long_way():
+    """To cast down, a dancer first turns up and out, away from their partner."""
+    library = Library()
+
+    def danced(name):
+        for formation in FIGURES[name]["formations"]:
+            document = {"title": "Cast", "formation": formation, "repeats": 1, "sequence": [name]}
+            with suppress(ProgressionError):
+                return compile_document(document, library).data["frames"]
+
+    for name, figure in FIGURES.items():
+        if figure["motion"] != "cast":
+            continue
+        direction = 1 if figure["defaults"]["direction"] == "down" else -1
+        frames = danced(name)
+        early = frames[: len(frames) // 3]
+        # Whoever goes round the outside is casting; a couple stepping back stays within 120.
+        casters = [
+            i
+            for i, (x, *_) in enumerate(frames[0]["poses"])
+            if any(abs(frame["poses"][i][0]) > 130 for frame in frames)
+        ]
+        assert casters
+        for i in casters:
+            x, y, _ = frames[0]["poses"][i]
+            way = direction if x > 0 else -direction
+            turned = list(
+                accumulate(
+                    way * ((b["poses"][i][2] - a["poses"][i][2] + 180) % 360 - 180)
+                    for a, b in pairwise(early)
+                )
+            )
+            # Never the short way, across the set: round past facing out to go along the set.
+            assert min(turned) > -1 and turned[-1] > 180
+            # Facing the band to cast down, or the foot to cast up, they have stepped that way.
+            facing_away = next(n for n, turn in enumerate(turned) if turn >= 90)
+            assert direction * (early[facing_away + 1]["poses"][i][1] - y) < -5
 
 
 @pytest.mark.parametrize("turns", [0.5, 1, 1.5, 2])

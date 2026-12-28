@@ -32,6 +32,7 @@ ROOM = 40  # how far a standing dancer steps back for a couple leading past abre
 REEL = 42  # elbow in elbow, each dancer walks this far from the middle of the turn
 ALLEY = 46  # how far the lines stand back for elbow turns in the middle and at each side
 ARCH = 80 + ROOM  # where a dancer stands in an arch, for a couple to lead through abreast
+CAST_RISE = 20  # sets how far a dancer steps up as they turn out to cast down: about 12
 LANE = 184  # where a line marches down the outside, clear of a dancer standing in an arch
 
 
@@ -128,22 +129,42 @@ def cast(poses, hands, slots, params, u):
             out, up = swell(2 * v), cos(2 * pi * v) * (1 + sin(2 * pi * v) ** 2 / 2)
             return side * (53 * out + 11 * out**2), direction * 120 * (1 - up)
 
-        for side, i in zip((-1, 1), active):
-            x, y = track(u, side)
-            poses[i][0] += x
-            poses[i][1] += y
-            poses[i][2] = heading(lambda v, side=side: track(v, side), u)
         make_room(poses, other, ROOM * window(u, 0.42, 0.58, 0.79, 0.94))
         leading = active
     else:
-        angle = pi * u
+
+        def track(v, side):
+            return side * 66 * sin(pi * v), direction * 80 * (1 - cos(pi * v))
+
         lead = ABREAST / 2 - 80
-        for pair, width, dy in [(active, 66, direction * 80), (other, lead, -direction * 80)]:
-            for side, i in zip((-1, 1), pair):
-                poses[i][0] += side * width * sin(angle)
-                poses[i][1] += dy * (1 - cos(angle))
-                poses[i][2] = angle_to((0, 0), (side * width * cos(angle), dy * sin(angle)))
+        for side, i in zip((-1, 1), other):
+            poses[i][0] += side * lead * sin(pi * u)
+            poses[i][1] -= direction * 80 * (1 - cos(pi * u))
+            poses[i][2] = angle_to(
+                (0, 0), (side * lead * cos(pi * u), -direction * 80 * sin(pi * u))
+            )
         leading = other
+    # A cast is the long way round: it starts by turning away from where it is going. To cast
+    # down, a dancer turns up and out, away from their partner, and never across the set. A
+    # dancer who already faces out just goes.
+    turning = 0.15 if params["return"] else 0.3
+    for side, i in zip((-1, 1), active):
+        way = side * direction
+        about = way * (90 * side - poses[i][2]) % 360 / 180  # how much of an about-turn it is
+
+        def turning_out(v, side=side, about=about):
+            x, y = track(v, side)
+            q = min(1, v / turning)
+            return x, y - direction * about * CAST_RISE * sin(pi * q) * (1 - q)
+
+        behind = way * (heading(turning_out, 0) - poses[i][2]) % 360
+        x, y = turning_out(u)
+        poses[i][0] += x
+        poses[i][1] += y
+        poses[i][2] = (
+            heading(turning_out, u)
+            - way * (behind - 360 * (behind > 270)) * (1 - ease(u / turning))
+        ) % 360
     if (0.56 if params["return"] else 0.16) < u < 0.9:
         a, b = leading
         hands.append([a, b, "right", "left"] if direction > 0 else [a, b, "left", "right"])
