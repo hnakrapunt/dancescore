@@ -1,0 +1,146 @@
+"""A still picture of a dance: which moment best stands for it, and that moment drawn small."""
+
+import re
+from collections import Counter
+from html import escape
+from math import atan2, degrees, dist, hypot
+
+from .compiler import figure_paths
+from .outputs import PALETTE
+
+SHOULDERS, DEPTH, HEAD = 72, 44, 16  # a dancer as the player draws one, at floor scale
+MARGIN = 62
+
+
+def words(text):
+    """The telling words of a title or a figure's name, without plurals or small words."""
+    return {
+        word.removesuffix("s")
+        for word in re.findall(r"[a-z]+", text.lower())
+        if len(word) > 3 or word in ("set", "arm", "hey")
+    }
+
+
+def frames_of(data, event):
+    end = event["start"] + event["counts"]
+    return [frame for frame in data["frames"] if event["start"] <= frame["count"] <= end]
+
+
+def defining_moment(data, weight=lambda figure: 1, signature=lambda figure: False):
+    """The count that best stands for a dance in one still picture.
+
+    A figure the dance is named for comes first: the toss in Toss the Duchess, the reel in the
+    Virginia Reel. Next comes one the caller marks as a `signature`, such as the figure where a
+    mixer changes partners. Otherwise the figure is the one whose paths cover the most floor,
+    times whatever `weight` the caller gives it. Within the figure, the moment is early enough to
+    leave most of the way still to draw, and is the one where the most hands are joined and the
+    dancers have best left their places."""
+    named = words(data["title"])
+    form = [event for event in data["events"] if event["round"] == 1]
+
+    def reach(path):
+        xs, ys = zip(*path)
+        return hypot(max(xs) - min(xs), max(ys) - min(ys))
+
+    def character(pair):
+        event, paths = pair
+        namesake = named & words(f"{event['figure']} {event['call']}")
+        figure = event["figure"]
+        return (bool(namesake), bool(signature(figure)), sum(map(reach, paths)) * weight(figure))
+
+    event, _ = max(zip(form, figure_paths(data)), key=character)
+    frames = frames_of(data, event)
+    first = frames[0]["poses"]
+
+    def telling(frame):
+        moved = sum(min(dist(a[:2], b[:2]), 120) for a, b in zip(first, frame["poses"]))
+        return 60 * len(frame["hands"]) + moved
+
+    early = frames[len(frames) // 5 : len(frames) * 11 // 20 + 1]
+    return max(early, key=telling)["count"]
+
+
+def defining_moments(dances, figures):
+    """A moment for each dance of a collection, by name, chosen so the pictures tell the
+    dances apart. A figure counts for less the more of the dances have it, since what most
+    share defines none. It counts for less again once an earlier dance's picture shows a
+    movement of the same kind, so two dances seldom get the same picture. `figures` is the
+    library's definitions, which say what movement a figure is and whether it changes partners."""
+
+    def kind(figure):
+        return figures.get(figure, {}).get("motion", figure)
+
+    use = Counter(
+        figure for data in dances.values() for figure in {e["figure"] for e in data["events"]}
+    )
+    shown = Counter()
+    moments = {}
+    for name, data in dances.items():
+        count = defining_moment(
+            data,
+            lambda figure: 1 / (use[figure] * (1 + shown[kind(figure)])) ** 2,
+            lambda figure: figures.get(figure, {}).get("changes-partners"),
+        )
+        shown[kind(figure_at(data, count)["figure"])] += 1
+        moments[name] = count
+    return moments
+
+
+def figure_at(data, count):
+    return next(e for e in data["events"] if e["start"] <= count <= e["start"] + e["counts"])
+
+
+def thumbnail(data, count):
+    """The floor at `count` as a small SVG: the dancers, the hands they hold, and where each
+    goes in the rest of the figure. A longways set of minor sets shows its first one, which is
+    the whole pattern at twice the size. Colors other than the couples' follow the page's text."""
+    event = figure_at(data, count)
+    frames = [frame for frame in frames_of(data, event) if frame["count"] >= count]
+    now = frames[0]
+    inks = [PALETTE[dancer["couple"] % len(PALETTE)] for dancer in data["dancers"]]
+    minor = data["longways-groups"]
+    shown = set(minor[0][0]) if minor else set(range(len(inks)))
+    ways = {i: [frame["poses"][i][:2] for frame in frames] for i in sorted(shown)}
+    points = [point for way in ways.values() for point in way]
+    left, top = (min(p[axis] for p in points) - MARGIN for axis in (0, 1))
+    right, bottom = (max(p[axis] for p in points) + MARGIN for axis in (0, 1))
+
+    def ahead(way, ink):
+        if dist(way[0], way[-1]) < 1 and all(dist(way[0], p) < 1 for p in way):
+            return ""
+        tip, before = way[-1], next(p for p in reversed(way) if dist(p, way[-1]) > 4)
+        turn = degrees(atan2(tip[1] - before[1], tip[0] - before[0]))
+        line = " ".join(f"{x:.0f},{y:.0f}" for x, y in way)
+        return (
+            f'<polyline points="{line}" stroke="{ink}" stroke-dasharray="3 13"/>'
+            f'<path d="M0-13 22 0 0 13Z" fill="{ink}" stroke="none" '
+            f'transform="translate({tip[0]:.0f} {tip[1]:.0f}) rotate({turn:.0f})"/>'
+        )
+
+    def held(i, j):
+        (ax, ay, _), (bx, by, _) = now["poses"][i], now["poses"][j]
+        return f'<line x1="{ax:.0f}" y1="{ay:.0f}" x2="{bx:.0f}" y2="{by:.0f}"/>'
+
+    def body(dancer, pose, ink):
+        x, y, facing = pose
+        shape = (
+            f'<rect x="{-SHOULDERS / 2}" y="{-DEPTH / 2}" width="{SHOULDERS}" height="{DEPTH}" rx="2"/>'
+            if dancer["role"] == "men"
+            else f'<ellipse rx="{SHOULDERS / 2}" ry="{DEPTH / 2}"/>'
+        )
+        return (
+            f'<g fill="{ink}" transform="translate({x:.0f} {y:.0f}) rotate({facing:.0f})">'
+            f'<circle cy="{-DEPTH / 2}" r="{HEAD}"/>{shape}</g>'
+        )
+
+    return (
+        f'<svg viewBox="{left:.0f} {top:.0f} {right - left:.0f} {bottom - top:.0f}" '
+        f'role="img" aria-label="{escape(data["title"])}: {escape(event["call"])}">'
+        '<g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'
+        + "".join(ahead(way, inks[i]) for i, way in ways.items())
+        + '</g><g stroke="currentColor" stroke-width="4" stroke-linecap="round">'
+        + "".join(held(i, j) for i, j, *_ in now["hands"] if {i, j} <= shown)
+        + '</g><g stroke="currentColor" stroke-width="3.4">'
+        + "".join(body(data["dancers"][i], now["poses"][i], inks[i]) for i in ways)
+        + "</g></svg>"
+    )

@@ -13,15 +13,14 @@ import subprocess
 import tarfile
 import zipfile
 from html import escape
-from itertools import pairwise
-from math import dist
 from pathlib import Path
 from urllib.parse import quote
 
-from dancescore.compiler import compile_file, figure_paths
-from dancescore.library import load_yaml
+from dancescore.compiler import compile_file
+from dancescore.library import Library, load_yaml
 from dancescore.outputs import embedded_json, player_page, styled_template
 from dancescore.preview import open_selection
+from dancescore.thumbnail import defining_moments, thumbnail
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/dancescore"
@@ -91,22 +90,7 @@ def dance_page(site, template, slug, entry, base):
     )
 
 
-def preview_count(dance):
-    form = (event for event in dance["events"] if event["round"] == 1)
-
-    def path_score(figure):
-        # Favor directional changes that read clearly in a static diagram.
-        _, paths = figure
-        return sum(
-            1.15 * sum(dist(a, b) for a, b in pairwise(path)) - dist(path[0], path[-1])
-            for path in paths
-        )
-
-    event, _ = max(zip(form, figure_paths(dance)), key=path_score)
-    return event["start"] + event["counts"] / 8
-
-
-def preview_image(browser, site, slug, dance=None):
+def preview_image(browser, site, slug, dance=None, count=0):
     page = browser.new_page(viewport=PREVIEW_VIEWPORT, color_scheme="dark", reduced_motion="reduce")
     try:
         if dance is None:
@@ -124,7 +108,7 @@ def preview_image(browser, site, slug, dance=None):
                 #tracks {opacity:.78}
                 """
             )
-            page.evaluate("count => {time=count; draw();}", preview_count(dance))
+            page.evaluate("count => {time=count; draw();}", count)
         page.screenshot(path=site / f"{slug}.png")
     finally:
         page.close()
@@ -143,6 +127,7 @@ def publish(worker, library, out, base="", browser=None):
     shutil.copytree(ROOT / "schemas", site / "schemas")
     catalog = {}
     sources = {}
+    compiled_dances = {}
     for path in sorted(library.glob("*.dance.yaml")):
         filenames = [path.name, *load_yaml(path).get("libraries", [])]
         for filename in filenames:
@@ -162,8 +147,7 @@ def publish(worker, library, out, base="", browser=None):
         (compiled / f"{slug}.json").write_text(
             json.dumps(answer, separators=(",", ":"), ensure_ascii=False)
         )
-        if browser:
-            preview_image(browser, site, slug, dance)
+        compiled_dances[slug] = dance
         catalog[slug] = {
             "title": dance["title"],
             "formation": dance["formation"],
@@ -173,6 +157,13 @@ def publish(worker, library, out, base="", browser=None):
             "author": dance["source"].get("author", ""),
             "files": filenames,
         }
+
+    # One still stands for each dance, in the library's cards and in link previews alike.
+    moments = defining_moments(compiled_dances, Library().figures)
+    for slug, count in moments.items():
+        catalog[slug]["thumb"] = thumbnail(compiled_dances[slug], count)
+        if browser:
+            preview_image(browser, site, slug, compiled_dances[slug], count)
 
     shell = styled_template("app.html")
     player = player_page()

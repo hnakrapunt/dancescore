@@ -58,7 +58,8 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #scores div:hover{background:var(--wash)}
   #scores a{color:inherit;text-decoration:none}
   #scores a:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:9px 6px}
-  #scores a:first-child svg{flex:none;width:34px;height:34px;color:var(--accent)}
+  #scores .plan{flex:none;width:34px;height:34px;color:var(--accent)}
+  #scores .thumb{display:none}
   #scores b{display:block;font:700 21px/1.14 var(--display);overflow-wrap:anywhere}
   #scores small{display:block;font:13px/1.3 var(--text);color:var(--muted);margin-top:2px}
   #scores a:first-child:hover b,#scores a:first-child:focus-visible b{text-decoration:underline;text-underline-offset:.16em}
@@ -67,6 +68,25 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #scores a[download]{order:1}
   #scores a.figures{order:0;width:auto;padding:0 8px;border-radius:20px;font:700 12px var(--text)}
   #scores a[download] svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  /* One rule for width: where two cards fit side by side, the rows become cards. */
+  @media(min-width:720px){
+    #welcome>#library{width:min(1080px,100%)}
+    #filter,#status{max-width:520px;margin-inline:auto}
+    #scores{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:0 16px}
+    #scores h3{grid-column:1/-1;margin-bottom:14px}
+    #scores div{position:relative;flex-direction:column;align-items:stretch;gap:0;margin-bottom:16px;
+      border:1px solid var(--edge);border-radius:8px;background:var(--card);overflow:hidden}
+    #scores div:hover{background:var(--card);border-color:var(--accent)}
+    #scores a:first-child{flex-direction:column;align-items:stretch;gap:0;padding:0}
+    #scores .plan{display:none}
+    #scores .thumb{display:block;position:relative;aspect-ratio:4/3;
+      border-bottom:1px solid var(--edge);background:var(--bg)}
+    #scores .thumb svg{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
+    #scores .thumb+svg+span{padding:10px 44px 12px 12px}
+    #scores b{font-size:19px}
+    #scores a[download]{position:absolute;right:2px;bottom:4px}
+    #scores a.figures{right:40px;height:40px}
+  }
   #remote{margin-block:12px 0}
   #remote button{flex:none;padding:0 12px;white-space:nowrap}
   #library input,#remote input{flex:1;min-width:0;padding:10px;border-radius:5px;background:var(--card);color:inherit;
@@ -480,7 +500,7 @@ function setGlyph(formation,couples){
       marks+=man(crossed?21:9,y)+woman(crossed?9:21,y);
     }
   }
-  return `<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">${marks}</svg>`;
+  return `<svg class="plan" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">${marks}</svg>`;
 }
 async function setupLibrary(){
   $('download').hidden=!hosted;
@@ -526,7 +546,8 @@ async function setupLibrary(){
     detail.textContent=[label,`${entry.couples} couples`,entry.author||(entry.tune!==entry.title && entry.tune)].filter(Boolean).join(' · ');
     const words=document.createElement('span');
     words.append(name,detail);
-    play.innerHTML=setGlyph(entry.formation,entry.couples);
+    // A wide page shows each dance as a card with a still of its defining moment.
+    play.innerHTML=`<span class="thumb">${entry.thumb||''}</span>`+setGlyph(entry.formation,entry.couples);
     play.append(words);
     row.dataset.search=searchable([slug,entry.title,entry.formation.replaceAll('-',' '),label,group,
       `${entry.couples} couples`,entry.author,entry.tune,...(entry.aliases||[])].join(' '));
