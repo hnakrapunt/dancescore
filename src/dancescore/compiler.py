@@ -36,6 +36,10 @@ from .patterns import (
 from .schema import dance_schema
 
 
+# How far standing corners ease back while the other corners turn in the middle of the set.
+CORNER_ROOM = 20
+
+
 @dataclass
 class Compiled:
     data: dict
@@ -256,16 +260,17 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
         elif motion in ("turn", "back-to-back", "set"):
             for standing, centre in waiting:
                 closed = min(1, min(u, 1 - u) * 8 * params["turns"])
-                give_way(poses, standing, centre, 8 * sin(closed * pi / 2) ** 2)
+                give_way(poses, standing, centre, CORNER_ROOM * sin(closed * pi / 2) ** 2)
             for a, b in partner_pairs:
                 centre = [(initial[a][0] + initial[b][0]) / 2, (initial[a][1] + initial[b][1]) / 2]
                 if motion == "turn":
                     theta = (
                         2 * pi * params["turns"] * u * (1 if params["direction"] == "right" else -1)
                     )
-                    # Close until face to face before the adjacent pairs pass abreast.
+                    # Close to half the distance, or until face to face, before the adjacent
+                    # pairs pass abreast. Corners keep a round turn in the middle of their set.
                     approach = min(1, min(u, 1 - u) * 8 * params["turns"])
-                    closing = max(0, 1 - FACING / dist(initial[a][:2], initial[b][:2]))
+                    closing = min(0.5, max(0, 1 - FACING / dist(initial[a][:2], initial[b][:2])))
                     radius_scale = 1 - closing * sin(approach * pi / 2) ** 2
                     for i in (a, b):
                         point = rotate(initial[i], centre, theta)

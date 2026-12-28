@@ -35,7 +35,7 @@ a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underlin
   padding:0 var(--gap)}
 .stage{grid-area:stage;position:relative;min-height:0;container-type:size;overflow:clip}
 .stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-/* The bandstand: musicians drawn like the dancers, seated along the edge that dancers call up. */
+/* The bandstand: a plain platform on the edge that dancers call up. */
 /* It grows with the stage, from 20px on a phone to 32px on a large screen. */
 .band,#floor{--band:clamp(20px,4.8cqmin,32px)}
 .band{position:absolute;top:2px;left:50%;height:var(--band);translate:-50% 0;pointer-events:none;overflow:visible;
@@ -43,8 +43,6 @@ a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underlin
 .band-left .band{top:50%;left:var(--band-x);translate:-50% -50%;rotate:-90deg}
 .band .dais{fill:var(--card);stroke:var(--edge)}
 .band .lip{stroke:var(--edge);stroke-width:2.2}
-.band .player{fill:color-mix(in srgb,var(--muted) 34%,var(--card));stroke-width:2.2}
-.band .instrument{fill:var(--card);stroke:var(--accent);stroke-width:2.6}
 .band text{stroke:none;fill:var(--muted);font:700 10.5px var(--text);letter-spacing:.03em}
 .band .name{fill:var(--ink);font:800 14px var(--display);letter-spacing:0}
 .band .up{fill:var(--accent);stroke:none}
@@ -345,15 +343,11 @@ button[hidden]{display:none}
 </header>
 <section class="floor" aria-label="Animated dance floor">
   <div class="stage">
-    <svg class="band" viewBox="0 0 200 22" aria-hidden="true">
-      <rect class="dais" x="1" y="1" width="198" height="18" rx="6"/>
-      <path class="lip" d="M8 20.4H192"/>
-      <g class="player" transform="translate(20 7.6) scale(.4)"><rect x="-18" y="-11" width="36" height="22" rx="3"/><path class="instrument" d="M-22 12a5 7 -30 1 0 10 5a5 7 -30 1 0 -10 -5zM-21 21l-6 6M0 25l-30-9"/><circle cy="11" r="8"/></g>
-      <g class="player" transform="translate(47 7.6) scale(.4)"><ellipse rx="18" ry="11"/><path class="instrument" d="M-9 24l36-6"/><circle cy="11" r="8"/></g>
-      <g class="player" transform="translate(153 7.6) scale(.4)"><ellipse rx="18" ry="11"/><path class="instrument" d="M-15 15h30v11h-30zM-7.5 15v11M0 15v11M7.5 15v11"/><circle cy="11" r="8"/></g>
-      <g class="player" transform="translate(180 7.6) scale(.4)"><rect x="-18" y="-11" width="36" height="22" rx="3"/><path class="instrument" d="M18 20a7 6 0 1 0 -14 0a7 6 0 1 0 14 0zM5 21l-30 5"/><circle cy="11" r="8"/></g>
-      <path class="up" d="M71 5.8l4.6 8h-9.2z"/>
-      <text x="80.5" y="14.6"><tspan class="name">Band</tspan><tspan dx="4">/ up</tspan></text>
+    <svg class="band" viewBox="0 0 104 22" aria-hidden="true">
+      <rect class="dais" x="1" y="1" width="102" height="18" rx="4"/>
+      <path class="lip" d="M6 20.4H98"/>
+      <path class="up" d="M19 5.8l4.6 8h-9.2z"/>
+      <text x="29" y="14.6"><tspan class="name">Band</tspan><tspan dx="4">/ up</tspan></text>
     </svg>
     <svg id="floor" role="img" aria-label="Dancers viewed from above, band at the top"></svg>
   </div>
