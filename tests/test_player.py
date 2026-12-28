@@ -1652,7 +1652,13 @@ def test_hosted_library_url_and_local_selection(built):
             assert page.frames[1].evaluate("dancescore.time") == -3
             assert player.locator("#zoom").count() == 0
             assert "zoom" not in dict(parse_qsl(urlsplit(page.url).query))
+            # The library is a page of its own: the book goes to its address, and Back returns.
             player.locator("#browse").click()
+            expect(page.get_by_role("heading", name="Dance library")).to_be_visible()
+            assert urlsplit(page.url).path == "/dancescore/" and not urlsplit(page.url).query
+            page.go_back()
+            expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
+            page.go_forward()
             search = page.get_by_role("searchbox", name="Search dances")
             search.fill("improper 6")
             expect(page.locator("#scores div:visible")).to_have_count(1)
@@ -1675,6 +1681,12 @@ def test_hosted_library_url_and_local_selection(built):
             expect(player.locator("h1")).to_have_text("Library Example")
             expect(page).to_have_title("Library Example")
             assert urlsplit(page.url).path == "/dancescore/custom"
+            # A dance opened from the library page leaves the library one step back.
+            page.go_back()
+            expect(page.get_by_role("heading", name="Dance library")).to_be_visible()
+            assert urlsplit(page.url).path == "/dancescore/"
+            page.go_forward()
+            expect(player.locator("h1")).to_have_text("Library Example", timeout=20000)
             expect(player.locator("#focus")).to_be_hidden()
             # Library dances arrive compiled, too soon for the loading screen to show.
             assert page.evaluate("shown") == 0
@@ -1697,7 +1709,7 @@ def test_hosted_library_url_and_local_selection(built):
             page.locator("#address").fill("file:///tmp/secret.yaml")
             page.get_by_role("button", name="Open URL").click()
             expect(page.locator("#notice")).to_contain_text("HTTPS")
-            expect(player.locator("h1")).to_have_text("Lantern Ring")
+            expect(page.get_by_role("heading", name="Dance library")).to_be_visible()
             page.set_input_files("#files", DANCES / "practice.dance.yaml")
             expect(player.locator("h1")).to_have_text("Back Where We Started")
             params = dict(parse_qsl(urlsplit(page.url).query))

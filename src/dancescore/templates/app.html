@@ -44,14 +44,9 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   main {flex:1;min-height:0;overflow:auto;text-align:center;padding:20px 20px 32px;box-sizing:border-box;
     --column:min(520px,100%)}
   #welcome>*{width:var(--column);margin-inline:auto;box-sizing:border-box}
-  #chooser {margin:auto;text-align:center;padding:20px;width:min(520px,100%);box-sizing:border-box;overflow:auto;
-    border:1px solid var(--edge);border-radius:8px;max-height:92dvh;background:var(--card);color:inherit}
-  #chooser::backdrop{background:var(--dialog-shade)}
-  #dismiss{position:absolute;right:12px;top:12px;background:transparent;color:inherit;font-size:20px}
   #library{margin-top:14px;text-align:left}
   /* The search stays in reach while the list scrolls under it. */
   #search{position:sticky;top:-20px;z-index:1;padding:6px 0 10px;background:var(--bg)}
-  #chooser #search{background:var(--card)}
   #filter{display:block;width:100%;box-sizing:border-box}
   #status{font-size:13px;margin:6px 0;text-align:center}
   #status:empty{display:none}
@@ -109,7 +104,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   <strong>DanceScore</strong><span id="name"></span>
   <a id="download" href="DanceScore.html" download hidden>Save offline</a>
   <div id="file-tools">
-  <button id="browse" hidden title="Dance library and URL" aria-label="Dance library and URL" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg></button>
+  <button id="browse" hidden title="Dance library" aria-label="Dance library"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg></button>
   <button id="reconnect" hidden title="Read original" aria-label="Read original"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 15-2l1 2V4m0 6h-6M20 14a8 8 0 0 1-15 2l-1-2v6m0-6h6"/></svg></button>
   <button id="open" title="Open YAML" aria-label="Open YAML"><svg viewBox="0 0 24 24"><path d="M2 19V5a1 1 0 0 1 1-1h6l3 3h8v3M2 19l3-9h17l-3 9H2Z"/></svg></button>
   </div>
@@ -133,10 +128,6 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   </section>
   <button id="choose">Open local YAML</button>
 </main>
-<dialog id="chooser" aria-labelledby="chooser-title">
-  <h2 id="chooser-title">Dance library</h2>
-  <button id="dismiss" aria-label="Close library">×</button>
-</dialog>
 <dialog id="loading" aria-labelledby="loading-name" aria-describedby="loading-title">
   <h2 id="loading-name"></h2>
   <p id="loading-title">Loading dance…</p>
@@ -181,6 +172,8 @@ refreshStaleBuild();
 addEventListener('pageshow',e=>{if(e.persisted)refreshStaleBuild();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStaleBuild();});
 const scorePath=slug=>libraryPath+encodeURIComponent(slug);
+// Where the library lives: the site's root, or this file with nothing after its name.
+const libraryAddress=new URL(hosted?libraryPath:location.pathname,location.href).href;
 let catalog=embedded?.scores;
 const loading=$('loading');
 loading.prepend(document.querySelector('.emblem').cloneNode(true));
@@ -377,7 +370,9 @@ function setSource(key,value){
   for(const param of ['score','url','dance'])url.searchParams.delete(param);
   if(hosted)url.pathname=libraryDance?scorePath(value):libraryPath;
   if(!libraryDance)url.searchParams.set(key,value);
-  history.replaceState(null,'',url);
+  // A dance opened from the library page is a new entry, so Back returns to the library.
+  if(location.href.split('#')[0]===libraryAddress && url.href.split('#')[0]!==libraryAddress)history.pushState(null,'',url);
+  else history.replaceState(null,'',url);
 }
 async function linkDance(name, selection, id) {
   try {
@@ -409,7 +404,6 @@ async function fetchYaml(url){
 // A library dance shows its title at once: the page's own when it opens on that dance.
 async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
   const id=++generation;
-  $('chooser').close();
   startLoading();
   try{
     let name,sources,url,result;
@@ -490,12 +484,10 @@ function setGlyph(formation,couples){
 }
 async function setupLibrary(){
   $('download').hidden=!hosted;
-  const browse=$('browse'), chooser=$('chooser');
-  browse.onclick=()=>{
-    chooser.append($('library'));
-    chooser.showModal();
-  };
-  $('dismiss').onclick=()=>chooser.close();
+  // The library is a page with its own address, and the book goes to it.
+  $('browse').onclick=()=>location.assign(libraryAddress);
+  // Back and forward move between the library and a dance like any two pages.
+  onpopstate=()=>location.reload();
   $('remote').onsubmit=event=>{
     event.preventDefault();
     openScore('url',$('address').value.trim());
