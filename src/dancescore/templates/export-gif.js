@@ -53,12 +53,13 @@ function writeGifChange(output,{pixels,left,top,size},options){
   bytes.setUint16(at+11,top,true);
 }
 // The floor's part of draw(), at the current count.
-function poseFloor(event){
-  const frame=frameAt(Math.max(0,time));
+function poseFloor(event,since,until){
+  const frame=poseAt(time);
   showSet(event.round);
   drawDancers(frame,event.round);
   showPaths(event);
   drawPaths(frame.poses);
+  showTrails(frame.poses,since,until);
 }
 const gifLook=()=>[svg.getAttribute('viewBox'),stage.className,bounds.dancerScale,focused,pathsVisible,
   getComputedStyle(document.documentElement).backgroundColor].join();
@@ -89,11 +90,7 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
   // Numbers and place colors belong to the place, so they stay with the track.
   function dress(pass){
     if(pass===passes[0] || colorMode==='position')return;
-    nodes.forEach(({body,label},track)=>{
-      const color=colorOf(dance.dancers[pass[track]]);
-      body.setAttribute('fill',color);
-      label.classList.toggle('dark',darkInk[color]);
-    });
+    nodes.forEach((_,track)=>tint(track,colorOf(dance.dancers[pass[track]])));
   }
   function copyFloor(count){
     // Colors, paths and framing are fixed when the export starts.
@@ -101,12 +98,15 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
     const pass=whole?Math.floor(count/span):0,now=time;
     try{
       time=count-pass*span;
-      poseFloor(dance.events[eventAt(time)]);
+      // Ribbons begin and end empty, so the loop closes on a clear floor.
+      poseFloor(dance.events[eventAt(time)],start,start+(whole?span:cycle));
       dress(passes[pass%passes.length]);
       const clone=svg.cloneNode(true);
       const originals=[svg,...svg.querySelectorAll('*')];
       const copies=[clone,...clone.querySelectorAll('*')];
       originals.forEach((node,j)=>{
+        // A ribbon's strokes carry their whole look as attributes.
+        if(node.parentNode?.parentNode===trails)return;
         const style=getComputedStyle(node);
         for(const key of properties)copies[j].style.setProperty(key,style.getPropertyValue(key));
         if(node.classList.contains('dancer-label'))copies[j].style.transform=style.transform;
@@ -120,10 +120,6 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
   async function paint(count){
     signal?.throwIfAborted();
     const clone=copyFloor(count);
-    clone.querySelector('#trails').remove();
-    // Dash from the far end so the dashes stay still while a path shortens.
-    for(const path of clone.querySelectorAll('#tracks polyline'))
-      path.setAttribute('points',path.getAttribute('points').split(' ').reverse().join(' '));
     clone.style.cssText='display:block';
     clone.setAttribute('xmlns',ns);
     clone.setAttribute('width',canvas.width);

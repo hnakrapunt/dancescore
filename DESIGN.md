@@ -10,7 +10,7 @@ The player supports proper and improper two-couple sets, progressive duple-minor
 
 Fixed sets return to place. Duple-minor couples trade rows and keep sides. Three-couple sets progress to 2, 3, 1. Mixers check the next partner’s physical place after allowing for a common rotation around the circle. Other progression patterns need their own checks.
 
-The positional timeline is sampled at eight frames per count and interpolated by players. Library primitives compute their positions analytically, including exact intended endpoints. Heading follows the relevant figure with a short transition into its facing. Hand links illustrate the connection; they do not constrain arm length or model limbs. Setting is represented by a small side-to-side displacement, not detailed footwork. The player is silent; audio is not part of the first implementation.
+The positional timeline is sampled at eight frames per count and interpolated by players. The compiled motion runs at a steady pace and turns corners in an instant, so the player averages each pose over a third of a count either side to ease every start, stop and change of direction. Library primitives compute their positions analytically, including exact intended endpoints. Heading follows the relevant figure with a short transition into its facing. Hand links illustrate the connection; they do not constrain arm length or model limbs. Setting is represented by a small side-to-side displacement, not detailed footwork. The player is silent; audio is not part of the first implementation.
 
 ## Grow from verified dances
 

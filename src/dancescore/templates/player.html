@@ -31,8 +31,8 @@ button{font:inherit;font-weight:600;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underline;text-underline-offset:.18em}
 .floor{min-height:0;display:grid;overflow:hidden;position:relative;
-  grid-template-columns:minmax(230px,24%) 1fr minmax(230px,24%);
-  grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage .";
+  grid-template-columns:minmax(230px,24%) 1fr;
+  grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage";
   padding:0 var(--gap)}
 .stage{grid-area:stage;position:relative;min-height:0;container-type:size;overflow:clip}
 .stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -45,7 +45,7 @@ a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underlin
 .dancer-label{font:750 16px system-ui;text-anchor:middle;fill:#fff9ed;paint-order:stroke;stroke:#281e28bc;stroke-width:1.8;stroke-linejoin:round}
 .dancer-label.dark{fill:#2a1f2a;stroke:#fff9ed80}
 .dancer-body{stroke:light-dark(#352633,#eadbc9);stroke-width:1.7}
-#tracks{stroke:var(--accent);opacity:.68}
+#tracks{opacity:.9}
 h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
   overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
@@ -549,37 +549,49 @@ function fitFloor(){
     }
   }
   const cx=(minX+maxX)/2, cy=(minY+maxY)/2;
-  let w=(maxX-minX)/2+54, h=(maxY-minY)/2+54;
+  let reachX=(maxX-minX)/2, reachY=(maxY-minY)/2;
   if(!longways){
     for(const frame of dance.frames)for(const [x,y] of frame.poses)
-      w=h=Math.max(w,h,Math.hypot(x-cx,y-cy)+54);
+      reachX=reachY=Math.max(reachX,reachY,Math.hypot(x-cx,y-cy));
   }
-  bounds={cx,cy,w,h};
+  bounds={cx,cy,reachX,reachY};
   layoutFloor();
 }
+// A dancer's own reach from its center at scale 1: a shoulder corner and its outline.
+const dancerReach=23;
 function layoutFloor(){
-  let {cx,cy,w,h}=bounds;
+  const {cx,cy,reachX,reachY}=bounds;
   const width=stage.clientWidth,height=stage.clientHeight;
   // Allow for the band label above, or on the left with matching space on the right.
-  const upright=Math.min(width/(2*w+16),(height-24)/(2*h+16));
-  const sideways=Math.min((width-40)/(2*h+16),(height-6)/(2*w+16));
-  const left=longways && sideways>upright;
+  const fit=margin=>{
+    const w=reachX+margin,h=reachY+margin;
+    const upright=Math.min(width/(2*w),(height-24)/(2*h));
+    const sideways=Math.min((width-40)/(2*h),(height-6)/(2*w));
+    const left=longways && sideways>upright;
+    return {left,margin,scale:Math.max(.001,left?sideways:upright)};
+  };
+  // Aim for one tenth of the floor's long side, with a 32px target on small screens.
+  // Dancers pass within about fifty units of each other, so twice life size is the limit.
+  const sized=({scale,margin})=>
+    Math.max(1,Math.min(2,Math.max(32,2*(Math.max(reachX,reachY)+margin)*scale/10)/(36*scale)));
+  // The margin holds one dancer and a dancer's size follows the floor's, so settle them together.
+  const {left,margin,scale,dancerScale}=[0,1,2,3].reduce(({dancerScale})=>{
+    const fitted=fit(dancerReach*dancerScale+6);
+    return {...fitted,dancerScale:sized(fitted)};
+  },{dancerScale:2});
+  let w=reachX+margin,h=reachY+margin;
   stage.classList.toggle('band-left',left);
   svg.setAttribute('aria-label','Dancers viewed from above, band at the '+(left?'left':'top'));
   if(left){
     orientation.setAttribute('transform',`rotate(-90 ${cx} ${cy})`);
     [w,h]=[h,w];
   }else orientation.removeAttribute('transform');
-  svg.setAttribute('viewBox',`${cx-w-8} ${cy-h-8} ${2*w+16} ${2*h+16}`);
-  const scale=Math.max(.001,left?sideways:upright);
+  svg.setAttribute('viewBox',`${cx-w} ${cy-h} ${2*w} ${2*h}`);
   bounds.left=left;
   bounds.scale=scale;
-  // Aim for one tenth of the floor's long side, with a 32px target on small screens.
-  // Limit the symbol scale to keep rotated shoulders inside the 54-unit floor margin.
-  const bodyWidth=Math.max(32,2*Math.max(w,h)*scale/10);
-  bounds.dancerScale=Math.max(1,Math.min(2,bodyWidth/(36*scale)));
-  if(left)stage.style.setProperty('--band-x',`${stage.clientWidth/2-(w+8)*scale-10}px`);
-  const radius=longways?54:w;
+  bounds.dancerScale=dancerScale;
+  if(left)stage.style.setProperty('--band-x',`${width/2-w*scale-10}px`);
+  const radius=longways?margin:w;
   const arc=`A${radius} ${radius} 0 0 1`;
   const d=`M0 ${-h} H${w-radius} ${arc} ${w} ${radius-h}
     V${h-radius} ${arc} ${w-radius} ${h} H${radius-w} ${arc} ${-w} ${h-radius}
@@ -599,7 +611,9 @@ focusButton.onclick=()=>{
   draw();
 };
 new ResizeObserver(()=>{layoutFloor();draw();}).observe(stage);
-const tracks=el('g',{id:'tracks',fill:'none','stroke-width':1.6,'stroke-dasharray':'4 5'},scene);
+const tracks=el('g',{id:'tracks','stroke-linecap':'round','stroke-linejoin':'round'},scene);
+// The color each dancer wears now. It also draws the path ahead and the ribbon behind.
+const inks=dance.dancers.map(d=>palette[d.couple%palette.length]);
 let pathFrames=[],remainingPaths=[];
 function updatePaths(){
   $('paths').setAttribute('aria-pressed',pathsVisible);
@@ -619,34 +633,78 @@ function showPaths(event){
   dance.dancers.forEach((_,i)=>{
     if(!included(i))return;
     const points=pathFrames.map(f=>f.poses[i].slice(0,2).join(','));
-    if(points.some(p=>p!==points[0]))remainingPaths.push({i,path:el('polyline',{},tracks)});
+    if(points.some(p=>p!==points[0]))remainingPaths.push({i,
+      path:el('polyline',{fill:'none',stroke:inks[i]},tracks),head:el('path',{fill:inks[i]},tracks)});
   });
 }
+// Where each dancer goes in the rest of this move: a dashed line to an arrowhead.
+const lane=12;
 function drawPaths(poses){
   if(!pathsVisible)return;
-  const remaining=pathFrames.filter(f=>f.count>Math.max(time,pathFrames[0].count));
-  for(const {i,path} of remainingPaths){
-    path.setAttribute('points',[poses[i],...remaining.map(f=>f.poses[i])].map(p=>p.slice(0,2).join(',')).join(' '));
-    path.style.visibility=remaining.length?'':'hidden';
+  const coming=pathFrames.filter(f=>f.count>Math.max(time,pathFrames[0].count));
+  const width=3.4*bounds.dancerScale,size=7*bounds.dancerScale;
+  tracks.setAttribute('stroke-width',width);
+  tracks.setAttribute('stroke-dasharray',`${width*.6} ${width*2.2}`);
+  for(const {i,path,head} of remainingPaths){
+    const ahead=[poses[i],...coming.map(f=>f.poses[i])].map(p=>p.slice(0,2));
+    // The distance still to go from each point.
+    const left=ahead.reduceRight((after,[x,y],k)=>
+      [k<ahead.length-1?after[0]+Math.hypot(ahead[k+1][0]-x,ahead[k+1][1]-y):0,...after],[]);
+    // A dancer following another along one line draws only as far as the dancer in front.
+    const stop=ahead.findIndex(([x,y],k)=>k && left[k]>2*lane &&
+      poses.some(([ox,oy],other)=>other!==i && included(other) && Math.hypot(ox-x,oy-y)<lane));
+    // Listed from the far end, so the dashes stay still while the dancer uses them up.
+    const shown=(stop<0?ahead:ahead.slice(0,stop)).reverse();
+    const [x,y]=shown[0],back=stop<0 && shown.find(([px,py])=>Math.hypot(px-x,py-y)>2);
+    path.setAttribute('points',shown.map(p=>p.join(',')).join(' '));
+    path.setAttribute('stroke-dashoffset',stop<0?0:left[stop-1]);
+    path.style.visibility=coming.length?'':'hidden';
+    head.style.visibility=coming.length && back?'':'hidden';
+    if(!back)continue;
+    const reach=Math.hypot(x-back[0],y-back[1]),dx=(x-back[0])/reach*size,dy=(y-back[1])/reach*size;
+    head.setAttribute('d',`M${x+dx*.8} ${y+dy*.8}L${x-dx*.5-dy*.62} ${y-dy*.5+dx*.62}L${x-dx*.5+dy*.62} ${y-dy*.5-dx*.62}Z`);
   }
 }
+// One color dresses a dancer, the path ahead and the ribbon behind.
+function tint(i,color){
+  const {body,label}=nodes[i];
+  inks[i]=color;
+  body.setAttribute('fill',color);
+  label.classList.toggle('dark',darkInk[color]);
+  ribbons[i].group.setAttribute('stroke',color);
+  for(const {path,head} of remainingPaths.filter(track=>track.i===i)){
+    path.setAttribute('stroke',color);
+    head.setAttribute('fill',color);
+  }
+}
+// Each dancer trails a short ribbon: a fifth of a body wide just behind it, thinning to
+// nothing two counts back. It shows the direction of travel and stays under the paths ahead.
 const trails=el('g',{id:'trails','stroke-linecap':'round'},scene);
-const tails=dance.dancers.map(d=>Array.from({length:5},(_,j)=>
-  el('line',{stroke:palette[d.couple%palette.length],'stroke-width':10-j*1.5,opacity:.8-j*.15},trails)));
-function showTrails(event,poses){
-  const visible=pathsVisible && !reducedMotion.matches && time>event.start;
+tracks.before(trails);
+const ribbonCounts=2,ribbonSteps=12,ribbonWidth=7;
+// A ribbon is a run of round-ended strokes. Its group blends them as one shape.
+const ribbons=dance.dancers.map((_,i)=>{
+  const group=el('g',{opacity:.36,stroke:inks[i]},trails);
+  return {group,strokes:Array.from({length:ribbonSteps},()=>el('line',{},group))};
+});
+// A ribbon covers no time before `since` and is drawn in by `until`,
+// so a loop over that span starts and ends with a clear floor.
+function showTrails(poses,since=0,until=Infinity){
+  const reach=Math.min(ribbonCounts,time-since,until-time);
+  const visible=pathsVisible && !reducedMotion.matches && reach>0;
   trails.style.display=visible?'':'none';
   if(!visible)return;
-  for(let j=0;j<5;j++){
-    const previous=frameAt(Math.max(event.start,time-(j+1)*.16)).poses;
-    poses.forEach(([x,y],i)=>{
-      if(!included(i))return;
-      const segment=tails[i][j];
-      segment.setAttribute('x1',x);segment.setAttribute('y1',y);
-      segment.setAttribute('x2',previous[i][0]);segment.setAttribute('y2',previous[i][1]);
+  const past=Array.from({length:ribbonSteps+1},(_,k)=>k?frameAt(time-k*reach/ribbonSteps).poses:poses);
+  const width=k=>ribbonWidth*bounds.dancerScale*(1-(k+.5)/ribbonSteps)**1.2;
+  ribbons.forEach(({strokes},i)=>{
+    if(!included(i))return;
+    strokes.forEach((stroke,k)=>{
+      const [x1,y1]=past[k][i],[x2,y2]=past[k+1][i];
+      const moved=Math.hypot(x2-x1,y2-y1)>.05;
+      for(const [name,value] of [['x1',x1],['y1',y1],['x2',x2],['y2',y2]])stroke.setAttribute(name,value.toFixed(2));
+      stroke.setAttribute('stroke-width',moved?width(k).toFixed(2):0);
     });
-    poses=previous;
-  }
+  });
 }
 const hands=el('g',{id:'hands',stroke:'var(--muted)','stroke-width':2,'stroke-linecap':'round'},scene);
 function dancer(parent,d){
@@ -673,7 +731,7 @@ function showSet(round){
   visibleSet=group;
   nodes.forEach(({g},i)=>{
     g.style.display=included(i)?'':'none';
-    for(const segment of tails[i])segment.style.display=g.style.display;
+    ribbons[i].group.style.display=g.style.display;
   });
   const couples=(group?`${group.size/2} of `:'')+dance.dancers.length/2;
   $('meta').textContent=[dance.formation.replaceAll('-',' '),couples+' couples',
@@ -967,6 +1025,16 @@ slider.onkeydown=event=>{
 };
 slider.onblur=()=>{if(scrubPointer===null)endScrubHint();};
 function frameAt(t){const frames=dance.frames;let lo=0,hi=frames.length-1;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(frames[mid].count<=t)lo=mid;else hi=mid-1;}const a=frames[lo],b=frames[Math.min(lo+1,frames.length-1)],u=Math.max(0,Math.min(1,(t-a.count)/(b.count-a.count||1)));return {poses:a.poses.map((p,i)=>p.map((v,k)=>v+(b.poses[i][k]-v)*u)),hands:a.hands};}
+// The compiled dance moves at one steady pace and turns corners in an instant. Blurring it
+// over a third of a count each way eases every start, stop and change of direction.
+const easeSpan=.35,easeTaps=[[-1,1],[-.5,2],[0,3],[.5,2],[1,1]].map(([at,weight])=>[at*easeSpan,weight/9]);
+function poseAt(t){
+  const frame=frameAt(t);
+  if(reducedMotion.matches)return frame;
+  const taps=easeTaps.map(([at,weight])=>[frameAt(t+at).poses,weight]);
+  return {...frame,poses:frame.poses.map((pose,i)=>
+    pose.map((_,k)=>taps.reduce((sum,[poses,weight])=>sum+poses[i][k]*weight,0)))};
+}
 function drawDancers(frame,round=Math.min(dance.events.at(-1).round,Math.floor(Math.max(0,time)/cycle)+1)){
   nodes.forEach(({g,body,label},i)=>{
     if(!included(i))return;
@@ -975,10 +1043,7 @@ function drawDancers(frame,round=Math.min(dance.events.at(-1).round,Math.floor(M
     if(label.textContent!==number)label.textContent=number;
     g.setAttribute('transform',`translate(${x} ${y}) scale(${bounds.dancerScale})`);
     body.setAttribute('transform',`rotate(${angle})`);
-    const color=colorOf(dance.dancers[i],round,i);
-    body.setAttribute('fill',color);
-    label.classList.toggle('dark',darkInk[color]);
-    for(const tail of tails[i])tail.setAttribute('stroke',color);
+    tint(i,colorOf(dance.dancers[i],round,i));
   });
   hands.replaceChildren();
   for(const [a,b,ah,bh] of frame.hands){
@@ -993,7 +1058,7 @@ function draw(){
   const complete=!playing && stoppingAt!==null && time>=stoppingAt;
   const index=eventAt(complete?stoppingAt-.0001:time), event=dance.events[index];
   showSet(event.round);
-  const f=frameAt(Math.max(0,time));
+  const f=poseAt(time);
   drawDancers(f,event.round);
   const leadIn=time<0;
   if(event!==lastEvent||lastReady!==leadIn){
@@ -1014,7 +1079,7 @@ function draw(){
   stepNext.disabled=!stepTarget(1);
   const moveTiming=drawMoveMeter(event,drawCue());
   drawPaths(f.poses);
-  showTrails(event,f.poses);
+  showTrails(f.poses);
   $('progress').textContent=complete?'Complete':'Current move';
   const elapsed=time-(event.round-1)*cycle;
   const current=Math.min(roundCounts,1+Math.floor(elapsed));

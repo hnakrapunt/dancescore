@@ -513,7 +513,9 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     return [top, left, width, height];
                 })""")
                 side_by_side = width > height and height <= 540
-                if not side_by_side:
+                # Under the floor, the instructions leave it centered on the page.
+                # Beside it, the floor takes the rest of the width.
+                if width <= 960 and not side_by_side:
                     assert floor[1] + floor[2] / 2 == pytest.approx(width / 2, abs=1)
                 play = page.locator("#play").bounding_box()
                 play_center = play["x"] + play["width"] / 2
@@ -642,10 +644,15 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
             page.evaluate("seek(8)")
             path = page.locator("#tracks polyline").first
             initial = path.evaluate("p=>p.points.numberOfItems")
-            page.evaluate("seek(10)")
+            # Partners circling each other share one line, so each path stops at the other
+            # dancer until late in the move. By then only the last of it is left.
+            page.evaluate("seek(15)")
             assert path.evaluate("p=>p.points.numberOfItems") < initial
-            assert path.evaluate("p=>[p.points[0].x,p.points[0].y]") == page.evaluate(
-                "frameAt(time).poses[remainingPaths[0].i].slice(0,2)"
+            # The path runs from where the move ends back to the dancer.
+            assert path.evaluate(
+                "p=>(({x,y})=>[x,y])(p.points[p.points.numberOfItems-1])"
+            ) == pytest.approx(
+                page.evaluate("poseAt(time).poses[remainingPaths[0].i].slice(0,2)"), abs=0.01
             )
             page.evaluate("seek(34)")
             assert page.locator("#options, #colors").count() == 0
@@ -1178,10 +1185,10 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
             assert page.locator("#tracks polyline").count() == 6
             assert page.locator("#hands line").count() == 2
             assert (
-                page.locator("#trails line").evaluate_all(
-                    "lines=>lines.filter(el=>el.style.display!=='none').length"
+                page.locator("#trails g").evaluate_all(
+                    "ribbons=>ribbons.filter(el=>el.style.display!=='none').length"
                 )
-                == 30
+                == 6
             )
             assert dict(parse_qsl(urlsplit(page.url).query))["focus"] == "1"
             page.reload()
