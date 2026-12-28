@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Simplicity Star
+formation: duple-minor-improper
+couples: 4
+tempo: 116
+source:
+  url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=939
+  author: Tom Lehmann, 2005
+  notes: Contra dance, duple improper. A glossary dance meant for the first dance of an evening.
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - neighbor-balance-and-swing
+  - label: A2
+    counts: 16
+    sequence:
+      - circle-left-three-quarters:
+          counts: 6
+      - partner-swing:
+          counts: 10
+  - label: B1
+    counts: 16
+    sequence:
+      - long-lines-forward-and-back
+      - ladies-chain
+  - label: B2
+    counts: 16
+    sequence:
+      - star-left
+      - star-right

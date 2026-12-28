@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Glossary Contra
+formation: duple-minor-improper
+couples: 4
+tempo: 116
+source:
+  url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=1336
+  author: Ted Sannella
+  notes: Contra dance, duple improper. The basic figures in turn, with the ladies chain over and back.
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - neighbor-do-si-do
+      - neighbor-swing
+  - label: A2
+    counts: 16
+    sequence:
+      - circle-left
+      - circle-right
+  - label: B1
+    counts: 16
+    sequence:
+      - ladies-chain
+      - ladies-chain
+  - label: B2
+    counts: 16
+    sequence:
+      - star-right
+      - star-left

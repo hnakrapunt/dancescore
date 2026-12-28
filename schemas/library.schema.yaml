@@ -38,6 +38,8 @@ properties:
               - clap
               - double-and-back
               - star
+              - swing
+              - chain
               - outside-and-back
               - line-of-four-down
               - arch-and-under

@@ -86,6 +86,73 @@ def down_and_back(poses, hands, slots, style, u):
         hands.append([*slots[:2], *grips])
 
 
+def swing(poses, hands, initial, pair, lady, counts, balance, u):
+    """Two dancers swing clockwise, side by side. On one side of the set they finish facing
+    across with the lady on the right; across the set they finish where they began, facing.
+    With a balance, they first step in and out for 4 counts."""
+    a, b = pair
+    side = -1 if initial[a][0] < 0 else 1
+    centre = [(initial[a][axis] + initial[b][axis]) / 2 for axis in (0, 1)]
+    apart = dist(initial[a][:2], initial[b][:2])
+    lead = 4 / counts if balance else 0
+    if u < lead:
+        step = 12 * sin(pi * u / lead) / apart
+        for i, j in ((a, b), (b, a)):
+            poses[i][:2] = [v + step * (w - v) for v, w in zip(initial[i][:2], initial[j][:2])]
+            # They turn to each other on the first count.
+            poses[i][2] = blend_angle(
+                initial[i][2], angle_to(initial[i], initial[j]), ease(u * counts)
+            )
+        hands.append([a, b, "right", "right"])
+        return
+    v = (u - lead) / (1 - lead)
+    # Facing across from the left side a dancer's right is down the set; from the right, up.
+    gent = b if lady == a else a
+    beside = abs(initial[a][0] - initial[b][0]) < 0.01
+    trade = beside and (initial[lady][1] - initial[gent][1]) * side > 0
+    turns = max(1, round(counts * (1 - lead) / 4 - trade / 2)) + trade / 2
+    approach = min(1, min(v, 1 - v) * 8 * turns)
+    close = sin(approach * pi / 2) ** 2
+    across = 90 if side < 0 else 270
+    for i in pair:
+        x, y = rotate(initial[i], centre, 2 * pi * turns * v)
+        scale = 1 - (1 - TOUCHING / apart) * close
+        poses[i][:2] = [c + (p - c) * scale for p, c in zip((x, y), centre)]
+        onward = angle_to(poses[i], rotate(poses[i], centre, 0.01))
+        other = b if i == a else a
+        # They turn from facing each other to walk round, and open out to face across.
+        facing = angle_to(initial[i], initial[other]) if balance else initial[i][2]
+        still = across if beside and v > 0.5 else facing
+        poses[i][2] = blend_angle(still, onward, ease(2 * approach))
+    if close > 0.5:
+        both_hands(hands, a, b)
+
+
+def chain(poses, hands, initial, women, men, u):
+    """The women change places across the set, passing by the right shoulder, and each man
+    turns the woman who arrives round to the left to face back across."""
+    for i, j in (women, women[::-1]):
+        dx, dy = initial[j][0] - initial[i][0], initial[j][1] - initial[i][1]
+        t = ease(u / 0.7)
+        offset = ABREAST / 2 / hypot(dx, dy) * swell(t)
+        poses[i][0] += t * dx + offset * dy
+        poses[i][1] += t * dy - offset * dx
+        # She turns left with the man, from the way she came to face back across.
+        walking = angle_to(initial[i], initial[j])
+        across = 90 if initial[j][0] < 0 else 270
+        poses[i][2] = (walking - (walking - across) % 360 * ease((u - 0.6) / 0.4)) % 360
+    for man in men:
+        across = 90 if initial[man][0] < 0 else 270
+        # He steps back a little as the woman beside him sets off past his shoulder.
+        poses[man][0] += (-1 if initial[man][0] < 0 else 1) * 14 * window(u, 0, 0.2, 0.3, 0.55)
+        poses[man][2] = (across - 360 * ease((u - 0.45) / 0.55)) % 360
+        arriving = next(w for w in women if (initial[w][0] < 0) != (initial[man][0] < 0))
+        if 0.6 < u < 0.95:
+            hands.append([man, arriving, "left", "left"])
+    if 0.2 < u < 0.5:
+        hands.append([*women, "right", "right"])
+
+
 def outside_and_back(poses, slots, u):
     """The ones part, walk down the outside past the twos, turn alone and come back."""
     t = 1 - abs(2 * u - 1)

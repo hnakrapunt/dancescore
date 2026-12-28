@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: The Windup
+formation: duple-minor-improper
+couples: 4
+tempo: 116
+source:
+  url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=929
+  author: Tom Lehmann, 2002
+  notes: Contra dance, duple improper. Do-si-do, then swing, first with a neighbor and then with a partner.
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - neighbor-do-si-do
+      - neighbor-swing
+  - label: A2
+    counts: 16
+    sequence:
+      - long-lines-forward-and-back
+      - circle-left-three-quarters
+  - label: B1
+    counts: 16
+    sequence:
+      - partner-do-si-do
+      - partner-swing
+  - label: B2
+    counts: 16
+    sequence:
+      - ladies-chain
+      - star-left

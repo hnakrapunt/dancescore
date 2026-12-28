@@ -27,6 +27,7 @@ from .patterns import (
     branle,
     cast,
     cast_off_and_arch,
+    chain,
     circle_ring,
     cross_and_cast,
     down_and_back,
@@ -43,6 +44,7 @@ from .patterns import (
     rotate,
     sashay_the_set,
     swell,
+    swing,
     window,
 )
 from .schema import dance_schema
@@ -160,6 +162,33 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
     if mixer and any(len(g) != 2 for g in groups):
         raise DanceError("Figure requires partners side by side around a circle")
     partner_pairs = groups if mixer else pairs(dancers, indices)
+    who = params.get("with", "partner")
+    if who != "partner":
+        # Within each hands four: the two on each side of the set, or the two men or women.
+        if any(len(g) != 4 for g in groups):
+            raise DanceError(f"A figure with {who} requires hands four")
+        partner_pairs = [
+            pair
+            for g in groups
+            for pair in (
+                [[i for i in g if (initial[i][0] < 0) == left] for left in (True, False)]
+                if who == "neighbor"
+                else [[i for i in g if dancers[i]["role"] == who]]
+            )
+        ]
+        if any(len(pair) != 2 for pair in partner_pairs):
+            raise DanceError(f"Figure requires two {who}s to dance together")
+    if motion == "swing" and any(
+        dancers[a]["role"] == dancers[b]["role"] for a, b in partner_pairs
+    ):
+        raise DanceError("A swing requires a man and a woman")
+    if motion == "chain" and any(
+        len(g) != 4
+        or sorted((initial[i][0] < 0, dancers[i]["role"]) for i in g)
+        != [(False, "men"), (False, "women"), (True, "men"), (True, "women")]
+        for g in groups
+    ):
+        raise DanceError("A chain requires a man and a woman on each side of the set")
     centres = {
         tuple(g): [sum(initial[i][axis] for i in g) / len(g) for axis in (0, 1)] for g in groups
     }
@@ -287,6 +316,16 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
         elif motion == "arch-and-under":
             for line in lines:
                 arch_and_under(poses, hands, line, u)
+        elif motion == "swing":
+            for a, b in partner_pairs:
+                lady = a if dancers[a]["role"] == "women" else b
+                swing(poses, hands, initial, (a, b), lady, counts, params["balance"], u)
+        elif motion == "chain":
+            for g in groups:
+                by_role = {
+                    role: [i for i in g if dancers[i]["role"] == role] for role in ("women", "men")
+                }
+                chain(poses, hands, initial, by_role["women"], by_role["men"], u)
         elif motion == "star":
             sign = 1 if params["hand"] == "right" else -1
             for group, slots in zip(groups, squares):
@@ -447,8 +486,8 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
                         angle_to(poses[b], poses[a]),
                     )
         # Ease the transition into a new facing, without changing positional timing. This takes
-        # the shorter way round, so a cast makes its own turn, which is the longer way.
-        if motion not in ("wait", "cast"):
+        # the shorter way round, so a cast makes its own turn, which is the longer way. A swing turns as it closes.
+        if motion not in ("wait", "cast", "swing"):
             turned = min(1, u * counts)
             for i in indices:
                 poses[i][2] = blend_angle(initial[i][2], poses[i][2], turned)

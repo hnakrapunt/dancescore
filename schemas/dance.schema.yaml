@@ -481,6 +481,16 @@ definitions:
                   - right
                   - left
                 default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - partner
+                default: partner
               counts:
                 type: number
                 minimum: 0.25
@@ -539,6 +549,16 @@ definitions:
                       - left
                       - none
                 default: both
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - partner
+                default: partner
               counts:
                 type: number
                 minimum: 0.25
@@ -597,6 +617,16 @@ definitions:
                       - left
                       - none
                 default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - partner
+                default: partner
               counts:
                 type: number
                 minimum: 0.25
@@ -655,6 +685,16 @@ definitions:
                       - left
                       - none
                 default: left
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - partner
+                default: partner
               counts:
                 type: number
                 minimum: 0.25
@@ -710,6 +750,16 @@ definitions:
                   - enum:
                       - right-elbow
                 default: right-elbow
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - partner
+                default: partner
               counts:
                 type: number
                 minimum: 0.25
@@ -765,6 +815,16 @@ definitions:
                   - enum:
                       - left-elbow
                 default: left-elbow
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - partner
+                default: partner
               counts:
                 type: number
                 minimum: 0.25
@@ -823,6 +883,16 @@ definitions:
                       - left
                       - none
                 default: both
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - partner
+                default: partner
               counts:
                 type: number
                 minimum: 0.25
@@ -854,6 +924,16 @@ definitions:
                   - right
                   - left
                 default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - partner
+                default: partner
               counts:
                 type: number
                 minimum: 0.25
@@ -872,6 +952,410 @@ definitions:
           - partner-do-si-do
         additionalProperties: false
         description: Do-si-do your partner, passing right shoulders; finish facing partner.
+      - type: string
+        const: neighbor-do-si-do
+        description: Do-si-do the neighbor beside you along the line.
+      - type: object
+        properties:
+          neighbor-do-si-do:
+            type: object
+            properties:
+              shoulder:
+                enum:
+                  - right
+                  - left
+                default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - neighbor
+                default: neighbor
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - neighbor-do-si-do
+        additionalProperties: false
+        description: Do-si-do the neighbor beside you along the line.
+      - type: string
+        const: neighbor-allemande-right
+        description: Turn the neighbor beside you by the right hand.
+      - type: object
+        properties:
+          neighbor-allemande-right:
+            type: object
+            properties:
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                      - left
+                default: right
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - neighbor
+                default: neighbor
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - neighbor-allemande-right
+        additionalProperties: false
+        description: Turn the neighbor beside you by the right hand.
+      - type: string
+        const: neighbor-allemande-left
+        description: Turn the neighbor beside you by the left hand.
+      - type: object
+        properties:
+          neighbor-allemande-left:
+            type: object
+            properties:
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                      - left
+                default: left
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                default: left
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - neighbor
+                default: neighbor
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - neighbor-allemande-left
+        additionalProperties: false
+        description: Turn the neighbor beside you by the left hand.
+      - type: string
+        const: neighbor-balance-and-swing
+        description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
+      - type: object
+        properties:
+          neighbor-balance-and-swing:
+            type: object
+            properties:
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - neighbor
+                default: neighbor
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 16
+              balance:
+                type: boolean
+                default: true
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - neighbor-balance-and-swing
+        additionalProperties: false
+        description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
+      - type: string
+        const: neighbor-swing
+        description: Swing the neighbor beside you; finish facing across, lady on the right.
+      - type: object
+        properties:
+          neighbor-swing:
+            type: object
+            properties:
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - neighbor
+                default: neighbor
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              balance:
+                type: boolean
+                default: false
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - neighbor-swing
+        additionalProperties: false
+        description: Swing the neighbor beside you; finish facing across, lady on the right.
+      - type: string
+        const: partner-balance-and-swing
+        description: Balance and swing your partner. On the side of the set, finish facing across, lady on the right.
+      - type: object
+        properties:
+          partner-balance-and-swing:
+            type: object
+            properties:
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - partner
+                default: partner
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 16
+              balance:
+                type: boolean
+                default: true
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - partner-balance-and-swing
+        additionalProperties: false
+        description: Balance and swing your partner. On the side of the set, finish facing across, lady on the right.
+      - type: string
+        const: partner-swing
+        description: Swing your partner. On the side of the set, finish facing across, lady on the right.
+      - type: object
+        properties:
+          partner-swing:
+            type: object
+            properties:
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - partner
+                default: partner
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              balance:
+                type: boolean
+                default: false
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - partner-swing
+        additionalProperties: false
+        description: Swing your partner. On the side of the set, finish facing across, lady on the right.
+      - type: string
+        const: ladies-chain
+        description: The women cross by the right hand and are turned by the opposite man to face back in.
+      - type: object
+        properties:
+          ladies-chain:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - ladies-chain
+        additionalProperties: false
+        description: The women cross by the right hand and are turned by the opposite man to face back in.
+      - type: string
+        const: circle-left-three-quarters
+        description: Circle three quarters to the left.
+      - type: object
+        properties:
+          circle-left-three-quarters:
+            type: object
+            properties:
+              turns:
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.25
+                      - 0.5
+                      - 0.75
+                      - 1
+                      - 1.25
+                      - 1.5
+                      - 2
+                  - enum:
+                      - 0.75
+                default: 0.75
+              direction:
+                enum:
+                  - left
+                  - right
+                default: left
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - circle-left-three-quarters
+        additionalProperties: false
+        description: Circle three quarters to the left.
       - type: string
         const: partner-set
         description: Set to partner, right then left, remaining in place.
@@ -1431,6 +1915,16 @@ definitions:
                       - left
                       - none
                 default: both
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                  - enum:
+                      - partner
+                default: partner
               counts:
                 type: number
                 minimum: 0.25

@@ -137,11 +137,15 @@ figures:
     defaults:
       counts: 8
       shoulder: right
+      with: partner
     parameters:
       shoulder:
         enum:
           - right
           - left
+      with:
+        enum:
+          - partner
     call: "Partner, back to back"
     teaching: "With your partner, back to back, passing {shoulder} shoulders, in {counts} counts."
   partner-two-hand-turn:
@@ -160,6 +164,7 @@ figures:
       turns: 1
       direction: right
       hands: both
+      with: partner
     parameters:
       turns:
         type: number
@@ -178,6 +183,9 @@ figures:
           - right
           - left
           - none
+      with:
+        enum:
+          - partner
     call: "Partner, turn"
     teaching: "Turn your partner {direction} {turns}× in {counts} counts. Hands · {hands}."
   partner-right-hand-turn:
@@ -225,6 +233,104 @@ figures:
     description: Do-si-do your partner, passing right shoulders; finish facing partner.
     call: "Do-si-do"
     teaching: "Do-si-do your partner, passing {shoulder} shoulders, in {counts} counts."
+  neighbor-do-si-do:
+    extends: partner-do-si-do
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Do-si-do the neighbor beside you along the line.
+    call: "Neighbor, do-si-do"
+    teaching: "Do-si-do your neighbor, passing {shoulder} shoulders, in {counts} counts."
+  neighbor-allemande-right:
+    extends: partner-right-hand-turn
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Turn the neighbor beside you by the right hand.
+    call: "Neighbor, allemande {hands}"
+    teaching: "Take {hands} hands with your neighbor and turn {turns}× in {counts} counts."
+  neighbor-allemande-left:
+    extends: neighbor-allemande-right
+    defaults:
+      direction: left
+      hands: left
+    description: Turn the neighbor beside you by the left hand.
+  neighbor-balance-and-swing:
+    motion: swing
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+    defaults:
+      counts: 16
+      with: neighbor
+      balance: true
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
+    call: "Neighbor, balance and swing"
+    teaching: "Balance your neighbor, then swing. Finish facing across with the lady on the right."
+  neighbor-swing:
+    extends: neighbor-balance-and-swing
+    defaults:
+      counts: 8
+      balance: false
+    description: Swing the neighbor beside you; finish facing across, lady on the right.
+    call: "Neighbor, swing"
+    teaching: "Swing your neighbor. Finish facing across with the lady on the right."
+  partner-balance-and-swing:
+    extends: neighbor-balance-and-swing
+    defaults:
+      with: partner
+    parameters:
+      with:
+        enum:
+          - partner
+    description: Balance and swing your partner. On the side of the set, finish facing across, lady on the right.
+    call: "Partner, balance and swing"
+    teaching: "Balance your partner, then swing. Finish facing across with the lady on the right."
+  partner-swing:
+    extends: partner-balance-and-swing
+    defaults:
+      counts: 8
+      balance: false
+    description: Swing your partner. On the side of the set, finish facing across, lady on the right.
+    call: "Partner, swing"
+    teaching: "Swing your partner. Finish facing across with the lady on the right."
+  ladies-chain:
+    motion: chain
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+    description: The women cross by the right hand and are turned by the opposite man to face back in.
+    call: "Ladies chain"
+    teaching: "Ladies cross by the right hand. Give left to the opposite gent, who turns you to face in."
+  circle-left-three-quarters:
+    extends: circle-left
+    description: Circle three quarters to the left.
+    defaults:
+      turns: 0.75
+    parameters:
+      turns:
+        enum:
+          - 0.75
+    call: "Circle {direction} three quarters"
+    teaching: "Join hands and circle left three places."
   partner-set:
     description: Set to partner, right then left, remaining in place.
     motion: set

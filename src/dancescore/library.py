@@ -65,6 +65,9 @@ FORMATIONS = {
 CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16}
 DIAGONAL = {"enum": ["first", "second"]}
 ROWS = {"enum": ["top", "bottom"]}
+# Who dances a figure together: partners, the two on each side of a hands four, or its two men
+# or two women.
+WITH = {"enum": ["partner", "neighbor", "men", "women"]}
 # Primitive contracts also constrain custom libraries. Defaults must satisfy these.
 CONTRACTS = {
     "cast": {"direction": {"enum": ["down", "up"]}, "return": {"type": "boolean"}},
@@ -75,6 +78,8 @@ CONTRACTS = {
     "clap": {},
     "double-and-back": {"direction": {"enum": ["up", "down"]}},
     "star": {"hand": {"enum": ["right", "left"]}, "turns": {"type": "number", "enum": [0.5, 1]}},
+    "swing": {"with": WITH, "balance": {"type": "boolean"}},
+    "chain": {},
     "outside-and-back": {},
     "line-of-four-down": {},
     "arch-and-under": {},
@@ -101,8 +106,9 @@ CONTRACTS = {
         "turns": {"type": "number", "enum": [0.5, 1, 1.5, 2]},
         "direction": {"enum": ["left", "right"]},
         "hands": {"enum": ["both", "right", "left", "none", "right-elbow", "left-elbow"]},
+        "with": WITH,
     },
-    "back-to-back": {"shoulder": {"enum": ["right", "left"]}},
+    "back-to-back": {"shoulder": {"enum": ["right", "left"]}, "with": WITH},
     "forward-and-back": {"distance": {"type": "number", "minimum": 10, "maximum": 40}},
     "changes": {
         "changes": {"type": "integer", "minimum": 1, "maximum": 8},
