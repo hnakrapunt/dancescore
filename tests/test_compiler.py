@@ -18,8 +18,8 @@ DANCES = Path(__file__).parent / "dances"
 
 
 # The player's dancer at life size: a body 36 across and 22 deep (square for men, oval for
-# women) with a head of radius 8 on its front edge, each inside an outline 1.7 wide. It draws
-# them at up to twice that.
+# women) with a head of radius 8 on its front edge, each inside an outline 1.7 wide. It always draws
+# them at twice that.
 EDGE = 0.85
 HEAD = [((8 + EDGE) * cos(t), -11 + (8 + EDGE) * sin(t)) for t in (k * pi / 8 for k in range(16))]
 OUTLINES = {

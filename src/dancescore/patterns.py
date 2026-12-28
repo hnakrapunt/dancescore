@@ -22,7 +22,7 @@ def rotate(point, centre, radians):
     ]
 
 
-# The player draws a dancer at up to twice life size: 72 units across the shoulders, 22
+# The player draws a dancer at twice life size: 72 units across the shoulders, 22
 # behind the center and 38 in front to the tip of the head, with an outline. Paths keep them apart.
 TOUCHING = 76  # shoulder to shoulder, outlines just meeting
 ABREAST = 78  # two dancers side by side

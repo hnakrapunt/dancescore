@@ -585,15 +585,10 @@ function layoutFloor(){
     const left=longways && sideways>upright;
     return {left,margin,scale:Math.max(.001,left?sideways:upright)};
   };
-  // Aim for one tenth of the floor's long side, with a 32px target on small screens.
-  // The figures keep dancers 78 units apart, twice a body and its outline, so twice life size is the limit.
-  const sized=({scale,margin})=>
-    Math.max(1,Math.min(2,Math.max(32,2*(Math.max(reachX,reachY)+margin)*scale/10)/(36*scale)));
-  // The margin holds one dancer and a dancer's size follows the floor's, so settle them together.
-  const {left,margin,scale,dancerScale}=[0,1,2,3].reduce(({dancerScale})=>{
-    const fitted=fit(dancerReach*dancerScale+6);
-    return {...fitted,dancerScale:sized(fitted)};
-  },{dancerScale:2});
+  // Dancers are always twice life size, the size the figures are laid out for: at their
+  // closest they touch, at 76 units apart, and never overlap.
+  const dancerScale=2;
+  const {left,margin,scale}=fit(dancerReach*dancerScale+6);
   let w=reachX+margin,h=reachY+margin;
   stage.classList.toggle('band-left',left);
   svg.setAttribute('aria-label','Dancers viewed from above, band at the '+(left?'left':'top'));
