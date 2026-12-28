@@ -954,6 +954,15 @@ def test_phone_move_controls_and_scrub_tooltip(tmp_path):
             page.goto((tmp_path / "index.html").as_uri())
             expect(page.locator("#previous")).to_be_disabled()
             expect(page.locator("#next")).to_be_enabled()
+            # The panel is as tall as the dance's tallest page: every move fits, the tallest
+            # leaves nothing spare above the controls, and the floor has the rest of the height.
+            spare = page.evaluate("""dance.events.filter(event => event.round === 1).map(event => {
+                dancescore.seek(event.start);
+                const bottom = selector => document.querySelector(selector).getBoundingClientRect().bottom;
+                return bottom('#page') - bottom('#cue');
+            })""")
+            assert 13 < min(spare) < 16 and max(spare) > min(spare)
+            page.evaluate("dancescore.seek(-4)")
             # Before the first move, its name and instruction stand alone.
             expect(page.locator("#page button:visible")).to_have_count(1)
             expect(page.locator(".cue #teaching")).to_be_visible()
@@ -1403,7 +1412,7 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
             assert labels.count() == 12
             assert page.evaluate("dancescore.time") == 64
             assert "focus" not in dict(parse_qsl(urlsplit(page.url).query))
-            for width, height, band in [(375, 667, "left"), (390, 844, "top"), (844, 390, "left")]:
+            for width, height, band in [(320, 568, "left"), (390, 844, "top"), (844, 390, "left")]:
                 page.set_viewport_size({"width": width, "height": height})
                 expect(floor).to_have_attribute(
                     "aria-label", f"Dancers viewed from above, band at the {band}"
