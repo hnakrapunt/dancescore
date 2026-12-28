@@ -51,7 +51,7 @@ a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underlin
 .band-left .dancer-label{transform:rotate(90deg)}
 .dancer-label{font:750 16px system-ui;text-anchor:middle;fill:#fff9ed;paint-order:stroke;stroke:#281e28bc;stroke-width:1.8;stroke-linejoin:round}
 .dancer-label.dark{fill:#2a1f2a;stroke:#fff9ed80}
-.dancer-body{stroke:light-dark(#352633,#eadbc9);stroke-width:1.7}
+.dancer-body,#hands{stroke:light-dark(#352633,#eadbc9);stroke-width:1.7}
 #tracks{opacity:.9}
 h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
@@ -721,7 +721,8 @@ function showTrails(poses,since=0,until=Infinity){
     });
   });
 }
-const hands=el('g',{id:'hands',stroke:'var(--muted)','stroke-width':2,'stroke-linecap':'round'},scene);
+// Arms are drawn in the bodies' own outline, so a hold reads as one shape.
+const hands=el('g',{id:'hands','stroke-linecap':'round'},scene);
 function dancer(parent,d){
   const g=el('g',{'data-dancer':d.id},parent);
   const body=el('g',{class:'dancer-body',fill:palette[d.couple%palette.length]},g);
@@ -1072,13 +1073,17 @@ function drawDancers(frame,round=Math.min(dance.events.at(-1).round,Math.floor(M
     body.setAttribute('transform',`rotate(${angle})`);
     tint(i,colorOf(dance.dancers[wearing[i]],round,who));
   });
+  // An arm runs from the shoulder of the hand given, just inside the body's edge.
+  const shoulder=([x,y,angle],hand)=>{
+    const reach=(hand==='left'?-15:15)*bounds.dancerScale,turn=angle*Math.PI/180;
+    return [x+reach*Math.cos(turn),y+reach*Math.sin(turn)];
+  };
   hands.replaceChildren();
+  hands.style.strokeWidth=1.7*bounds.dancerScale;
   for(const [a,b,ah,bh] of frame.hands){
     if(!included(a)||!included(b))continue;
-    const p=frame.poses[a],q=frame.poses[b],dx=q[0]-p[0],dy=q[1]-p[1];
-    const len=Math.hypot(dx,dy)||1,off=ah===bh?0:(ah==='left'?6:-6);
-    el('line',{x1:p[0]+dx*.12-dy/len*off,y1:p[1]+dy*.12+dx/len*off,
-      x2:q[0]-dx*.12-dy/len*off,y2:q[1]-dy*.12+dx/len*off},hands);
+    const [x1,y1]=shoulder(frame.poses[a],ah),[x2,y2]=shoulder(frame.poses[b],bh);
+    el('line',{x1,y1,x2,y2},hands);
   }
 }
 function draw(){
