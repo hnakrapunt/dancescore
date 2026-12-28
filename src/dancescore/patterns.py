@@ -169,14 +169,13 @@ def courtesy_turn(poses, hands, initial, man, woman, leaving, u, arrive=0.5):
         return start[0] + t * dx + swing * dy, start[1] + t * dy - swing * dx
 
     if u < arrive:
-        # He steps back as the women pass, then turns by way of the line to face out.
+        # He steps back as the women pass, then turns left, as he will in the wheel, to face out.
         step = ease((u - CHAIN_WAIT) / (arrive - 0.05 - CHAIN_WAIT))
         there = arm(CHAIN_HIS, 0)
         wide = side * CHAIN_WIDE * window(u, 0, 0.15, 0.4, arrive)
         poses[man][0] = home[0] + (there[0] - home[0]) * step + wide
         poses[man][1] = home[1] + (there[1] - home[1]) * step
-        line = angle_to(home, place)
-        poses[man][2] = (out + 180 + 2 * ((line - out) % 360 - 180) * step) % 360
+        poses[man][2] = (out + 180 - hand * 180 * step) % 360
         poses[woman][:2] = walk(u)
         poses[woman][2] = blend_angle(heading(walk, u), out, ease((u / arrive - 0.6) / 0.4))
     else:
@@ -187,7 +186,8 @@ def courtesy_turn(poses, hands, initial, man, woman, leaving, u, arrive=0.5):
         poses[man][:2] = arm(his, pi * wheel)
         poses[woman][:2] = arm(-hers, pi * wheel)
         poses[man][2] = poses[woman][2] = (out - hand * 180 * wheel) % 360
-    if arrive - 0.04 < u < 0.96:
+    # They let go as the wheel opens out to their places.
+    if arrive - 0.04 < u < 0.86:
         hands.append([man, woman, *(["left"] * 2 if hand > 0 else ["right"] * 2)])
 
 
@@ -216,12 +216,13 @@ LINE = 3 * ABREAST / 2  # where the ends of a line of four stand, the middles be
 # A ladies chain. The women swing CHAIN_PASS over to pass by the right. The man waits
 # CHAIN_WAIT of the figure, standing CHAIN_WIDE back while they pass. The wheel starts with
 # him CHAIN_HIS and her CHAIN_HER from the middle of their side, and he comes in to CHAIN_TURN.
+LINE_TILT = 20  # how far a dancer in a hand-held line turns in from the way it travels
 CHAIN_PASS = 126
-CHAIN_HIS = 80
+CHAIN_HIS = 52
 CHAIN_HER = 40
 CHAIN_TURN = 33
 CHAIN_WAIT = 0.2
-CHAIN_WIDE = 38
+CHAIN_WIDE = 46
 LOOP = 38  # how far below the line its ends turn in: clear of the middles backing up, and
 # of a couple waiting a place below
 LINE_ROW = 40  # how far below the twos' places a line of four walks before the arch
@@ -280,9 +281,12 @@ def arch_and_under(poses, hands, line, u):
 
 
 def line_around(poses, hands, slots, line, u):
-    """Each follower takes the leader's track one row behind, including on the bends."""
+    """Each follower takes the leader's track one row behind, including on the bends. The
+    line they go round stands facing across, and they turn to face across as they come home."""
     side = 1 if line == "women" else -1
     moving = slots[1::2] if side == 1 else slots[::2]
+    for i in slots[::2] if side == 1 else slots[1::2]:
+        poses[i][2] = side * 90 % 360
     radius, length = 120, 320
     half = length + pi * radius
     for row, i in enumerate(moving):
@@ -294,8 +298,12 @@ def line_around(poses, hands, slots, line, u):
         y = -radius * sin(theta) + max(0, t - pi * radius)
         if returning:
             x, y = -x, length - y
-        poses[i] = [side * (x - 40), y, -side * degrees(theta) + 180 * returning]
-    hands.extend([a, b, "right", "left"] for a, b in pairwise(moving))
+        # Holding hands along the line, each turns a little toward the line they go round.
+        walking = -side * (degrees(theta) + LINE_TILT) + 180 * returning
+        poses[i] = [side * (x - 40), y, blend_angle(walking, -side * 90, ease((u - 0.9) / 0.1))]
+    # The hand on the inside of the loop reaches back to the outside hand of the one behind.
+    ahead, behind = ("left", "right") if side == 1 else ("right", "left")
+    hands.extend([a, b, ahead, behind] for a, b in pairwise(moving))
 
 
 def half_poussette(poses, hands, slots, top_man, u):
