@@ -840,6 +840,37 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
             expect(page.locator("#scrub")).to_have_attribute(
                 "aria-valuetext", re.compile("call in 1 count$")
             )
+
+            def announced(count):
+                page.evaluate(
+                    """count => {
+                        dancescore.seek(Math.floor(count));
+                        playing=true; time=count; draw(); playing=false;
+                    }""",
+                    count,
+                )
+                return page.evaluate("""(() => {
+                    const card=document.querySelector('.cue');
+                    return [card.hasAttribute('data-calling-preview'),
+                        getComputedStyle(document.querySelector('#cue-text')).backgroundImage!=='none',
+                        getComputedStyle(document.querySelector('#cue')).color,
+                        parseFloat(card.style.getPropertyValue('--fill')),
+                        document.querySelector('#beat').hidden,
+                        document.querySelector('#cue-label').textContent,
+                        document.querySelector('#spoken-call').hidden];
+                })()""")
+
+            # Every move is marked the same way halfway through its lead: a call that matches
+            # the move name, one with other words to say, and a move after the calls fade.
+            ink = page.evaluate("getComputedStyle(document.querySelector('#figure')).color")
+            # Reduced motion marks the whole name at once.
+            assert announced(15) == [True, True, ink, 100, False, "Call now", True]
+            assert announced(26.5) == [True, True, ink, 100, False, "Call now", False]
+            assert announced(175) == [True, True, ink, 100, False, "Next move", True]
+            # Otherwise the marker fills along the name through the lead.
+            page.emulate_media(reduced_motion="no-preference")
+            assert [announced(count)[3] for count in (15, 26.5, 175)] == [50, 50, 50]
+            page.emulate_media(reduced_motion="reduce")
             page.evaluate("dancescore.seek(189)")
             expect(page.locator("#spoken-call")).to_be_hidden()
             page.evaluate("playing=true; draw(); playing=false")
