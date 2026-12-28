@@ -28,6 +28,7 @@ TEMPLATES = SOURCE / "templates"
 CACHE = ROOT / "build/browser"
 VERSION = "0.29.3"
 PREVIEW_VIEWPORT = {"width": 1200, "height": 630}
+PREVIEW_FRAME = 1102, 532  # what is left of the viewport inside the picture's border
 
 
 def download(url, sha256):
@@ -91,23 +92,20 @@ def dance_page(site, template, slug, entry, base):
 
 
 def preview_image(browser, site, slug, dance=None, count=0):
+    """The picture a link to the site or to a dance shows: the emblem, or the dance's still."""
     page = browser.new_page(viewport=PREVIEW_VIEWPORT, color_scheme="dark", reduced_motion="reduce")
     try:
-        if dance is None:
-            page.set_content(styled_template("share.html"))
-        else:
-            page.set_content(player_page(dance))
+        page.set_content(styled_template("share.html"))
+        if dance:
+            # The same still as the dance's library card, drawn to fill this wider frame.
             page.add_style_tag(
-                content="""
-                header,.instructions,.controls,.band {display:none}
-                main {grid-template-rows:1fr;padding:30px}
-                .floor {grid-template-columns:1fr;grid-template-areas:"stage";padding:12px 16px;
-                    background:var(--card);border:3px double var(--edge)}
-                #floor {margin:auto}
-                #tracks {opacity:.78}
-                """
+                content="main{display:block;padding:16px;color:var(--ink)}"
+                "main svg{display:block;width:100%;height:100%}"
             )
-            page.evaluate("count => {time=count; draw();}", count)
+            page.evaluate(
+                "still => document.querySelector('main').innerHTML = still",
+                thumbnail(dance, count, PREVIEW_FRAME),
+            )
         page.screenshot(path=site / f"{slug}.png")
     finally:
         page.close()

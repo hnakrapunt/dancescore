@@ -10,7 +10,7 @@ from .outputs import PALETTE
 
 SHOULDERS, DEPTH, HEAD = 72, 44, 16  # a dancer as the player draws one, at floor scale
 MARGIN = 62
-FRAME = 4, 3  # the shape of the frame a thumbnail is shown in
+FRAME = 4, 3  # the shape of the frame a library card shows a thumbnail in
 REACH, APART = 100, 130  # two dancers this near could take hands; this far, they are not together
 
 
@@ -85,11 +85,11 @@ def figure_at(data, count):
     return next(e for e in data["events"] if e["start"] <= count <= e["start"] + e["counts"])
 
 
-def thumbnail(data, count):
+def thumbnail(data, count, frame=FRAME):
     """The floor at `count` as a small SVG: the dancers, the hands they hold, and where each
     goes in the rest of the figure. A longways set of minor sets shows its first one, which is
     the whole pattern at twice the size. The floor lies on its side, up the hall to the left as
-    in the player, where that draws it larger in the frame. Colors other than the couples'
+    in the player, where that draws it larger in a frame of the given proportions. Colors other than the couples'
     follow the page's text."""
     event = figure_at(data, count)
     frames = [frame for frame in frames_of(data, event) if frame["count"] >= count]
@@ -102,7 +102,7 @@ def thumbnail(data, count):
     left, top = (min(p[axis] for p in points) - MARGIN for axis in (0, 1))
     right, bottom = (max(p[axis] for p in points) + MARGIN for axis in (0, 1))
     width, height = right - left, bottom - top
-    across, down = FRAME
+    across, down = frame
     sideways = min(across / height, down / width) > min(across / width, down / height)
     box = (top, -right, height, width) if sideways else (left, top, width, height)
 
