@@ -44,7 +44,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   main {flex:1;min-height:0;overflow:auto;text-align:center;padding:20px 20px 32px;box-sizing:border-box;
     --column:min(520px,100%)}
   #welcome>*{width:var(--column);margin-inline:auto;box-sizing:border-box}
-  #library{margin-top:14px;text-align:left}
+  #library{margin-top:4px;text-align:left}
   /* The search stays in reach while the list scrolls under it. */
   #search{position:sticky;top:-20px;z-index:1;padding:6px 0 10px;background:var(--bg)}
   #filter{display:block;width:100%;box-sizing:border-box}
@@ -67,8 +67,9 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #scores a[download]{order:1}
   #scores a.figures{order:0;width:auto;padding:0 8px;border-radius:20px;font:700 12px var(--text)}
   #scores a[download] svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  #remote{margin:10px 0 4px}
-  #library input{flex:1;min-width:0;padding:10px;border-radius:5px;background:var(--card);color:inherit;
+  #remote{margin-block:12px 0}
+  #remote button{flex:none;padding:0 12px;white-space:nowrap}
+  #library input,#remote input{flex:1;min-width:0;padding:10px;border-radius:5px;background:var(--card);color:inherit;
     border:1px solid var(--edge);font:16px var(--text)}
   #remote button{height:40px}
   #download{font-size:12px;color:var(--accent);white-space:nowrap}
@@ -76,7 +77,6 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #welcome #hint{margin:8px auto;font-size:13px}
   h1,dialog h2 {letter-spacing:-.02em;font:740 clamp(30px,5vw,46px)/1.04 var(--display);margin:0}
   p {line-height:1.55;opacity:.8;text-wrap:balance;overflow-wrap:anywhere}
-  #choose {display:block;width:var(--column);padding:12px 22px;margin-top:8px}
   #notice {margin:10px clamp(12px,3vw,54px);white-space:pre-wrap;overflow-wrap:anywhere;max-height:18dvh;overflow:auto;
     color:var(--amber);font-size:13px;line-height:1.5}
   #notice:empty {display:none}
@@ -116,17 +116,17 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   <h1 id="welcome-title">Dance library</h1>
   <span id="requested"></span>
   <p id="hint">Choose a dance, paste a link, or drop a YAML file.</p>
+  <!-- Your own dance opens from the top of the page, before the list. -->
+  <form id="remote">
+    <input type="url" required id="address" placeholder="https://…/dance.yaml" aria-label="Dance YAML URL" autocomplete="off">
+    <button>Open URL</button>
+    <button type="button" id="choose">Open file</button>
+  </form>
   <section id="library">
     <div id="search"><input id="filter" type="search" placeholder="Search dances, tunes or formations" aria-label="Search dances" autocomplete="off"></div>
     <div id="status" role="status">Loading library…</div>
     <div id="scores"></div>
-    <h3>Your own dance</h3>
-    <form id="remote">
-      <input type="url" required id="address" placeholder="https://…/dance.yaml" aria-label="Dance YAML URL" autocomplete="off">
-      <button>Open URL</button>
-    </form>
   </section>
-  <button id="choose">Open local YAML</button>
 </main>
 <dialog id="loading" aria-labelledby="loading-name" aria-describedby="loading-title">
   <h2 id="loading-name"></h2>
@@ -618,8 +618,7 @@ async function restoreDance(name) {
   if(generation===id){
     $('welcome-title').textContent='Locate your dance';
     $('requested').textContent=name;
-    $('hint').textContent='Drop the file here or choose it below. Include any local figure libraries.';
-    $('choose').textContent='Choose file';
+    $('hint').textContent='Drop the file here or choose it with Open file. Include any local figure libraries.';
   }
 }
 async function openFiles(files, handles) {
