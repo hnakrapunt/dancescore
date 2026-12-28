@@ -69,17 +69,9 @@ def test_offline_app(built):
                 previewTitle("title: |\\n  Two lines"),
                 previewTitle("source:\\n  title: Nested"),
             ]""") == ["Sam's #1", "Turn #2", "Circle left", "", ""]
-            # Align the loading title with the player heading before the reveal ends.
+            # The loading screen hands over to the player with a reveal.
             page.wait_for_function(
-                """() => {
-                if(!document.querySelector('#loading.revealing'))return false;
-                const frame=document.getElementById('player');
-                const offset=frame.getBoundingClientRect();
-                const title=document.querySelector('#loading-name').getBoundingClientRect();
-                const heading=frame.contentDocument.querySelector('h1').getBoundingClientRect();
-                return Math.abs(title.top+title.height/2-offset.top-heading.top-heading.height/2)<1;
-            }""",
-                timeout=15000,
+                "document.querySelector('#loading.revealing #loading-name span')", timeout=15000
             )
             expect(player.locator("#cue")).to_have_text("Circle left", timeout=15000)
             expect(player.locator("#loop")).to_have_attribute("aria-pressed", "true")
@@ -1505,6 +1497,8 @@ def test_hosted_library_url_and_local_selection(built):
                 route.fulfill(path=target)
 
             page.route(base + "**", serve)
+            fetched = []
+            page.on("request", lambda request: fetched.append(urlsplit(request.url).path))
             page.route(
                 remote,
                 lambda route: route.fulfill(
@@ -1576,11 +1570,15 @@ def test_hosted_library_url_and_local_selection(built):
             expect(page).to_have_title("Library Example")
             assert urlsplit(page.url).path == "/dancescore/custom"
             expect(player.locator("#focus")).to_be_hidden()
+            # Library dances arrive compiled. Only a visitor's own YAML needs the compiler.
+            assert "/dancescore/players/custom.json" in fetched
+            assert "/dancescore/compiler.gz" not in fetched
             player.locator("#browse").click()
             page.locator("#address").fill(remote)
             page.get_by_role("button", name="Open URL").click()
             expect(player.locator("h1")).to_have_text("Lantern Ring")
             expect(page).to_have_title("Lantern Ring")
+            assert "/dancescore/compiler.gz" in fetched
             assert urlsplit(page.url).path == "/dancescore/"
             expect(player.locator("#focus")).to_be_hidden()
             params = dict(parse_qsl(urlsplit(page.url).query))
@@ -1596,6 +1594,82 @@ def test_hosted_library_url_and_local_selection(built):
             expect(player.locator("h1")).to_have_text("Back Where We Started")
             params = dict(parse_qsl(urlsplit(page.url).query))
             assert params["dance"] == "practice.dance.yaml" and "url" not in params
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("size", [{"width": 390, "height": 844}, {"width": 1180, "height": 820}])
+def test_loading_title_lands_on_the_heading_word_for_word(built, size):
+    from playwright.sync_api import sync_playwright
+
+    site = built / "site"
+    base = "https://example.org/dancescore/"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport=size)
+
+            def serve(route):
+                name = urlsplit(route.request.url).path.removeprefix("/dancescore/")
+                target = site / name
+                route.fulfill(path=target if target.is_file() else target.with_suffix(".html"))
+
+            page.route(base + "**", serve)
+            # Hold the reveal still so it can be measured where the title lands.
+            page.add_init_script(
+                """const animate=Element.prototype.animate;
+                window.held=[];
+                Element.prototype.animate=function(...args){
+                    const animation=animate.apply(this,args);
+                    animation.pause();
+                    held.push(animation);
+                    return animation;
+                };"""
+            )
+            # This title takes one line while loading and two in a phone's heading.
+            page.goto(base + "march-of-the-three-kings")
+            page.wait_for_function("held.some(a=>a.effect.target.id==='loading')")
+            landed = page.evaluate(
+                """() => {
+                    const frame=document.getElementById('player'), at=frame.getBoundingClientRect();
+                    const heading=frame.contentDocument.querySelector('h1');
+                    for(const animation of held)animation.currentTime=410;
+                    const spot=range=>{
+                        const {left,top,width,height}=range.getBoundingClientRect();
+                        return [left+width/2,top+height/2];
+                    };
+                    const words=[...document.querySelectorAll('#loading-name span')].map(span=>{
+                        const range=new Range();
+                        range.selectNodeContents(span);
+                        return [span.textContent,...spot(range)];
+                    });
+                    const targets=[...heading.firstChild.data.matchAll(/\\S+/g)].map(({0:word,index})=>{
+                        const range=new Range();
+                        range.setStart(heading.firstChild,index);
+                        range.setEnd(heading.firstChild,index+word.length);
+                        const [x,y]=spot(range);
+                        return [word,x+at.left,y+at.top];
+                    });
+                    return {words,targets,lines:new Set(targets.map(([,,y])=>Math.round(y))).size,
+                        hidden:heading.getAnimations().length
+                            || getComputedStyle(document.getElementById('loading-name')).opacity!=='1'};
+                }"""
+            )
+            # The title is never faded out and back in: its words rest on the heading's own.
+            assert not landed["hidden"]
+            assert landed["lines"] == (2 if size["width"] < 600 else 1)
+            assert [word for word, *_ in landed["words"]] == [
+                "March",
+                "of",
+                "the",
+                "Three",
+                "Kings",
+            ]
+            for (word, x, y), (target, tx, ty) in zip(landed["words"], landed["targets"]):
+                assert word == target and abs(x - tx) < 1 and abs(y - ty) < 1
+            # The loading screen is gone before its animations let go of it.
+            page.evaluate("held.forEach(animation=>animation.finish())")
+            page.wait_for_function("!document.getElementById('loading').open")
         finally:
             browser.close()
 

@@ -21,6 +21,7 @@ from urllib.parse import quote
 from dancescore.compiler import compile_file
 from dancescore.library import load_yaml
 from dancescore.outputs import figure_paths, html_player, styled_template
+from dancescore.preview import open_selection
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/dancescore"
@@ -133,10 +134,12 @@ def publish(worker, library, out, base="", browser=None):
     # The offline edition embeds the same YAML and compiler the website fetches on demand.
     site = out / "site"
     dances = site / "dances"
+    players = site / "players"
     out.mkdir(parents=True, exist_ok=True)
     if site.exists():
         shutil.rmtree(site)
     dances.mkdir(parents=True)
+    players.mkdir()
     shutil.copytree(ROOT / "schemas", site / "schemas")
     catalog = {}
     sources = {}
@@ -151,6 +154,12 @@ def publish(worker, library, out, base="", browser=None):
         slug = path.name.removesuffix(".dance.yaml")
         if slug.lower() in {"index", "dancescore"}:
             raise ValueError(f"Reserved library filename: {path.name}")
+        # The website opens a library dance from this ready-made answer, the same one the
+        # compiler gives in the browser, so a visitor need not fetch and start the compiler.
+        player = open_selection({name: sources[name] for name in filenames})
+        if "error" in player:
+            raise ValueError(f"{path.name}: {player['error']}")
+        (players / f"{slug}.json").write_text(json.dumps(player, ensure_ascii=False))
         if browser:
             preview_image(browser, site, slug, dance)
         catalog[slug] = {

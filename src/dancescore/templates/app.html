@@ -74,6 +74,7 @@ try{
   #loading::backdrop{background:transparent}
   #loading.revealing{overflow:hidden}
   #loading-name {position:relative;max-width:min(86vw,680px);text-wrap:balance;overflow-wrap:anywhere}
+  #loading-name span {display:inline-block}
   #loading-title {margin:10px 0 0;font-size:12px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
   #requested {display:block;color:var(--accent);overflow-wrap:anywhere;font-size:16px;margin:12px 0 6px}
   #requested:empty {display:none}
@@ -132,7 +133,8 @@ document.addEventListener('wheel',e=>{
 },{passive:false});
 const fileTools=$('file-tools'), openButton=$('open'), reconnect=$('reconnect');
 let generation = 0;
-// The offline file embeds the library and compiler. The website fetches them on demand.
+// The offline file embeds the library and compiler. The website serves its library dances
+// already compiled, and fetches the compiler only for a visitor's own file or link.
 const offline = $('offline');
 const embedded=JSON.parse($('catalog').textContent);
 const hosted=!embedded;
@@ -160,11 +162,12 @@ refreshStaleBuild();
 addEventListener('pageshow',e=>{if(e.persisted)refreshStaleBuild();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStaleBuild();});
 const scorePath=slug=>libraryPath+encodeURIComponent(slug);
-let catalog;
+let catalog=embedded?.scores;
 const loading=$('loading');
 loading.prepend(document.querySelector('.emblem').cloneNode(true));
 loading.oncancel=e=>e.preventDefault();
 function startLoading() {
+  endReveal();
   $('notice').textContent='';
   $('loading-name').textContent='';
   if(!loading.open)loading.showModal();
@@ -200,10 +203,16 @@ async function localCompiler() {
   return worker;
 }
 let compiler, pending = Promise.resolve();
+// Python takes a few seconds to start, so begin as soon as a dance will need it,
+// while its files are still being read.
+function startCompiler() {
+  compiler ??= localCompiler();
+  compiler.catch(()=>{compiler=null;});
+  return compiler;
+}
 async function compile(files,name) {
   $('loading-name').textContent=previewTitle(files[name]) || name;
-  compiler ??= localCompiler();
-  const worker = await compiler.catch(error=>{compiler=null;throw error;});
+  const worker = await startCompiler();
   pending = pending.then(()=>new Promise((resolve,reject)=>{
     worker.onmessage = e=>resolve(e.data);
     worker.onerror = reject;
@@ -211,47 +220,66 @@ async function compile(files,name) {
   }));
   return pending;
 }
+// The words of an element's text and where each is drawn, or nothing when a word is
+// clipped or broken across lines.
+function drawnWords(node) {
+  const box=node.getBoundingClientRect(), text=node.firstChild;
+  if(text?.nodeType!==Node.TEXT_NODE || node.childNodes.length>1)return null;
+  const words=[...text.data.matchAll(/\S+/g)].map(({0:word,index})=>{
+    const range=new Range();
+    range.setStart(text,index);
+    range.setEnd(text,index+word.length);
+    return {word,rects:range.getClientRects()};
+  });
+  const shown=({rects:[rect,...more]})=>!more.length && rect.right<=box.right+1 && rect.top+rect.height/2<box.bottom;
+  return words.length && words.every(shown) && node.scrollWidth<=node.clientWidth
+    ? words.map(({word,rects})=>({word,rect:rects[0]})) : null;
+}
+let revealing=[];
+function endReveal() {
+  for(const animation of revealing.splice(0))animation.cancel();
+  loading.classList.remove('revealing');
+}
+// The loading screen stays as the reveal left it until it has closed, so it never shows again.
+loading.addEventListener('close',endReveal);
 async function revealFloor() {
   if(!loading.open || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   await Promise.all([document.fonts.ready,frame.contentDocument.fonts.ready]);
   const heading=frame.contentDocument.querySelector('h1');
   if(!heading)return;
-  const emblem=loading.querySelector('.emblem');
   const title=$('loading-name');
   const viewport=frame.getBoundingClientRect();
   const timing={duration:710,easing:'cubic-bezier(.32,.08,.14,1)',fill:'both'};
-  function liftTitle(){
-    const start=title.getBoundingClientRect(), end=heading.getBoundingClientRect();
-    const dx=viewport.left+end.left+end.width/2-start.left-start.width/2;
-    const dy=viewport.top+end.top+end.height/2-start.top-start.height/2;
-    return title.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${titleScale})`}],
-      {...timing,duration:410});
-  }
-  const titleSize=parseFloat(getComputedStyle(title).fontSize);
-  const titleScale=parseFloat(getComputedStyle(heading).fontSize)/titleSize;
-  const reflow=Math.abs(title.offsetHeight*titleScale-heading.offsetHeight)>2
-    || heading.scrollWidth>heading.clientWidth || heading.scrollHeight>heading.clientHeight+1;
   const fade=node=>node.animate([{opacity:1},{opacity:0}],{...timing,duration:140});
+  // Each word flies to its own place in the player's heading and lands on the same word there,
+  // so the title arrives whole even where the heading breaks its lines differently.
+  function liftTitle(places) {
+    const scale=parseFloat(getComputedStyle(heading).fontSize)/parseFloat(getComputedStyle(title).fontSize);
+    title.replaceChildren(...places.flatMap(({word},i)=>{
+      const span=document.createElement('span');
+      span.textContent=word;
+      return i?[' ',span]:[span];
+    }));
+    return [...title.children].map((span,i)=>{
+      const range=new Range();
+      range.selectNodeContents(span);
+      const from=range.getBoundingClientRect(), to=places[i].rect;
+      const dx=viewport.left+to.left+to.width/2-from.left-from.width/2;
+      const dy=viewport.top+to.top+to.height/2-from.top-from.height/2;
+      return span.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${scale})`}],
+        {...timing,duration:410});
+    });
+  }
+  const places=title.textContent===heading.textContent && drawnWords(heading);
   loading.classList.add('revealing');
-  const animations=[
-    fade(emblem),
-    title.textContent===heading.textContent ? liftTitle() : fade(title),
+  revealing=[
+    fade(loading.querySelector('.emblem')),
+    ...(places ? liftTitle(places) : [fade(title)]),
     fade($('loading-title')),
     loading.animate([{opacity:1,offset:.54,easing:'ease-in-out'},{opacity:0}],{...timing,easing:'linear'})
   ];
-  // Different line breaks must never be superimposed during the handoff.
-  if(reflow){
-    animations.push(
-      title.animate([{opacity:1},{opacity:0}],{delay:355,duration:65,fill:'both'}),
-      heading.animate([{opacity:0},{opacity:1}],{delay:405,duration:65,fill:'both'})
-    );
-  }
-  try {
-    await Promise.all(animations.map(animation=>animation.finished));
-  } finally {
-    for(const animation of animations)animation.cancel();
-    loading.classList.remove('revealing');
-  }
+  // A new dance may take over the loading screen before the reveal ends.
+  await Promise.all(revealing.map(animation=>animation.finished)).catch(()=>{});
 }
 async function display(result, name) {
   if (result.error) {
@@ -333,30 +361,37 @@ async function fetchYaml(url){
     text+=decoder.decode(value,{stream:true});
   }
 }
-async function openScore(key,value){
+// A library dance shows its title at once: the page's own when it opens on that dance.
+async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
   const id=++generation;
   $('chooser').close();
   startLoading();
   try{
-    let name,sources,url;
+    let name,sources,url,result;
     if(key==='score'){
-      if(!Object.hasOwn(catalog,value))throw Error('Unknown dance. Choose one from the library.');
-      const entry=catalog[value];
-      $('loading-name').textContent=entry.title;
+      const unknown=Error('Unknown dance. Choose one from the library.');
       name=value+'.dance.yaml';
-      sources={};
-      for(const file of entry.files){
-        sources[file]=embedded?embedded.files[file]:await fetchYaml('dances/'+encodeURIComponent(file));
+      $('loading-name').textContent=title;
+      if(hosted){
+        const response=await fetch('players/'+encodeURIComponent(value)+'.json',
+          {cache:'no-cache',signal:AbortSignal.timeout(15000)});
+        if(response.status===404)throw unknown;
+        if(!response.ok)throw Error(`Could not load the dance (HTTP ${response.status}).`);
+        result=await response.json();
+      }else{
+        if(!Object.hasOwn(catalog,value))throw unknown;
+        sources=Object.fromEntries(catalog[value].files.map(file=>[file,embedded.files[file]]));
       }
     }else{
       url=URL.parse(value);
       if(!url || url.protocol!=='https:' || url.username || url.password)
         throw Error('Use a public HTTPS link to a raw YAML file.');
+      startCompiler();
       name=url.pathname.split('/').pop()||'remote.dance.yaml';
       sources={[name]:await fetchYaml(url)};
     }
     if(id!==generation)return;
-    let result=await compile(sources,name);
+    result??=await compile(sources,name);
     // Only a URL selection may fetch missing libraries, and only simple sibling names.
     while(id===generation && url && result.missing && Object.keys(sources).length<=8){
       const file=result.missing;
@@ -389,16 +424,16 @@ async function setupLibrary(){
   };
   const query=new URLSearchParams(location.search);
   const score=hosted?document.documentElement.dataset.score:query.get('score');
-  if(!score){
-    if(query.has('url'))openScore('url',query.get('url'));
-    else restoreDance(query.get('dance'));
-  }
+  // The dance does not wait for the library's list.
+  if(score)openScore('score',score,hosted?document.title:undefined);
+  else if(query.has('url'))openScore('url',query.get('url'));
+  else restoreDance(query.get('dance'));
   try{
     if(hosted){
       const response=await fetch('dances/index.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)});
       if(!response.ok)throw Error();
       catalog=await response.json();
-    }else catalog=embedded.scores;
+    }
   }catch{
     $('status').textContent='Could not load the library. Reload to try again.';
     $('filter').hidden=true;
@@ -441,12 +476,12 @@ async function setupLibrary(){
   }
   $('filter').oninput=filterScores;
   filterScores();
-  if(!generation && score)openScore('score',score);
 }
 async function restoreDance(name) {
   if(!name)return;
   const id=++generation;
   startLoading();
+  startCompiler();
   try {
     const saved=await savedDance(name);
     if(generation!==id)return;
@@ -492,6 +527,7 @@ async function openFiles(files, handles) {
   const id = ++generation;
   const name=files.find(f=>/\.dance\.ya?ml$/.test(f.name))?.name || files[0].name;
   startLoading();
+  startCompiler();
   try {
     const entries = await Promise.all(files.map(async f=>[f.name,await f.text()]));
     if(generation!==id)return;
