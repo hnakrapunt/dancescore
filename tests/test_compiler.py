@@ -610,7 +610,7 @@ def test_checked_in_schemas_match_their_libraries():
     assert load_yaml(ROOT / "schemas/dance.schema.yaml") == dance_schema(Library())
     assert load_yaml(ROOT / "schemas/library.schema.yaml") == LIBRARY_SCHEMA
     assert load_yaml(ROOT / "schemas/custom.schema.yaml") == dance_schema(
-        Library([ROOT / "examples/local.figures.yaml"])
+        Library([ROOT / "docs/custom-library/local.figures.yaml"])
     )
 
 

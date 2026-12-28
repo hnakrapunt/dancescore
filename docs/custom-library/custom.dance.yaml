@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../schemas/custom.schema.yaml
+# yaml-language-server: $schema=../../schemas/custom.schema.yaml
 format: dancescore/0.1
 title: Library Example
 libraries:

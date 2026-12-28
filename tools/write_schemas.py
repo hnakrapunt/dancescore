@@ -13,7 +13,7 @@ SCHEMAS = {
     "dance.schema.yaml": lambda: dance_schema(Library()),
     "library.schema.yaml": lambda: LIBRARY_SCHEMA,
     # An example of a dance schema that includes a local figure library.
-    "custom.schema.yaml": lambda: dance_schema(Library([ROOT / "examples/local.figures.yaml"])),
+    "custom.schema.yaml": lambda: dance_schema(Library([ROOT / "docs/custom-library/local.figures.yaml"])),
 }
 
 

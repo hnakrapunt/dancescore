@@ -1,10 +1,10 @@
 # DanceScore
 
-[Open DanceScore](https://hnakrapunt.github.io/dancescore/) · [Try Orchard Lane](https://hnakrapunt.github.io/dancescore/orchard-lane?focus=1) · [Save offline](https://hnakrapunt.github.io/dancescore/DanceScore.html)
+[Open DanceScore](https://hnakrapunt.github.io/dancescore/) · [Try Hole in the Wall](https://hnakrapunt.github.io/dancescore/hole-in-the-wall?focus=1) · [Save offline](https://hnakrapunt.github.io/dancescore/DanceScore.html)
 
 Write country dances as figure identifiers in YAML and open them in DanceScore as animated diagrams with caller prompts. Figure libraries own the defaults, movement semantics, teaching text, and short prompts. JSON Schema supplies editor completion and structural validation. The compiler checks choreography and timing.
 
-The figure library supports two-couple sets, progressive duple-minor longways sets, three-couple sets, circles and partner-changing mixers. The examples include historical interpretations and original practice dances.
+The figure library supports two-couple sets, progressive duple-minor longways sets, three-couple sets, circles and partner-changing mixers. The library holds real dances only: historical interpretations, traditional dances and modern contras, each with its source.
 
 ```yaml
 format: dancescore/0.1
@@ -21,7 +21,7 @@ sequence:
 
 Search the [dance library](https://hnakrapunt.github.io/dancescore/) by title, alternate name, tune, formation or number of couples. Try “Gay Gordons” for La Chapelloise. Dances are listed by the shape of the set, each with a small plan of how it starts: squares for men, dots for women. Select a title to play it, or use the download arrow for its YAML and “Figures” for a figure library it brings along. Your own dance opens from a link or a local file at the end of the list. During playback, the book reopens the library and the folder opens a local file. Library dances are published already compiled, so they open at once. Your own YAML, from a file or a link, is compiled in your browser and stays on your device; the compiler is fetched the first time you open one.
 
-Each hosted library dance has a shareable page such as [Orchard Lane](https://hnakrapunt.github.io/dancescore/orchard-lane), with its title and diagram available to link preview services. Share the address from the player or copy the title link in the library.
+Each hosted library dance has a shareable page such as [Hole in the Wall](https://hnakrapunt.github.io/dancescore/hole-in-the-wall), with its title and diagram available to link preview services. Share the address from the player or copy the title link in the library.
 
 To play a dance from another server, paste a public HTTPS link to the raw YAML into **Open URL**. The server must allow cross-origin reads (CORS). A `.dance.yaml` file can refer to up to eight sibling YAML libraries by simple filename. The player puts the source link in `?url=`, so avoid secrets or private access tokens.
 
@@ -31,7 +31,7 @@ Shared links record speed, looping, paths and focused-set view. Each link opens 
 
 Double-click `DanceScore.html` in a modern browser. Choose a YAML file or drop it on the page. Select sibling figure libraries alongside the dance. Everything runs locally, including the compiler. A dance that is ready within 0.4 seconds, as library dances are, simply appears. One that takes longer, usually your own YAML while the compiler starts, brings up a loading screen. It previews a one-line YAML title when available, falling back to the filename, and when the dance is ready the title lifts into the player's heading word by word. Playback waits for the floor to appear.
 
-Bookmark the resulting address, for example `DanceScore.html?dance=practice.dance.yaml&speed=0.75&paths=0`. The address carries only the settings that differ from their defaults: speed, looping, paths and focus. The filename refers to the most recent successful selection with that name in this browser profile for this copy of the app. The browser stores the selected YAML and libraries locally.
+Bookmark the resulting address, for example `DanceScore.html?dance=my.dance.yaml&speed=0.75&paths=0`. The address carries only the settings that differ from their defaults: speed, looping, paths and focus. The filename refers to the most recent successful selection with that name in this browser profile for this copy of the app. The browser stores the selected YAML and libraries locally.
 
 Hover over the folder in the header to see the filename. Reloading reads the original files when the browser allows it. A gold dot on the folder marks a **Saved copy**. Use **Read original** to renew access where supported, or **Open YAML** to select the files again. On another device or after clearing browser storage, the link prompts for the files.
 
@@ -79,10 +79,6 @@ The GIF uses the view, paths, color theme and playback speed set when it starts.
 
 | File in `examples/` | What to try |
 | --- | --- |
-| [practice.dance.yaml](examples/practice.dance.yaml) | Two couples returning to place |
-| [a-change-of-neighbors.dance.yaml](examples/a-change-of-neighbors.dance.yaml) | A Change of Neighbors, four couples progressing in a proper set |
-| [orchard-lane.dance.yaml](examples/orchard-lane.dance.yaml) | Six couples in an improper longways set |
-| [lantern-ring.dance.yaml](examples/lantern-ring.dance.yaml) | Six couples in one circle with partner turns |
 | [baby-rose.dance.yaml](examples/baby-rose.dance.yaml) | Contra by David Kaynor: a modern classic, often an evening's first contra |
 | [simplicity-star.dance.yaml](examples/simplicity-star.dance.yaml) | Contra by Tom Lehmann: a glossary dance meant for the first dance of an evening |
 | [the-windup.dance.yaml](examples/the-windup.dance.yaml) | Contra by Tom Lehmann: do-si-do, then swing, first with a neighbor and then with a partner |
@@ -100,7 +96,7 @@ The Hole in the Wall follows [The Dancing Master, 1698](https://playforddances.c
 
 ## Write a dance
 
-A dance is one YAML file named `*.dance.yaml`. Start from [practice.dance.yaml](examples/practice.dance.yaml) or the example at the top of this page.
+A dance is one YAML file named `*.dance.yaml`. Start from the example at the top of this page.
 
 To see it, open DanceScore, on the website or from the offline file, and drop the dance on the page or choose it with the folder button. Select any sibling figure libraries together with the dance. The compiler runs in your browser and checks the dance as it opens: first its structure against the JSON Schema, then the choreography, including timing, progression and that fixed sets return home. An error names the problem and leaves the previous dance on screen. Warnings, such as a call that may overrun, appear above the player. After editing, reload the page. It reads the file again where the browser allows it, and otherwise shows its saved copy until you open the file again.
 
@@ -165,7 +161,7 @@ The library also says where and when each figure is valid, and the compiler enfo
 
 A figure’s `call` is also its name in the player, so write it as the few words a caller would say; a figure without one is shown by its identifier. Instruction and call templates can reference resolved parameters; they are not executable code. Most library changes require only YAML. A genuinely new movement primitive requires extending the Python renderer and its parameter contract.
 
-The app loads a local library with the dance and validates against both. The published dance schema lists only the built-in figures, so an editor using it flags figures that come from your own library. `schemas/custom.schema.yaml` is a dance schema that includes `examples/local.figures.yaml`. In a checkout, add your library to `tools/write_schemas.py` to generate one the same way. Library-authoring schema: `schemas/library.schema.yaml`. Examples: `examples/custom.dance.yaml` and `examples/local.figures.yaml`.
+The app loads a local library with the dance and validates against both. The published dance schema lists only the built-in figures, so an editor using it flags figures that come from your own library. `schemas/custom.schema.yaml` is a dance schema that includes `docs/custom-library/local.figures.yaml`. In a checkout, add your library to `tools/write_schemas.py` to generate one the same way. Library-authoring schema: `schemas/library.schema.yaml`. Examples: `docs/custom-library/custom.dance.yaml` and `docs/custom-library/local.figures.yaml`.
 
 ## Phrasing, progression, and calls
 

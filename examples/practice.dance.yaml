@@ -1,9 +1,0 @@
-# yaml-language-server: $schema=../schemas/dance.schema.yaml
-format: dancescore/0.1
-title: Back Where We Started
-formation: two-couple-proper
-sequence:
-  - circle-left
-  - circle-right
-  - partner-back-to-back
-  - partner-two-hand-turn
