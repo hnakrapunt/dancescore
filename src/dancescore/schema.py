@@ -19,6 +19,7 @@ FORMATIONS = {
     "circle-mixer": "Inward-facing circle. Women pass to the next man on the left.",
     "double-circle-mixer": "Couples facing counterclockwise, men inside. Women progress back.",
     "three-couple-proper": "Longways set of three couples. The ones progress to the bottom.",
+    "longways-proper": "Longways set of any length danced as one. The ones progress to the bottom.",
     "two-couple-proper": "Two couples, men on the left as viewed from the band.",
     "two-couple-improper": "Two couples; the first couple crosses over.",
     "duple-minor-proper": "Progressive longways, proper, hands four from the top.",

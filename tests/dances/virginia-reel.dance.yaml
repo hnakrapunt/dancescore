@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Virginia Reel
+formation: longways-proper
+couples: 4
+tempo: 120
+source:
+  url: https://socalfolkdance.org/syllabi/syllabus_instructor_oakes_2018/Virginia_Reel_American.pdf
+  interpreter: Dick Oakes, as danced by American folk dance groups
+  tune: Turkey in the Straw
+  notes: >-
+    The American descendant of Sir Roger de Coverley, in the version where every couple dances
+    the opening figures. The head couple reels at four counts a turn and finishes at the foot,
+    so each couple leads once. With more couples, allow the reel 8 more counts for each.
+sections:
+  - {label: Lines, counts: 16, sequence: [long-lines-forward-and-back, long-lines-forward-and-back]}
+  - {label: Elbows, counts: 16, sequence: [partner-right-elbow-swing, partner-left-elbow-swing]}
+  - {label: Swing, counts: 16, sequence: [partner-two-hand-swing, partner-do-si-do]}
+  - {label: Sashay, counts: 16, sequence: [head-couple-sashay]}
+  - {label: Reel, counts: 36, sequence: [reel-the-set, sashay-back]}
+  - {label: March, counts: 24, sequence: [cast-off-and-arch]}

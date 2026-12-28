@@ -32,6 +32,7 @@ properties:
       - circle-mixer
       - double-circle-mixer
       - three-couple-proper
+      - longways-proper
       - two-couple-proper
       - two-couple-improper
       - duple-minor-proper
@@ -573,6 +574,142 @@ definitions:
           - partner-left-hand-turn
         additionalProperties: false
         description: Left-hand turn with partner.
+      - type: string
+        const: partner-right-elbow-swing
+        description: Hook right elbows with partner and turn once.
+      - type: object
+        properties:
+          partner-right-elbow-swing:
+            type: object
+            properties:
+              turns: {type: number, enum: [0.5, 1, 1.5, 2], default: 1}
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - {enum: [right, left]}
+                default: right
+              hands: {enum: [both, right, left, none], default: right}
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - partner-right-elbow-swing
+        additionalProperties: false
+        description: Hook right elbows with partner and turn once.
+      - type: string
+        const: partner-left-elbow-swing
+        description: Hook left elbows with partner and turn once.
+      - type: object
+        properties:
+          partner-left-elbow-swing:
+            type: object
+            properties:
+              turns: {type: number, enum: [0.5, 1, 1.5, 2], default: 1}
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - {enum: [right, left]}
+                default: left
+              hands: {enum: [both, right, left, none], default: left}
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - partner-left-elbow-swing
+        additionalProperties: false
+        description: Hook left elbows with partner and turn once.
+      - type: string
+        const: partner-two-hand-swing
+        description: Join both hands with partner and turn once.
+      - type: object
+        properties:
+          partner-two-hand-swing:
+            type: object
+            properties:
+              turns: {type: number, enum: [0.5, 1, 1.5, 2], default: 1}
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - {enum: [right, left]}
+                default: right
+              hands: {enum: [both, right, left, none], default: both}
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - partner-two-hand-swing
+        additionalProperties: false
+        description: Join both hands with partner and turn once.
+      - type: string
+        const: partner-do-si-do
+        description: Do-si-do your partner, passing right shoulders; finish facing partner.
+      - type: object
+        properties:
+          partner-do-si-do:
+            type: object
+            properties:
+              shoulder: {enum: [right, left], default: right}
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - partner-do-si-do
+        additionalProperties: false
+        description: Do-si-do your partner, passing right shoulders; finish facing partner.
       - type: string
         const: partner-set
         description: Set to partner, right then left, remaining in place.
@@ -1710,6 +1847,136 @@ definitions:
           - lead-up-and-cast
         additionalProperties: false
         description: Lead from the bottom to the top and cast back down outside.
+      - type: string
+        const: head-couple-sashay
+        description: Top couple slips down the middle of the whole set and back with both hands joined.
+      - type: object
+        properties:
+          head-couple-sashay:
+            type: object
+            properties:
+              path:
+                allOf:
+                  - enum:
+                      - down-and-back
+                      - up
+                  - {enum: [down-and-back]}
+                default: down-and-back
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 16
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - head-couple-sashay
+        additionalProperties: false
+        description: Top couple slips down the middle of the whole set and back with both hands joined.
+      - type: string
+        const: sashay-back
+        description: After a reel, the top couple slips from the foot back up to place.
+      - type: object
+        properties:
+          sashay-back:
+            type: object
+            properties:
+              path:
+                allOf:
+                  - enum:
+                      - down-and-back
+                      - up
+                  - {enum: [up]}
+                default: up
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - sashay-back
+        additionalProperties: false
+        description: After a reel, the top couple slips from the foot back up to place.
+      - type: string
+        const: reel-the-set
+        description: >-
+          Top couple reels to the foot, right elbow to partner and left elbow to each dancer down
+          the lines. Four counts a turn makes 28 counts for four couples and 8 more for each further
+          couple. Follow it with sashay-back.
+      - type: object
+        properties:
+          reel-the-set:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 28
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - reel-the-set
+        additionalProperties: false
+        description: >-
+          Top couple reels to the foot, right elbow to partner and left elbow to each dancer down
+          the lines. Four counts a turn makes 28 counts for four couples and 8 more for each further
+          couple. Follow it with sashay-back.
+      - type: string
+        const: cast-off-and-arch
+        description: Top couple leads each line down the outside and arches at the foot. The others come up through the 
+          arch, each couple a place higher.
+      - type: object
+        properties:
+          cast-off-and-arch:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 24
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            required: []
+            additionalProperties: false
+        required:
+          - cast-off-and-arch
+        additionalProperties: false
+        description: Top couple leads each line down the outside and arches at the foot. The others come up through the 
+          arch, each couple a place higher.
       - type: string
         const: double-left
         description: Two side steps to the left with a close after each.

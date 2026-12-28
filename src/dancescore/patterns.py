@@ -1,7 +1,7 @@
 """Floor geometry for longways sets and traveling circles. Angles use SVG axes."""
 
 from itertools import pairwise
-from math import atan2, cos, degrees, hypot, pi, sin, tan
+from math import atan2, cos, degrees, dist, hypot, pi, sin, tan
 
 from .library import DanceError
 
@@ -29,6 +29,10 @@ ABREAST = 78  # two dancers side by side
 FACING = 80  # two dancers face to face
 PASSING = 80  # the lane two dancers share as they pass by the shoulder
 ROOM = 40  # how far a standing dancer steps back for a couple leading past abreast
+REEL = 42  # elbow in elbow, each dancer walks this far from the middle of the turn
+ALLEY = 46  # how far the lines stand back for elbow turns in the middle and at each side
+ARCH = 80 + ROOM  # where a dancer stands in an arch, for a couple to lead through abreast
+LANE = 184  # where a line marches down the outside, clear of a dancer standing in an arch
 
 
 def ease(x):
@@ -179,6 +183,150 @@ def lead_up_and_cast(poses, hands, slots, u):
         make_room(poses, row, ROOM * window(u, *times))
     if u < 0.46:
         hands.append([*slots[-2:], "right", "left"])
+
+
+def sashay_the_set(poses, hands, head, lines, path, u):
+    """The top couple slips the length of the set with both hands joined."""
+    foot = poses[lines[-1][0]][1]
+    if path == "up":
+        # After a reel: from the middle below the foot, home to the top. The lines, still
+        # standing back, close in as the couple opens out into place.
+        start, top = poses[head[0]][1], poses[lines[0][0]][1] - 160
+        home = ease(1 - (start - top) * (1 - u) / 80)
+        for side, i in zip((-1, 1), head):
+            poses[i] = [side * (REEL + (80 - REEL) * home), start + (top - start) * u, 0]
+        for row in lines:
+            make_room(poses, row, -ALLEY * home)
+    else:
+        # Down to the last couple and back. The lines make way once the couple has closed in.
+        gone = (foot - poses[head[0]][1]) * (1 - abs(2 * u - 1))
+        near = ease(gone / 80)
+        for side, i in zip((-1, 1), head):
+            poses[i][0] -= side * (80 - FACING / 2) * near
+            poses[i][1] += gone
+        for row in lines:
+            make_room(poses, row, (ROOM - 12) * near)
+    make_room(poses, head, 0)
+    both_hands(hands, *head)
+
+
+def reel_the_set(poses, hands, head, lines, u):
+    """Right elbow to your partner in the middle, left elbow to the next in each line, and so
+    on to the foot. Each turn takes the same time, the opening one and a half its share more."""
+    man, woman = head
+    top = poses[man][1]
+    turns = 2 * len(lines) + 1
+    v = u * turns
+
+    def middle(y, radius, angle):
+        reach = [radius * cos(angle), radius * sin(angle)]
+        return {man: [reach[0], y + reach[1]], woman: [-reach[0], y - reach[1]]}
+
+    def stage(v):
+        """The row being reeled, and how far into its two turns: the line's, then the partner's."""
+        row, turn = divmod(max(0, v - 1.5), 2)
+        return min(int(row), len(lines) - 1), turn if row < len(lines) else turn + 2
+
+    def spots(v):
+        """Where everyone turning stands after v turns of the reel."""
+        if v < 1.5:
+            # Once and a half, closing in on the way down to the second couple.
+            return middle(top + 160 * v / 1.5, 80 - (80 - REEL) * ease(2 * v), pi + 2 * pi * v)
+        row, turn = stage(v)
+        y = top + 160 * (row + 1)
+        if turn >= 1:
+            # Once round with your partner while moving on a place, or half round below the foot.
+            return middle(y + 160 * (turn - 1), REEL, 2 * pi * (turn - 1))
+        # The lines stand back far enough for both elbow turns to pass in the middle.
+        reach = [REEL * cos(2 * pi * turn), -REEL * sin(2 * pi * turn)]
+        left, right = lines[row]
+        side = 80 + ALLEY - REEL
+        return {
+            man: [side - reach[0], y - reach[1]],
+            right: [side + reach[0], y + reach[1]],
+            woman: [reach[0] - side, y + reach[1]],
+            left: [-side - reach[0], y - reach[1]],
+        }
+
+    for row in lines:
+        make_room(poses, row, ALLEY * ease(2 * v))
+    here = spots(v)
+    row, turn = stage(v)
+    sides = v >= 1.5 and turn < 1
+    for i, point in here.items():
+        # Elbow in elbow, each dancer faces the way they walk.
+        before, after = (spots(min(max(x, 0), turns)).get(i, point) for x in (v - 1e-3, v + 1e-3))
+        walking = angle_to(before, after)
+        if i in head:
+            partner = angle_to(point, here[woman if i == man else man])
+            facing = blend_angle(walking, partner, ease(4 * (v - turns) + 1))
+        else:
+            facing = blend_angle(poses[i][2], walking, window(turn, 0, 0.12, 0.88, 1))
+        poses[i] = [*point, facing]
+    if sides:
+        left, right = lines[row]
+        hands.extend([[man, right, "left", "left"], [woman, left, "left", "left"]])
+    elif v > 0.4:
+        hands.append([man, woman, "right", "right"])
+
+
+def cast_off_and_arch(poses, hands, head, lines, u):
+    """Each line follows its leader down the outside. The leaders make an arch at the foot and
+    the others come up through it, the second couple to the top."""
+    top, foot = poses[head[0]][1], poses[lines[-1][0]][1]
+    out, under = (LANE - 80) / 2, (LANE - ABREAST / 2) / 2
+    turn = foot + 70  # the lines turn in below the arch
+    lane = pi * out + turn - top  # how far a dancer has walked where the outside lane ends
+    middle = lane + pi * under  # and where the walk up the middle begins
+    length = 160 + middle + turn - top  # every follower walks this far, a place apart
+    arrive = pi * out + foot - top
+    # The arch stands until the last couple is through it.
+    through = (middle + turn - foot + 64 + 160 * len(lines)) / length
+
+    def track(s):
+        """The left line's way: up to the top, out, down the lane, in below the arch and up."""
+        if s <= 0:
+            return [-80, top - s]
+        if s <= pi * out:
+            return [-80 - out + out * cos(s / out), top - out * sin(s / out)]
+        if s <= lane:
+            return [-LANE, top + s - pi * out]
+        if s <= middle:
+            bend = (s - lane) / under
+            return [under - LANE - under * cos(bend), turn + under * sin(bend)]
+        return [-ABREAST / 2, turn - (s - middle)]
+
+    def leader(x):
+        s = length * x
+        if s >= arrive:
+            return [(ARCH - 80) * ease((x - through) / (1 - through)) - ARCH, foot]
+        x, y = track(s)
+        return [x + (LANE - ARCH) * ease((s - arrive) / 100 + 1), y]
+
+    def follower(row):
+        def spot(x):
+            px, py = track(length * x - 160 * row)
+            # Step out from the middle into place over the last few steps.
+            return [px - (80 - ABREAST / 2) * ease(1 - length * (1 - x) / 90), py]
+
+        return spot
+
+    def place(i, side, spot, settled):
+        behind, ahead = spot(max(0, u - 1e-3)), spot(min(1, u + 1e-3))
+        walking = angle_to(behind, ahead) if dist(behind, ahead) > 1e-6 else 90
+        x, y = spot(u)
+        # The right line mirrors the left. Everyone turns to face in as they stop.
+        poses[i] = [-side * x, y, -side * blend_angle(walking, 90, settled)]
+
+    for side, i in zip((-1, 1), head):
+        place(i, side, leader, ease((length * u - arrive) / 60 + 1))
+    for row, pair in enumerate(lines, 1):
+        for side, i in zip((-1, 1), pair):
+            place(i, side, follower(row), ease(20 * u - 19))
+        if length * u - 160 * row >= middle and length * (1 - u) >= 90:
+            hands.append([*pair, "right", "left"])
+    if arrive <= length * u and u < through:
+        both_hands(hands, *head)
 
 
 # A woman passing in front of a man clears his head by her own depth.

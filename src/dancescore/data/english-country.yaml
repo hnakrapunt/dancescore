@@ -85,6 +85,26 @@ figures:
     description: Left-hand turn with partner.
     defaults: {direction: left, hands: left}
     call: "Partner, {hands}-hand turn"
+  partner-right-elbow-swing:
+    extends: partner-right-hand-turn
+    description: Hook right elbows with partner and turn once.
+    call: "Right elbow swing"
+    teaching: "Hook right elbows with your partner and turn {turns}× in {counts} counts."
+  partner-left-elbow-swing:
+    extends: partner-left-hand-turn
+    description: Hook left elbows with partner and turn once.
+    call: "Left elbow swing"
+    teaching: "Hook left elbows with your partner and turn {turns}× in {counts} counts."
+  partner-two-hand-swing:
+    extends: partner-two-hand-turn
+    description: Join both hands with partner and turn once.
+    call: "Two-hand swing"
+    teaching: "Join both hands with your partner and turn {turns}× in {counts} counts."
+  partner-do-si-do:
+    extends: partner-back-to-back
+    description: Do-si-do your partner, passing right shoulders; finish facing partner.
+    call: "Do-si-do"
+    teaching: "Do-si-do your partner, passing {shoulder} shoulders, in {counts} counts."
   partner-set:
     description: Set to partner, right then left, remaining in place.
     motion: set
@@ -295,6 +315,35 @@ figures:
     description: Lead from the bottom to the top and cast back down outside.
     call: "Lead up, cast"
     teaching: "Ones lead up the middle, separate at the top and cast to the bottom."
+  head-couple-sashay:
+    motion: sashay-the-set
+    defaults: {counts: 16, path: down-and-back}
+    parameters: {path: {enum: [down-and-back]}}
+    description: Top couple slips down the middle of the whole set and back with both hands joined.
+    call: "Head couple, sashay down"
+    teaching: "Head couple join both hands, slip down the middle to the foot and back to place."
+  sashay-back:
+    extends: head-couple-sashay
+    defaults: {counts: 8, path: up}
+    parameters: {path: {enum: [up]}}
+    description: After a reel, the top couple slips from the foot back up to place.
+    call: "Sashay back"
+    teaching: "Head couple join both hands and slip back up the middle to the top."
+  reel-the-set:
+    motion: reel-the-set
+    defaults: {counts: 28}
+    description: >-
+      Top couple reels to the foot, right elbow to partner and left elbow to each dancer down
+      the lines. Four counts a turn makes 28 counts for four couples and 8 more for each further
+      couple. Follow it with sashay-back.
+    call: "Head couple, reel"
+    teaching: "Head couple, right elbow once and a half. Then left elbow to the next in line and right to your partner, down the set."
+  cast-off-and-arch:
+    motion: cast-off-and-arch
+    defaults: {counts: 24}
+    description: Top couple leads each line down the outside and arches at the foot. The others come up through the arch, each couple a place higher.
+    call: "Cast off, make an arch"
+    teaching: "Head couple turn out and lead the lines down the outside, then arch at the foot. The others come up through the arch."
   double-left:
     motion: branle-double
     defaults: {counts: 4, direction: left}

@@ -88,6 +88,9 @@ def test_dancers_touch_but_never_overlap_at_full_size(path):
         ("la-chapelloise", 8),
         ("la-chapelloise", 16),
         ("hole-in-the-wall", 5),
+        ("virginia-reel", 2),
+        ("virginia-reel", 3),
+        ("virginia-reel", 6),
     ],
 )
 def test_other_set_sizes_leave_the_same_room(name, couples):
@@ -116,6 +119,38 @@ def test_physical_snob_three_couple_order():
             side = 80 if count == 54 and couple == "1" else -80
             assert positions[count][man][:2] == [side, 160 * row]
             assert positions[count][man + 1][:2] == [-side, 160 * row]
+
+
+@pytest.mark.parametrize("couples", [2, 4, 7])
+def test_virginia_reel_sends_each_head_couple_to_the_foot(couples):
+    document = {**load_yaml(DANCES / "virginia-reel.dance.yaml"), "couples": couples, "repeats": 2}
+    data = compile_document(document, Library()).data
+    assert data["cycle-counts"] == 124
+    positions = {f["count"]: f["poses"] for f in data["frames"]}
+    foot = 160 * (couples - 1)
+    # The reel leaves the head couple in the middle below the foot, the lines standing back.
+    assert positions[92][0] == [-42, foot + 80, 90] and positions[92][1][:2] == [42, foot + 80]
+    assert [positions[92][i][0] for i in range(2, 2 * couples)] == [-126, 126] * (couples - 1)
+    # The sashay brings everyone home before the lines cast off.
+    assert [p[:2] for p in positions[100]] == [p[:2] for p in positions[0]]
+    for round_, top in [(1, 1), (2, 2)]:
+        order = [(top + row) % couples for row in range(couples)]
+        for row, couple in enumerate(order):
+            assert positions[124 * round_][2 * couple] == [-80, 160 * row, 90]
+            assert positions[124 * round_][2 * couple + 1] == [80, 160 * row, 270]
+    # A caller numbers couples by this round's place, so the new head couple are the ones.
+    assert [row[2] for row in data["places"]] == [1, 0]
+    assert [row[0] for row in data["places"]] == [0, couples - 1]
+
+
+def test_whole_set_figures_need_their_set():
+    document = load_yaml(DANCES / "virginia-reel.dance.yaml")
+    with pytest.raises(DanceError, match="requires a longways set danced as one"):
+        compile_document({**document, "formation": "duple-minor-proper"}, Library())
+    document["sections"][4]["sequence"] = ["partner-set", "sashay-back"]
+    document["sections"][4]["counts"] = 12
+    with pytest.raises(DanceError, match="Sashay up follows a reel"):
+        compile_document(document, Library())
 
 
 def test_places_follow_progression_and_waiting():

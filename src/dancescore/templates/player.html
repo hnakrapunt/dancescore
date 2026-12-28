@@ -554,9 +554,9 @@ function colorOf(d,round,index){
 }
 function el(tag,attrs={},parent=svg){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;}
 const cycle=dance['cycle-counts'];
-const longways=dance.dancers.length>4 && (dance.formation.startsWith('duple-minor') || dance.formation==='three-couple-proper');
+const longways=dance.dancers.length>4 && (dance.formation.startsWith('duple-minor') || ['three-couple-proper','longways-proper'].includes(dance.formation));
 const focusButton=$('focus');
-focusButton.hidden=!longways || dance.dancers.length<=6;
+focusButton.hidden=!longways || dance.dancers.length<=6 || !dance['longways-groups'].length;
 let focused=!focusButton.hidden && prefs.get('focus')==='1';
 const firstSets=focusButton.hidden?[]:dance['longways-groups'].map(groups=>
   new Set(groups[0].length===2?[...groups[0],...groups[1]]:groups[0]));
