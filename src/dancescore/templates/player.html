@@ -30,8 +30,8 @@ button{font:inherit;font-weight:600;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underline;text-underline-offset:.18em}
 .floor{min-height:0;display:grid;overflow:hidden;position:relative;
-  grid-template-columns:minmax(230px,30%) 1fr;
-  grid-template-rows:minmax(0,1fr);grid-template-areas:"instructions stage";
+  grid-template-columns:1fr minmax(230px,30%);
+  grid-template-rows:minmax(0,1fr);grid-template-areas:"stage instructions";
   padding:0 var(--gap)}
 .stage{grid-area:stage;position:relative;min-height:0;container-type:size;overflow:clip}
 .stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -303,8 +303,8 @@ button[hidden]{display:none}
   #strip{bottom:8px}
   #play{width:40px;height:40px}
   /* A short, wide screen puts the moves beside the floor, as a desktop does. */
-  .floor{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr);
-    grid-template-areas:"instructions stage"}
+  .floor{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+    grid-template-areas:"stage instructions"}
   .instructions{width:auto;margin:0;text-align:left;font-size:clamp(15px,2.2vw,20px);
     --cue-align:flex-start;--line-origin:left}
   .pages{overflow:visible}

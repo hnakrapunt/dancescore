@@ -546,9 +546,10 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                         assert box["x"] + box["width"] / 2 == pytest.approx(width / 2, abs=1)
                     assert page.locator("#beat").is_hidden()
                     assert page.locator("#play .play").is_visible()
-                if side_by_side:
-                    assert max(movement[1] + movement[2], cue[1] + cue[2]) <= floor[1] + 1
-                elif width <= 960:
+                if side_by_side or width > 960:
+                    # Beside the floor, the moves are on its right, over the keys.
+                    assert min(movement[1], cue[1]) >= floor[1] + floor[2] - 1
+                else:
                     assert min(cue[0], movement[0]) >= floor[0] + floor[3] - 1
                 # The upcoming move always sits directly below the current one.
                 assert cue[1] == movement[1]
