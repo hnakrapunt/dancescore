@@ -307,11 +307,9 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
                     offset = ABREAST / 2 / hypot(dx, dy) * swell(u)
                     poses[i][0] += u * dx + offset * dy
                     poses[i][1] += u * dy - offset * dx
-                    poses[i][2] = blend_angle(
-                        angle_to(initial[i], initial[j]),
-                        angle_to(initial[j], initial[i]),
-                        max(0, 4 * u - 3),
-                    )
+                    # Having passed by the right shoulder, each turns right, toward the other,
+                    # to face back across.
+                    poses[i][2] = (angle_to(initial[i], initial[j]) + 180 * ease(4 * u - 3)) % 360
         elif motion == "circle":
             theta = 2 * pi * params["turns"] * u * (1 if params["direction"] == "left" else -1)
             for g in groups:

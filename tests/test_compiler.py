@@ -287,16 +287,28 @@ def test_hooked_elbows_turn_partners_side_by_side():
         assert [pose[2] for pose in frames[-1]["poses"][:2]] == [90, 270]
 
 
+def danced(name, times=1):
+    """A figure's frames, in the first of its formations where it makes a round by itself, or
+    where dancing it `times` over does. The frames are those of the first time through."""
+    for formation in FIGURES[name]["formations"]:
+        document = {"title": "Figure", "formation": formation, "repeats": 1}
+        with suppress(ProgressionError):
+            data = compile_document(document | {"sequence": [name] * times}, Library()).data
+            return [f for f in data["frames"] if f["count"] <= data["events"][0]["counts"]]
+
+
+def turns(frames, i, way=1):
+    """How far a dancer has turned to the right by each frame, or to the left with way -1."""
+    return list(
+        accumulate(
+            way * ((b["poses"][i][2] - a["poses"][i][2] + 180) % 360 - 180)
+            for a, b in pairwise(frames)
+        )
+    )
+
+
 def test_a_cast_turns_out_the_long_way():
     """To cast down, a dancer first turns up and out, away from their partner."""
-    library = Library()
-
-    def danced(name):
-        for formation in FIGURES[name]["formations"]:
-            document = {"title": "Cast", "formation": formation, "repeats": 1, "sequence": [name]}
-            with suppress(ProgressionError):
-                return compile_document(document, library).data["frames"]
-
     for name, figure in FIGURES.items():
         if figure["motion"] != "cast":
             continue
@@ -313,17 +325,27 @@ def test_a_cast_turns_out_the_long_way():
         for i in casters:
             x, y, _ = frames[0]["poses"][i]
             way = direction if x > 0 else -direction
-            turned = list(
-                accumulate(
-                    way * ((b["poses"][i][2] - a["poses"][i][2] + 180) % 360 - 180)
-                    for a, b in pairwise(early)
-                )
-            )
+            turned = turns(early, i, way)
             # Never the short way, across the set: round past facing out to go along the set.
             assert min(turned) > -1 and turned[-1] > 180
             # Facing the band to cast down, or the foot to cast up, they have stepped that way.
             facing_away = next(n for n, turn in enumerate(turned) if turn >= 90)
             assert direction * (early[facing_away + 1]["poses"][i][1] - y) < -5
+
+
+def test_corners_who_cross_turn_toward_each_other():
+    """After passing by the right shoulder, each turns right to face back across."""
+    for name, figure in FIGURES.items():
+        if figure["motion"] != "corner-cross":
+            continue
+        frames = danced(name, times=2)  # there and back again makes a round
+        first, last = frames[0]["poses"], frames[-1]["poses"]
+        crossers = [i for i, (a, b) in enumerate(zip(first, last)) if dist(a[:2], b[:2]) > 100]
+        assert crossers
+        for i in crossers:
+            # They walk straight across, then make the half turn to the right as they arrive.
+            turned = turns(frames[len(frames) // 2 :], i)
+            assert min(turned) == 0 and turned[-1] == pytest.approx(180)
 
 
 @pytest.mark.parametrize("turns", [0.5, 1, 1.5, 2])
