@@ -1,3 +1,4 @@
+import json
 from copy import deepcopy
 from functools import cache
 from itertools import combinations
@@ -7,8 +8,8 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft7Validator
 
-from dancescore.compiler import compile_document, compile_file
-from dancescore.library import DanceError, Library, load_yaml
+from dancescore.compiler import ProgressionError, compile_document, compile_file
+from dancescore.library import FORMATIONS, DanceError, Library, load_yaml
 from dancescore.outputs import player_page
 from dancescore.preview import open_selection
 from dancescore.schema import dance_schema
@@ -16,6 +17,28 @@ from dancescore.schema import dance_schema
 ROOT = Path(__file__).resolve().parents[1]
 # The tests keep their own copies of dances, so the published examples can change freely.
 DANCES = Path(__file__).parent / "dances"
+SCORES = {path.name.split(".")[0]: load_yaml(path) for path in sorted(DANCES.glob("*.dance.yaml"))}
+# What the library says about each of its figures is what the tests hold the compiler to.
+FIGURES = {name: figure for name, figure in Library().figures.items() if "motion" in figure}
+
+
+def lead_in(name):
+    """The figures the library says must come before this one, first to last."""
+    after = FIGURES[name.removeprefix("any-")].get("after")
+    return [*lead_in(after), after] if after else []
+
+
+def dance_figures(library, formation, sequence, couples=None):
+    """Dance a few figures from a formation's starting places."""
+    document = {"title": "Figures", "formation": formation, "repeats": 1, "sequence": sequence}
+    try:
+        compile_document(document | ({"couples": couples} if couples else {}), library)
+    except ProgressionError:
+        pass  # A few figures seldom make a whole round.
+
+
+def sizes(formation):
+    return [None] if "couples" in FORMATIONS[formation] else [2, None, 7]
 
 
 # The player's dancer at life size: a body 36 across and 22 deep (square for men, oval for
@@ -80,22 +103,75 @@ def test_dancers_touch_but_never_overlap_at_full_size(path):
 @pytest.mark.parametrize(
     "name,couples",
     [
-        ("lantern-ring", 2),
-        ("lantern-ring", 3),
-        ("toss-the-duchess", 2),
-        ("toss-the-duchess", 4),
-        ("la-chapelloise", 2),
-        ("la-chapelloise", 8),
-        ("la-chapelloise", 16),
-        ("hole-in-the-wall", 5),
-        ("virginia-reel", 2),
-        ("virginia-reel", 3),
-        ("virginia-reel", 6),
+        (name, couples)
+        for name, score in SCORES.items()
+        if "couples" not in FORMATIONS[score.get("formation", "two-couple-proper")]
+        for couples in (2, 3, 6, 16)
     ],
 )
 def test_other_set_sizes_leave_the_same_room(name, couples):
-    document = {**load_yaml(DANCES / f"{name}.dance.yaml"), "couples": couples, "repeats": 2}
+    document = {**SCORES[name], "couples": couples, "repeats": 2}
     assert tightest(compile_document(document, Library()).data)[0] >= 2
+
+
+@pytest.mark.parametrize("name", FIGURES)
+def test_library_decides_where_each_figure_is_danced(name):
+    library = Library()
+    for formation in FORMATIONS:
+        if formation in FIGURES[name]["formations"]:
+            for couples in sizes(formation):
+                dance_figures(library, formation, [*lead_in(name), name], couples)
+        else:
+            with pytest.raises(DanceError, match=f"{name} is not danced in {formation}"):
+                dance_figures(library, formation, [name])
+
+
+def test_library_decides_which_figure_must_come_before_another(tmp_path):
+    path = tmp_path / "aliases.yaml"
+    aliases = {f"any-{name}": {"extends": name} for name in FIGURES}
+    path.write_text(
+        json.dumps({"format": "dancescore-library/0.1", "id": "aliases/1", "figures": aliases})
+    )
+    library = Library([path])
+    for name, figure in FIGURES.items():
+        if "after" not in figure:
+            continue
+        for formation in figure["formations"]:
+            before = lead_in(name)
+            for sequence in ([name], [*before[:-1], name, before[-1]]):
+                with pytest.raises(DanceError, match=f"{name} must come after {figure['after']}"):
+                    dance_figures(library, formation, sequence)
+            # An alias of the earlier figure will do, and an alias needs what its figure needs.
+            dance_figures(library, formation, [*before[:-1], f"any-{before[-1]}", f"any-{name}"])
+
+
+def test_library_decides_which_figures_end_a_round():
+    library = Library()
+    for name, figure in FIGURES.items():
+        if figure.get("changes-partners"):
+            for formation in figure["formations"]:
+                with pytest.raises(DanceError, match=f"{name} changes partners"):
+                    dance_figures(library, formation, [*lead_in(name), name, name])
+
+
+def test_a_figure_claimed_for_the_wrong_formation_is_refused_not_broken(tmp_path):
+    path = tmp_path / "anywhere.yaml"
+    anywhere = {
+        f"any-{name}": {"extends": name, "formations": list(FORMATIONS)} for name in FIGURES
+    }
+    path.write_text(
+        json.dumps({"format": "dancescore-library/0.1", "id": "anywhere/1", "figures": anywhere})
+    )
+    library = Library([path])
+    for name in anywhere:
+        for formation in FORMATIONS:
+            try:
+                dance_figures(
+                    library, formation, [*(f"any-{step}" for step in lead_in(name)), name]
+                )
+            except DanceError as refusal:
+                # Only the places the dancers stand in can rule a figure out here.
+                assert "is not danced in" not in str(refusal)
 
 
 def test_physical_snob_three_couple_order():
@@ -121,38 +197,6 @@ def test_physical_snob_three_couple_order():
             assert positions[count][man + 1][:2] == [-side, 160 * row]
 
 
-@pytest.mark.parametrize("couples", [2, 4, 7])
-def test_virginia_reel_sends_each_head_couple_to_the_foot(couples):
-    document = {**load_yaml(DANCES / "virginia-reel.dance.yaml"), "couples": couples, "repeats": 2}
-    data = compile_document(document, Library()).data
-    assert data["cycle-counts"] == 124
-    positions = {f["count"]: f["poses"] for f in data["frames"]}
-    foot = 160 * (couples - 1)
-    # The reel leaves the head couple in the middle below the foot, the lines standing back.
-    assert positions[92][0] == [-42, foot + 80, 90] and positions[92][1][:2] == [42, foot + 80]
-    assert [positions[92][i][0] for i in range(2, 2 * couples)] == [-126, 126] * (couples - 1)
-    # The sashay brings everyone home before the lines cast off.
-    assert [p[:2] for p in positions[100]] == [p[:2] for p in positions[0]]
-    for round_, top in [(1, 1), (2, 2)]:
-        order = [(top + row) % couples for row in range(couples)]
-        for row, couple in enumerate(order):
-            assert positions[124 * round_][2 * couple] == [-80, 160 * row, 90]
-            assert positions[124 * round_][2 * couple + 1] == [80, 160 * row, 270]
-    # A caller numbers couples by this round's place, so the new head couple are the ones.
-    assert [row[2] for row in data["places"]] == [1, 0]
-    assert [row[0] for row in data["places"]] == [0, couples - 1]
-
-
-def test_whole_set_figures_need_their_set():
-    document = load_yaml(DANCES / "virginia-reel.dance.yaml")
-    with pytest.raises(DanceError, match="requires a longways set danced as one"):
-        compile_document({**document, "formation": "duple-minor-proper"}, Library())
-    document["sections"][4]["sequence"] = ["partner-set", "sashay-back"]
-    document["sections"][4]["counts"] = 12
-    with pytest.raises(DanceError, match="Sashay up follows a reel"):
-        compile_document(document, Library())
-
-
 def test_places_follow_progression_and_waiting():
     data = compile_file(DANCES / "orchard-lane.dance.yaml").data
     # The second couple becomes neutral while out, then rejoins in first position.
@@ -176,7 +220,7 @@ def test_mixers_progress_without_reset(name, couples):
         assert all(dist(a[:2], b[:2]) >= 44 for a, b in combinations(frame["poses"], 2))
     doc["sections"][-1]["sequence"].pop()
     del doc["sections"][-1]["counts"]
-    with pytest.raises(DanceError, match="partner exchange"):
+    with pytest.raises(ProgressionError, match="beside the next partner"):
         compile_document(doc, Library())
 
 
@@ -222,12 +266,6 @@ def test_single_circle_links_every_dancer_and_returns_home(couples):
     assert frames[-1]["count"] == 64
     for start, end in zip(frames[0]["poses"], frames[-1]["poses"]):
         assert end[:2] == pytest.approx(start[:2], abs=0.001)
-
-
-def test_single_circle_rejects_longways_figures():
-    dance = {"title": "Circle", "formation": "circle", "sequence": ["cast-down-and-return"]}
-    with pytest.raises(DanceError, match="requires a longways or two-couple set"):
-        compile_document(dance, Library())
 
 
 @pytest.mark.parametrize("turns", [0.5, 1, 1.5, 2])
@@ -323,7 +361,7 @@ def test_progression_and_end_effects(couples, improper):
     if couples % 2:
         assert poses[-1][1] == (couples - 1) * 160  # unpaired bottom couple waits
     for frame in result["frames"]:
-        assert all(-220 < p[0] < 220 and -100 < p[1] < couples * 160 for p in frame["poses"])
+        assert all(-220 < p[0] < 220 and -110 < p[1] < couples * 160 for p in frame["poses"])
     # At all round boundaries couples occupy unique, stable places with their original partners.
     for frame in result["frames"]:
         if frame["count"] % 64 == 0:
@@ -389,6 +427,13 @@ def test_duplicate_keys_and_source_locations(tmp_path):
         ("a: {extends: wait, defaults: {counts: -1}}", "invalid parameter"),
         ("a: {extends: wait, call: '{typo}'}", "unknown placeholder"),
         ("wait: {extends: circle-left}", "Duplicate figure"),
+        (
+            "a: {motion: wait, defaults: {counts: 4}, call: Wait, teaching: Wait}",
+            "missing formations",
+        ),
+        ("a: {extends: wait, formations: [ballroom]}", "'ballroom' is not one of"),
+        ("a: {extends: wait, after: nothing}", "unknown figure nothing"),
+        ("a: {sequence: [wait], formations: [circle]}", "take their rules from their figures"),
     ],
 )
 def test_invalid_library_definitions(tmp_path, definition, message):

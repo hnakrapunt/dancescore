@@ -8,7 +8,11 @@ tempo: 108
 sections:
   - label: A
     counts: 16
-    sequence: [long-lines-forward-and-back, partner-back-to-back]
+    sequence:
+      - long-lines-forward-and-back
+      - partner-back-to-back
   - label: B
     counts: 16
-    sequence: [three-changes, partner-set]
+    sequence:
+      - three-changes
+      - partner-set

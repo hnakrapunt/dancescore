@@ -2,29 +2,17 @@
 
 from copy import deepcopy
 
-from .library import Library
+from .library import FORMATIONS, Library
 
 
 def object_schema(properties, required=()):
+    # Empty keywords are left out, so the published YAML has nothing written inline.
     return {
         "type": "object",
-        "properties": properties,
-        "required": list(required),
+        **({"properties": properties} if properties else {}),
+        **({"required": list(required)} if required else {}),
         "additionalProperties": False,
     }
-
-
-FORMATIONS = {
-    "circle": "One inward-facing circle with partners side by side.",
-    "circle-mixer": "Inward-facing circle. Women pass to the next man on the left.",
-    "double-circle-mixer": "Couples facing counterclockwise, men inside. Women progress back.",
-    "three-couple-proper": "Longways set of three couples. The ones progress to the bottom.",
-    "longways-proper": "Longways set of any length danced as one. The ones progress to the bottom.",
-    "two-couple-proper": "Two couples, men on the left as viewed from the band.",
-    "two-couple-improper": "Two couples; the first couple crosses over.",
-    "duple-minor-proper": "Progressive longways, proper, hands four from the top.",
-    "duple-minor-improper": "Progressive longways; the ones cross over.",
-}
 
 
 def dance_schema(library: Library):

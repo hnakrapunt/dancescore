@@ -35,6 +35,33 @@ def parse_yaml(text, path):
 
 
 IDENTIFIER = r"^[a-z][a-z0-9-]*$"
+# Starting formations. A fixed set names its number of couples; the others take any number.
+FORMATIONS = {
+    "circle": {"description": "One inward-facing circle with partners side by side."},
+    "circle-mixer": {
+        "description": "Inward-facing circle. Women pass to the next man on the left."
+    },
+    "double-circle-mixer": {
+        "description": "Couples facing counterclockwise, men inside. Women progress back."
+    },
+    "three-couple-proper": {
+        "description": "Longways set of three couples. The ones progress to the bottom.",
+        "couples": 3,
+    },
+    "longways-proper": {
+        "description": "Longways set of any length danced as one. The ones progress to the bottom."
+    },
+    "two-couple-proper": {
+        "description": "Two couples, men on the left as viewed from the band.",
+        "couples": 2,
+    },
+    "two-couple-improper": {
+        "description": "Two couples; the first couple crosses over.",
+        "couples": 2,
+    },
+    "duple-minor-proper": {"description": "Progressive longways, proper, hands four from the top."},
+    "duple-minor-improper": {"description": "Progressive longways; the ones cross over."},
+}
 CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16}
 DIAGONAL = {"enum": ["first", "second"]}
 ROWS = {"enum": ["top", "bottom"]}
@@ -82,6 +109,24 @@ CONTRACTS = {
     "set": {},
     "wait": {},
 }
+# Where and when a figure may be danced. An alias inherits these with everything else.
+RULES = {
+    "formations": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": True,
+        "items": {"enum": list(FORMATIONS)},
+        "description": "The formations this figure can be danced in.",
+    },
+    "after": {
+        "type": "string",
+        "description": "A figure that must come earlier in the round, or an alias of it.",
+    },
+    "changes-partners": {
+        "type": "boolean",
+        "description": "Dancers finish with a new partner, so this figure must end the round.",
+    },
+}
 FIGURE_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
@@ -94,6 +139,7 @@ FIGURE_SCHEMA = {
         "parameters": {"type": "object"},
         "call": {"type": "string"},
         "teaching": {"type": "string"},
+        **RULES,
     },
 }
 LIBRARY_SCHEMA = {
@@ -122,6 +168,7 @@ class Library:
     def __init__(self, paths=(), *, loader=load_yaml):
         self.raw = {}
         self.figures = {}
+        self.lineage = {}
         self.ids = []
         increments = []
         builtin = files("dancescore").joinpath("data/english-country.yaml")
@@ -151,6 +198,9 @@ class Library:
         }
         for name in self.raw:
             self._resolve(name, [])
+        for name, figure in self.figures.items():
+            if "after" in figure and "motion" not in self.figures.get(figure["after"], {}):
+                raise DanceError(f"{name}.after: unknown figure {figure['after']}")
         self._check_macros()
 
     def _resolve(self, name, stack):
@@ -173,6 +223,8 @@ class Library:
                 raise DanceError(
                     f"{name}: sequence aliases do not take parameters; use figure aliases"
                 )
+            if any(rule in result for rule in RULES):
+                raise DanceError(f"{name}: sequence aliases take their rules from their figures")
         else:
             contract = {"counts": self.counts, **CONTRACTS[result["motion"]]}
             params = result.setdefault("parameters", {})
@@ -196,9 +248,10 @@ class Library:
                     not isinstance(spec, dict) or native not in spec.get("allOf", [])
                 ):
                     params[param] = {"allOf": [deepcopy(native), spec]}
-            for key in ("call", "teaching"):
+            for key in ("call", "teaching", "formations"):
                 if key not in result:
                     raise DanceError(f"{name}: missing {key}")
+            for key in ("call", "teaching"):
                 try:
                     for _, field, _, _ in string.Formatter().parse(result[key]):
                         if field and (not re.fullmatch(IDENTIFIER, field) or field not in params):
@@ -207,7 +260,12 @@ class Library:
                 except (ValueError, KeyError, TypeError) as exc:
                     raise DanceError(f"{name}.{key}: {exc}") from exc
         self.figures[name] = result
+        self.lineage[name] = [name, *self.lineage.get(parent, [])]
         return result
+
+    def is_a(self, name, figure):
+        """Whether a figure is the named one or an alias of it."""
+        return figure in self.lineage[name]
 
     def _check_macros(self):
         checked = set()

@@ -132,7 +132,8 @@ The built-in vocabulary includes circles, partner back-to-back, two-hand and sin
 Load local libraries relative to the dance file:
 
 ```yaml
-libraries: [./my.figures.yaml]
+libraries:
+  - ./my.figures.yaml
 ```
 
 An alias can specialize a figure, and a sequence can package a repeated passage:
@@ -143,13 +144,21 @@ id: my-club/1
 figures:
   left-first-three-changes:
     extends: three-changes
-    defaults: {first-pass: left, hands: none}
+    defaults:
+      first-pass: left
+      hands: none
     call: 'Left first, {changes} changes'
   circles-both-ways:
-    sequence: [circle-left, circle-right]
+    sequence:
+      - circle-left
+      - circle-right
 ```
 
-Custom libraries cannot silently replace existing identifiers. Aliases inherit parameter schemas, defaults, instructions, and geometry, while overriding named values. Sequence aliases take no parameters in this version. Instruction and call templates can reference resolved parameters; they are not executable code. Most library changes require only YAML. A genuinely new movement primitive requires extending the Python renderer and its parameter contract.
+Custom libraries cannot silently replace existing identifiers. Aliases inherit parameter schemas, defaults, instructions, and geometry, while overriding named values. Sequence aliases take no parameters in this version.
+
+The library also says where and when each figure is valid, and the compiler enforces what it says. A figure lists the `formations` it can be danced in. It can name a figure it must come `after` in the round, as `sashay-back` does with `reel-the-set`, and it can say it `changes-partners`, which means it must end the round. Aliases inherit all three and can override them. A figure of your own that names a `motion` must list its formations. Beyond these rules, each movement only checks that dancers stand where it needs them.
+
+Instruction and call templates can reference resolved parameters; they are not executable code. Most library changes require only YAML. A genuinely new movement primitive requires extending the Python renderer and its parameter contract.
 
 The app loads a local library with the dance and validates against both. The published dance schema lists only the built-in figures, so an editor using it flags figures that come from your own library. `schemas/custom.schema.yaml` is a dance schema that includes `examples/local.figures.yaml`. In a checkout, add your library to `tools/write_schemas.py` to generate one the same way. Library-authoring schema: `schemas/library.schema.yaml`. Examples: `examples/custom.dance.yaml` and `examples/local.figures.yaml`.
 
@@ -161,7 +170,9 @@ Use `sections` instead of `sequence` when recording phrasing:
 sections:
   - label: A1
     counts: 16
-    sequence: [circle-left, circle-right]
+    sequence:
+      - circle-left
+      - circle-right
 ```
 
 A declared section duration is checked against its expanded figures. Labels need not be A1/A2/B1/B2. `counts-per-bar` records the mapping to musical bars; `tempo` always means dancing counts per minute. This version uses one tempo and one bar mapping per dance, with no music synchronization.
@@ -203,6 +214,6 @@ The tests use their own copies of dances in `tests/dances`, and the browser test
 
 `mise.toml` pins the local development tools and `uv.lock` pins dependencies. After changing a figure library, run `mise exec -- uv run python tools/write_schemas.py` to regenerate `schemas/`. A test fails while they are out of date.
 
-Tests cover schema and compiler agreement, library inheritance and cycles, exact figure endpoints, progression and end effects for two through six couples, call lead-in and fading, output escaping, and headless playback. The browser tests also drive the offline app and the website once they are built.
+The tests ask the library what each figure allows: every figure is danced in each formation it lists, at several set sizes, and is refused everywhere else, and each test dance is danced at other set sizes. Tests also cover schema and compiler agreement, library inheritance and cycles, exact figure endpoints, progression and end effects for two through six couples, call lead-in and fading, output escaping, and headless playback. The browser tests also drive the offline app and the website once they are built.
 
 The animation is a schematic floor pattern, not a biomechanical simulation or a proof that every movement is comfortable. Collision clearance, historical interpretation, and real calling suitability need human review. See [DESIGN.md](DESIGN.md) for the path to broader figure and corpus coverage.

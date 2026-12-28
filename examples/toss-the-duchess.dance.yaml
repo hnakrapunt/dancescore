@@ -9,12 +9,20 @@ source:
   url: https://www.pbm.com/~lindahl/dance/Official_Bransle.html
   interpreter: Modern progressive version of the branle described by Thoinot Arbeau
   tune: Branle de l'Official
-  aliases: [Official Bransle, Ding Dong Merrily on High]
+  aliases:
+    - Official Bransle
+    - Ding Dong Merrily on High
   notes: One exchange per round. The diagram shows the floor path. A step across works without a lift.
 sections:
   - label: A
     counts: 16
-    sequence: [double-left, double-right, double-left, double-right]
+    sequence:
+      - double-left
+      - double-right
+      - double-left
+      - double-right
   - label: B
     counts: 16
-    sequence: [six-singles-left, toss]
+    sequence:
+      - six-singles-left
+      - toss

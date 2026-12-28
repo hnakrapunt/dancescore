@@ -16,7 +16,6 @@ properties:
           - position
         default: couple
         description: Color by original couple, men/women, or current position in the minor set.
-    required: []
     additionalProperties: false
   use:
     const: english-country/1
@@ -123,7 +122,6 @@ properties:
         maximum: 300
         default: 180
         description: Estimated spoken words/minute; not a speech guarantee.
-    required: []
     additionalProperties: false
   source:
     type: object
@@ -144,7 +142,6 @@ properties:
         type: array
         items:
           type: string
-    required: []
     additionalProperties: false
 required:
   - format
@@ -167,12 +164,14 @@ definitions:
                   - enum:
                       - down
                       - up
-                  - {enum: [down]}
+                  - enum:
+                      - down
                 default: down
               return:
                 allOf:
                   - type: boolean
-                  - {enum: [true]}
+                  - enum:
+                      - true
                 default: true
               counts:
                 type: number
@@ -187,7 +186,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - cast-down-and-return
@@ -206,12 +204,14 @@ definitions:
                   - enum:
                       - down
                       - up
-                  - {enum: [up]}
+                  - enum:
+                      - up
                 default: up
               return:
                 allOf:
                   - type: boolean
-                  - {enum: [true]}
+                  - enum:
+                      - true
                 default: true
               counts:
                 type: number
@@ -226,7 +226,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - cast-up-and-return
@@ -245,12 +244,14 @@ definitions:
                   - enum:
                       - down
                       - up
-                  - {enum: [down]}
+                  - enum:
+                      - down
                 default: down
               return:
                 allOf:
                   - type: boolean
-                  - {enum: [false]}
+                  - enum:
+                      - false
                 default: false
               counts:
                 type: number
@@ -265,7 +266,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - cast-and-lead
@@ -284,7 +284,8 @@ definitions:
                   - enum:
                       - first
                       - second
-                  - {enum: [first]}
+                  - enum:
+                      - first
                 default: first
               counts:
                 type: number
@@ -299,7 +300,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - first-corners-cross
@@ -318,7 +318,8 @@ definitions:
                   - enum:
                       - first
                       - second
-                  - {enum: [second]}
+                  - enum:
+                      - second
                 default: second
               counts:
                 type: number
@@ -333,7 +334,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - second-corners-cross
@@ -347,8 +347,22 @@ definitions:
           circle-left:
             type: object
             properties:
-              turns: {type: number, enum: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2], default: 1}
-              direction: {enum: [left, right], default: left}
+              turns:
+                type: number
+                enum:
+                  - 0.25
+                  - 0.5
+                  - 0.75
+                  - 1
+                  - 1.25
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                enum:
+                  - left
+                  - right
+                default: left
               counts:
                 type: number
                 minimum: 0.25
@@ -362,7 +376,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - circle-left
@@ -387,9 +400,14 @@ definitions:
                       - 1.25
                       - 1.5
                       - 2
-                  - {enum: [0.5]}
+                  - enum:
+                      - 0.5
                 default: 0.5
-              direction: {enum: [left, right], default: left}
+              direction:
+                enum:
+                  - left
+                  - right
+                default: left
               counts:
                 type: number
                 minimum: 0.25
@@ -403,7 +421,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - half-circle-left
@@ -417,8 +434,22 @@ definitions:
           circle-right:
             type: object
             properties:
-              turns: {type: number, enum: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2], default: 1}
-              direction: {enum: [left, right], default: right}
+              turns:
+                type: number
+                enum:
+                  - 0.25
+                  - 0.5
+                  - 0.75
+                  - 1
+                  - 1.25
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                enum:
+                  - left
+                  - right
+                default: right
               counts:
                 type: number
                 minimum: 0.25
@@ -432,7 +463,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - circle-right
@@ -446,7 +476,11 @@ definitions:
           partner-back-to-back:
             type: object
             properties:
-              shoulder: {enum: [right, left], default: right}
+              shoulder:
+                enum:
+                  - right
+                  - left
+                default: right
               counts:
                 type: number
                 minimum: 0.25
@@ -460,7 +494,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - partner-back-to-back
@@ -474,15 +507,30 @@ definitions:
           partner-two-hand-turn:
             type: object
             properties:
-              turns: {type: number, enum: [0.5, 1, 1.5, 2], default: 1}
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
               direction:
                 allOf:
                   - enum:
                       - left
                       - right
-                  - {enum: [right, left]}
+                  - enum:
+                      - right
+                      - left
                 default: right
-              hands: {enum: [both, right, left, none], default: both}
+              hands:
+                enum:
+                  - both
+                  - right
+                  - left
+                  - none
+                default: both
               counts:
                 type: number
                 minimum: 0.25
@@ -496,7 +544,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - partner-two-hand-turn
@@ -510,15 +557,30 @@ definitions:
           partner-right-hand-turn:
             type: object
             properties:
-              turns: {type: number, enum: [0.5, 1, 1.5, 2], default: 1}
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
               direction:
                 allOf:
                   - enum:
                       - left
                       - right
-                  - {enum: [right, left]}
+                  - enum:
+                      - right
+                      - left
                 default: right
-              hands: {enum: [both, right, left, none], default: right}
+              hands:
+                enum:
+                  - both
+                  - right
+                  - left
+                  - none
+                default: right
               counts:
                 type: number
                 minimum: 0.25
@@ -532,7 +594,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - partner-right-hand-turn
@@ -546,15 +607,30 @@ definitions:
           partner-left-hand-turn:
             type: object
             properties:
-              turns: {type: number, enum: [0.5, 1, 1.5, 2], default: 1}
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
               direction:
                 allOf:
                   - enum:
                       - left
                       - right
-                  - {enum: [right, left]}
+                  - enum:
+                      - right
+                      - left
                 default: left
-              hands: {enum: [both, right, left, none], default: left}
+              hands:
+                enum:
+                  - both
+                  - right
+                  - left
+                  - none
+                default: left
               counts:
                 type: number
                 minimum: 0.25
@@ -568,7 +644,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - partner-left-hand-turn
@@ -582,15 +657,30 @@ definitions:
           partner-right-elbow-swing:
             type: object
             properties:
-              turns: {type: number, enum: [0.5, 1, 1.5, 2], default: 1}
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
               direction:
                 allOf:
                   - enum:
                       - left
                       - right
-                  - {enum: [right, left]}
+                  - enum:
+                      - right
+                      - left
                 default: right
-              hands: {enum: [both, right, left, none], default: right}
+              hands:
+                enum:
+                  - both
+                  - right
+                  - left
+                  - none
+                default: right
               counts:
                 type: number
                 minimum: 0.25
@@ -604,7 +694,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - partner-right-elbow-swing
@@ -618,15 +707,30 @@ definitions:
           partner-left-elbow-swing:
             type: object
             properties:
-              turns: {type: number, enum: [0.5, 1, 1.5, 2], default: 1}
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
               direction:
                 allOf:
                   - enum:
                       - left
                       - right
-                  - {enum: [right, left]}
+                  - enum:
+                      - right
+                      - left
                 default: left
-              hands: {enum: [both, right, left, none], default: left}
+              hands:
+                enum:
+                  - both
+                  - right
+                  - left
+                  - none
+                default: left
               counts:
                 type: number
                 minimum: 0.25
@@ -640,7 +744,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - partner-left-elbow-swing
@@ -654,15 +757,30 @@ definitions:
           partner-two-hand-swing:
             type: object
             properties:
-              turns: {type: number, enum: [0.5, 1, 1.5, 2], default: 1}
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
               direction:
                 allOf:
                   - enum:
                       - left
                       - right
-                  - {enum: [right, left]}
+                  - enum:
+                      - right
+                      - left
                 default: right
-              hands: {enum: [both, right, left, none], default: both}
+              hands:
+                enum:
+                  - both
+                  - right
+                  - left
+                  - none
+                default: both
               counts:
                 type: number
                 minimum: 0.25
@@ -676,7 +794,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - partner-two-hand-swing
@@ -690,7 +807,11 @@ definitions:
           partner-do-si-do:
             type: object
             properties:
-              shoulder: {enum: [right, left], default: right}
+              shoulder:
+                enum:
+                  - right
+                  - left
+                default: right
               counts:
                 type: number
                 minimum: 0.25
@@ -704,7 +825,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - partner-do-si-do
@@ -731,7 +851,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - partner-set
@@ -745,7 +864,11 @@ definitions:
           long-lines-forward-and-back:
             type: object
             properties:
-              distance: {type: number, minimum: 10, maximum: 40, default: 40}
+              distance:
+                type: number
+                minimum: 10
+                maximum: 40
+                default: 40
               counts:
                 type: number
                 minimum: 0.25
@@ -759,7 +882,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - long-lines-forward-and-back
@@ -773,15 +895,25 @@ definitions:
           circular-hey:
             type: object
             properties:
-              changes: {type: integer, minimum: 1, maximum: 8, default: 4}
+              changes:
+                type: integer
+                minimum: 1
+                maximum: 8
+                default: 4
               first-pass:
                 allOf:
                   - enum:
                       - left
                       - right
-                  - {enum: [right, left]}
+                  - enum:
+                      - right
+                      - left
                 default: right
-              hands: {enum: [alternating, none], default: alternating}
+              hands:
+                enum:
+                  - alternating
+                  - none
+                default: alternating
               counts:
                 type: number
                 minimum: 0.25
@@ -795,7 +927,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - circular-hey
@@ -809,15 +940,25 @@ definitions:
           three-changes:
             type: object
             properties:
-              changes: {type: integer, minimum: 1, maximum: 8, default: 3}
+              changes:
+                type: integer
+                minimum: 1
+                maximum: 8
+                default: 3
               first-pass:
                 allOf:
                   - enum:
                       - left
                       - right
-                  - {enum: [right, left]}
+                  - enum:
+                      - right
+                      - left
                 default: right
-              hands: {enum: [alternating, none], default: alternating}
+              hands:
+                enum:
+                  - alternating
+                  - none
+                default: alternating
               counts:
                 type: number
                 minimum: 0.25
@@ -831,7 +972,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - three-changes
@@ -845,15 +985,25 @@ definitions:
           four-changes:
             type: object
             properties:
-              changes: {type: integer, minimum: 1, maximum: 8, default: 4}
+              changes:
+                type: integer
+                minimum: 1
+                maximum: 8
+                default: 4
               first-pass:
                 allOf:
                   - enum:
                       - left
                       - right
-                  - {enum: [right, left]}
+                  - enum:
+                      - right
+                      - left
                 default: right
-              hands: {enum: [alternating, none], default: alternating}
+              hands:
+                enum:
+                  - alternating
+                  - none
+                default: alternating
               counts:
                 type: number
                 minimum: 0.25
@@ -867,7 +1017,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - four-changes
@@ -886,7 +1035,8 @@ definitions:
                   - enum:
                       - first
                       - second
-                  - {enum: [first]}
+                  - enum:
+                      - first
                 default: first
               counts:
                 type: number
@@ -906,7 +1056,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - first-corners-turn
@@ -925,7 +1074,8 @@ definitions:
                   - enum:
                       - first
                       - second
-                  - {enum: [second]}
+                  - enum:
+                      - second
                 default: second
               counts:
                 type: number
@@ -945,7 +1095,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - second-corners-turn
@@ -964,7 +1113,8 @@ definitions:
                   - enum:
                       - first
                       - second
-                  - {enum: [first]}
+                  - enum:
+                      - first
                 default: first
               counts:
                 type: number
@@ -978,7 +1128,8 @@ definitions:
                   - enum:
                       - 1
                       - 2
-                  - {enum: [2]}
+                  - enum:
+                      - 2
                 default: 2
               lead:
                 type: number
@@ -986,7 +1137,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - first-corners-twice
@@ -1005,7 +1155,8 @@ definitions:
                   - enum:
                       - first
                       - second
-                  - {enum: [second]}
+                  - enum:
+                      - second
                 default: second
               counts:
                 type: number
@@ -1019,7 +1170,8 @@ definitions:
                   - enum:
                       - 1
                       - 2
-                  - {enum: [2]}
+                  - enum:
+                      - 2
                 default: 2
               lead:
                 type: number
@@ -1027,7 +1179,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - second-corners-twice
@@ -1046,7 +1197,8 @@ definitions:
                   - enum:
                       - first
                       - second
-                  - {enum: [first]}
+                  - enum:
+                      - first
                 default: first
               counts:
                 type: number
@@ -1061,7 +1213,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - first-corners-set
@@ -1080,7 +1231,8 @@ definitions:
                   - enum:
                       - first
                       - second
-                  - {enum: [second]}
+                  - enum:
+                      - second
                 default: second
               counts:
                 type: number
@@ -1095,7 +1247,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - second-corners-set
@@ -1114,7 +1265,8 @@ definitions:
                   - enum:
                       - lead
                       - slip
-                  - {enum: [lead]}
+                  - enum:
+                      - lead
                 default: lead
               counts:
                 type: number
@@ -1129,7 +1281,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - lead-down-and-back
@@ -1148,7 +1299,8 @@ definitions:
                   - enum:
                       - lead
                       - slip
-                  - {enum: [slip]}
+                  - enum:
+                      - slip
                 default: slip
               counts:
                 type: number
@@ -1163,7 +1315,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - slip-down-and-back
@@ -1190,7 +1341,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - clap-four
@@ -1212,16 +1362,25 @@ definitions:
                       - 1
                       - 1.5
                       - 2
-                  - {enum: [0.5]}
+                  - enum:
+                      - 0.5
                 default: 0.5
               direction:
                 allOf:
                   - enum:
                       - left
                       - right
-                  - {enum: [right, left]}
+                  - enum:
+                      - right
+                      - left
                 default: right
-              hands: {enum: [both, right, left, none], default: both}
+              hands:
+                enum:
+                  - both
+                  - right
+                  - left
+                  - none
+                default: both
               counts:
                 type: number
                 minimum: 0.25
@@ -1235,7 +1394,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - half-turn
@@ -1248,8 +1406,6 @@ definitions:
         properties:
           clap-and-turn:
             type: object
-            properties: {}
-            required: []
             additionalProperties: false
         required:
           - clap-and-turn
@@ -1268,7 +1424,8 @@ definitions:
                   - enum:
                       - up
                       - down
-                  - {enum: [up]}
+                  - enum:
+                      - up
                 default: up
               counts:
                 type: number
@@ -1283,7 +1440,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - up-a-double
@@ -1302,7 +1458,8 @@ definitions:
                   - enum:
                       - up
                       - down
-                  - {enum: [down]}
+                  - enum:
+                      - down
                 default: down
               counts:
                 type: number
@@ -1317,7 +1474,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - down-a-double
@@ -1336,21 +1492,24 @@ definitions:
                   - type: integer
                     minimum: 1
                     maximum: 8
-                  - {enum: [2]}
+                  - enum:
+                      - 2
                 default: 2
               first-pass:
                 allOf:
                   - enum:
                       - left
                       - right
-                  - {enum: [right]}
+                  - enum:
+                      - right
                 default: right
               hands:
                 allOf:
                   - enum:
                       - alternating
                       - none
-                  - {enum: [alternating]}
+                  - enum:
+                      - alternating
                 default: alternating
               counts:
                 type: number
@@ -1365,7 +1524,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - two-changes
@@ -1384,7 +1542,8 @@ definitions:
                   - enum:
                       - right
                       - left
-                  - {enum: [right]}
+                  - enum:
+                      - right
                 default: right
               counts:
                 type: number
@@ -1399,7 +1558,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - star-right-half
@@ -1418,7 +1576,8 @@ definitions:
                   - enum:
                       - right
                       - left
-                  - {enum: [left]}
+                  - enum:
+                      - left
                 default: left
               counts:
                 type: number
@@ -1433,7 +1592,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - star-left-half
@@ -1452,7 +1610,8 @@ definitions:
                   - enum:
                       - left
                       - right
-                  - {enum: [left]}
+                  - enum:
+                      - left
                 default: left
               counts:
                 type: number
@@ -1467,7 +1626,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - turn-single-left
@@ -1486,7 +1644,8 @@ definitions:
                   - enum:
                       - left
                       - right
-                  - {enum: [right]}
+                  - enum:
+                      - right
                 default: right
               counts:
                 type: number
@@ -1501,7 +1660,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - turn-single-right
@@ -1520,7 +1678,8 @@ definitions:
                   - enum:
                       - women
                       - men
-                  - {enum: [women]}
+                  - enum:
+                      - women
                 default: women
               counts:
                 type: number
@@ -1535,7 +1694,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - women-around
@@ -1554,7 +1712,8 @@ definitions:
                   - enum:
                       - women
                       - men
-                  - {enum: [men]}
+                  - enum:
+                      - men
                 default: men
               counts:
                 type: number
@@ -1569,7 +1728,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - men-around
@@ -1606,7 +1764,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - half-poussette
@@ -1643,7 +1800,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - poussette-past-twos
@@ -1680,7 +1836,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - poussette-past-threes
@@ -1717,7 +1872,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - return-past-threes
@@ -1754,7 +1908,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - return-past-twos
@@ -1767,8 +1920,6 @@ definitions:
         properties:
           poussette-down:
             type: object
-            properties: {}
-            required: []
             additionalProperties: false
         required:
           - poussette-down
@@ -1781,8 +1932,6 @@ definitions:
         properties:
           poussette-up:
             type: object
-            properties: {}
-            required: []
             additionalProperties: false
         required:
           - poussette-up
@@ -1814,7 +1963,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - cross-and-cast
@@ -1841,7 +1989,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - lead-up-and-cast
@@ -1860,7 +2007,8 @@ definitions:
                   - enum:
                       - down-and-back
                       - up
-                  - {enum: [down-and-back]}
+                  - enum:
+                      - down-and-back
                 default: down-and-back
               counts:
                 type: number
@@ -1875,7 +2023,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - head-couple-sashay
@@ -1894,7 +2041,8 @@ definitions:
                   - enum:
                       - down-and-back
                       - up
-                  - {enum: [up]}
+                  - enum:
+                      - up
                 default: up
               counts:
                 type: number
@@ -1909,7 +2057,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - sashay-back
@@ -1939,7 +2086,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - reel-the-set
@@ -1970,7 +2116,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - cast-off-and-arch
@@ -1990,7 +2135,8 @@ definitions:
                   - enum:
                       - left
                       - right
-                  - {enum: [left]}
+                  - enum:
+                      - left
                 default: left
               counts:
                 type: number
@@ -2005,7 +2151,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - double-left
@@ -2024,7 +2169,8 @@ definitions:
                   - enum:
                       - left
                       - right
-                  - {enum: [right]}
+                  - enum:
+                      - right
                 default: right
               counts:
                 type: number
@@ -2039,7 +2185,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - double-right
@@ -2066,7 +2211,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - six-singles-left
@@ -2093,7 +2237,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - toss
@@ -2112,7 +2255,8 @@ definitions:
                   - enum:
                       - out
                       - back
-                  - {enum: [out]}
+                  - enum:
+                      - out
                 default: out
               counts:
                 type: number
@@ -2127,7 +2271,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - walk-and-turn
@@ -2146,7 +2289,8 @@ definitions:
                   - enum:
                       - out
                       - back
-                  - {enum: [back]}
+                  - enum:
+                      - back
                 default: back
               counts:
                 type: number
@@ -2161,7 +2305,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - walk-and-return
@@ -2188,7 +2331,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - balance
@@ -2215,7 +2357,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - trade-sides
@@ -2242,7 +2383,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - turn-under
@@ -2269,7 +2409,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - wait
@@ -2283,15 +2422,25 @@ definitions:
           left-first-three-changes:
             type: object
             properties:
-              changes: {type: integer, minimum: 1, maximum: 8, default: 3}
+              changes:
+                type: integer
+                minimum: 1
+                maximum: 8
+                default: 3
               first-pass:
                 allOf:
                   - enum:
                       - left
                       - right
-                  - {enum: [right, left]}
+                  - enum:
+                      - right
+                      - left
                 default: left
-              hands: {enum: [alternating, none], default: none}
+              hands:
+                enum:
+                  - alternating
+                  - none
+                default: none
               counts:
                 type: number
                 minimum: 0.25
@@ -2305,7 +2454,6 @@ definitions:
                 maximum: 16
                 multipleOf: 0.25
                 description: Start this call this many counts early, overriding calling.lead.
-            required: []
             additionalProperties: false
         required:
           - left-first-three-changes
@@ -2318,8 +2466,6 @@ definitions:
         properties:
           circle-there-and-back:
             type: object
-            properties: {}
-            required: []
             additionalProperties: false
         required:
           - circle-there-and-back

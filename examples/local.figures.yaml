@@ -5,7 +5,9 @@ figures:
   left-first-three-changes:
     extends: three-changes
     description: Three changes starting left, without hands.
-    defaults: {first-pass: left, hands: none}
+    defaults:
+      first-pass: left
+      hands: none
     call: "Left first, {changes} changes"
   circle-there-and-back:
     description: Circle left and right, returning to place.

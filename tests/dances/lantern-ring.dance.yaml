@@ -10,14 +10,20 @@ sections:
   - label: A1
     counts: 16
     sequence:
-      - circle-left: {counts: 16}
+      - circle-left:
+          counts: 16
   - label: A2
     counts: 16
-    sequence: [partner-right-hand-turn, partner-back-to-back]
+    sequence:
+      - partner-right-hand-turn
+      - partner-back-to-back
   - label: B1
     counts: 16
     sequence:
-      - circle-right: {counts: 16}
+      - circle-right:
+          counts: 16
   - label: B2
     counts: 16
-    sequence: [partner-left-hand-turn, partner-two-hand-turn]
+    sequence:
+      - partner-left-hand-turn
+      - partner-two-hand-turn

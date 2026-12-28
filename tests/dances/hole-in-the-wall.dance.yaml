@@ -11,10 +11,12 @@ counts-per-bar: 3
 sections:
   - label: A1
     counts: 12
-    sequence: [cast-down-and-return]
+    sequence:
+      - cast-down-and-return
   - label: A2
     counts: 12
-    sequence: [cast-up-and-return]
+    sequence:
+      - cast-up-and-return
   - label: B
     counts: 24
     sequence:

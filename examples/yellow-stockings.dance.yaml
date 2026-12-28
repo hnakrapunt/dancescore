@@ -11,7 +11,21 @@ source:
   tune: Yellow Stockings
   notes: Slip jig. Each diagonal takes two hands for two turns.
 sections:
-  - {label: A1, counts: 12, sequence: [first-corners-twice]}
-  - {label: A2, counts: 12, sequence: [second-corners-twice]}
-  - {label: B1, counts: 12, sequence: [slip-down-and-back, cast-and-lead]}
-  - {label: B2, counts: 12, sequence: [{four-changes: {counts: 12}}]}
+  - label: A1
+    counts: 12
+    sequence:
+      - first-corners-twice
+  - label: A2
+    counts: 12
+    sequence:
+      - second-corners-twice
+  - label: B1
+    counts: 12
+    sequence:
+      - slip-down-and-back
+      - cast-and-lead
+  - label: B2
+    counts: 12
+    sequence:
+      - four-changes:
+          counts: 12

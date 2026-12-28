@@ -10,7 +10,7 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
-from .library import DanceError, Library, load_yaml
+from .library import FORMATIONS, DanceError, Library, load_yaml
 from .patterns import (
     ABREAST,
     ALLEY,
@@ -43,10 +43,16 @@ from .schema import dance_schema
 
 # How far standing corners ease back while the other corners turn in the middle of the set.
 CORNER_ROOM = 20
-# Figures the top couple dances with the whole set.
+# How far each of two neighboring couples waiting out moves away to turn past the other.
+WAITING_ROOM = 24
+# Motions the top couple dances with the whole set.
 WHOLE_SET = ("sashay-the-set", "reel-the-set", "cast-off-and-arch")
 # Longways sets danced as one, where the top couple finishes at the bottom.
 WHOLE_SETS = ("three-couple-proper", "longways-proper")
+
+
+class ProgressionError(DanceError):
+    """A round that was danced, but left the dancers in the wrong places for the next one."""
 
 
 @dataclass
@@ -120,7 +126,9 @@ def set_lines(poses, indices, dancers, width=80):
 def head_and_lines(params, initial, indices, dancers):
     """The couple dancing a whole-set figure, and the lines they dance it with."""
     if params.get("path") == "up":
-        after_reel = DanceError("Sashay up follows a reel, from the middle at the foot of the set")
+        after_reel = DanceError(
+            "Figure requires the head couple in the middle below the foot of the set"
+        )
         head = sorted((i for i in indices if abs(initial[i][0]) < 80), key=lambda i: initial[i][0])
         if len(head) != 2:
             raise after_reel
@@ -143,6 +151,8 @@ def motion_frames(motion, params, initial, dancers, groups, samples=8):
     counts = params["counts"]
     indices = [i for g in groups for i in g]
     mixer = any(motion in motions for motions in MIXERS.values())
+    if mixer and any(len(g) != 2 for g in groups):
+        raise DanceError("Figure requires partners side by side around a circle")
     partner_pairs = groups if mixer else pairs(dancers, indices)
     centres = {
         tuple(g): [sum(initial[i][axis] for i in g) / len(g) for axis in (0, 1)] for g in groups
@@ -469,13 +479,11 @@ def compile_document(document, library, samples=8):
     improper = formation.endswith("improper")
     circle = formation == "circle"
     mixer = formation in MIXERS
-    triple = formation == "three-couple-proper"
     whole = formation in WHOLE_SETS
-    couples = document.get("couples", 3 if triple else 2 if formation.startswith("two") else 4)
-    if triple and couples != 3:
-        raise DanceError("three-couple-proper requires couples: 3")
-    if not (progressive or circle or mixer or whole) and couples != 2:
-        raise DanceError("two-couple formations require couples: 2")
+    fixed = FORMATIONS[formation].get("couples")
+    couples = document.get("couples", fixed or 4)
+    if fixed and couples != fixed:
+        raise DanceError(f"{formation} requires couples: {fixed}")
     repeats, tempo = document.get("repeats", 4), document.get("tempo", 112)
     sections = document.get(
         "sections", [{"label": "Dance", "sequence": document.get("sequence", [])}]
@@ -486,24 +494,17 @@ def compile_document(document, library, samples=8):
     for section in sections:
         start = cycle
         for name, definition, params in library.expand(section["sequence"]):
-            motion = definition["motion"]
-            if mixer and motion not in MIXERS[formation]:
-                raise DanceError(f"{name} cannot be used in {formation}")
-            for required, motions in MIXERS.items():
-                if motion in motions and formation != required:
-                    raise DanceError(f"{name} requires {required}")
-            if motion in ("line-around", "cross-and-cast", "lead-up-and-cast") and not whole:
-                raise DanceError(f"{name} requires a three-couple set")
-            if motion in WHOLE_SET and not whole:
-                raise DanceError(f"{name} requires a longways set danced as one")
-            if circle and definition["motion"] not in (
-                "circle",
-                "set",
-                "turn",
-                "back-to-back",
-                "wait",
-            ):
-                raise DanceError(f"{name} requires a longways or two-couple set")
+            # The library says where and when each figure may be danced.
+            if formation not in definition["formations"]:
+                raise DanceError(
+                    f"{name} is not danced in {formation}. "
+                    f"Its formations: {', '.join(definition['formations'])}"
+                )
+            after = definition.get("after")
+            if after and not any(library.is_a(earlier, after) for earlier, *_ in score):
+                raise DanceError(f"{name} must come after {after} in the round")
+            if score and score[-1][1].get("changes-partners"):
+                raise DanceError(f"{score[-1][0]} changes partners, so it must end the round")
             if len(score) >= 1024:
                 raise DanceError("Expanded dance exceeds 1024 figures")
             score.append((name, definition, params, section["label"], cycle))
@@ -515,14 +516,6 @@ def compile_document(document, library, samples=8):
         section_info.append({"label": section["label"], "start": start, "counts": cycle - start})
     if cycle > 4096 or len(score) > 1024:
         raise DanceError("Expanded dance exceeds 4096 counts or 1024 figures")
-    if mixer:
-        exchanges = [
-            i
-            for i, (_, step, *_) in enumerate(score)
-            if step["motion"] in ("pass-in-front", "turn-under")
-        ]
-        if exchanges != [len(score) - 1]:
-            raise DanceError("A mixer round must end with a single partner exchange")
     dancers, poses = [], []
     directions = {c: 1 if c % 2 == 0 else -1 for c in range(couples)}
     for c in range(couples):
@@ -602,13 +595,17 @@ def compile_document(document, library, samples=8):
                     for frame in local:
                         t = min(1, (waiting_progress + frame["count"]) / 8)
                         for a, b in waiting:
+                            # Two couples out side by side ease apart as they cross over.
+                            away = sum(
+                                (before[a][1] - before[other][1]) / 160
+                                for other, _ in waiting
+                                if abs(abs(before[a][1] - before[other][1]) - 160) < 0.01
+                            )
                             centre = [(before[a][0] + before[b][0]) / 2, before[a][1]]
-                            frame["poses"][a][:2] = [
-                                round(v, 5) for v in rotate(before[a], centre, pi * t)
-                            ]
-                            frame["poses"][b][:2] = [
-                                round(v, 5) for v in rotate(before[b], centre, pi * t)
-                            ]
+                            aside = away * WAITING_ROOM * swell(t)
+                            for i in (a, b):
+                                x, y = rotate(before[i], centre, pi * t)
+                                frame["poses"][i][:2] = [round(x, 5), round(y + aside, 5)]
                             frame["poses"][a][2] = angle_to(frame["poses"][a], frame["poses"][b])
                             frame["poses"][b][2] = angle_to(frame["poses"][b], frame["poses"][a])
                     waiting_progress += params["counts"]
@@ -668,20 +665,20 @@ def compile_document(document, library, samples=8):
                     for i in (2 * c, 2 * c + 1):
                         expected_x = before[i][0]
                         if not close(poses[i], [expected_x, target]):
-                            raise DanceError(
+                            raise ProgressionError(
                                 f"Round {repetition + 1}: progression failed for {dancers[i]['id']}; "
                                 "the choreography must exchange the couples' rows and preserve sides"
                             )
             for a, b in waiting:
                 directions[a // 2] *= -1
                 if abs(poses[a][1] - before[a][1]) > 0.01 or abs(poses[b][1] - before[b][1]) > 0.01:
-                    raise DanceError("Waiting couples must remain at their end of the set")
+                    raise ProgressionError("Waiting couples must remain at their end of the set")
         elif whole:
             for row, c in enumerate(order[1:] + order[:1]):
                 if not close(poses[2 * c], [-80, 160 * row]) or not close(
                     poses[2 * c + 1], [80, 160 * row]
                 ):
-                    raise DanceError(
+                    raise ProgressionError(
                         "The top couple must finish at the bottom and the others one place up, "
                         "on proper sides"
                     )
@@ -696,9 +693,13 @@ def compile_document(document, library, samples=8):
                     (2 * c + 1, 2 * ((c + repetition + 1) % couples) + 1),
                 ]:
                     if not close(poses[i], rotate(origin[place], (0, 0), rotation)):
-                        raise DanceError("Mixer progression must finish beside the next partner")
+                        raise ProgressionError(
+                            "Mixer progression must finish beside the next partner"
+                        )
         elif any(not close(a, b) for a, b in zip(poses, before)):
-            raise DanceError("Fixed-set sequence does not return dancers to their starting places")
+            raise ProgressionError(
+                "Fixed-set sequence does not return dancers to their starting places"
+            )
     preroll = max(0, -min((c["start"] for c in cues), default=0))
     return Compiled(
         {
