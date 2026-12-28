@@ -33,24 +33,30 @@ AXES = [(cos(t), sin(t)) for t in (k * pi / 36 for k in range(72))]
 
 
 @cache
-def reach(role, angle):
-    """How far a dancer facing `angle` extends from its center along each axis."""
+def reach(role, turn):
+    """How far a dancer turned by `turn` extends from its center along each axis."""
     turned = [
-        (x * cos(angle) - y * sin(angle), x * sin(angle) + y * cos(angle))
-        for x, y in OUTLINES[role]
+        (x * cos(turn) - y * sin(turn), x * sin(turn) + y * cos(turn)) for x, y in OUTLINES[role]
     ]
     return [max(x * ax + y * ay for x, y in turned) for ax, ay in AXES]
 
 
+def apart(a, b, roles):
+    """The size at which two outlines meet, judged along axes fixed to the first dancer."""
+    (ax, ay, facing), (bx, by, other) = a, b
+    turn = radians(facing)
+    x, y = bx - ax, by - ay
+    across, along = x * cos(turn) + y * sin(turn), y * cos(turn) - x * sin(turn)
+    mine, theirs = reach(roles[0], 0), reach(roles[1], radians(round((other - facing) % 360, 1)))
+    return max(
+        (across * ux + along * uy) / (mine[k] + theirs[k - len(AXES) // 2])
+        for k, (ux, uy) in enumerate(AXES)
+    )
+
+
 def room(a, b, roles):
     """The largest size at which two dancers' outlines stay apart."""
-    (ax, ay, facing_a), (bx, by, facing_b) = a, b
-    mine = reach(roles[0], radians(round(facing_a) % 360))
-    theirs = reach(roles[1], radians(round(facing_b) % 360))
-    return max(
-        ((bx - ax) * x + (by - ay) * y) / (mine[k] + theirs[k - len(AXES) // 2])
-        for k, (x, y) in enumerate(AXES)
-    )
+    return max(apart(a, b, roles), apart(b, a, roles[::-1]))
 
 
 def tightest(data):

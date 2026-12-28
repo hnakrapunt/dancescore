@@ -24,6 +24,7 @@ def rotate(point, centre, radians):
 
 # The player draws a dancer at up to twice life size: 72 units across the shoulders, 22
 # behind the center and 38 in front to the tip of the head, with an outline. Paths keep them apart.
+TOUCHING = 76  # shoulder to shoulder, outlines just meeting
 ABREAST = 78  # two dancers side by side
 FACING = 80  # two dancers face to face
 PASSING = 80  # the lane two dancers share as they pass by the shoulder
@@ -252,8 +253,8 @@ def promenade(poses, hands, pairs, motion, params, u):
                     degrees(angle) + (0 if direction == 1 else 180) + direction * sign * 180 * turn
                 )
             elif motion == "balance":
-                # Partners stand 96 apart and close until their shoulders nearly meet.
-                radius += sign * (1 if inside else -1) * (96 - ABREAST) / 2 * sin(pi * u) ** 2
+                # Partners stand 96 apart and close until their shoulders meet.
+                radius += sign * (1 if inside else -1) * (96 - TOUCHING) / 2 * sin(pi * u) ** 2
             elif motion == "trade-sides":
                 angle += sign * 50 * sin(pi * u) / radius
                 radius += sign * 48 * (1 - cos(pi * u))
