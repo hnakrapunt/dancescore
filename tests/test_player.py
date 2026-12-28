@@ -859,25 +859,34 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
                     count,
                 )
                 return page.evaluate("""(() => {
-                    const marked=id=>{
-                        const el=document.querySelector(id);
-                        return !el.hidden && getComputedStyle(el).boxShadow!=='none';
-                    };
+                    const frame=document.querySelector('.cue-frame');
+                    const name=document.querySelector('#cue-text').getBoundingClientRect();
+                    const box=frame.getBoundingClientRect();
                     return [document.querySelector('.cue').hasAttribute('data-calling-preview'),
-                        marked('#cue-text'), marked('#spoken-call'),
+                        getComputedStyle(frame,'::before').boxShadow!=='none',
+                        Math.abs(box.top-name.top)<1 && Math.abs(box.left-name.left)<1,
                         getComputedStyle(document.querySelector('#cue')).color,
                         document.querySelector('#beat').hidden,
-                        document.querySelector('#cue-label').textContent];
+                        document.querySelector('#cue-label').textContent,
+                        document.querySelector('#spoken-call').hidden];
                 })()""")
 
-            # As each move's call begins, exactly one line is marked: the words to say.
+            # As each move's call begins, one frame is drawn in the same place: round the
+            # move's name, taking in the words to say when the call uses others.
             ink = page.evaluate("getComputedStyle(document.querySelector('#figure')).color")
-            # A call that matches the move name marks the name.
-            assert announced(15) == [True, True, False, ink, False, "Call now"]
-            # A call with other words marks those words and leaves the name plain.
-            assert announced(26.5) == [True, False, True, ink, False, "Call now"]
-            # After the calls fade there is nothing to say, and the name is still marked.
-            assert announced(175) == [True, True, False, ink, False, "Next move"]
+            # A call that matches the move name.
+            assert announced(15) == [True, True, True, ink, False, "Call now", True]
+            # A call with other words, shown under the name inside the frame.
+            assert announced(26.5) == [True, True, True, ink, False, "Call now", False]
+            # After the calls fade there is nothing to say, and the name is still framed.
+            assert announced(175) == [True, True, True, ink, False, "Next move", True]
+            assert page.evaluate("""(() => {
+                const frame=document.querySelector('.cue-frame').getBoundingClientRect();
+                const words=document.querySelector('#spoken-call');
+                dancescore.seek(26); playing=true; time=26.5; draw(); playing=false;
+                const box=words.getBoundingClientRect(),now=document.querySelector('.cue-frame').getBoundingClientRect();
+                return box.bottom<=now.bottom+1 && box.top>=now.top && now.height>frame.height;
+            })()""")
             page.evaluate("dancescore.seek(189)")
             expect(page.locator("#spoken-call")).to_be_hidden()
             page.evaluate("playing=true; draw(); playing=false")

@@ -79,16 +79,14 @@ h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750
   line-height:1.1;overflow-wrap:anywhere;text-wrap:balance;color:var(--ink)}
 .page .instruction:disabled{cursor:default}
 .page .figure{flex-shrink:0}
-.page .call{display:flex;flex-direction:column;flex-shrink:0;gap:4px;color:var(--muted);cursor:pointer}
-.cue-line,.spoken-line{width:100%}
-.spoken-line:has([hidden]){display:none}
-/* As a call begins, one line is set in a fine frame: the words to say. That is the move's
-   name, or the quoted words under it when the call uses others. */
-.cue-text,.spoken-call{margin-inline:-.36em;padding:.06em .36em .1em;border-radius:.3em;
-  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+.page .call{display:flex;flex-direction:column;flex-shrink:0;color:var(--muted);cursor:pointer}
+/* As a call begins, a fine frame is drawn round the upcoming move: its name, and under it the
+   words to say when the call uses others. The frame hugs the text and takes no room of its own. */
+.cue-frame{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:4px;
+  align-self:var(--cue-align,flex-start);max-width:100%}
+.cue-frame::before{content:"";position:absolute;z-index:-1;inset:-.12em -.4em -.2em;border-radius:.34em}
 .cue[data-calling-preview] .call{color:var(--ink)}
-.cue[data-calling-preview] :is(.call:has(.spoken-call[hidden]) .cue-text,.spoken-call){
-  color:var(--ink);background:color-mix(in srgb,var(--accent) 11%,#0000);
+.cue[data-calling-preview] .cue-frame::before{background:color-mix(in srgb,var(--accent) 11%,#0000);
   box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 62%,#0000)}
 .spoken-call{font:750 .87em/1.14 var(--text);letter-spacing:0;color:var(--signal)}
 .spoken-call::before{content:open-quote}
@@ -216,7 +214,7 @@ button[hidden]{display:none}
   .floor{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage" "instructions"}
   header,.controls{padding:8px 12px}
   button{width:38px;height:38px}
-  .instructions{width:min(100%,440px);text-align:center;font-size:clamp(17px,5vw,22px)}
+  .instructions{width:min(100%,440px);text-align:center;font-size:clamp(17px,5vw,22px);--cue-align:center}
   /* Below the floor, a turning page fades at the panel's edges instead of crossing the dancers. */
   .pages{overflow:clip}
   .turning .pages{mask-image:linear-gradient(#0000,#000 8px,#000 calc(100% - 12px),#0000)}
@@ -353,7 +351,7 @@ button[hidden]{display:none}
           <h2 class="cue-label" id="cue-label">Next move</h2>
           <button class="instruction call" id="cue" aria-label="Jump to the upcoming move"
             aria-describedby="cue-label spoken-call" aria-live="polite">
-            <span class="cue-line"><span class="cue-text" id="cue-text"></span></span><span class="spoken-line"><span class="spoken-call" id="spoken-call" hidden></span></span>
+            <span class="cue-frame"><span class="cue-text" id="cue-text"></span><span class="spoken-call" id="spoken-call" hidden></span></span>
           </button>
         </section>
       </div>
