@@ -1186,6 +1186,20 @@ def test_landing_places_show_where_dancers_finish(tmp_path):
                     && ghostNodes[i].getAttribute('opacity') !== '1').map(i => [count, i]);
             })""")
             assert flickers == []
+            # It fades once, as its dancer arrives for good. Passing close by in the middle
+            # of a swing leaves it alone.
+            returns = page.evaluate("""() => dance.events.filter(e => e.round === 1).flatMap(event => {
+                const shown = [...Array(8 * event.counts - 8).keys()].map(k => {
+                    seek(event.start + 1);
+                    time = event.start + 1 + k / 8;
+                    draw();
+                    return lastEvent === event
+                        && ghostNodes.map(ghost => Number(ghost.getAttribute('opacity')));
+                }).filter(Boolean);
+                return shown.slice(1).flatMap((now, k) => now.flatMap((opacity, i) =>
+                    opacity > shown[k][i] + .05 ? [[event.figure, i, k]] : []));
+            })""")
+            assert returns == []
             # They belong to the paths, and go when the paths do.
             page.locator("#paths").click()
             expect(page.locator("#ghosts")).to_be_hidden()

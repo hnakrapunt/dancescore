@@ -911,9 +911,11 @@ function drawPaths(poses){
     head.setAttribute('d',`M${x+dx*.8} ${y+dy*.8}L${x-dx*.5-dy*.62} ${y-dy*.5+dx*.62}L${x-dx*.5+dy*.62} ${y-dy*.5-dx*.62}Z`);
   }
   // A landing place appears with the move's paths, stays as it is, and fades as its dancer
-  // arrives. It lies under the dancers, so anyone else who stands on it covers it.
+  // arrives for the last time: by how far they have yet to travel, not how near they are,
+  // so swinging past it changes nothing. It lies under the dancers, so anyone else who
+  // stands on it covers it.
   for(const [i,{carried}] of landings){
-    const [x,y]=pathFrames.at(-1).poses[i],away=Math.hypot(poses[i][0]-x,poses[i][1]-y);
+    const away=remaining([poses[i],...coming.map(f=>f.poses[i])].map(p=>p.slice(0,2)))[0];
     ghostNodes[i].setAttribute('opacity',coming.length?(carried?1:growing)*Math.min(1,away/60):0);
   }
 }
