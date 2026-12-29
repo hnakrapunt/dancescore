@@ -1150,18 +1150,18 @@ def test_landing_places_show_where_dancers_finish(tmp_path):
         try:
             page = browser.new_page(viewport={"width": 900, "height": 800})
             page.goto((tmp_path / "index.html").as_uri())
-            # Only a dancer who finishes a move somewhere else, or facing another way, has a
-            # landing place. One whose path runs to the dancer they follow needs none.
+            # Only a dancer who winds round to finish a move somewhere else, or facing another
+            # way, has a landing place. One whose path is drawn needs none.
             wrong = page.evaluate("""() => dance.events.filter(e => e.round === 1).flatMap(event => {
                 seek(event.start + event.counts / 2);
                 const first = frameAt(event.start).poses, last = frameAt(event.start + event.counts).poses;
-                const followers = new Set(remainingPaths.filter(track =>
-                    track.leaders.length && track.path.style.display !== 'none').map(track => track.i));
+                const wound = new Set(remainingPaths.filter(track =>
+                    track.path.style.display === 'none').map(track => track.i));
                 return ghostNodes.map((ghost, i) => {
                     const moves = Math.hypot(last[i][0] - first[i][0], last[i][1] - first[i][1]) > 20
                         || Math.abs(((last[i][2] - first[i][2]) % 360 + 540) % 360 - 180) > 60;
                     return (ghost.getAttribute('display') !== 'none')
-                        === (moves && event.dancing.includes(i) && !followers.has(i))
+                        === (moves && event.dancing.includes(i) && wound.has(i))
                         ? null : [event.figure, i];
                 }).filter(Boolean);
             })""")

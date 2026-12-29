@@ -682,7 +682,8 @@ const easeOut=t=>1-(1-Math.min(1,Math.max(0,t)))**3;
 // A new move's paths are drawn out from the dancers, then tipped with their arrowheads. Arms
 // reach out as hands are taken and draw back as they let go. Dancers standing out of a move
 // are paler, changing over as it begins.
-const shootCounts=.4,tipCounts=.2,armCounts=.375,settleCounts=.5,idleShade=.5;
+// Every path is drawn at the one speed, so a longer one takes longer.
+const shootCounts=.4,shootSpeed=480,tipCounts=.2,armCounts=.375,settleCounts=.5,idleShade=.5;
 // The dancers who take part in a move, as the compiler lists them.
 const moversOf=index=>new Set(dance.events[index].dancing);
 function updatePaths(){
@@ -731,12 +732,11 @@ function showPaths(event){
     // One who goes round and round, as in a swing, shows no path: where they finish matters.
     track.wound=laps(pathFrames.map(f=>f.poses[track.i]))>1.25;
   }
-  // A dancer who finishes the move somewhere else, or facing another way, is shown where:
-  // if they wind round to get there, in place of the path, and otherwise unless their path
-  // already runs to the dancer they follow.
+  // A dancer who winds round to finish the move somewhere else, or facing another way, is
+  // shown where, in place of the path. A path that is drawn shows where it ends by itself.
   const starts=pathFrames[0].poses,ends=pathFrames.at(-1).poses;
-  landings=new Map(remainingPaths.map(track=>[track.i,track]).filter(([i,{wound,leaders}])=>
-    (wound || !leaders.length) && (Math.hypot(ends[i][0]-starts[i][0],ends[i][1]-starts[i][1])>20
+  landings=new Map(remainingPaths.map(track=>[track.i,track]).filter(([i,{wound}])=>
+    wound && (Math.hypot(ends[i][0]-starts[i][0],ends[i][1]-starts[i][1])>20
     || Math.abs(((ends[i][2]-starts[i][2])%360+540)%360-180)>60)));
   ghostNodes.forEach((ghost,i)=>{
     const [x,y,angle]=ends[i];
@@ -745,8 +745,7 @@ function showPaths(event){
     ghost.setAttribute('opacity',0);
     ghost.setAttribute('transform',`translate(${x} ${y}) scale(${bounds.dancerScale}) rotate(${angle})`);
   });
-  for(const {path,head,wound} of landings.values())
-    if(wound)path.style.display=head.style.display='none';
+  for(const {path,head} of landings.values())path.style.display=head.style.display='none';
 }
 const lane=12;
 // The distance still to go from each point of a track.
@@ -877,12 +876,10 @@ function drawPaths(poses){
   const shoots=lively() && since>=0 && (pathFrames[0].count>0 || firstCount>=0);
   const growing=shoots?easeOut(since/shootCounts):1;
   const next=pathFrames[at+1],between=next?Math.min(1,Math.max(0,(time-pathFrames[at].count)/(next.count-pathFrames[at].count))):0;
-  // Once the line is drawn its arrowhead grows on the end.
-  const tipping=shoots?easeOut((since-shootCounts)/tipCounts):1;
+  const shot=shoots?since*shootSpeed:Infinity;
   for(const track of remainingPaths){
     const {i,path,head}=track;
     // A path carried on from the move before is already drawn.
-    const grown=track.carried?1:growing,tipped=track.carried?1:tipping;
     const ahead=[poses[i],...coming.map(f=>f.poses[i])].map(p=>p.slice(0,2));
     const left=remaining(ahead),end=ahead.length-1;
     // How far along the whole track the path ends, moving smoothly between the frames.
@@ -890,7 +887,10 @@ function drawPaths(poses){
     const tipNow=track.tips[at]+((track.tips[at+1]??track.tips[at])-track.tips[at])*between;
     const follows=tipNow<track.length-1e-6,whole=tipNow-(track.length-left[0]);
     // While the path shoots out it ends part of the way along, at a point between two frames.
-    const drawn=Math.max(0,whole)*grown,partial=grown<1 || follows;
+    const reach=track.carried?Infinity:shot,grown=reach>=whole;
+    // Once the line is drawn its arrowhead grows on the end.
+    const tipped=reach===Infinity?1:easeOut((since-whole/shootSpeed)/tipCounts);
+    const drawn=Math.max(0,Math.min(whole,reach)),partial=!grown || follows;
     const reaches=ahead.findIndex((_,k)=>k && left[0]-left[k]>=drawn);
     const past=partial && reaches>0?reaches:end;
     // At the end of a move nothing is left ahead of the dancer.
@@ -899,15 +899,15 @@ function drawPaths(poses){
     const tip=ahead[past].map((v,k)=>ahead[before][k]+(v-ahead[before][k])*part);
     // Listed from the far end, so the dashes stay still while the dancer uses them up.
     const shown=[tip,...ahead.slice(0,past).reverse()];
-    const [x,y]=shown[0],back=whole>0 && grown===1 && shown.find(([px,py])=>Math.hypot(px-x,py-y)>2);
+    const [x,y]=shown[0],back=whole>0 && grown && shown.find(([px,py])=>Math.hypot(px-x,py-y)>2);
     path.setAttribute('points',shown.map(p=>p.join(',')).join(' '));
     path.setAttribute('stroke-dashoffset',left[0]-drawn);
     path.style.visibility=coming.length && whole>0?'':'hidden';
     head.style.visibility=coming.length && back?'':'hidden';
     if(!back)continue;
     // The arrowhead shrinks away as its dancer arrives.
-    const reach=Math.hypot(x-back[0],y-back[1]),near=size*Math.min(1,drawn/(4*size))*tipped;
-    const dx=(x-back[0])/reach*near,dy=(y-back[1])/reach*near;
+    const gap=Math.hypot(x-back[0],y-back[1]),near=size*Math.min(1,drawn/(4*size))*tipped;
+    const dx=(x-back[0])/gap*near,dy=(y-back[1])/gap*near;
     head.setAttribute('d',`M${x+dx*.8} ${y+dy*.8}L${x-dx*.5-dy*.62} ${y-dy*.5+dx*.62}L${x-dx*.5+dy*.62} ${y-dy*.5-dx*.62}Z`);
   }
   // A landing place appears with the move's paths, stays as it is, and fades as its dancer
