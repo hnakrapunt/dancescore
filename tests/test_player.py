@@ -1141,6 +1141,41 @@ def test_paths_never_come_and_go_within_a_move(tmp_path, path):
             browser.close()
 
 
+def test_card_previews_end_paths_where_the_player_does(tmp_path):
+    """The previews work the paths out in Python and the player in the page. They agree on
+    who follows whom and where every path ends, at every frame of every move."""
+    from playwright.sync_api import sync_playwright
+
+    from dancescore.compiler import normalise_angles
+    from dancescore.paths import path_ends
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": 900, "height": 800})
+            for path in sorted(DANCES.glob("*.dance.yaml")):
+                result = compile_file(path)
+                write_player(result, tmp_path)
+                page.goto((tmp_path / "index.html").as_uri())
+                data = normalise_angles(result.data)
+                events = [event for event in data["events"] if event["round"] <= 2]
+                drawn = page.evaluate("""() => dance.events.filter(e => e.round <= 2).map(event => {
+                    seek(event.start);
+                    return remainingPaths.map(({i, leaders, cut}) => [i, leaders, cut]);
+                })""")
+                for event, tracks in zip(events, drawn, strict=True):
+                    _, ends = path_ends(data, event)
+                    assert sorted(ends) == sorted(i for i, *_ in tracks), (
+                        path.name,
+                        event["figure"],
+                    )
+                    for i, leaders, cut in tracks:
+                        assert ends[i][0] == leaders, (path.name, event["figure"], i)
+                        assert ends[i][1] == pytest.approx(cut, abs=1e-6)
+        finally:
+            browser.close()
+
+
 def test_landing_places_show_where_dancers_finish(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 

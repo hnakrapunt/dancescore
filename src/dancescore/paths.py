@@ -1,0 +1,164 @@
+"""Where a dancer's path ends while a move is danced, for a still picture of it.
+
+This is the player's rule, which `templates/player.html` works out as it draws: dancers who
+follow one another along the same line each show the path to the dancer in front, and nobody's
+path runs over another's. A test holds the two to the same answers."""
+
+from math import ceil, dist
+
+LANE = 12
+
+
+def tracks(data, event):
+    """The frames of a move as the player draws its paths: to the end of the move, or for
+    dancers whose movement carries on past it, to the end of that, each then standing still."""
+    end = event["start"] + event["counts"]
+    until = {i: carry["until"] for carry in event.get("onward", []) for i in carry["dancers"]}
+    frames = [
+        frame
+        for frame in data["frames"]
+        if event["start"] <= frame["count"] <= max([end, *until.values()])
+    ]
+    rest = [
+        next(f for f in reversed(frames) if f["count"] <= until.get(i, end))["poses"][i][:2]
+        for i in range(len(data["dancers"]))
+    ]
+    return [
+        [
+            pose[:2] if frame["count"] <= until.get(i, end) else rest[i]
+            for i, pose in enumerate(frame["poses"])
+        ]
+        for frame in frames
+    ]
+
+
+def movers(frames, event):
+    """The dancers who have a path: those dancing the move who go anywhere in it."""
+    return [i for i in event["dancing"] if any(frame[i] != frames[0][i] for frame in frames)]
+
+
+def remaining(points):
+    """The distance still to go from each point of a track."""
+    left = [0.0] * len(points)
+    for k in range(len(points) - 2, -1, -1):
+        left[k] = left[k + 1] + dist(points[k], points[k + 1])
+    return left
+
+
+def leaders_of(frames, i, others):
+    """The dancers `i` follows: those who, for much of the move, are on the line ahead and
+    travelling along it the same way. One who crosses the line, stands on it or comes the other
+    way is not followed."""
+    track = [frame[i] for frame in frames]
+    left, last = remaining(track), len(track) - 1
+    sample, thin = max(1, ceil(last / 32)), max(1, ceil(last / 128))
+    tally = {o: {"along": 0, "against": 0, "early": 0} for o in others}
+    asked = 0
+    for t in range(0, last, sample):
+        if left[t + 1] <= 2 * LANE:
+            break
+        asked += 1
+        for o in others:
+            (ox, oy), (nx, ny) = frames[t][o], frames[t + 1][o]
+            vx, vy = nx - ox, ny - oy
+            speed = dist((0, 0), (vx, vy))
+            for k in range(t + 1, last, thin):
+                if left[k] <= 2 * LANE:
+                    break
+                x, y = track[k]
+                if dist((ox, oy), (x, y)) >= 1.5 * LANE:
+                    continue
+                dx, dy = track[k + 1][0] - x, track[k + 1][1] - y
+                along = speed > 0.2 and dx * vx + dy * vy > 0.5 * speed * dist((0, 0), (dx, dy))
+                tally[o]["along" if along else "against"] += 1
+                tally[o]["early"] += along and asked <= 4
+                break
+
+    # One who is ahead on the line as the move begins and walks off its end is followed too.
+    def off_end(o):
+        return any(dist(frame[o], track[last]) < 1.5 * LANE for frame in frames[1:])
+
+    def followed(o):
+        along, against, early = (tally[o][key] for key in ("along", "against", "early"))
+        return (
+            asked > 1
+            and against <= along / 2
+            and (along >= 0.3 * asked or early >= 2 and against <= 1 and off_end(o))
+        )
+
+    return [o for o in others if followed(o)]
+
+
+def cut_points(frames, i, leaders):
+    """For each frame of the move, how far along the track of `i` their path is drawn, counted
+    in frames. A follower's path runs to the dancer in front: the first point ahead where it
+    comes nearest to them. Once that dancer stops for good, leaves the line or is past the end,
+    the path runs on to its own end, gathering speed."""
+    track = [frame[i] for frame in frames]
+    last = len(track) - 1
+    togo = {o: remaining([frame[o] for frame in frames]) for o in leaders}
+
+    def run(free):
+        met = set()
+        reached, pace, freed = 0, 1, last
+        cut = []
+        for t, frame in enumerate(frames):
+            start = max(ceil(reached), t + 1)
+
+            def ahead(o, frame=frame, start=start):
+                far = [dist(frame[o], point) for point in track[start:]]
+                if min(far) <= 1.5 * LANE:
+                    met.add(o)
+                elif o in met:
+                    # One who has been on the line and left it no longer cuts it short.
+                    return last
+                # The first place the track comes to them and clearly draws away again.
+                first = 0
+                for k in range(1, len(far)):
+                    if far[k] < far[first]:
+                        first = k
+                    elif first and far[k] - far[first] > 2 * LANE:
+                        break
+                low = far[first]
+                while first and far[first - 1] <= low + LANE / 3:
+                    first -= 1
+                return start + first
+
+            if start >= last or t >= free:
+                stop = last
+            else:
+                # One who only pauses is still followed; one with nowhere left to go is not.
+                stop = min([last, *(ahead(o) for o in leaders if togo[o][t] >= 2)])
+            if stop == last and start < last:
+                freed = min(freed, t)
+            if t:
+                stop = min(stop, reached + min(pace + 0.35, 5, (last - reached) / 4 + 1))
+                pace = max(1, stop - reached)
+            reached = stop
+            cut.append(reached)
+        return cut, freed
+
+    # The path is let go as the one in front begins to slow, so it keeps its pace.
+    cut, freed = run(last)
+    if freed < 2 or freed >= last:
+        return cut
+    start = max(1, freed - 12)
+    gains = [cut[k] - cut[k - 1] for k in range(start, freed)]
+    slow = next((k for k, gain in enumerate(gains) if gain < 0.95 * max(gains)), None)
+    return cut if slow is None else run(start + slow)[0]
+
+
+def even(cut):
+    """Averaged over a few frames, so a path's end keeps an even pace."""
+    return [sum(near) / len(near) for near in (cut[max(0, t - 3) : t + 4] for t in range(len(cut)))]
+
+
+def path_ends(data, event):
+    """For each dancer with a path in a move, the dancers they follow and, frame by frame,
+    how far along their track the path is drawn."""
+    frames = tracks(data, event)
+    moving = movers(frames, event)
+    followed = {i: leaders_of(frames, i, [o for o in moving if o != i]) for i in moving}
+    return frames, {
+        i: (leaders, even(cut_points(frames, i, leaders))) for i, leaders in followed.items()
+    }

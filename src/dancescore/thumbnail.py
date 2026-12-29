@@ -7,9 +7,11 @@ from math import atan2, cos, degrees, dist, hypot, radians, sin
 
 from .compiler import figure_paths
 from .outputs import PALETTE
+from .paths import path_ends, remaining
 
 SHOULDERS, DEPTH, HEAD = 72, 44, 16  # a dancer as the player draws one, at floor scale
 ARM = 30  # how far from a dancer's center the shoulder an arm starts at is, as in the player
+ROOM = 34  # the room a path leaves for its arrowhead behind the dancer it runs to
 MARGIN = 62
 FRAME = 4, 3  # the shape of the frame a library card shows a thumbnail in
 REACH, APART = 100, 130  # two dancers this near could take hands; this far, they are not together
@@ -88,18 +90,38 @@ def figure_at(data, count):
 
 def thumbnail(data, count, frame=FRAME):
     """The floor at `count` as a small SVG: the dancers, the hands they hold, and where each
-    goes in the rest of the figure. A longways set of minor sets shows its first one, which is
+    goes in the rest of the figure, drawn as the player draws it at that moment: a dancer who
+    follows another shows the path as far as them, so no path runs over another. A longways set of minor sets shows its first one, which is
     the whole pattern at twice the size. The floor lies on its side, up the hall to the left as
     in the player, where that draws it larger in a frame of the given proportions. Colors other than the couples'
     follow the page's text."""
     event = figure_at(data, count)
-    frames = [frame for frame in frames_of(data, event) if frame["count"] >= count]
-    now = frames[0]
+    whole = frames_of(data, event)
+    frames = [frame for frame in whole if frame["count"] >= count]
+    now, at = frames[0], len(whole) - len(frames)
     inks = [PALETTE[dancer["couple"] % len(PALETTE)] for dancer in data["dancers"]]
     minor = data["longways-groups"]
     shown = set(minor[0][0]) if minor else set(range(len(inks)))
-    ways = {i: [frame["poses"][i][:2] for frame in frames] for i in sorted(shown)}
-    points = [point for way in ways.values() for point in way]
+    tracks, ends = path_ends(data, event)
+
+    def way(i):
+        """The path of `i` from now to where the player ends it."""
+        track = [frame[i] for frame in tracks]
+        left, last, cut = remaining(track), len(track) - 1, ends[i][1][at]
+        whole, part = min(last, int(cut)), cut % 1
+        reach = left[whole] - (left[whole] - left[min(last, whole + 1)]) * part
+        # A path that stops at the dancer in front leaves room there for its arrowhead.
+        tip = min(reach + ROOM * min(1, (last - cut) / 6), left[min(last, at + 1)])
+        kept = [point for point, togo in zip(track[at:], left[at:]) if togo > tip]
+        before = next((k for k in range(at, last) if left[k + 1] <= tip), None)
+        if before is None or left[at] - tip < 4:
+            return []
+        step = left[before] - left[before + 1]
+        along = (left[before] - tip) / step if step else 0
+        return [*kept, [a + (b - a) * along for a, b in zip(track[before], track[before + 1])]]
+
+    ways = {i: way(i) for i in sorted(shown & ends.keys())}
+    points = [frame["poses"][i][:2] for frame in frames for i in shown]
     left, top = (min(p[axis] for p in points) - MARGIN for axis in (0, 1))
     right, bottom = (max(p[axis] for p in points) + MARGIN for axis in (0, 1))
     width, height = right - left, bottom - top
@@ -108,9 +130,10 @@ def thumbnail(data, count, frame=FRAME):
     box = (top, -right, height, width) if sideways else (left, top, width, height)
 
     def ahead(way, ink):
-        if dist(way[0], way[-1]) < 1 and all(dist(way[0], p) < 1 for p in way):
+        before = next((p for p in reversed(way) if dist(p, way[-1]) > 4), None)
+        if not before:
             return ""
-        tip, before = way[-1], next(p for p in reversed(way) if dist(p, way[-1]) > 4)
+        tip = way[-1]
         turn = degrees(atan2(tip[1] - before[1], tip[0] - before[0]))
         line = " ".join(f"{x:.0f},{y:.0f}" for x, y in way)
         return (
@@ -145,10 +168,10 @@ def thumbnail(data, count, frame=FRAME):
         f'role="img" aria-label="{escape(data["title"])}: {escape(event["call"])}">'
         f'<g transform="rotate({-90 if sideways else 0})">'
         '<g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'
-        + "".join(ahead(way, inks[i]) for i, way in ways.items())
+        + "".join(ahead(way, inks[i]) for i, way in ways.items() if way)
         + '</g><g stroke="currentColor" stroke-width="4" stroke-linecap="round">'
         + "".join(held(*hold) for hold in now["hands"] if set(hold[:2]) <= shown)
         + '</g><g stroke="currentColor" stroke-width="3.4">'
-        + "".join(body(data["dancers"][i], now["poses"][i], inks[i]) for i in ways)
+        + "".join(body(data["dancers"][i], now["poses"][i], inks[i]) for i in sorted(shown))
         + "</g></g></svg>"
     )
