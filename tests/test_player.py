@@ -1634,17 +1634,22 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
                 page.get_by_role("menuitem", name="Stop the music").click()
                 expect(music).to_have_attribute("aria-pressed", "false")
 
-            # A tune shorter than the dance ends early: here after its second beat.
+            # A tune shorter than the dance goes round again: here after its one bar of four.
             choose("short.mid", [(0, 96, 60, 0), (96, 96, 64, 0)])
             for _ in range(3):
                 page.keyboard.press(">")
             rate = tempo / 60 * 2
             page.evaluate("seek(0)")
             page.keyboard.press("k")
-            page.wait_for_function("dancescore.time > 4")
+            page.wait_for_function("dancescore.time > 4.1")
             page.keyboard.press("k")
-            assert page.evaluate("sang") == [[0, 1 / rate], [1, 1 / rate]]
-            assert page.evaluate("dancescore.voices") == 0
+            assert page.evaluate("sang.slice(0, 3)") == [
+                [0, 1 / rate],
+                [1, 1 / rate],
+                [0, 1 / rate],
+            ]
+            assert page.evaluate("heardAt.slice(0, 3)") == [0, 1, 4]
+            page.wait_for_function("dancescore.voices === 0")
             # The menu names the tune. Beats of music before count one sound in a
             # lead-in long enough to hold them, and the dance starts there.
             lead_in = page.evaluate("dancescore.first")
