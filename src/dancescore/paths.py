@@ -106,7 +106,9 @@ def cut_points(frames, i, leaders):
         for t, frame in enumerate(frames):
             start = max(ceil(reached), t + 1)
 
-            def ahead(o, frame=frame, start=start):
+            # The search begins a little behind the path's end, so a path that has run a step
+            # past the dancer in front waits there for them and is not taken to have lost them.
+            def ahead(o, frame=frame, start=max(t + 1, start - 4)):
                 far = [dist(frame[o], point) for point in track[start:]]
                 if min(far) <= 1.5 * LANE:
                     met.add(o)
@@ -129,7 +131,7 @@ def cut_points(frames, i, leaders):
                 stop = last
             else:
                 # One who only pauses is still followed; one with nowhere left to go is not.
-                stop = min([last, *(ahead(o) for o in leaders if togo[o][t] >= 2)])
+                stop = max(start, min([last, *(ahead(o) for o in leaders if togo[o][t] >= 2)]))
             if stop == last and start < last:
                 freed = min(freed, t)
             if t:

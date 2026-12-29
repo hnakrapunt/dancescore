@@ -1328,7 +1328,7 @@ movements:
       inside: 78 - ABREAST / 2
       outside: 50
       swing(angle): 1.125 * sin(angle) + 0.125 * sin(3 * angle)
-      gone(v): (0.5 if half else 1) * (v - sin(2 * pi * v) / (2 * pi))
+      gone(v): (0.5 if half else 1) * v
     dancers:
       # The ends set off into the middle, or out of it, and the middle dancer the other way.
       # In a mirror hey both lines go in together; otherwise both loop the same way.
