@@ -4,6 +4,9 @@ title: Yellow Stockings
 formation: duple-minor-proper
 tempo: 110
 counts-per-bar: 3
+music:
+  file: yellow-stockings.mid
+  lead-in: 2
 source:
   url: http://dominiondance.com/dance-terms-and-tips/yellow-stockings/
   author: John and William Neal, 1726

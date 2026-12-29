@@ -1,4 +1,4 @@
-// Music: a MIDI file of the listener's own, played so that each of its beats falls on a count.
+// Music: the dance's own MIDI file, played so that each of its beats falls on a count.
 // The dance sets the pace, so the file's own tempo only helps to find its beat.
 const compound=(beats,note)=>note>=8 && beats>3 && beats%3===0;
 // The notes of a standard MIDI file, timed in beats from its first whole bar, so the notes of
@@ -121,72 +121,48 @@ function playAhead(){
   }
   sung=Math.max(sung,ahead);
 }
-// The Music key opens its menu: the file to play, how many of the tune's beats come before
-// count one, and a mute. The dance's lead-in grows to hold those beats. With a tune chosen,
-// the key on the keyboard mutes and unmutes it.
-const musicKey=$('music'),tuneFile=$('tune'),musicMenu=$('music-menu'),leads=[...musicMenu.querySelectorAll('[role=menuitemradio]')];
+// The Music key, and U on the keyboard, mute and unmute the dance's tune. The dance's lead-in
+// grows to hold the beats of the tune that come before count one. A listener who mutes the
+// music stays without it from dance to dance.
+const musicKey=$('music');
 let lead=0,tuneName='',muted=false;
+try{muted=host.localStorage.getItem('dancescore.music')==='off';}catch{}
 function markMusic(){
+  musicKey.disabled=!tune;
   musicKey.setAttribute('aria-pressed',Boolean(tune)&&!muted);
-  musicKey.setAttribute('aria-expanded',musicMenu.matches(':popover-open'));
-  musicKey.title=tune?`Music${muted?', muted':''}: ${tuneName}`:'Play a MIDI file with the dance';
-  $('choose-tune').textContent=tune?tuneName:'Choose a MIDI file';
-  $('mute-tune').hidden=!tune;
-  $('mute-tune').textContent=muted?'Unmute':'Mute';
-  for(const item of leads)item.setAttribute('aria-checked',Number(item.value)===lead);
+  musicKey.title=tune?`Music${muted?', muted':''}: ${tuneName}`:'This dance has no music';
   const atStart=time<=firstCount;
   firstCount=-Math.ceil(Math.max(dance['preroll-counts'],tune&&!muted?lead-tune.notes[0].start:0));
   if(atStart||time<firstCount)seek(firstCount);
 }
 markMusic();
-musicKey.onclick=()=>{
-  const box=musicKey.getBoundingClientRect();
-  musicMenu.style.setProperty('--key-right',Math.max(8,innerWidth-box.right)+'px');
-  musicMenu.style.bottom=(innerHeight-box.top+6)+'px';
-  musicMenu.togglePopover();
-};
-musicMenu.addEventListener('toggle',event=>{
-  markMusic();
-  if(event.newState==='open')(tune?leads.find(item=>Number(item.value)===lead):$('choose-tune')).focus();
-});
-musicMenu.addEventListener('click',event=>{
-  const item=event.target.closest('button');
-  if(!item)return;
-  if(item.value==='choose')tuneFile.click();
-  else if(item.value==='mute')muted=!muted;
-  else lead=Number(item.value);
-  musicMenu.hidePopover();
-  markMusic();
-  musicKey.focus();
-});
 const muteMusic=()=>{
-  if(!tune){musicKey.click();return;}
+  if(!tune)return;
   muted=!muted;
+  try{host.localStorage.setItem('dancescore.music',muted?'off':'on');}catch{}
   markMusic();
+  wakeSound();
 };
-musicMenu.addEventListener('keydown',event=>{
-  const items=[...musicMenu.querySelectorAll('button')],index=items.indexOf(document.activeElement);
-  const forward=(index+1)%items.length,back=(index+items.length-1)%items.length;
-  const jump={ArrowDown:forward,ArrowUp:back,ArrowRight:forward,ArrowLeft:back,Home:0,End:items.length-1};
-  if(!Object.hasOwn(jump,event.key))return;
-  event.preventDefault();
-  items[jump[event.key]].focus();
-});
-tuneFile.onchange=async()=>{
-  const [file]=tuneFile.files;
-  tuneFile.value='';
-  if(!file)return;
-  const status=$('export-status');
+musicKey.onclick=muteMusic;
+// A dance can bring its own tune: carried in the compiled dance, or fetched from its address.
+// It plays unless the listener has muted the music.
+async function ownTune({name,data,url,'lead-in':beats}){
   try{
-    tune=readTune(new Uint8Array(await file.arrayBuffer()),dance.tempo);
-    tuneName=file.name;
-    muted=false;
-    status.classList.remove('error');
-    status.textContent=`Playing ${file.name}.`;
+    let bytes;
+    if(data)bytes=Uint8Array.from(atob(data),letter=>letter.charCodeAt(0));
+    else{
+      const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+      if(!response.ok)throw new Error(`HTTP ${response.status}`);
+      bytes=new Uint8Array(await response.arrayBuffer());
+    }
+    tune=readTune(bytes,dance.tempo);
+    tuneName=name;
+    lead=beats;
     markMusic();
-    wakeSound();
   }catch(error){
+    const status=$('export-status');
     status.classList.add('error');
-    status.textContent=`Could not play ${file.name}: ${error.message}.`;
+    status.textContent=`Could not play ${name}: ${error.message}.`;
   }
-};
+}
+if(dance.music)ownTune(dance.music);

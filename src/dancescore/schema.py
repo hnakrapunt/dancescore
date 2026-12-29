@@ -115,6 +115,24 @@ def dance_schema(library: Library):
                     },
                 }
             ),
+            "music": object_schema(
+                {
+                    "file": {
+                        "type": "string",
+                        "description": "A MIDI file beside the dance.",
+                    },
+                    "url": {
+                        "type": "string",
+                        "pattern": "^https://",
+                        "description": "The address of a MIDI file.",
+                    },
+                    "lead-in": {
+                        "enum": [0, 1, 2, 3, 4, 6, 8],
+                        "default": 0,
+                        "description": "Beats of the tune before count one.",
+                    },
+                }
+            ),
             "source": object_schema(
                 {
                     "url": {"type": "string"},

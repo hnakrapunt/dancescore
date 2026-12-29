@@ -5,6 +5,9 @@ formation: circle-mixer
 couples: 6
 repeats: 6
 tempo: 108
+music:
+  file: toss-the-duchess.mid
+  lead-in: 2
 source:
   url: https://www.pbm.com/~lindahl/dance/Official_Bransle.html
   interpreter: Modern progressive version of the branle described by Thoinot Arbeau

@@ -4,6 +4,9 @@ title: The Bishop of Chester's Jig
 formation: duple-minor-proper
 tempo: 120
 counts-per-bar: 3
+music:
+  file: bishop-of-chesters-jig.mid
+  lead-in: 2
 source:
   url: https://www.upadouble.info/dance.php?id=TheFitsComeOnMeNow
   author: Henry Playford, 1686

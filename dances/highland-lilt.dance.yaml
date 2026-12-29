@@ -3,6 +3,9 @@ format: dancescore/0.1
 title: Highland Lilt
 formation: duple-minor-proper
 tempo: 120
+music:
+  file: highland-lilt.mid
+  lead-in: 2
 source:
   url: https://www.upadouble.info/dance.php?id=HighlandLilt
   author: John and William Neal, 1726

@@ -1,5 +1,6 @@
 """Expand figures into one explicit, sampled choreography and cue timeline."""
 
+import base64
 import itertools
 import re
 from bisect import bisect_left
@@ -59,10 +60,36 @@ def taking_part(in_place, frames):
 
 def compile_file(path, samples=8):
     path = Path(path).resolve()
-    return compile_source(path, load_yaml, samples)
+    return compile_source(path, load_yaml, samples, Path.read_bytes)
 
 
-def compile_source(path, loader, samples=8):
+def own_music(document, path, read):
+    """The tune a dance brings for the player: a MIDI file beside the dance, carried in the
+    compiled dance, or the address of one for the player to fetch. Where files cannot be
+    read, as for a dance opened alone in a browser, a file is left out."""
+    music = document.get("music")
+    if not music:
+        return None
+    if ("file" in music) == ("url" in music):
+        raise DanceError("music: give a file or a url")
+    lead = {"lead-in": music.get("lead-in", 0)}
+    if "url" in music:
+        return {"name": music["url"].rstrip("/").rsplit("/", 1)[-1], "url": music["url"], **lead}
+    name = music["file"]
+    if Path(name).name != name:
+        raise DanceError("music.file: name a MIDI file beside the dance")
+    try:
+        data = read and read(path.parent / name)
+    except OSError as exc:
+        raise DanceError(f"music.file: cannot read {name}") from exc
+    if not data:
+        return None
+    if data[:4] != b"MThd":
+        raise DanceError(f"music.file: {name} is not a MIDI file")
+    return {"name": name, "data": base64.b64encode(data).decode(), **lead}
+
+
+def compile_source(path, loader, samples=8, read=None):
     document = loader(path)
     if not isinstance(document, dict):
         raise DanceError(f"{path}:1:1: Expected a dance mapping")
@@ -91,7 +118,9 @@ def compile_source(path, loader, samples=8):
         line, col = location(document, trail)
         raise DanceError(f"{path}:{line}:{col}: {error.message}")
     try:
-        return compile_document(document, library, samples)
+        result = compile_document(document, library, samples)
+        music = own_music(document, path, read)
+        return Compiled({**result.data, **({"music": music} if music else {})}, result.warnings)
     except DanceError as exc:
         # Structural errors have exact schema locations; semantic errors carry the figure context.
         raise DanceError(f"{path}:1:1: {exc}") from exc

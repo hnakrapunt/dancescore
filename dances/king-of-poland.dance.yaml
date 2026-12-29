@@ -3,6 +3,9 @@ format: dancescore/0.1
 title: King of Poland
 formation: duple-minor-improper
 tempo: 112
+music:
+  file: king-of-poland.mid
+  lead-in: 2
 source:
   url: https://www.upadouble.info/dance.php?id=KingOfPoland
   author: Henry Playford, 1698

@@ -5,6 +5,9 @@ formation: double-circle-mixer
 couples: 6
 repeats: 6
 tempo: 116
+music:
+  file: gay-gordons.mid
+  lead-in: 2
 source:
   url: https://www.barndances.org.uk/detail.php?Title=English_Gay_Gordons
   tune: Gay Gordons

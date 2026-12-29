@@ -3,6 +3,9 @@ format: dancescore/0.1
 title: The Juice of Barley
 formation: duple-minor-proper
 tempo: 116
+music:
+  file: juice-of-barley.mid
+  lead-in: 2
 source:
   url: https://www.upadouble.info/dance.php?id=JuiceOfBarley
   author: Henry Playford, 1689

@@ -434,7 +434,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
         result=await response.json();
       }else{
         if(!Object.hasOwn(catalog,value))throw unknown;
-        sources=Object.fromEntries(catalog[value].files.map(file=>[file,embedded.files[file]]));
+        sources=Object.fromEntries([...catalog[value].files,...[catalog[value].music].filter(Boolean)].map(file=>[file,embedded.files[file]]));
       }
     }else{
       url=URL.parse(value);

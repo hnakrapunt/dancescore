@@ -5,6 +5,9 @@ formation: circle-mixer-by-two
 couples: 6
 repeats: 3
 tempo: 112
+music:
+  file: i-care-not-for-these-ladies.mid
+  lead-in: 2
 source:
   url: http://dominiondance.com/dance-terms-and-tips/i-care-not-for-these-ladies/
   author: Kitty Creelman Skrobela, 1969

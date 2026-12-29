@@ -133,6 +133,28 @@ properties:
         default: 180
         description: Estimated spoken words/minute; not a speech guarantee.
     additionalProperties: false
+  music:
+    type: object
+    properties:
+      file:
+        type: string
+        description: A MIDI file beside the dance.
+      url:
+        type: string
+        pattern: ^https://
+        description: The address of a MIDI file.
+      lead-in:
+        enum:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+          - 6
+          - 8
+        default: 0
+        description: Beats of the tune before count one.
+    additionalProperties: false
   source:
     type: object
     properties:

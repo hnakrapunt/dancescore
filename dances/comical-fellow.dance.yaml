@@ -3,6 +3,9 @@ format: dancescore/0.1
 title: The Comical Fellow
 formation: duple-minor-proper
 tempo: 112
+music:
+  file: comical-fellow.mid
+  lead-in: 2
 source:
   url: http://dominiondance.com/dance-terms-and-tips/comical-fellow/
   author: Charles and Samuel Thompson, 1776

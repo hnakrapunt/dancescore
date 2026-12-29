@@ -1,5 +1,7 @@
 """Compile a selection of YAML files into a dance for the app to play."""
 
+import base64
+import binascii
 import json
 from pathlib import Path
 
@@ -7,9 +9,9 @@ from .compiler import compile_source, normalise_angles
 from .library import DanceError, parse_yaml
 
 
-def render(path, loader):
+def render(path, loader, read=None):
     try:
-        result = compile_source(path, loader)
+        result = compile_source(path, loader, read=read)
         return {"dance": normalise_angles(result.data), "warnings": result.warnings}
     except (DanceError, ValueError, TypeError, RecursionError) as exc:
         return {"error": str(exc)}
@@ -44,7 +46,14 @@ def open_selection(selected):
             check_selection(data)
             return data
 
-        return render(Path(dances[0]), isolated)
+        def music(source):
+            # A MIDI file comes with the selection as base64 text, or not at all.
+            try:
+                return base64.b64decode(selected.get(str(source), ""), validate=True)
+            except binascii.Error:
+                return None
+
+        return render(Path(dances[0]), isolated, music)
     except FileNotFoundError as exc:
         return {
             "missing": str(exc),

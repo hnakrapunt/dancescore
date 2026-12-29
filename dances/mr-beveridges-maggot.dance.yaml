@@ -4,6 +4,9 @@ title: Mr. Beveridge's Maggot
 formation: duple-minor-proper
 tempo: 100
 counts-per-bar: 3
+music:
+  file: mr-beveridges-maggot.mid
+  lead-in: 2
 source:
   url: https://www.upadouble.info/dance.php?id=MrBeveridgesMaggot-Sharp
   author: Henry Playford, 1695

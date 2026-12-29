@@ -1,5 +1,6 @@
 """Run with DANCESCORE_BROWSER_TESTS=1 after playwright install chromium."""
 
+import base64
 import fcntl
 import os
 import re
@@ -14,7 +15,9 @@ from urllib.parse import parse_qsl, urlsplit
 import pytest
 
 from dancescore.compiler import compile_file, normalise_angles
+from dancescore.errors import DanceError
 from dancescore.outputs import player_page
+from dancescore.preview import open_selection
 
 pytestmark = pytest.mark.skipif(
     not os.getenv("DANCESCORE_BROWSER_TESTS"), reason="opt-in headless browser check"
@@ -1772,22 +1775,26 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
                 };
             }""")
 
-            def choose(name, notes):
-                music.click()
-                with page.expect_file_chooser() as chooser:
-                    page.locator("#choose-tune").click()
-                chooser.value.set_files(
-                    {"name": name, "mimeType": "audio/midi", "buffer": midi(notes, quarter=pace)}
+            def give(name, notes, lead=0):
+                """The dance's tune, as the player holds it once read."""
+                data = list(midi(notes, quarter=pace))
+                page.evaluate(
+                    "([data, name, beats]) => { tune = readTune(new Uint8Array(data), dance.tempo);"
+                    " tuneName = name; lead = beats; markMusic(); wakeSound(); }",
+                    [data, name, lead],
                 )
                 expect(music).to_have_attribute("aria-pressed", "true")
                 expect(music).to_have_attribute("title", f"Music: {name}")
 
-            def mute():
-                page.keyboard.press("u")
-                expect(music).to_have_attribute("aria-pressed", "false")
-
+            # A dance without a tune has nothing to mute.
+            expect(music).to_be_disabled()
+            expect(music).to_have_attribute("title", "This dance has no music")
+            page.keyboard.press("u")
+            expect(music).to_have_attribute("aria-pressed", "false")
             # A tune shorter than the dance goes round again: here after its one bar of four.
-            choose("short.mid", [(0, 96, 60, 0), (96, 96, 64, 0)])
+            lead_in = page.evaluate("dancescore.first")
+            assert lead_in > -6
+            give("short.mid", [(0, 96, 60, 0), (96, 96, 64, 0)])
             for _ in range(3):
                 page.keyboard.press(">")
             rate = tempo / 60 * 2
@@ -1802,17 +1809,9 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             ]
             assert page.evaluate("heardAt.slice(0, 3)") == [0, 1, 4]
             page.wait_for_function("dancescore.voices === 0")
-            # The menu names the tune. Beats of music before count one sound in a
-            # lead-in long enough to hold them, and the dance starts there.
-            lead_in = page.evaluate("dancescore.first")
-            assert lead_in > -6
-            music.click()
-            expect(page.locator("#choose-tune")).to_have_text("short.mid")
-            expect(page.get_by_role("menuitemradio", name="0")).to_be_focused()
-            page.keyboard.press("ArrowRight")
-            page.keyboard.press("ArrowRight")
-            page.keyboard.press("Enter")
-            expect(page.locator("#music-menu")).to_be_hidden()
+            # Beats of music before count one sound in a lead-in long enough to hold them,
+            # and the dance starts there.
+            give("short.mid", [(0, 96, 60, 0), (96, 96, 64, 0)], lead=2)
             page.evaluate("sang.length = 0; heardAt.length = 0; seek(dancescore.first)")
             page.keyboard.press("k")
             page.wait_for_function("dancescore.time > 1")
@@ -1820,56 +1819,31 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             assert page.evaluate("sang") == [[0, 1 / rate], [1, 1 / rate]]
             assert page.evaluate("heardAt") == [-2, -1]
             page.keyboard.press("Home")
-            music.click()
-            page.get_by_role("menuitemradio", name="6").click()
+            give("short.mid", [(0, 96, 60, 0), (96, 96, 64, 0)], lead=6)
             assert page.evaluate("[dancescore.first, dancescore.time]") == [-6, -6]
             # One key mutes the music, which gives the dance its own lead-in back, and the same
-            # key brings the tune and its lead-in back without choosing the file again.
-            mute()
+            # key brings the tune and its lead-in back. So does the key on the screen.
+            page.keyboard.press("u")
+            expect(music).to_have_attribute("aria-pressed", "false")
             assert page.evaluate("[dancescore.first, dancescore.time]") == [lead_in, lead_in]
             expect(music).to_have_attribute("title", "Music, muted: short.mid")
             page.keyboard.press("u")
             expect(music).to_have_attribute("aria-pressed", "true")
             assert page.evaluate("dancescore.first") == -6
             music.click()
-            page.get_by_role("menuitem", name="Mute").click()
             expect(music).to_have_attribute("aria-pressed", "false")
             music.click()
-            page.get_by_role("menuitem", name="Unmute").click()
             expect(music).to_have_attribute("aria-pressed", "true")
 
             # A longer tune is cut off where the dance ends.
             last = counts - 1
-            music.click()
-            expect(page.get_by_role("menuitemradio", name="6")).to_have_attribute(
-                "aria-checked", "true"
-            )
-            page.get_by_role("menuitemradio", name="0").click()
-            choose("long.mid", [(last * 96, 960, 60, 0), ((counts + 1) * 96, 96, 64, 0)])
+            give("long.mid", [(last * 96, 960, 60, 0), ((counts + 1) * 96, 96, 64, 0)])
             if page.locator("#loop").get_attribute("aria-pressed") == "true":
                 page.keyboard.press("r")
             page.evaluate(f"sang.length = 0; heardAt.length = 0; seek({counts - 2})")
             page.keyboard.press("k")
             expect(page.locator("#play")).to_have_accessible_name("Play")
             assert page.evaluate("sang") == [[last, 1 / rate]]
-
-            # A file that is not MIDI says so and leaves the music as it was.
-            mute()
-            music.click()
-            with page.expect_file_chooser() as chooser:
-                page.locator("#choose-tune").click()
-            chooser.value.set_files(
-                {"name": "tune.mid", "mimeType": "audio/midi", "buffer": b"RIFF"}
-            )
-            expect(page.locator("#export-status")).to_have_text(
-                "Could not play tune.mid: not a MIDI file."
-            )
-            expect(music).to_have_attribute("aria-pressed", "false")
-            # With no tune chosen, the key opens the menu.
-            page.reload()
-            page.wait_for_function("window.dancescore")
-            page.keyboard.press("u")
-            expect(page.locator("#choose-tune")).to_be_focused()
         finally:
             browser.close()
 
@@ -2474,5 +2448,85 @@ def test_looping_carries_every_dancer_on_from_where_they_finished(tmp_path, name
             for _ in range(page.evaluate("exportPasses().length") - 1):
                 page.evaluate("seek(dance.events.at(-1).start); nextMove()")
             assert worn(page.evaluate(snapshot), numbered) == home
+        finally:
+            browser.close()
+
+
+def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    tune = midi([(0, 96, 67, 0), (96, 96, 71, 0), (192, 96, 60, 0), (288, 96, 64, 0)])
+    score = (DANCES / "practice.dance.yaml").read_text()
+    (tmp_path / "practice.mid").write_bytes(tune)
+    held = tmp_path / "held.dance.yaml"
+    held.write_text(score + "music:\n  file: practice.mid\n  lead-in: 2\n")
+    fetched = tmp_path / "fetched.dance.yaml"
+    fetched.write_text(score + "music:\n  url: https://tunes.example/reel.mid\n")
+    for wrong, message in (
+        ("  file: practice.mid\n  url: https://tunes.example/reel.mid\n", "a file or a url"),
+        ("  file: missing.mid\n", "cannot read missing.mid"),
+        ("  file: held.dance.yaml\n", "not a MIDI file"),
+        ("  file: ../practice.mid\n", "beside the dance"),
+    ):
+        bad = tmp_path / "bad.dance.yaml"
+        bad.write_text(score + "music:\n" + wrong)
+        with pytest.raises(DanceError, match=message):
+            compile_file(bad)
+    # A browser selection brings the file as base64 text, and opens the dance without it too.
+    alone = open_selection({"held.dance.yaml": held.read_text()})
+    assert "music" not in alone["dance"]
+    together = open_selection(
+        {"held.dance.yaml": held.read_text(), "practice.mid": base64.b64encode(tune).decode()}
+    )
+    assert together["dance"]["music"] == compile_file(held).data["music"]
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        try:
+            write_player(compile_file(held), tmp_path)
+            context = browser.new_context(viewport={"width": 1100, "height": 800})
+            page = context.new_page()
+            page.goto((tmp_path / "index.html").as_uri())
+            music = page.locator("#music")
+            expect(music).to_have_attribute("aria-pressed", "true")
+            expect(music).to_have_attribute("title", "Music: practice.mid")
+            # Its two lead-in beats sound before count one.
+            assert page.evaluate("[lead, dancescore.first, dancescore.tune.notes.length]") == [
+                2,
+                -2,
+                4,
+            ]
+            page.keyboard.press("k")
+            page.wait_for_function("dancescore.time > 0.5 && dancescore.sung > 0")
+            page.keyboard.press("k")
+            # A mute is remembered for the next dance, and so is its undoing.
+            page.keyboard.press("u")
+            expect(music).to_have_attribute("aria-pressed", "false")
+            page.reload()
+            expect(music).to_have_attribute("title", "Music, muted: practice.mid")
+            assert page.evaluate("dancescore.first") == -2
+            page.keyboard.press("u")
+            expect(music).to_have_attribute("aria-pressed", "true")
+            # A tune given by its address is fetched as the dance opens.
+            asked = []
+
+            def serve(route):
+                asked.append(route.request.url)
+                if len(asked) == 1:
+                    route.fulfill(status=200, content_type="audio/midi", body=tune)
+                else:
+                    route.fulfill(status=404)
+
+            context.route("https://tunes.example/**", serve)
+            write_player(compile_file(fetched), tmp_path)
+            page.goto((tmp_path / "index.html").as_uri())
+            expect(music).to_have_attribute("title", "Music: reel.mid")
+            assert page.evaluate("[lead, dancescore.tune.notes.length]") == [0, 4]
+            assert asked == ["https://tunes.example/reel.mid"]
+            page.reload()
+            expect(page.locator("#export-status")).to_have_text(
+                "Could not play reel.mid: HTTP 404."
+            )
+            expect(music).to_have_attribute("aria-pressed", "false")
         finally:
             browser.close()

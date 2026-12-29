@@ -249,13 +249,6 @@ button[aria-pressed="false"] .off{display:inline}
 #export-menu{--wide:150px}
 #export-menu [hidden]{display:none}
 #export-menu small{color:var(--muted);font:500 12px var(--text)}
-#music-menu{--wide:300px}
-#music-menu:popover-open{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-#music-menu p,#music-menu [role=menuitem]{grid-column:1/-1;margin:0}
-#music-menu [hidden]{display:none}
-#choose-tune{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;text-align:start}
-#music-menu p{padding:6px 7px 4px;color:var(--muted);font:650 12px var(--text)}
-#music-menu [role=menuitemradio]{justify-content:center;gap:4px;padding:0}
 @media(prefers-reduced-motion:no-preference){
   button:not(.instruction){transition:scale .12s,background-color .15s,color .15s}
 }
@@ -413,23 +406,10 @@ button[hidden]{display:none}
     <input id="scrub" type="range" step="1" aria-label="Dance timeline in counts">
   </div>
   <div class="bank before">
-    <button id="music" data-caption="Music" aria-label="Music" aria-pressed="false" aria-haspopup="menu" aria-expanded="false" title="Music">
+    <button id="music" data-caption="Music" aria-label="Music" aria-pressed="false" title="Music" disabled>
       <svg viewBox="0 0 24 24"><path d="M9 17.5V5l10-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>
         <path class="off cut" d="M4 4l16 16"/><path class="off" d="M4 4l16 16"/></svg>
     </button>
-    <input id="tune" type="file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
-    <div id="music-menu" class="choice-menu" popover role="menu" aria-labelledby="music">
-      <button id="choose-tune" role="menuitem" value="choose">Choose a MIDI file</button>
-      <p id="lead-label">Beats of music before count one</p>
-      <button role="menuitemradio" aria-checked="true" value="0">0</button>
-      <button role="menuitemradio" aria-checked="false" value="1">1</button>
-      <button role="menuitemradio" aria-checked="false" value="2">2</button>
-      <button role="menuitemradio" aria-checked="false" value="3">3</button>
-      <button role="menuitemradio" aria-checked="false" value="4">4</button>
-      <button role="menuitemradio" aria-checked="false" value="6">6</button>
-      <button role="menuitemradio" aria-checked="false" value="8">8</button>
-      <button id="mute-tune" role="menuitem" value="mute" hidden>Mute</button>
-    </div>
     <button id="metronome" data-caption="Beat" aria-label="Metronome" aria-pressed="false" title="Metronome">
       <svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5Z"/><path d="M12 17L17.5 6"/><circle cx="16.2" cy="8.6" r="1.6" fill="currentColor"/>
         <path class="off cut" d="M4 4l16 16"/><path class="off" d="M4 4l16 16"/></svg>
@@ -1688,7 +1668,7 @@ const shortcuts=[
   {keys:['r'],shown:'R',does:'Repeat: loop the dance',run:press('loop'),on:'loop'},
   {keys:['p'],shown:'P',does:'Show or hide paths',run:press('paths'),on:'paths'},
   {keys:['m'],shown:'M',does:'Metronome',run:press('metronome'),on:'metronome'},
-  {keys:['u'],shown:'U',does:'Music: mute or unmute, or choose a MIDI file',run:()=>muteMusic(),on:'music'},
+  {keys:['u'],shown:'U',does:'Music: mute or unmute',run:()=>muteMusic(),on:'music'},
   {keys:['f'],shown:'F',does:'Focus on the first set',run:press('focus'),on:'focus'},
   {keys:['g'],shown:'G',does:'Save a GIF',run:()=>saveAs('gif'),on:'export'},
   {keys:['v'],shown:'V',does:'Save an MP4 video',run:()=>saveAs('mp4')},

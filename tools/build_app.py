@@ -157,6 +157,12 @@ def publish(worker, library, out, base="", browser=None):
             sources[filename] = (path.parent / filename).read_text()
             (dances / filename).write_text(sources[filename])
         dance = compile_file(path).data
+        # A dance's own tune travels with it as base64 text, since the selection holds text.
+        tune = load_yaml(path).get("music", {}).get("file")
+        if tune:
+            sources[tune] = base64.b64encode((path.parent / tune).read_bytes()).decode()
+            (dances / tune).write_bytes((path.parent / tune).read_bytes())
+            filenames = [*filenames, tune]
         slug = path.name.removesuffix(".dance.yaml")
         if slug.lower() in {"index", "dancescore"}:
             raise ValueError(f"Reserved library filename: {path.name}")
@@ -181,7 +187,8 @@ def publish(worker, library, out, base="", browser=None):
             "aliases": dance["source"].get("aliases", []),
             "tune": dance["source"].get("tune", ""),
             "author": dance["source"].get("author", ""),
-            "files": filenames,
+            "files": [name for name in filenames if name != tune],
+            **({"music": tune} if tune else {}),
         }
 
     # One still stands for each dance, in the library's cards and in link previews alike.
