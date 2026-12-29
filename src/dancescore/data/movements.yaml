@@ -151,11 +151,12 @@ movements:
       - at: home - ((1 if home[0] > 0 else -1) * distance * sin(pi * u), 0)
         facing: 270 if home[0] > 0 else 90
     hands:
-      # Along each line, neighbors join hands, across minor sets too.
+      # Along each line, neighbors join hands, across minor sets too: the hand on the side
+      # of the dancer below, which is the right hand in one line and the left in the other.
       - with: below
         give:
-          - right
-          - left
+          - "'right' if home[0] < 0 else 'left'"
+          - "'left' if home[0] < 0 else 'right'"
   corner-cross:
     parameters:
       corners: &corners
@@ -647,7 +648,7 @@ movements:
           else (out - hand * 180 * wheel) % 360
     hands:
       - with: same
-        when: not man and 0.15 < u < 0.38
+        when: not man and 0.15 < u < 0.31
         give:
           - right
           - right
@@ -1458,11 +1459,12 @@ movements:
       - at: start + leg * t + (-lane * leg[1], lane * leg[0])
         facing: angle_to(start, end) if u < 1 else angle_to(here, now('partner'))
     hands:
+      # Hands are let go as the two pass, before an arm would trail behind.
       - with: partner
-        when: hands == 'alternating' and across and 0.15 < t < 0.85
+        when: hands == 'alternating' and across and 0.15 < t < 0.62
         give: &passing
           - "'right' if pass_right else 'left'"
           - "'right' if pass_right else 'left'"
       - with: neighbor
-        when: hands == 'alternating' and not across and 0.15 < t < 0.85
+        when: hands == 'alternating' and not across and 0.15 < t < 0.62
         give: *passing
