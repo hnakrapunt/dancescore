@@ -13,7 +13,7 @@ source:
   aliases:
     - Ring the Bells
     - Bells in the Round
-  notes: One exchange per round. The diagram shows the floor path.
+  notes: One exchange per round.
 sections:
   - label: A
     counts: 16

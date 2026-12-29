@@ -12,7 +12,7 @@ source:
   aliases:
     - Official Bransle
     - Ding Dong Merrily on High
-  notes: One exchange per round. The diagram shows the floor path. A step across works without a lift.
+  notes: One exchange per round. A step across works without a lift.
 sections:
   - label: A
     counts: 16
