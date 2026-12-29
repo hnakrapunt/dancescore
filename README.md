@@ -59,6 +59,30 @@ While the dance plays, each move’s paths are drawn quickly out from the dancer
 
 Reduced motion disables the easing, the tails and the rolling of the move list, and advances the scrubber in whole counts.
 
+### Keyboard
+
+Everything can be done from the keyboard, and the keys work wherever the focus is: a button that was just clicked does not keep Space for itself. An open menu or dialog keeps its own keys until it closes.
+
+In the library the search box has the focus, and typing anywhere searches. The first match is picked. The arrow keys move the pick, Enter opens it, Escape clears the search and `/` returns to it.
+
+In the player, the keys follow video players where they have one for the same thing. Press `?` to see the list.
+
+| Key | Does |
+| --- | --- |
+| Space or K | Play or pause |
+| ← and → | Back or forward one count |
+| ↑ or J, ↓ or L | Previous or next move |
+| Home or 0 | Restart |
+| 1 to 9 | Jump to tenths of the form |
+| < and > | Slower or faster |
+| R | Repeat: loop the dance |
+| P | Show or hide paths |
+| F | Focus on the first set |
+| G | Save a GIF |
+| T | Color theme |
+| I | Source and notes |
+| / or Esc | Dance library |
+
 The large center button plays or pauses, as does Space. Every other control in the bar is a small key with its name under it, in the same order at every screen size: **Loop**, **Restart** and **Back** before Play, then **Next**, **Paths**, **Speed** and **GIF**. Loop and Paths are switches: lit when on and struck through when off. Speed offers ½×, ¾×, 1×, 1¼×, 1½× and 2×, and is lit whenever it is not 1×. Back returns to the start of the current move if it is underway, and otherwise to the move before. Restart goes back to the lead-in. The left and right arrow keys step one count, and the up and down arrow keys step between moves.
 
 Tap the current move to restart it, the next move to jump there, or the faint line above to go back to that move. You can also swipe up anywhere on the names for the next move, or down for the one before. The names follow your finger. Let go past halfway, or flick, to step. The folder opens another file. Dances with source information have an info button in the header.

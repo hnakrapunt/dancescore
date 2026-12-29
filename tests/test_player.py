@@ -1680,6 +1680,101 @@ def test_hosted_page_reloads_once_when_the_site_has_a_newer_build(built):
             browser.close()
 
 
+def test_keyboard_works_the_library_and_the_player(built):
+    from playwright.sync_api import expect, sync_playwright
+
+    site = built / "site"
+    base = "https://example.org/dancescore/"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": 1100, "height": 800})
+
+            def serve(route):
+                name = urlsplit(route.request.url).path.removeprefix("/dancescore/") or "index.html"
+                target = site / name
+                if not target.is_file() and not target.suffix:
+                    target = target.with_suffix(".html")
+                route.fulfill(path=target)
+
+            page.route(base + "**", serve)
+            page.goto(base)
+            # The search has the focus and the first dance is picked.
+            picked = page.locator("#scores .picked")
+            expect(page.locator("#filter")).to_be_focused()
+            rows = page.locator("#scores div:not([hidden])")
+            expect(picked).to_have_count(1)
+            first = rows.first.get_attribute("data-search")
+            assert picked.get_attribute("data-search") == first
+            # The arrows move the pick: across the row, and to the row below and back.
+            page.keyboard.press("ArrowRight")
+            assert picked.get_attribute("data-search") == rows.nth(1).get_attribute("data-search")
+            page.keyboard.press("ArrowLeft")
+            top = picked.bounding_box()["y"]
+            page.keyboard.press("ArrowDown")
+            assert picked.bounding_box()["y"] > top
+            page.keyboard.press("ArrowUp")
+            assert picked.get_attribute("data-search") == first
+            # Typing searches wherever the focus is, and Escape clears the search.
+            page.evaluate("document.activeElement.blur()")
+            page.keyboard.type("gay gordons")
+            expect(page.locator("#filter")).to_have_value("gay gordons")
+            expect(picked.locator("b")).to_have_text("La Chapelloise")
+            page.keyboard.press("Escape")
+            expect(page.locator("#filter")).to_have_value("")
+            # Enter opens the picked dance.
+            page.keyboard.type("orchard")
+            page.keyboard.press("Enter")
+            player = page.frame_locator("#player")
+            expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
+            play, paths = player.locator("#play"), player.locator("#paths")
+            expect(play).to_have_accessible_name("Play")
+            # Space plays whichever control was clicked last, and does not press it again.
+            paths.click()
+            expect(paths).to_have_attribute("aria-pressed", "false")
+            page.keyboard.press("Space")
+            expect(play).to_have_accessible_name("Pause")
+            expect(paths).to_have_attribute("aria-pressed", "false")
+            page.keyboard.press("k")
+            expect(play).to_have_accessible_name("Play")
+            page.keyboard.press("p")
+            expect(paths).to_have_attribute("aria-pressed", "true")
+            page.keyboard.press(">")
+            expect(player.locator("#speed span")).to_have_text("1¼×")
+            page.keyboard.press("<")
+            expect(player.locator("#speed span")).to_have_text("1×")
+            frame = page.frames[1]
+            start = frame.evaluate("dancescore.time")
+            page.keyboard.press("ArrowRight")
+            assert frame.evaluate("dancescore.time") == start + 1
+            page.keyboard.press("l")
+            assert frame.evaluate("dancescore.time") > start + 1
+            page.keyboard.press("Home")
+            assert frame.evaluate("dancescore.time") == start
+            looping = player.locator("#loop").get_attribute("aria-pressed")
+            page.keyboard.press("r")
+            expect(player.locator("#loop")).not_to_have_attribute("aria-pressed", looping)
+            # A key pressed with the focus outside the player still reaches it.
+            page.evaluate("window.focus()")
+            page.keyboard.press("k")
+            expect(play).to_have_accessible_name("Pause")
+            page.keyboard.press("k")
+            # The keys are listed, and the list keeps the keyboard while it is open.
+            page.keyboard.press("?")
+            expect(player.locator("#keys")).to_be_visible()
+            expect(player.locator("#keys dt")).to_have_count(frame.evaluate("shortcuts.length"))
+            page.keyboard.press("p")
+            expect(paths).to_have_attribute("aria-pressed", "true")
+            page.keyboard.press("Escape")
+            expect(player.locator("#keys")).to_be_hidden()
+            # Slash goes back to the library, ready to search.
+            page.keyboard.press("/")
+            expect(page).to_have_url(base)
+            expect(page.locator("#filter")).to_be_focused()
+        finally:
+            browser.close()
+
+
 def test_hosted_library_url_and_local_selection(built):
     from playwright.sync_api import expect, sync_playwright
 

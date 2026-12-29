@@ -250,6 +250,9 @@ button[aria-pressed="false"] .off{display:inline}
 dialog{background:var(--card);border:1px solid var(--edge);border-radius:8px;color:var(--ink);padding:0;width:min(440px,95vw);max-height:88dvh}
 dialog::backdrop{background:var(--dialog-shade)}
 dialog h2{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 20px}
+#keys dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:0;padding:4px 20px 20px}
+#keys dt{font-weight:700;white-space:nowrap}
+#keys dd{margin:0}
 button[hidden]{display:none}
 @media(max-width:960px), (max-height:540px){
   header{grid-template-columns:81px 1fr 81px;gap:4px}
@@ -409,7 +412,7 @@ button[hidden]{display:none}
       <svg viewBox="0 0 24 24"><path d="M5 5v14"/><path fill="currentColor" d="M18 5L8 12l10 7Z"/></svg>
     </button>
   </div>
-  <button id="play" aria-label="Play" title="Play or pause (Space)" aria-keyshortcuts="Space">
+  <button id="play" aria-label="Play" title="Play or pause (Space) · ? shows all keys">
     <svg viewBox="0 0 24 24"><path class="play" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/>
     <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
   </button>
@@ -446,6 +449,10 @@ button[hidden]{display:none}
 <dialog id="notes" aria-label="Source and notes">
   <h2>Source and notes<button id="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
   <p class="source"></p>
+</dialog>
+<dialog id="keys" aria-label="Keyboard shortcuts">
+  <h2>Keyboard shortcuts<button aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
+  <dl></dl>
 </dialog>
 <script id="dance" type="application/json"></script>
 <script>
@@ -1619,18 +1626,56 @@ function endDrag(e){
 }
 document.addEventListener('pointerup',endDrag);
 document.addEventListener('pointercancel',endDrag);
-document.addEventListener('keydown',e=>{
-  if(notes.open||['INPUT','BUTTON'].includes(e.target.tagName))return;
-  if(e.code==='Space'){e.preventDefault();toggle();}
-  else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
-    e.preventDefault();
-    if(e.key==='ArrowUp')turnPage(-1,previousMove);else turnPage(1,nextMove);
-  }
-  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-    e.preventDefault();
-    seek(time+(e.key==='ArrowRight'?1:-1));
-  }
-});
+// Every control has a key, and the keys work wherever the focus is: a button that was just
+// clicked does not take Space for itself. Where a video player has a key for the same
+// thing, it is that key.
+const press=id=>()=>$(id)?.checkVisibility()&&$(id).click();
+const stepSpeed=way=>()=>{
+  const speeds=[...$('speed-menu').querySelectorAll('button')];
+  speeds[speeds.findIndex(item=>item.getAttribute('aria-checked')==='true')+way]?.click();
+};
+const tenth=part=>seek(Math.round(roundStart()+cycle*part/10));
+const shortcuts=[
+  {keys:[' ','k'],shown:'Space or K',does:'Play or pause',run:toggle,on:'play'},
+  {keys:['ArrowLeft'],shown:'←',does:'Back one count',run:()=>seek(time-1)},
+  {keys:['ArrowRight'],shown:'→',does:'Forward one count',run:()=>seek(time+1)},
+  {keys:['ArrowUp','j'],shown:'↑ or J',does:'Previous move',run:()=>turnPage(-1,previousMove),on:'previous'},
+  {keys:['ArrowDown','l'],shown:'↓ or L',does:'Next move',run:()=>turnPage(1,nextMove),on:'next'},
+  {keys:['Home','0'],shown:'Home or 0',does:'Restart',run:press('restart'),on:'restart'},
+  {keys:[...'123456789'],shown:'1 to 9',does:'Jump to tenths of the form',run:key=>tenth(Number(key))},
+  {keys:['<'],shown:'<',does:'Slower',run:stepSpeed(-1)},
+  {keys:['>'],shown:'>',does:'Faster',run:stepSpeed(1)},
+  {keys:['r'],shown:'R',does:'Repeat: loop the dance',run:press('loop'),on:'loop'},
+  {keys:['p'],shown:'P',does:'Show or hide paths',run:press('paths'),on:'paths'},
+  {keys:['f'],shown:'F',does:'Focus on the first set',run:press('focus'),on:'focus'},
+  {keys:['g'],shown:'G',does:'Save a GIF',run:press('export-gif'),on:'export-gif'},
+  {keys:['t'],shown:'T',does:'Color theme',run:press('theme'),on:'theme'},
+  {keys:['i'],shown:'I',does:'Source and notes',run:press('info'),on:'info'},
+  {keys:['/','Escape'],shown:'/ or Esc',does:'Dance library',run:press('browse')},
+  {keys:['?'],shown:'?',does:'Show these keys',run:()=>keysDialog.showModal()},
+];
+const keysDialog=$('keys');
+keysDialog.querySelector('dl').append(...shortcuts.flatMap(({shown,does})=>
+  [Object.assign(document.createElement('dt'),{textContent:shown}),Object.assign(document.createElement('dd'),{textContent:does})]));
+keysDialog.querySelector('button').onclick=()=>keysDialog.close();
+for(const {keys,on} of shortcuts)if(on)$(on).setAttribute('aria-keyshortcuts',
+  keys.map(key=>key===' '?'Space':key.length===1?key.toUpperCase():key).join(' '));
+// Says whether the key was one of ours. The app passes on keys pressed outside this page.
+function pressed(event){
+  const {target}=event,key=event.key.length===1?event.key.toLowerCase():event.key;
+  if(event.ctrlKey||event.metaKey||event.altKey)return false;
+  // An open dialog or menu keeps its own keys, and so does anything typed into.
+  if(document.querySelector('dialog[open],:popover-open'))return false;
+  if(target.isContentEditable||target.tagName==='TEXTAREA'||target.tagName==='SELECT'
+    ||target.tagName==='INPUT'&&target.type!=='range')return false;
+  // The timeline moves with its own arrow keys while it has the focus.
+  if(target===slider&&slider.onkeydown&&/^(Arrow|Home|End|Page)/.test(key))return false;
+  const shortcut=shortcuts.find(({keys})=>keys.includes(key));
+  if(!shortcut)return false;
+  shortcut.run(key);
+  return true;
+}
+document.addEventListener('keydown',event=>{if(pressed(event))event.preventDefault();});
 function tick(now){
   if(playing && last!==null && !loader?.open){
     if(stoppingAt===null)stoppingAt=(Math.floor(Math.max(0,time)/cycle)+1)*cycle;
@@ -1653,6 +1698,6 @@ function tick(now){
 draw();
 requestAnimationFrame(tick);
 // Deterministic background export and browser verification hook.
-window.dancescore={dance,seek,get time(){return time;}};
+window.dancescore={dance,seek,pressed,get time(){return time;}};
 __GIF_EXPORT__
 </script></body></html>

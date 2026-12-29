@@ -55,6 +55,8 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #scores div,#remote{display:flex;align-items:center;gap:6px}
   #scores div{border-bottom:1px solid var(--edge)}
   #scores div:hover{background:var(--wash)}
+  /* The dance the keyboard has picked, where there is a keyboard. */
+  @media(hover:hover) and (pointer:fine){#scores div.picked{outline:2px solid var(--accent);outline-offset:-2px}}
   #scores a{color:inherit;text-decoration:none}
   #scores a:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:9px 6px}
   #scores .plan{flex:none;width:34px;height:34px;color:var(--accent)}
@@ -563,9 +565,53 @@ async function setupLibrary(){
       heading.hidden=!shown;
     }
     $('status').textContent=rows.some(row=>!row.hidden)?'':'No matching dances.';
+    pick(rows.find(row=>!row.hidden));
   }
+  // One dance is picked for the keyboard: the first match, until the arrows move it.
+  const shownRows=()=>[...$('scores').querySelectorAll('div:not([hidden])')];
+  function pick(row){
+    $('scores').querySelector('.picked')?.classList.remove('picked');
+    row?.classList.add('picked');
+    row?.scrollIntoView({block:'nearest'});
+  }
+  // Up and down go to the nearest dance in the row above or below, left and right to the
+  // one before or after.
+  function movePick(key){
+    const rows=shownRows(),from=$('scores').querySelector('.picked');
+    if(!from)return pick(rows[0]);
+    if(key==='ArrowLeft'||key==='ArrowRight')return pick(rows[rows.indexOf(from)+(key==='ArrowRight'?1:-1)]??from);
+    const way=key==='ArrowDown'?1:-1,box=from.getBoundingClientRect();
+    const beyond=rows.map(row=>[row,row.getBoundingClientRect()]).filter(([,{top}])=>way*(top-box.top)>4);
+    const near=Math.min(...beyond.map(([,{top}])=>way*top));
+    const [to]=beyond.filter(([,{top}])=>way*top<near+4)
+      .sort(([,a],[,b])=>Math.abs(a.left-box.left)-Math.abs(b.left-box.left))[0]??[from];
+    pick(to);
+  }
+  // The library is worked from the keyboard wherever the focus is, and typing searches.
+  document.addEventListener('keydown',event=>{
+    const {key,target}=event,filter=$('filter'),typing=target.matches('input,textarea');
+    if($('welcome').hidden||$('loading').open||event.ctrlKey||event.metaKey||event.altKey)return;
+    if(key==='ArrowDown'||key==='ArrowUp'||(key==='ArrowLeft'||key==='ArrowRight')&&!(typing&&target.value)){
+      if(typing&&target!==filter)return;
+      event.preventDefault();
+      movePick(key);
+    }else if(key==='Enter'&&(target===filter||target===document.body)){
+      event.preventDefault();
+      $('scores').querySelector('.picked a')?.click();
+    }else if(key==='Escape'&&filter.value){
+      filter.value='';
+      filterScores();
+      filter.focus();
+    }else if(!typing&&(key==='/'||key.length===1&&key!==' ')){
+      // The key itself is typed into the search, except the one that only goes there.
+      if(key==='/')event.preventDefault();
+      filter.focus();
+    }
+  });
   $('filter').oninput=filterScores;
   filterScores();
+  // Searching is the likeliest way to start. A touch screen would raise its keyboard.
+  if(!$('welcome').hidden&&matchMedia('(hover:hover) and (pointer:fine)').matches)$('filter').focus({preventScroll:true});
 }
 async function restoreDance(name) {
   if(!name)return;
@@ -653,8 +699,13 @@ function acceptDrop(doc) {
   };
 }
 acceptDrop(document);
+// A key pressed while the focus is out here still works the player.
+document.addEventListener('keydown',event=>{
+  if(!frame.hidden && frame.contentWindow.dancescore?.pressed(event))event.preventDefault();
+});
 frame.onload=()=>{
   const doc=frame.contentDocument;
+  frame.contentWindow.focus();
   fileTools.querySelector('#browse').hidden=false;
   // Move the same controls and their file access handlers into the player's header.
   doc.querySelector('header')?.prepend(fileTools);
