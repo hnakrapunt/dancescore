@@ -107,9 +107,20 @@ def cut_points(frames, i, leaders):
             start = max(ceil(reached), t + 1)
             near = max(t + 1, start - 4)
 
+            def same_way(o, k, t=t, frame=frame):
+                """Whether `o` is travelling along the track at its point `k`, not against it."""
+                (ax, ay), (bx, by) = frame[o], frames[min(t + 1, last)][o]
+                (cx, cy), (dx, dy) = track[k], track[min(k + 1, last)]
+                return (bx - ax) * (dx - cx) + (by - ay) * (dy - cy) > 0
+
             # The search begins a little behind the path's end, so a path that has run a step
             # past the dancer in front waits there for them and is not taken to have lost them.
-            def ahead(o, frame=frame, start=near):
+            # One met there coming the other way is only passing, and does not hold the path.
+            def ahead(o, start=start, near=near):
+                found = reach(o, near)
+                return found if found >= start or same_way(o, found) else reach(o, start)
+
+            def reach(o, start, frame=frame):
                 far = [dist(frame[o], point) for point in track[start:]]
                 if min(far) <= 1.5 * LANE:
                     met.add(o)
@@ -162,13 +173,13 @@ def followers(data, event, ahead=None):
     follow and `cut`, how far along their track the path is drawn at each frame of the move,
     counted in frames. Every other path is drawn to its end throughout.
 
-    A movement whose whole paths would cross and recross shows only so many counts `ahead`
-    of each dancer instead."""
+    A movement whose whole paths would cross and recross shows each path only so far `ahead`
+    of its dancer instead, as a share of the movement."""
     frames = tracks(data, event)
     moving = movers(frames, event)
     if ahead:
         last = len(frames) - 1
-        step = ahead * last / event["counts"]
+        step = ahead * last
         return [
             {
                 "dancer": i,

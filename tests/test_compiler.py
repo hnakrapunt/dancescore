@@ -929,7 +929,7 @@ def test_each_move_says_where_its_followers_paths_end(path):
         for following in event.get("paths", []):
             # Followers and those they follow all dance the move.
             assert {following["dancer"], *following["leaders"]} <= set(event["dancing"])
-            # A path shown only so far ahead of its dancer follows nobody.
+            # A path shown only so far ahead of its dancer follows nobody by rule.
             ahead = Library().movements[FIGURES[event["figure"]]["motion"]].paths_ahead
             assert bool(following["leaders"]) != bool(ahead)
             assert following["dancer"] not in following["leaders"]

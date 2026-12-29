@@ -163,9 +163,8 @@ MOVEMENT_SCHEMA = {
             "description": "Dancers hardly leave their places, yet all who move are dancing.",
         },
         "paths-ahead": {
-            "type": "number",
-            "exclusiveMinimum": 0,
-            "description": "Counts of each path shown ahead of its dancer, where whole paths would cross and recross.",
+            "type": ["number", "string"],
+            "description": "The share of the movement each path is shown ahead of its dancer, where whole paths would cross and recross: a number, or a formula of couples.",
         },
         "settle": {
             "type": "boolean",

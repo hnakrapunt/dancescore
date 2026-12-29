@@ -97,7 +97,7 @@ movements:
 | `require` | What must hold for the movement to be danced, with the message to give `else`. |
 | `relations` | Names further dancers by a relation the shape gives, as the ladies chain does to find the dancer of the other role across the set. |
 | `extends` | Takes everything but the parameters from another movement. Its `let` can fix a parameter of that movement, as `corner-turn` does with `turn`. |
-| `paths-ahead` | Counts of each path shown ahead of its dancer, for a movement whose whole paths would cross and recross, as in a dip and dive. |
+| `paths-ahead` | The share of the movement each path is shown ahead of its dancer, for a movement whose whole paths would cross and recross, as in a dip and dive. A number, or a formula of `couples`. |
 | `in-place: true` | The dancers hardly leave their places, so all who move count as dancing. |
 | `settle: false` | Leaves out the easing into a new facing over the first count, for a movement that makes its own turn. |
 

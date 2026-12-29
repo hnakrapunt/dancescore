@@ -393,7 +393,13 @@ def compile_document(document, library, samples=8):
             )
     preroll = max(0, -min((c["start"] for c in cues), default=0))
     for event in events:
-        ahead = library.movements[library.figures[event["figure"]]["motion"]].paths_ahead
+        motion = library.figures[event["figure"]]["motion"]
+        ahead = library.number(
+            library.movements[motion].paths_ahead,
+            couples,
+            f"{motion}.paths-ahead",
+            {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1},
+        )
         if following := followers({"frames": frames, "dancers": dancers}, event, ahead):
             event["paths"] = following
     return Compiled(
