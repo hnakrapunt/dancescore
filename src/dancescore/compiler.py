@@ -5,22 +5,18 @@ import re
 from bisect import bisect_left
 from copy import deepcopy
 from dataclasses import dataclass
-from math import atan2, ceil, cos, degrees, dist, pi, sin, tan
+from math import atan2, ceil, dist, pi
 from pathlib import Path
 
 from jsonschema import Draft7Validator
 
 from .geometry import angle_to, ease, rotate, swell
-from .library import FORMATIONS, DanceError, Library, load_yaml
+from .library import DanceError, Library, load_yaml
 from .movement import close, movement_frames
 from .schema import dance_schema
 
 # How far each of two neighboring couples waiting out moves away to turn past the other.
 WAITING_ROOM = 24
-# Longways sets danced as one, where the top couple finishes at the bottom.
-WHOLE_SETS = ("three-couple-proper", "longways-proper")
-# Formations whose couples change partners each round.
-MIXERS = ("circle-mixer", "double-circle-mixer")
 # The farthest a standing dancer steps aside to let others pass.
 STEP_ASIDE = 48
 
@@ -58,28 +54,6 @@ def taking_part(in_place, frames):
         )
 
     return [i for i in range(len(first)) if dances(i)]
-
-
-def circle_ring(couples, room):
-    """Neighbors stand 100 apart, or further in a small ring so its pairs can pass inside."""
-    inside = room["PASSING"] / 2 + 39 + 22 / tan(pi / couples)
-    return max(50 / sin(pi / (2 * couples)), inside / cos(pi / (2 * couples)))
-
-
-def mixer_ring(couples, room):
-    """Neighbors stand 100 apart, with room for every woman to pass inside at once."""
-    return max(
-        50 / sin(pi / (2 * couples)),
-        room["PASS_INSIDE"] + room["ABREAST"] / 2 / sin(pi / couples),
-    )
-
-
-def promenade_place(couple, couples, member):
-    angle = -pi / 2 - couple * 2 * pi / couples
-    # A large ring is nearly straight, so its couples stand further apart to change places.
-    step = sin(pi / couples)
-    radius = max(52, 100 - 96 * step) / step + 48 + (96 if member else 0)
-    return [radius * cos(angle), radius * sin(angle), degrees(angle)]
 
 
 def compile_file(path, samples=8):
@@ -124,17 +98,17 @@ def compile_source(path, loader, samples=8):
 
 def compile_document(document, library, samples=8):
     formation = document.get("formation", "two-couple-proper")
-    size = FORMATIONS[formation].get("size", 2)
-    progressive = formation.startswith("duple-minor") or size == 3
+    shape = library.formations[formation]
+    size = len(shape["unit"])
+    progressive = shape["rounds"] == "minor-sets"
+    whole = shape["rounds"] == "to-the-bottom"
+    mixer = shape["rounds"] == "next-partner"
+    improper = shape["waiting"] == "cross-over"
 
     def members(c):
         return list(range(size * c, size * c + size))
 
-    improper = formation.endswith("improper")
-    circle = formation == "circle"
-    mixer = formation in MIXERS
-    whole = formation in WHOLE_SETS
-    fixed = FORMATIONS[formation].get("couples")
+    fixed = shape.get("couples")
     couples = document.get("couples", fixed or 4)
     if fixed and couples != fixed:
         raise DanceError(f"{formation} requires couples: {fixed}")
@@ -170,36 +144,8 @@ def compile_document(document, library, samples=8):
         section_info.append({"label": section["label"], "start": start, "counts": cycle - start})
     if cycle > 4096 or len(score) > 1024:
         raise DanceError("Expanded dance exceeds 4096 counts or 1024 figures")
-    dancers, poses = [], []
-    three = library.constants["THREE"]
+    dancers, poses = library.start(formation, couples)
     directions = {c: 1 if c % 2 == 0 else -1 for c in range(couples)}
-    for c in range(couples):
-        for member, role in enumerate(("men", "women", "women")[:size]):
-            i = len(dancers)
-            x = (-80 if member == 0 else 80) * (-1 if improper and c % 2 == 0 else 1)
-            dancers.append(
-                {
-                    "id": f"{c + 1}{('M', 'W', 'V')[member]}",
-                    "couple": c,
-                    "role": role,
-                    "partner": i + 1 if member == 0 else size * c,
-                }
-            )
-            if size == 3:
-                poses.append(
-                    [(0, -three, three)[member], c * 160, 180 if directions[c] == 1 else 0]
-                )
-                continue
-            if formation == "double-circle-mixer":
-                poses.append(promenade_place(c, couples, member))
-            elif circle or formation == "circle-mixer":
-                # Keep neighboring dancers 100 units apart at any circle size.
-                radius = (mixer_ring if mixer else circle_ring)(couples, library.constants)
-                theta = -pi / 2 - (i - 0.5) * pi / couples
-                point = [radius * cos(theta), radius * sin(theta)]
-                poses.append([*point, angle_to(point, [0, 0])])
-            else:
-                poses.append([x, c * 160, 90 if x < 0 else 270])
     frames = [{"count": 0, "poses": deepcopy(poses), "hands": []}]
     events, cues, warnings = [], [], []
     longways_groups = []
@@ -386,6 +332,9 @@ def compile_document(document, library, samples=8):
             "format": "dancescore-compiled/0.1",
             "title": document["title"],
             "formation": formation,
+            "units": shape["units"],
+            "lengthwise": shape["lengthwise"],
+            "listing": library.listing(formation, couples),
             "tempo": tempo,
             "counts-per-bar": document.get("counts-per-bar", 2),
             "cycle-counts": cycle,

@@ -47,17 +47,7 @@ properties:
             minItems: 1
             uniqueItems: true
             items:
-              enum:
-                - circle
-                - circle-mixer
-                - double-circle-mixer
-                - three-couple-proper
-                - longways-proper
-                - two-couple-proper
-                - two-couple-improper
-                - duple-minor-proper
-                - duple-minor-improper
-                - threes-facing-threes
+              type: string
             description: The formations this figure can be danced in.
           after:
             type: string
@@ -65,6 +55,77 @@ properties:
           changes-partners:
             type: boolean
             description: Dancers finish with a new partner, so this figure must end the round.
+    additionalProperties: false
+  formations:
+    type: object
+    patternProperties:
+      ^[a-z][a-z0-9-]*$:
+        type: object
+        required:
+          - description
+          - group
+          - start
+        additionalProperties: false
+        properties:
+          description:
+            type: string
+          group:
+            type: string
+            description: The heading the library page lists it under.
+          label:
+            type: string
+            description: A few words for it beside a dance's title.
+          couples:
+            type: integer
+            minimum: 1
+            description: The number of units in a fixed set. Others take any number.
+          unit:
+            type: array
+            minItems: 2
+            items:
+              enum:
+                - men
+                - women
+            description: 'The roles of the dancers who stand together: a couple unless given.'
+          units:
+            type: string
+            description: 'What to call the units: couples unless given.'
+          start:
+            type: object
+            required:
+              - at
+              - facing
+            additionalProperties: false
+            description: "Where each dancer stands and faces: formulas of unit, member, units and i, the dancer's number.
+              In facing, here is where they stand."
+            properties:
+              at:
+                type:
+                  - string
+                  - number
+                  - boolean
+              facing:
+                type:
+                  - string
+                  - number
+                  - boolean
+          rounds:
+            enum:
+              - home
+              - minor-sets
+              - to-the-bottom
+              - next-partner
+            description: 'How each round is made up and must end. home: one set, everyone back in place. minor-sets: neighboring
+              units facing each other dance together and pass on, waiting a round at each end. to-the-bottom: one set, the
+              top couple finishing at the bottom. next-partner: couples, each woman finishing beside the next man.'
+          waiting:
+            enum:
+              - face-in
+              - cross-over
+            description: 'What a couple waiting out at an end does: turn to face back in, or also change sides.'
+          lengthwise:
+            type: boolean
+            description: A long set down the room, which the player can show a part of.
     additionalProperties: false
   constants:
     type: object

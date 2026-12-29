@@ -17,7 +17,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from dancescore.compiler import compile_file
-from dancescore.library import FORMATIONS, Library, load_yaml
+from dancescore.library import BUILTIN, Library, load_yaml
 from dancescore.outputs import embedded_json, player_page, styled_template
 from dancescore.preview import open_selection
 from dancescore.thumbnail import defining_moments, thumbnail
@@ -111,6 +111,17 @@ def preview_image(browser, site, slug, dance=None, count=0):
         page.close()
 
 
+def plan(places):
+    """A set's starting places drawn to scale in a box of 30, neighbors at most 12 apart."""
+    spans = [[place[axis] for place in places] for axis in (1, 2)]
+    scale = min(12 / 160, *(22 / (max(span) - min(span) or 1) for span in spans))
+    middles = [(max(span) + min(span)) / 2 for span in spans]
+    return [
+        [role, *(round(15 + (v - middle) * scale, 1) for v, middle in zip(at, middles))]
+        for role, *at in places
+    ]
+
+
 def publish(worker, library, out, base="", browser=None):
     # The offline edition embeds the same YAML and compiler the website fetches on demand.
     site = out / "site"
@@ -149,7 +160,11 @@ def publish(worker, library, out, base="", browser=None):
             "title": dance["title"],
             "formation": dance["formation"],
             "couples": len({dancer["couple"] for dancer in dance["dancers"]}),
-            "units": "threes" if FORMATIONS[dance["formation"]].get("size") == 3 else "couples",
+            "units": dance["units"],
+            "group": dance["listing"]["group"],
+            "order": dance["listing"]["order"],
+            "label": dance["listing"]["label"],
+            "plan": plan(dance["listing"]["plan"]),
             "aliases": dance["source"].get("aliases", []),
             "tune": dance["source"].get("tune", ""),
             "author": dance["source"].get("author", ""),
@@ -258,8 +273,7 @@ def build(library, out):
             "movement.py",
             "library.py",
             "schema.py",
-            "data/movements.yaml",
-            "data/english-country.yaml",
+            *(f"data/{name}.yaml" for name in BUILTIN),
         ):
             # Keep the cache key independent of the build time.
             app.writestr(zipfile.ZipInfo("dancescore/" + name), (SOURCE / name).read_bytes())

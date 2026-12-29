@@ -13,7 +13,7 @@ from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
 from .errors import DanceError
-from .movement import SHAPES, compile_movements
+from .movement import SHAPES, compile_movements, starting_places
 
 
 def load_yaml(path):
@@ -36,39 +36,7 @@ def parse_yaml(text, path):
 
 IDENTIFIER = r"^[a-z][a-z0-9-]*$"
 # The libraries every dance has: the movements, and the figures that dance them.
-BUILTIN = ("movements", "english-country")
-# Starting formations. A fixed set names its number of couples; the others take any number.
-FORMATIONS = {
-    "circle": {"description": "One inward-facing circle with partners side by side."},
-    "circle-mixer": {
-        "description": "Inward-facing circle. Women pass to the next man on the left."
-    },
-    "double-circle-mixer": {
-        "description": "Couples facing counterclockwise, men inside. Women progress back."
-    },
-    "three-couple-proper": {
-        "description": "Longways set of three couples. The ones progress to the bottom.",
-        "couples": 3,
-    },
-    "longways-proper": {
-        "description": "Longways set of any length danced as one. The ones progress to the bottom."
-    },
-    "two-couple-proper": {
-        "description": "Two couples, men on the left as viewed from the band.",
-        "couples": 2,
-    },
-    "two-couple-improper": {
-        "description": "Two couples; the first couple crosses over.",
-        "couples": 2,
-    },
-    "duple-minor-proper": {"description": "Progressive longways, proper, hands four from the top."},
-    "duple-minor-improper": {"description": "Progressive longways; the ones cross over."},
-    "threes-facing-threes": {
-        "description": "Lines of three, a man between two women, facing each other down the "
-        "room. Each three passes on to meet the next, and waits a round at either end.",
-        "size": 3,
-    },
-}
+BUILTIN = ("movements", "formations", "english-country")
 CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16}
 # Where and when a figure may be danced. An alias inherits these with everything else.
 RULES = {
@@ -76,7 +44,7 @@ RULES = {
         "type": "array",
         "minItems": 1,
         "uniqueItems": True,
-        "items": {"enum": list(FORMATIONS)},
+        "items": {"type": "string"},
         "description": "The formations this figure can be danced in.",
     },
     "after": {
@@ -196,6 +164,53 @@ MOVEMENT_SCHEMA = {
         },
     },
 }
+# A formation is how a set stands at the start and how each round is made up of it.
+FORMATION_SCHEMA = {
+    "type": "object",
+    "required": ["description", "group", "start"],
+    "additionalProperties": False,
+    "properties": {
+        "description": {"type": "string"},
+        "group": {"type": "string", "description": "The heading the library page lists it under."},
+        "label": {"type": "string", "description": "A few words for it beside a dance's title."},
+        "couples": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The number of units in a fixed set. Others take any number.",
+        },
+        "unit": {
+            "type": "array",
+            "minItems": 2,
+            "items": {"enum": ["men", "women"]},
+            "description": "The roles of the dancers who stand together: a couple unless given.",
+        },
+        "units": {"type": "string", "description": "What to call the units: couples unless given."},
+        "start": {
+            "type": "object",
+            "required": ["at", "facing"],
+            "additionalProperties": False,
+            "description": "Where each dancer stands and faces: formulas of unit, member, units "
+            "and i, the dancer's number. In facing, here is where they stand.",
+            "properties": {"at": FORMULA, "facing": FORMULA},
+        },
+        "rounds": {
+            "enum": ["home", "minor-sets", "to-the-bottom", "next-partner"],
+            "description": "How each round is made up and must end. home: one set, everyone back "
+            "in place. minor-sets: neighboring units facing each other dance together and pass "
+            "on, waiting a round at each end. to-the-bottom: one set, the top couple finishing "
+            "at the bottom. next-partner: couples, each woman finishing beside the next man.",
+        },
+        "waiting": {
+            "enum": ["face-in", "cross-over"],
+            "description": "What a couple waiting out at an end does: turn to face back in, or "
+            "also change sides.",
+        },
+        "lengthwise": {
+            "type": "boolean",
+            "description": "A long set down the room, which the player can show a part of.",
+        },
+    },
+}
 LIBRARY_SCHEMA = {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
@@ -212,6 +227,11 @@ LIBRARY_SCHEMA = {
             "type": "object",
             "minProperties": 1,
             "patternProperties": {IDENTIFIER: FIGURE_SCHEMA},
+            "additionalProperties": False,
+        },
+        "formations": {
+            "type": "object",
+            "patternProperties": {IDENTIFIER: FORMATION_SCHEMA},
             "additionalProperties": False,
         },
         "constants": {
@@ -263,6 +283,7 @@ class Library:
         self.lineage = {}
         self.ids = []
         increments = []
+        self.formations = {}
         geometry = {"constants": {}, "functions": {}, "movements": {}}
         own = 0
         for path in [*BUILTIN, *paths]:
@@ -281,11 +302,22 @@ class Library:
                         raise DanceError(f"Duplicate name in {kind}: {name}")
                     known[name] = definition
                     own += path not in BUILTIN
+            for name, definition in data.get("formations", {}).items():
+                if name in self.formations:
+                    raise DanceError(f"Duplicate formation: {name}")
+                self.formations[name] = {
+                    "unit": ["men", "women"],
+                    "units": "couples",
+                    "rounds": "home",
+                    "waiting": "face-in",
+                    "lengthwise": False,
+                    **deepcopy(definition),
+                }
             for name, definition in data.get("figures", {}).items():
                 if name in self.raw:
                     raise DanceError(f"Duplicate figure identifier: {name}")
                 self.raw[name] = deepcopy(definition)
-        self.movements, self.constants = (
+        self.movements, self.constants, self.context = (
             compile_movements(**geometry) if own else builtin_movements()
         )
         # The supported increments nest, so the largest satisfies every library.
@@ -355,6 +387,9 @@ class Library:
             for key in ("call", "teaching", "formations"):
                 if key not in result:
                     raise DanceError(f"{name}: missing {key}")
+            for formation in result["formations"]:
+                if formation not in self.formations:
+                    raise DanceError(f"{name}: unknown formation {formation}")
             for key in ("call", "teaching"):
                 try:
                     for _, field, _, _ in string.Formatter().parse(result[key]):
@@ -366,6 +401,40 @@ class Library:
         self.figures[name] = result
         self.lineage[name] = [name, *self.lineage.get(parent, [])]
         return result
+
+    def start(self, formation, units):
+        """The dancers of a formation with this many units, and where they stand."""
+        spec = self.formations[formation]
+        roles = spec["unit"]
+        letters = {"men": iter("MN"), "women": iter("WV")}
+        names = [next(letters[role]) for role in roles]
+        dancers = [
+            {
+                "id": f"{unit + 1}{names[member]}",
+                "couple": unit,
+                "role": role,
+                "partner": len(roles) * unit + (1 if member == 0 else 0),
+            }
+            for unit in range(units)
+            for member, role in enumerate(roles)
+        ]
+        return dancers, starting_places(spec["start"], self.context, units, roles)
+
+    def listing(self, formation, units):
+        """How the library page lists a dance: its heading and where that comes among the
+        headings, a label, and a plan of the first few units as they stand at the start."""
+        spec = self.formations[formation]
+        headings = list(dict.fromkeys(each["group"] for each in self.formations.values()))
+        dancers, poses = self.start(formation, min(units, 3))
+        return {
+            "group": spec["group"],
+            "order": headings.index(spec["group"]),
+            "label": spec.get("label", ""),
+            "plan": [
+                [dancer["role"], round(x, 2), round(y, 2)]
+                for dancer, (x, y, _) in zip(dancers, poses)
+            ],
+        }
 
     def is_a(self, name, figure):
         """Whether a figure is the named one or an alias of it."""

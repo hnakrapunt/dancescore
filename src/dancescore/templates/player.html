@@ -561,9 +561,9 @@ function colorOf(d,round,index){
 }
 function el(tag,attrs={},parent=svg){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;}
 const cycle=dance['cycle-counts'];
-const longways=dance.dancers.length>4 && (dance.formation.startsWith('duple-minor') || ['three-couple-proper','longways-proper','threes-facing-threes'].includes(dance.formation));
+const longways=dance.dancers.length>4 && dance.lengthwise;
 // Dancers stand in couples, or in lines of three.
-const unitSize=dance.dancers.filter(d=>d.couple===0).length,unitName=unitSize===3?'threes':'couples';
+const unitSize=dance.dancers.filter(d=>d.couple===0).length,unitName=dance.units;
 const focusButton=$('focus');
 focusButton.hidden=!longways || dance.dancers.length<=3*unitSize || !dance['longways-groups'].length;
 let focused=!focusButton.hidden && prefs.get('focus')==='1';
@@ -729,16 +729,16 @@ function leadersOf(i,others){
 // For each frame of the move, how far along the track a dancer's path is drawn. A follower's
 // path runs to the dancer in front: the first point ahead that is as near to them as any. It
 // never comes back towards the follower. Once the one in front stops or is past the end, the
-// path runs on to its own end, growing steadily and never all at once. It does the same once
-// the one in front has left the line.
+// path runs on to its own end, gathering speed and slowing as it arrives, never all at once.
+// It does the same once the one in front has left the line.
 function cutPoints(i,leaders){
   const track=pathFrames.map(f=>f.poses[i]),last=track.length-1;
   const togo=new Map(leaders.map(o=>[o,remaining(pathFrames.map(f=>f.poses[o]))]));
   const stopped=(o,t)=>togo.get(o)[t]-togo.get(o)[Math.min(last,t+8)]<2;
   const met=new Set();
-  let reached=0;
+  let reached=0,pace=1;
   return pathFrames.map((frame,t)=>{
-    const from=Math.max(reached,t+1);
+    const from=Math.max(Math.ceil(reached),t+1);
     const stop=from>=last?last:Math.min(last,...leaders.filter(o=>!stopped(o,t)).map(o=>{
       const far=track.slice(from).map(([x,y])=>Math.hypot(frame.poses[o][0]-x,frame.poses[o][1]-y));
       const nearest=Math.min(...far);
@@ -748,7 +748,10 @@ function cutPoints(i,leaders){
       else if(met.has(o))return last;
       return from+far.findIndex(d=>d<=nearest+lane/3);
     }));
-    return reached=t?Math.min(stop,reached+5):stop;
+    if(!t)return reached=stop;
+    const next=Math.min(stop,reached+Math.min(pace+.35,5,(last-reached)/4+1));
+    pace=Math.max(1,next-reached);
+    return reached=next;
   });
 }
 // Where each dancer goes in the rest of this move: a dashed line to an arrowhead.
@@ -775,7 +778,8 @@ function drawPaths(poses){
     const stop=Math.min(end,Math.max(Math.min(1,end),cutNow-at)),base=Math.floor(stop);
     const toStop=left[0]-(left[base]+(left[Math.min(end,base+1)]-left[base])*(stop-base));
     // A path that runs to the dancer in front stops short of them, with room for its arrowhead.
-    const follows=stop<end-1e-6,whole=toStop-(follows?17*bounds.dancerScale:0);
+    // The room closes up over the last few frames as the path runs on to its own end.
+    const follows=stop<end-1e-6,whole=toStop-17*bounds.dancerScale*Math.min(1,(end-stop)/6);
     // While the path shoots out it ends part of the way along, at a point between two frames.
     const drawn=Math.max(0,whole)*grown,partial=grown<1 || follows;
     const reaches=ahead.findIndex((_,k)=>k && left[0]-left[k]>=drawn);

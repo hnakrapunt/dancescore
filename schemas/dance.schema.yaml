@@ -27,15 +27,15 @@ properties:
       type: string
   formation:
     enum:
+      - duple-minor-improper
+      - duple-minor-proper
+      - longways-proper
+      - three-couple-proper
+      - two-couple-proper
+      - two-couple-improper
       - circle
       - circle-mixer
       - double-circle-mixer
-      - three-couple-proper
-      - longways-proper
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
       - threes-facing-threes
     default: two-couple-proper
     description: Starting positions; up is toward the band at the top.

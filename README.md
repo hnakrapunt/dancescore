@@ -53,7 +53,7 @@ Each move goes by its call, the words a caller says for it, so the name on scree
 
 The current move’s section of the scrubber shows its counts, and the small notch marks when to speak. At that point a fine frame appears around the next move’s name, with a number on its edge counting down to the moment the dancers begin. When there are words to say, **Call now** appears above the frame, and the framed name is what to say. Only a dance that sets `calling.profile: teaching` has other words: the move’s full instruction, in quotes beneath the name and inside the same frame. Every move is framed and counted in every round. Rounds after the calls fade, and dances with calls turned off, keep the first round’s timing with nothing to say.
 
-A dotted line in each dancer’s color shows where they go in the rest of the current move and ends in an arrowhead at their destination. The dots stay in place and the dancer uses them up. Dancers who follow one another along the same line for much of a move, as in a ring or a turn, each show the path to an arrowhead a body-length behind the dancer in front, which keeps an even pace with them. That is settled once for each move, so a path never appears or disappears while the move is danced, and a dancer who only crosses another’s line or stands on it does not cut it short. A short tail behind each dancer shows the direction of travel. Dancers ease into and out of each start, stop and change of direction.
+A dotted line in each dancer’s color shows where they go in the rest of the current move and ends in an arrowhead at their destination. The dots stay in place and the dancer uses them up. Dancers who follow one another along the same line for much of a move, as in a ring or a turn, each show the path to an arrowhead a body-length behind the dancer in front, which keeps an even pace with them. When the dancer in front stops or leaves the line, the arrowhead runs on to its own destination, gathering speed and slowing as it arrives. That is settled once for each move, so a path never appears or disappears while the move is danced, and a dancer who only crosses another’s line or stands on it does not cut it short. A short tail behind each dancer shows the direction of travel. Dancers ease into and out of each start, stop and change of direction.
 
 While the dance plays, each move’s paths are drawn quickly out from the dancers and then tipped with their arrowheads, and an arrowhead shrinks away as its dancer arrives. Arms reach out as hands are taken and draw back as they let go. Dancers who stand out of a move, or only step aside for it, are paler than those who dance it and show no path; the compiled dance lists who dances each move as `dancing`. A paused floor shows the plain diagram, and exported GIFs include these touches. They are off when the system asks for reduced motion, apart from the paler standing dancers.
 
@@ -227,6 +227,32 @@ A formula is arithmetic: numbers, comparisons, `a if test else b`, and calls to 
 | `threes` | Lines of three facing each other. | `place` (0 middle, 1 right, -1 left), `middle`, `along`, `forward`, `ahead`, `travel`. Relation `on-right`. |
 
 A new shape of set is the one thing that still needs Python: a function in `src/dancescore/movement.py` that finds the dancers and names them.
+
+## Formations
+
+A formation is how a set stands at the start and how each round is made up of it. The built-in ones are in [`src/dancescore/data/formations.yaml`](src/dancescore/data/formations.yaml), and a library of your own can add `formations` too:
+
+```yaml
+formations:
+  becket:
+    description: Two couples, each couple side by side facing the other.
+    group: Set dances
+    label: Becket
+    couples: 2
+    start:
+      at: (-80 if (member == 0) == (unit == 0) else 80, 160 * unit)
+      facing: 180 if unit == 0 else 0
+```
+
+- `start` places each dancer with the formulas a movement uses. `unit` is the couple, counted from 0, `member` the dancer’s number within it, `units` the number of couples and `i` the dancer’s number in the whole set. In `facing`, `here` is where they stand.
+- `couples` fixes the size of the set. Without it a dance can ask for any number.
+- `unit` lists the roles of the dancers who stand together, a man and a woman unless given, and `units` what to call them, as `threes-facing-threes` does.
+- `rounds` says how each round is made up and how it must end. `home` is one set whose dancers all finish where they began, and is the default. In `minor-sets`, neighboring units that face each other dance together and pass on, waiting a round at each end. In `to-the-bottom`, the top couple finishes at the bottom and the others a place up. In `next-partner`, each woman finishes beside the next man.
+- `waiting` is what a couple waiting out at an end does: `face-in`, or `cross-over` to change sides as well.
+- `lengthwise: true` marks a long set down the room, which the player can show the first part of.
+- `group` is the heading the library page lists its dances under, and `label` a few words shown beside a dance’s title. The small plan of the set in the list is drawn from `start`.
+
+The compiler names no formation except the default, `two-couple-proper`. A new way for rounds to progress is the one thing here that still needs Python.
 
 ## Phrasing, progression, and calls
 

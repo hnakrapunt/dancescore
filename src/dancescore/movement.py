@@ -771,7 +771,11 @@ def compile_movements(movements, constants, functions):
             "let": {**own, **inherited},
         }
 
-    return {name: Movement(name, resolved(name), context, constants) for name in specs}, constants
+    return (
+        {name: Movement(name, resolved(name), context, constants) for name in specs},
+        constants,
+        context,
+    )
 
 
 def _constants(specs):
@@ -808,3 +812,26 @@ def movement_frames(movement, params, initial, dancers, groups, samples=8):
             }
         )
     return frames
+
+
+def starting_places(start, context, units, roles):
+    """Where a formation stands its dancers: a pose for each member of each unit, in order."""
+    at = formula(start["at"], "start.at")
+    facing = formula(start["facing"], "start.facing")
+    poses = []
+    for unit in range(units):
+        for member in range(len(roles)):
+            env = {
+                "__builtins__": {},
+                "V": V,
+                **FUNCTIONS,
+                **context,
+                "unit": unit,
+                "member": member,
+                "units": units,
+                "i": len(poses),
+                "role": roles[member],
+            }
+            env["here"] = V(work_out(at, env))
+            poses.append([*env["here"], work_out(facing, env)])
+    return poses

@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from .library import FORMATIONS, Library
+from .library import Library
 
 
 def object_schema(properties, required=()):
@@ -68,7 +68,7 @@ def dance_schema(library: Library):
             "use": {"const": "english-country/1", "default": "english-country/1"},
             "libraries": {"type": "array", "uniqueItems": True, "items": {"type": "string"}},
             "formation": {
-                "enum": list(FORMATIONS),
+                "enum": list(library.formations),
                 "default": "two-couple-proper",
                 "description": "Starting positions; up is toward the band at the top.",
             },

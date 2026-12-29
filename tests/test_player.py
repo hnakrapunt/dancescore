@@ -1654,7 +1654,7 @@ def test_hosted_library_url_and_local_selection(built):
             assert "zoom" not in dict(parse_qsl(urlsplit(page.url).query))
             # The library is a page of its own: the book goes to its address, and Back returns.
             player.locator("#browse").click()
-            expect(page.get_by_role("heading", name="Dance library")).to_be_visible()
+            expect(page.locator("#library")).to_be_visible()
             assert urlsplit(page.url).path == "/dancescore/" and not urlsplit(page.url).query
             page.go_back()
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
@@ -1696,7 +1696,7 @@ def test_hosted_library_url_and_local_selection(built):
             assert urlsplit(page.url).path == "/dancescore/custom"
             # A dance opened from the library page leaves the library one step back.
             page.go_back()
-            expect(page.get_by_role("heading", name="Dance library")).to_be_visible()
+            expect(page.locator("#library")).to_be_visible()
             assert urlsplit(page.url).path == "/dancescore/"
             page.go_forward()
             expect(player.locator("h1")).to_have_text("Library Example", timeout=20000)
@@ -1722,7 +1722,7 @@ def test_hosted_library_url_and_local_selection(built):
             page.locator("#address").fill("file:///tmp/secret.yaml")
             page.get_by_role("button", name="Open URL").click()
             expect(page.locator("#notice")).to_contain_text("HTTPS")
-            expect(page.get_by_role("heading", name="Dance library")).to_be_visible()
+            expect(page.locator("#library")).to_be_visible()
             page.set_input_files("#files", DANCES / "practice.dance.yaml")
             expect(player.locator("h1")).to_have_text("Back Where We Started")
             params = dict(parse_qsl(urlsplit(page.url).query))

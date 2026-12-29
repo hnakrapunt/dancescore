@@ -11,7 +11,7 @@ from jsonschema import Draft7Validator
 
 from dancescore.compiler import ProgressionError, close, compile_document, compile_file
 from dancescore.geometry import angle_to
-from dancescore.library import FORMATIONS, DanceError, Library, load_yaml
+from dancescore.library import DanceError, Library, load_yaml
 from dancescore.outputs import player_page
 from dancescore.preview import open_selection
 from dancescore.schema import dance_schema
@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DANCES = Path(__file__).parent / "dances"
 SCORES = {path.name.split(".")[0]: load_yaml(path) for path in sorted(DANCES.glob("*.dance.yaml"))}
 # What the library says about each of its figures is what the tests hold the compiler to.
+FORMATIONS = Library().formations
 FIGURES = {name: figure for name, figure in Library().figures.items() if "motion" in figure}
 
 
@@ -616,7 +617,7 @@ def test_duplicate_keys_and_source_locations(tmp_path):
             "a: {motion: wait, defaults: {counts: 4}, call: Wait, teaching: Wait}",
             "missing formations",
         ),
-        ("a: {extends: wait, formations: [ballroom]}", "'ballroom' is not one of"),
+        ("a: {extends: wait, formations: [ballroom]}", "unknown formation ballroom"),
         ("a: {extends: wait, after: nothing}", "unknown figure nothing"),
         ("a: {sequence: [wait], formations: [circle]}", "take their rules from their figures"),
     ],
@@ -801,3 +802,56 @@ def test_a_figure_names_a_movement_some_library_describes(tmp_path):
     p.write_text(MOVEMENT.format(at=STEP_IN).replace("motion: step-in", "motion: leap"))
     with pytest.raises(DanceError, match="unknown movement leap"):
         Library([p])
+
+
+FORMATION = """format: dancescore-library/0.1
+id: test/1
+formations:
+  facing-couples:
+    description: Two couples, each side by side facing the other.
+    group: Set dances
+    couples: 2
+    start:
+      at: (-80 if (member == 0) == (unit == 0) else 80, 160 * unit)
+      facing: 180 if unit == 0 else 0
+figures:
+  round-and-back:
+    extends: circle-left
+    formations:
+      - facing-couples
+"""
+
+
+def test_a_library_describes_its_own_formations(tmp_path):
+    p = tmp_path / "own.yaml"
+    p.write_text(FORMATION)
+    library = Library([p])
+    dance = {
+        "title": "Own",
+        "formation": "facing-couples",
+        "sequence": ["round-and-back", {"round-and-back": {"direction": "right"}}],
+    }
+    data = compile_document(dance, library).data
+    assert data["frames"][0]["poses"] == [[-80, 0, 180], [80, 0, 180], [80, 160, 0], [-80, 160, 0]]
+    assert data["listing"]["group"] == "Set dances"
+    assert "facing-couples" in dance_schema(library)["properties"]["formation"]["enum"]
+    with pytest.raises(DanceError, match="facing-couples requires couples: 2"):
+        compile_document({**dance, "couples": 3}, library)
+
+
+@pytest.mark.parametrize("formation", FORMATIONS)
+def test_every_formation_stands_its_dancers_apart_and_lists_them(formation):
+    library = Library()
+    for couples in sizes(formation):
+        units = couples or FORMATIONS[formation].get("couples", 4)
+        dancers, poses = library.start(formation, units)
+        assert len(dancers) == len(poses) == units * len(FORMATIONS[formation]["unit"])
+        assert len({dancer["id"] for dancer in dancers}) == len(dancers)
+        roles = [dancer["role"] for dancer in dancers]
+        assert all(
+            room(a, b, (roles[i], roles[j])) >= 2
+            for (i, a), (j, b) in combinations(enumerate(poses), 2)
+            if dist(a[:2], b[:2]) < 90
+        )
+        listing = library.listing(formation, units)
+        assert listing["group"] and len(listing["plan"]) <= 3 * len(FORMATIONS[formation]["unit"])

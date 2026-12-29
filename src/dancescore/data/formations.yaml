@@ -1,0 +1,98 @@
+format: dancescore-library/0.1
+id: formations/1
+# Formations: how a set stands at the start, how each round is made up of it, and how the
+# library page lists its dances. Up is toward the band, at the top. See the README.
+functions:
+  # In a single circle, neighbors stand 100 apart, or further in a small ring so its pairs
+  # can pass inside.
+  circle_ring(couples): >-
+    max(50 / sin(pi / (2 * couples)),
+    (PASSING / 2 + 39 + 22 / tan(pi / couples)) / cos(pi / (2 * couples)))
+  # In a mixer they also leave room for every woman to pass inside at once.
+  mixer_ring(couples): >-
+    max(50 / sin(pi / (2 * couples)), PASS_INSIDE + ABREAST / 2 / sin(pi / couples))
+formations:
+  duple-minor-improper:
+    description: Progressive longways; the ones cross over.
+    group: Longways, improper
+    rounds: minor-sets
+    waiting: cross-over
+    lengthwise: true
+    start: &improper
+      at: ((-80 if member == 0 else 80) * (-1 if unit % 2 == 0 else 1), 160 * unit)
+      facing: 90 if here[0] < 0 else 270
+  duple-minor-proper:
+    description: Progressive longways, proper, hands four from the top.
+    group: Longways, proper
+    rounds: minor-sets
+    lengthwise: true
+    start: &proper
+      at: (-80 if member == 0 else 80, 160 * unit)
+      facing: 90 if here[0] < 0 else 270
+  longways-proper:
+    description: Longways set of any length danced as one. The ones progress to the bottom.
+    group: Set dances
+    label: Whole set
+    rounds: to-the-bottom
+    lengthwise: true
+    start: *proper
+  three-couple-proper:
+    description: Longways set of three couples. The ones progress to the bottom.
+    group: Set dances
+    couples: 3
+    rounds: to-the-bottom
+    lengthwise: true
+    start: *proper
+  two-couple-proper:
+    description: Two couples, men on the left as viewed from the band.
+    group: Set dances
+    couples: 2
+    start: *proper
+  two-couple-improper:
+    description: Two couples; the first couple crosses over.
+    group: Set dances
+    label: Improper
+    couples: 2
+    start: *improper
+  circle:
+    description: One inward-facing circle with partners side by side.
+    group: Circles and mixers
+    label: Circle
+    start:
+      at: polar(circle_ring(units), -pi / 2 - (i - 0.5) * pi / units)
+      facing: angle_to(here, (0, 0))
+  circle-mixer:
+    description: Inward-facing circle. Women pass to the next man on the left.
+    group: Circles and mixers
+    label: Circle mixer
+    rounds: next-partner
+    start:
+      at: polar(mixer_ring(units), -pi / 2 - (i - 0.5) * pi / units)
+      facing: angle_to(here, (0, 0))
+  double-circle-mixer:
+    description: Couples facing counterclockwise, men inside. Women progress back.
+    group: Circles and mixers
+    label: Couples mixer
+    rounds: next-partner
+    start:
+      # A large ring is nearly straight, so its couples stand further apart to change places.
+      at: >-
+        polar(max(52, 100 - 96 * sin(pi / units)) / sin(pi / units) + 48 + 96 * member,
+        -pi / 2 - unit * 2 * pi / units)
+      facing: degrees(-pi / 2 - unit * 2 * pi / units)
+  threes-facing-threes:
+    description: >-
+      Lines of three, a man between two women, facing each other down the room. Each three
+      passes on to meet the next, and waits a round at either end.
+    group: Circles and mixers
+    label: Threes facing threes
+    unit:
+      - men
+      - women
+      - women
+    units: threes
+    rounds: minor-sets
+    lengthwise: true
+    start:
+      at: ((0, -THREE, THREE)[member], 160 * unit)
+      facing: 180 if unit % 2 == 0 else 0
