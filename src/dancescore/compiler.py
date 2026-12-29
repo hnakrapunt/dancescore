@@ -63,6 +63,18 @@ WHOLE_SET = ("sashay-the-set", "reel-the-set", "cast-off-and-arch")
 WHOLE_SETS = ("three-couple-proper", "longways-proper")
 # Motions danced by two dancers together.
 PAIRED = ("swing", "clap", "double-and-back", "turn", "back-to-back", "set", "changes")
+# Motions whose dancers hardly leave their places.
+IN_PLACE = (
+    "set",
+    "clap",
+    "balance",
+    "turn-single",
+    "corner-set",
+    "forward-and-back",
+    "advance-and-retire",
+)
+# The farthest a standing dancer steps aside to let others pass.
+STEP_ASIDE = 48
 # Motions danced by a line of three.
 THREES = ("reel-of-three", "advance-and-retire", "pass-through")
 
@@ -134,6 +146,20 @@ def lines_of_three(dancers, poses, group):
             }
         )
     return lines
+
+
+def taking_part(motion, frames):
+    """The dancers who dance a figure. The others stand, or step aside and back to let it pass."""
+    first, last = frames[0]["poses"], frames[-1]["poses"]
+    held = {i for frame in frames for a, b, *_ in frame["hands"] for i in (a, b)}
+
+    def dances(i):
+        reach = max(dist(frame["poses"][i][:2], first[i][:2]) for frame in frames)
+        return reach > 0 and (
+            motion in IN_PLACE or i in held or reach > STEP_ASIDE or not close(first[i], last[i])
+        )
+
+    return [i for i in range(len(first)) if dances(i)]
 
 
 def close(a, b):
@@ -789,6 +815,7 @@ def compile_document(document, library, samples=8):
                     waiting_progress += params["counts"]
             except DanceError as exc:
                 raise DanceError(f"Round {repetition + 1}, {section}, {name}: {exc}") from exc
+            dancing = taking_part(definition["motion"], local)
             poses = deepcopy(local[-1]["poses"])
             for frame in local[1:]:
                 frame["count"] = round(frame["count"] + start, 6)
@@ -798,6 +825,7 @@ def compile_document(document, library, samples=8):
                 "parameters": deepcopy(params),
                 "section": section,
                 "round": repetition + 1,
+                "dancing": dancing,
                 "start": start,
                 "counts": params["counts"],
                 "teaching": definition["teaching"].format_map(params),

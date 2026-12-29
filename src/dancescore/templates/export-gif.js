@@ -54,6 +54,7 @@ function poseFloor(event,since,until){
   showPaths(event);
   drawPaths(frame.poses);
   showTrails(frame.poses,since,until);
+  showIdle(dance.events.indexOf(event));
 }
 const gifLook=()=>[svg.getAttribute('viewBox'),stage.className,bounds.dancerScale,focused,pathsVisible,
   getComputedStyle(document.documentElement).backgroundColor].join();
@@ -85,6 +86,7 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
     if(gifLook()!==look)throw new DOMException('The view changed during the export.','InvalidStateError');
     const pass=whole?Math.floor(count/span):0,now=time,worn=wearing;
     try{
+      exporting=true;
       time=count-pass*span;
       // A dancer who has changed places keeps their own color, and number in a circle, on the next pass.
       wearing=passes[pass%passes.length];
@@ -102,6 +104,7 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
       });
       return clone;
     }finally{
+      exporting=false;
       time=now;
       wearing=worn;
       poseFloor(lastEvent);

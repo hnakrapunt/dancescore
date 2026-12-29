@@ -426,6 +426,18 @@ def test_a_chain_ends_with_each_man_wheeling_beside_the_woman_he_turns():
                 assert (angle_to(man, woman) - man[2]) % 180 == pytest.approx(90, abs=1)
 
 
+def test_each_move_lists_the_dancers_who_dance_it():
+    events = compile_document(SCORES["hole-in-the-wall"] | {"couples": 2}, Library()).data["events"]
+    cast, back, *_ = events
+    # The ones cast while the twos step aside for them, and then the other way about.
+    assert (cast["figure"], cast["dancing"]) == ("cast-down-and-return", [0, 1])
+    assert (back["figure"], back["dancing"]) == ("cast-up-and-return", [2, 3])
+    # Setting hardly moves a dancer, and still counts as dancing.
+    threes = compile_document(SCORES["the-dashing-white-sergeant"], Library()).data
+    setting = next(e for e in threes["events"] if e["figure"] == "set-on-the-right")
+    assert len(setting["dancing"]) == 8
+
+
 def test_lines_of_three_pass_on_and_wait_a_round_at_each_end():
     data = compile_document(SCORES["the-dashing-white-sergeant"], Library()).data
     first, last = data["frames"][0]["poses"], data["frames"][-1]["poses"]
