@@ -680,14 +680,21 @@ $('paths').onclick=()=>{
 reducedMotion.addEventListener('change',draw);
 function showPaths(event){
   tracks.replaceChildren();
-  pathFrames=dance.frames.filter(f=>f.count>=event.start&&f.count<=event.start+event.counts);
+  // Dancers whose movement carries on past the move, as a couple crossing over while they
+  // wait, show its whole path. Everyone else's ends where the move does.
+  const end=event.start+event.counts,{dancers:onward=[],until=end}=event.onward??{};
+  pathFrames=dance.frames.filter(f=>f.count>=event.start&&f.count<=until);
+  const rest=pathFrames.findLast(f=>f.count<=end);
+  pathFrames=pathFrames.map(f=>f.count<=end?f:{...f,poses:f.poses.map((pose,i)=>onward.includes(i)?pose:rest.poses[i])});
   remainingPaths=[];
-  const dancing=moversOf(dance.events.indexOf(event));
+  const index=dance.events.indexOf(event),before=dance.events[index-1];
+  const carried=before?.round===event.round?before.onward?.dancers??[]:[];
+  const dancing=moversOf(index);
   dance.dancers.forEach((_,i)=>{
     // A dancer who only steps aside for the others has no path of their own.
     if(!included(i) || !dancing.has(i))return;
     const points=pathFrames.map(f=>f.poses[i].slice(0,2).join(','));
-    if(points.some(p=>p!==points[0]))remainingPaths.push({i,
+    if(points.some(p=>p!==points[0]))remainingPaths.push({i,carried:carried.includes(i),
       path:el('polyline',{fill:'none',stroke:inks[i]},tracks),head:el('path',{fill:inks[i]},tracks)});
   });
   const moving=remainingPaths.map(track=>track.i);
@@ -819,12 +826,14 @@ function drawPaths(poses){
   // A move that follows a lead-in has shown its paths already.
   const since=time-pathFrames[0].count;
   const shoots=lively() && since>=0 && (pathFrames[0].count>0 || firstCount>=0);
-  const grown=shoots?easeOut(since/shootCounts):1;
+  const growing=shoots?easeOut(since/shootCounts):1;
   const next=pathFrames[at+1],between=next?Math.min(1,Math.max(0,(time-pathFrames[at].count)/(next.count-pathFrames[at].count))):0;
   // Once the line is drawn its arrowhead grows on the end.
-  const tipped=shoots?easeOut((since-shootCounts)/tipCounts):1;
+  const tipping=shoots?easeOut((since-shootCounts)/tipCounts):1;
   for(const track of remainingPaths){
     const {i,path,head}=track;
+    // A path carried on from the move before is already drawn.
+    const grown=track.carried?1:growing,tipped=track.carried?1:tipping;
     const ahead=[poses[i],...coming.map(f=>f.poses[i])].map(p=>p.slice(0,2));
     const left=remaining(ahead),end=ahead.length-1;
     // How far along the whole track the path ends, moving smoothly between the frames.

@@ -283,7 +283,7 @@ Dance authors can set `appearance.color-by` to `couple`, `role` or `position`. P
 
 In `threes-facing-threes`, `couples` counts lines of three: a man between two women, each line facing another down the room. A line passes through the one it faces each round, and at either end turns about and waits a round. The middle dancer’s right and left partners are whoever stands on that side as the line faces.
 
-Duple-minor end effects are explicit: an unpaired couple waits out a round and reverses progression direction for re-entry. In improper formation, that couple crosses over during the first eight counts waiting out. Movements continue in place through the timeline; progression never resets the picture. Other end-effect conventions require future formation definitions.
+Duple-minor end effects are explicit: an unpaired couple waits out a round and reverses progression direction for re-entry. In improper formation, that couple crosses over during the first eight counts waiting out. When those counts span more than one figure, the compiled move lists the couple under `onward` with the count their crossing ends, and the player draws their whole path from the start. Movements continue in place through the timeline; progression never resets the picture. Other end-effect conventions require future formation definitions.
 
 ```yaml
 calling:

@@ -256,6 +256,15 @@ def compile_document(document, library, samples=8):
                 "teaching": definition["teaching"].format_map(params),
                 "call": definition["call"].format_map(params),
             }
+            # A couple still crossing over when a short figure ends carry on through the next.
+            # Their path is shown whole, to where the crossing ends.
+            if improper and waiting and waiting_progress < 8:
+                event["onward"] = {
+                    "dancers": sorted(i for pair in waiting for i in pair),
+                    "until": min(
+                        start + params["counts"] + 8 - waiting_progress, start - offset + cycle
+                    ),
+                }
             events.append(event)
             # A figure called as part of a sequence is named in the list but not called itself.
             text = said["teaching" if calling["profile"] == "teaching" else "call"]

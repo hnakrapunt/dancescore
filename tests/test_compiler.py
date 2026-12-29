@@ -933,3 +933,18 @@ def test_counts_and_repeats_follow_the_number_of_couples(couples):
 def test_a_count_formula_must_give_a_count_that_is_allowed(parts, message):
     with pytest.raises(DanceError, match=message):
         sized_dance(3, **parts)
+
+
+def test_a_crossing_that_outlasts_a_short_figure_is_marked_to_its_end():
+    # The dance opens with a four-count balance, half the eight counts in which a couple
+    # waiting out cross over. That figure says who is still crossing and when they finish.
+    dance = compile_file(DANCES / "baby-rose.dance.yaml").data
+    marked = [event for event in dance["events"] if "onward" in event]
+    assert marked and all(event["counts"] < 8 for event in marked)
+    frames = {frame["count"]: frame["poses"] for frame in dance["frames"]}
+    for event in marked:
+        start = (event["round"] - 1) * dance["cycle-counts"]
+        assert event["start"] == start and event["onward"]["until"] == start + 8
+        for dancer in event["onward"]["dancers"]:
+            assert frames[start][dancer][:2] != frames[start + 8][dancer][:2]
+            assert frames[start + 8][dancer][:2] == frames[start + 12][dancer][:2]
