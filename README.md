@@ -1,6 +1,6 @@
 # DanceScore
 
-[Open DanceScore](https://hnakrapunt.github.io/dancescore/) · [Try Hole in the Wall](https://hnakrapunt.github.io/dancescore/hole-in-the-wall?focus=1) · [Save offline](https://hnakrapunt.github.io/dancescore/DanceScore.html)
+[Open DanceScore](https://hnakrapunt.github.io/dancescore/) · [Try Hole in the Wall](https://hnakrapunt.github.io/dancescore/hole-in-the-wall?focus=1) · [Offline file](https://hnakrapunt.github.io/dancescore/DanceScore.html)
 
 Write country dances as figure identifiers in YAML and open them in DanceScore as animated diagrams with caller prompts. Figure libraries own the defaults, movement semantics, teaching text, and short prompts. JSON Schema supplies editor completion and structural validation. The compiler checks choreography and timing.
 
@@ -33,7 +33,7 @@ Double-click `DanceScore.html` in a modern browser. Choose a YAML file or drop i
 
 Bookmark the resulting address, for example `DanceScore.html?dance=my.dance.yaml&speed=0.75&paths=0`. The address carries only the settings that differ from their defaults: speed, looping, paths and focus. The filename refers to the most recent successful selection with that name in this browser profile for this copy of the app. The browser stores the selected YAML and libraries locally.
 
-Hover over the folder in the header to see the filename. Reloading reads the original files when the browser allows it. A gold dot on the folder marks a **Saved copy**. Use **Read original** to renew access where supported, or **Open YAML** to select the files again. On another device or after clearing browser storage, the link prompts for the files.
+Reloading reads the original files when the browser allows it. Otherwise the dance opens from a saved copy and a **Read original** button appears in the header, which renews access where supported. To select the files again, go back to the library with the book button and use **Open file**. On another device or after clearing browser storage, the link prompts for the files.
 
 To build the reusable app from this checkout, run `uv run --locked python tools/build_app.py`. The first build uses curl to download a pinned Pyodide runtime and its Python packages. It checks their hashes and caches them under `build/browser`. Copy `build/DanceScore.html` anywhere. The static website goes in `build/site`.
 
@@ -103,7 +103,7 @@ The Hole in the Wall follows [The Dancing Master, 1698](https://playforddances.c
 
 A dance is one YAML file named `*.dance.yaml`. Start from the example at the top of this page.
 
-To see it, open DanceScore, on the website or from the offline file, and drop the dance on the page or choose it with the folder button. Select any sibling figure libraries together with the dance. The compiler runs in your browser and checks the dance as it opens: first its structure against the JSON Schema, then the choreography, including timing, progression and that fixed sets return home. An error names the problem and leaves the previous dance on screen. Warnings, such as a call that may overrun, appear above the player. After editing, reload the page. It reads the file again where the browser allows it, and otherwise shows its saved copy until you open the file again.
+To see it, open DanceScore, on the website or from the offline file, and drop the dance on the page or choose it with **Open file** at the top of the library. Select any sibling figure libraries together with the dance. The compiler runs in your browser and checks the dance as it opens: first its structure against the JSON Schema, then the choreography, including timing, progression and that fixed sets return home. An error names the problem and leaves the previous dance on screen. Warnings, such as a call that may overrun, appear above the player. After editing, reload the page. It reads the file again where the browser allows it, and otherwise shows its saved copy until you open the file again.
 
 ## Validate while you write
 

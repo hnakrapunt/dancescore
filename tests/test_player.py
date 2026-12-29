@@ -68,6 +68,11 @@ def test_offline_app(built):
             page.on("request", lambda req: requests.append(req.url))
             page.goto(app.as_uri())
             player = page.frame_locator("#player")
+            # The library page has one way to open a file, and nothing in a header above it.
+            expect(page.locator("header")).to_be_hidden()
+            page.evaluate("window.showOpenFilePicker = undefined")
+            with page.expect_file_chooser(timeout=3000):
+                page.locator("#choose").click()
             page.set_input_files("#files", DANCES / "practice.dance.yaml")
             expect(page.locator("#loading")).to_be_visible()
             assert page.locator("#loading").evaluate(
@@ -97,9 +102,6 @@ def test_offline_app(built):
                 );
             }""")
             expect(page.locator("header")).to_be_hidden()
-            expect(player.locator("#open")).to_have_attribute(
-                "title", "Open YAML · practice.dance.yaml"
-            )
             expect(player.locator("#play .play")).to_be_visible()
             # A dance opens paused where its first call begins, and shows that call's count.
             expect(player.locator("#beat")).to_be_visible()
@@ -114,9 +116,6 @@ def test_offline_app(built):
                 "#files", [DANCES / "custom.dance.yaml", DANCES / "local.figures.yaml"]
             )
             expect(player.locator("h1")).to_have_text("Library Example")
-            page.evaluate("window.showOpenFilePicker = undefined")
-            with page.expect_file_chooser(timeout=3000):
-                player.locator("#open").click()
             choose_menu(player, "Playback speed", "¾×")
             player.locator("#loop").click()
             choose_menu(player, "Color theme", "Dark")
