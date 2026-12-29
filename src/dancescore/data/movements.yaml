@@ -1350,6 +1350,9 @@ movements:
           angle_to(here, now('partner')), max(0, 10 * u - 9))
   dip-and-dive:
     set: longways
+    # Every couple goes the length of the set and back along the same two lanes, so each path
+    # is shown as far as the next change.
+    paths-ahead: 2.5
     let:
       couples: rows + 1
       # Everyone is home after the last couple has been down the set and back.

@@ -554,6 +554,7 @@ class Movement:
         self.parameters = spec.get("parameters", {})
         self.in_place = spec.get("in-place", False)
         self.settle = spec.get("settle", True)
+        self.paths_ahead = spec.get("paths-ahead")
         shape = spec.get("set", "group")
         options = dict(shape) if isinstance(shape, dict) else {"shape": shape}
         self.shape = options.pop("shape", None)

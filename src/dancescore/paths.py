@@ -157,12 +157,26 @@ def even(cut):
     return [sum(near) / len(near) for near in (cut[max(0, t - 3) : t + 4] for t in range(len(cut)))]
 
 
-def followers(data, event):
+def followers(data, event, ahead=None):
     """The dancers of a move whose paths end at another dancer: for each, the `leaders` they
     follow and `cut`, how far along their track the path is drawn at each frame of the move,
-    counted in frames. Every other path is drawn to its end throughout."""
+    counted in frames. Every other path is drawn to its end throughout.
+
+    A movement whose whole paths would cross and recross shows only so many counts `ahead`
+    of each dancer instead."""
     frames = tracks(data, event)
     moving = movers(frames, event)
+    if ahead:
+        last = len(frames) - 1
+        step = ahead * last / event["counts"]
+        return [
+            {
+                "dancer": i,
+                "leaders": [],
+                "cut": [round(min(last, t + step), 3) for t in range(last + 1)],
+            }
+            for i in moving
+        ]
     followed = {i: leaders_of(frames, i, [o for o in moving if o != i]) for i in moving}
     return [
         {
