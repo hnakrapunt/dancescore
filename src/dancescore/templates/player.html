@@ -425,7 +425,7 @@ button[hidden]{display:none}
       <button role="menuitemradio" aria-checked="false" value="4">4</button>
       <button role="menuitemradio" aria-checked="false" value="6">6</button>
       <button role="menuitemradio" aria-checked="false" value="8">8</button>
-      <button id="stop-tune" role="menuitem" value="stop" hidden>Stop the music</button>
+      <button id="mute-tune" role="menuitem" value="mute" hidden>Mute</button>
     </div>
     <button id="metronome" data-caption="Beat" aria-label="Metronome" aria-pressed="false" title="Metronome">
       <svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5Z"/><path d="M12 17L17.5 6"/><circle cx="16.2" cy="8.6" r="1.6" fill="currentColor"/>
@@ -1681,7 +1681,7 @@ const shortcuts=[
   {keys:['r'],shown:'R',does:'Repeat: loop the dance',run:press('loop'),on:'loop'},
   {keys:['p'],shown:'P',does:'Show or hide paths',run:press('paths'),on:'paths'},
   {keys:['m'],shown:'M',does:'Metronome',run:press('metronome'),on:'metronome'},
-  {keys:['u'],shown:'U',does:'Music: a MIDI file and its lead-in',run:press('music'),on:'music'},
+  {keys:['u'],shown:'U',does:'Music: mute or unmute, or choose a MIDI file',run:()=>muteMusic(),on:'music'},
   {keys:['f'],shown:'F',does:'Focus on the first set',run:press('focus'),on:'focus'},
   {keys:['g'],shown:'G',does:'Save a GIF',run:press('export-gif'),on:'export-gif'},
   {keys:['t'],shown:'T',does:'Color theme',run:press('theme'),on:'theme'},

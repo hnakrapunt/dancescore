@@ -1620,7 +1620,7 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             }""")
 
             def choose(name, notes):
-                page.keyboard.press("u")
+                music.click()
                 with page.expect_file_chooser() as chooser:
                     page.locator("#choose-tune").click()
                 chooser.value.set_files(
@@ -1629,9 +1629,8 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
                 expect(music).to_have_attribute("aria-pressed", "true")
                 expect(music).to_have_attribute("title", f"Music: {name}")
 
-            def stop():
+            def mute():
                 page.keyboard.press("u")
-                page.get_by_role("menuitem", name="Stop the music").click()
                 expect(music).to_have_attribute("aria-pressed", "false")
 
             # A tune shorter than the dance goes round again: here after its one bar of four.
@@ -1654,7 +1653,7 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             # lead-in long enough to hold them, and the dance starts there.
             lead_in = page.evaluate("dancescore.first")
             assert lead_in > -6
-            page.keyboard.press("u")
+            music.click()
             expect(page.locator("#choose-tune")).to_have_text("short.mid")
             expect(page.get_by_role("menuitemradio", name="0")).to_be_focused()
             page.keyboard.press("ArrowRight")
@@ -1668,16 +1667,27 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             assert page.evaluate("sang") == [[0, 1 / rate], [1, 1 / rate]]
             assert page.evaluate("heardAt") == [-2, -1]
             page.keyboard.press("Home")
-            page.keyboard.press("u")
+            music.click()
             page.get_by_role("menuitemradio", name="6").click()
             assert page.evaluate("[dancescore.first, dancescore.time]") == [-6, -6]
-            # Stopping the music gives the dance its own lead-in back.
-            stop()
+            # One key mutes the music, which gives the dance its own lead-in back, and the same
+            # key brings the tune and its lead-in back without choosing the file again.
+            mute()
             assert page.evaluate("[dancescore.first, dancescore.time]") == [lead_in, lead_in]
+            expect(music).to_have_attribute("title", "Music, muted: short.mid")
+            page.keyboard.press("u")
+            expect(music).to_have_attribute("aria-pressed", "true")
+            assert page.evaluate("dancescore.first") == -6
+            music.click()
+            page.get_by_role("menuitem", name="Mute").click()
+            expect(music).to_have_attribute("aria-pressed", "false")
+            music.click()
+            page.get_by_role("menuitem", name="Unmute").click()
+            expect(music).to_have_attribute("aria-pressed", "true")
 
             # A longer tune is cut off where the dance ends.
             last = counts - 1
-            page.keyboard.press("u")
+            music.click()
             expect(page.get_by_role("menuitemradio", name="6")).to_have_attribute(
                 "aria-checked", "true"
             )
@@ -1690,13 +1700,11 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             expect(page.locator("#play")).to_have_accessible_name("Play")
             assert page.evaluate("sang") == [[last, 1 / rate]]
 
-            # A file that is not MIDI says so and leaves the music off.
-            stop()
-            page.keyboard.press("u")
-            expect(page.get_by_role("menuitem", name="Stop the music")).to_be_hidden()
-            expect(page.locator("#choose-tune")).to_be_focused()
+            # A file that is not MIDI says so and leaves the music as it was.
+            mute()
+            music.click()
             with page.expect_file_chooser() as chooser:
-                page.keyboard.press("Enter")
+                page.locator("#choose-tune").click()
             chooser.value.set_files(
                 {"name": "tune.mid", "mimeType": "audio/midi", "buffer": b"RIFF"}
             )
@@ -1704,6 +1712,11 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
                 "Could not play tune.mid: not a MIDI file."
             )
             expect(music).to_have_attribute("aria-pressed", "false")
+            # With no tune chosen, the key opens the menu.
+            page.reload()
+            page.wait_for_function("window.dancescore")
+            page.keyboard.press("u")
+            expect(page.locator("#choose-tune")).to_be_focused()
         finally:
             browser.close()
 

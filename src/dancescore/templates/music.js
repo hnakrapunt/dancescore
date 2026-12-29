@@ -101,7 +101,7 @@ function sing({pitch,force},when,length){
 // again from count one's beat, in whole bars and without the upbeat, and it stops with the dance.
 const tunePeriod=()=>tune.bar*Math.max(1,Math.ceil((tune.beats-lead-.05)/tune.bar));
 function playAhead(){
-  if(!tune||!playing||exporting||audio?.state!=='running'){
+  if(!tune||muted||!playing||exporting||audio?.state!=='running'){
     if(sung!==null)hush();
     sung=null;
     return;
@@ -122,18 +122,20 @@ function playAhead(){
   sung=Math.max(sung,ahead);
 }
 // The Music key opens its menu: the file to play, how many of the tune's beats come before
-// count one, and a way to stop it. The dance's lead-in grows to hold those beats.
+// count one, and a mute. The dance's lead-in grows to hold those beats. With a tune chosen,
+// the key on the keyboard mutes and unmutes it.
 const musicKey=$('music'),tuneFile=$('tune'),musicMenu=$('music-menu'),leads=[...musicMenu.querySelectorAll('[role=menuitemradio]')];
-let lead=0,tuneName='';
+let lead=0,tuneName='',muted=false;
 function markMusic(){
-  musicKey.setAttribute('aria-pressed',Boolean(tune));
+  musicKey.setAttribute('aria-pressed',Boolean(tune)&&!muted);
   musicKey.setAttribute('aria-expanded',musicMenu.matches(':popover-open'));
-  musicKey.title=tune?`Music: ${tuneName}`:'Play a MIDI file with the dance';
+  musicKey.title=tune?`Music${muted?', muted':''}: ${tuneName}`:'Play a MIDI file with the dance';
   $('choose-tune').textContent=tune?tuneName:'Choose a MIDI file';
-  $('stop-tune').hidden=!tune;
+  $('mute-tune').hidden=!tune;
+  $('mute-tune').textContent=muted?'Unmute':'Mute';
   for(const item of leads)item.setAttribute('aria-checked',Number(item.value)===lead);
   const atStart=time<=firstCount;
-  firstCount=-Math.ceil(Math.max(dance['preroll-counts'],tune?lead-tune.notes[0].start:0));
+  firstCount=-Math.ceil(Math.max(dance['preroll-counts'],tune&&!muted?lead-tune.notes[0].start:0));
   if(atStart||time<firstCount)seek(firstCount);
 }
 markMusic();
@@ -151,12 +153,17 @@ musicMenu.addEventListener('click',event=>{
   const item=event.target.closest('button');
   if(!item)return;
   if(item.value==='choose')tuneFile.click();
-  else if(item.value==='stop')tune=null;
+  else if(item.value==='mute')muted=!muted;
   else lead=Number(item.value);
   musicMenu.hidePopover();
   markMusic();
   musicKey.focus();
 });
+const muteMusic=()=>{
+  if(!tune){musicKey.click();return;}
+  muted=!muted;
+  markMusic();
+};
 musicMenu.addEventListener('keydown',event=>{
   const items=[...musicMenu.querySelectorAll('button')],index=items.indexOf(document.activeElement);
   const forward=(index+1)%items.length,back=(index+items.length-1)%items.length;
@@ -173,6 +180,7 @@ tuneFile.onchange=async()=>{
   try{
     tune=readTune(new Uint8Array(await file.arrayBuffer()),dance.tempo);
     tuneName=file.name;
+    muted=false;
     status.classList.remove('error');
     status.textContent=`Playing ${file.name}.`;
     markMusic();
