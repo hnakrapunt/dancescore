@@ -162,9 +162,71 @@ Custom libraries cannot silently replace existing identifiers. Aliases inherit p
 
 The library also says where and when each figure is valid, and the compiler enforces what it says. A figure lists the `formations` it can be danced in. It can name a figure it must come `after` in the round, as `sashay-back` does with `reel-the-set`, and it can say it `changes-partners`, which means it must end the round. Aliases inherit all three and can override them. A figure of your own that names a `motion` must list its formations. Beyond these rules, each movement only checks that dancers stand where it needs them.
 
-A figure’s `call` is also its name in the player, so write it as the few words a caller would say; a figure without one is shown by its identifier. Instruction and call templates can reference resolved parameters; they are not executable code. Most library changes require only YAML. A genuinely new movement primitive requires extending the Python renderer and its parameter contract.
+A figure’s `call` is also its name in the player, so write it as the few words a caller would say; a figure without one is shown by its identifier. Instruction and call templates can reference resolved parameters; they are not executable code. A figure names the movement it dances as its `motion`. Movements are library data too, described in the next section, so a new figure with new geometry needs only YAML.
 
 The app loads a local library with the dance and validates against both. The published dance schema lists only the built-in figures, so an editor using it flags figures that come from your own library. `schemas/custom.schema.yaml` is a dance schema that includes `docs/custom-library/local.figures.yaml`. In a checkout, add your library to `tools/write_schemas.py` to generate one the same way. Library-authoring schema: `schemas/library.schema.yaml`. Examples: `docs/custom-library/custom.dance.yaml` and `docs/custom-library/local.figures.yaml`.
+
+## Movements
+
+A movement is the geometry behind figures: where each dancer stands and faces at every moment, and whose hands they hold. The compiler knows no movement by name. The built-in ones are in [`src/dancescore/data/movements.yaml`](src/dancescore/data/movements.yaml), and a library of your own can add `movements`, with `constants` and `functions` for them to share, beside its `figures`:
+
+```yaml
+movements:
+  siding:
+    parameters:
+      shoulder:
+        enum:
+          - right
+          - left
+    set: pairs
+    in-place: true
+    dancers:
+      - who: dancing
+        let:
+          across: partner - home
+          aside: (-across[1], across[0]) * (ABREAST / 2 / length(across))
+        at: home + (across / 2 + aside * (-1 if shoulder == 'right' else 1)) * sin(pi * u) ** 2
+        facing: angle_to(home, partner)
+```
+
+- `parameters` are what a figure may set, each a JSON Schema. Every figure also sets `counts`.
+- `set` is the shape of set the movement is danced in. The shape checks that the dancers stand where it needs them, and names them: their roles, a few values each, and the dancers they are related to.
+- `dancers` are rules that place dancers. Each dancer takes the first rule whose `who` names one of their roles and whose `if` holds. `at` is where they stand and `facing` the way they face, as formulas of `u`, which runs from 0 to 1 through the movement. A dancer with no rule, or no `at` or `facing`, stays as they were.
+- `hands` are rules for holds: `who` gives a hand to the dancer related to them as `with`, `when` that holds. `give` is the pair of hands, theirs and then the other’s, or `both`.
+- `let` holds values and functions the whole set shares, `each` those worked out for every dancer, and a rule’s own `let` those for the dancers it places. A function is written `name(arguments)`. Each can use the ones above it.
+- `require` lists what must hold for the movement to be danced, with the message to give `else`.
+- `relations` names further dancers by the name of a relation the shape gives, as the ladies chain does to find the dancer of the other role across the set.
+- `extends` takes everything but the parameters from another movement. Its `let` can fix a parameter of that movement, as `corner-turn` does with `turn`.
+- `in-place: true` says the dancers hardly leave their places, so all who move count as dancing. `settle: false` leaves out the easing into a new facing over the first count, for a movement that makes its own turn.
+
+A formula is arithmetic: numbers, comparisons, `a if test else b`, and calls to the functions below and to the library’s own. It cannot reach anything else. A pair in brackets is a point, and points add, subtract and scale. A parameter is written with underscores for hyphens, and with one more at the end if Python reserves the word, as in `with_` and `return_`.
+
+| In a formula | Meaning |
+| --- | --- |
+| `u`, `counts`, `n` | The moment, the length in counts, and the number of dancers in the set. |
+| `home`, `turned`, `role` | Where the dancer began, the way they faced, and `men` or `women`. |
+| `partner`, `neighbor`, … | Where a related dancer began. `role_of('partner')` is their role. |
+| `here` | In `facing`, where the dancer stands now. |
+| `track(v)` | Where the dancer stands at moment `v`. `heading(track, u)` is the way they walk. |
+| `now('partner')` | Where a related dancer stands now. |
+| `mix`, `rotate`, `polar`, `away`, `length`, `dist`, `angle_to`, `blend_angle` | Geometry. Angles for facing are in degrees clockwise from up the hall, and turns for `rotate` and `polar` in radians. |
+| `ease`, `window`, `swell` | Easing: a smooth step, a rise and fall, and an arch that is wide early. |
+| `sin`, `cos`, `tan`, `atan2`, `hypot`, `pi`, `degrees`, `radians`, `abs`, `min`, `max`, `round`, `int`, `floor`, `ceil` | As in Python. |
+
+| Set shape | Dancers | Names it gives |
+| --- | --- | --- |
+| `group` | Each set as it stands. | `centre` |
+| `square` | Hands four. With `partners: true`, partners across from each other. With `rows: true` in a three couple set, the two couples its `rows` parameter names. | Roles `top`, `bottom`, `left`, `right`. Values `side` (-1 left, 1 right), `row`, `corner` (`first` or `second`), `centre`. Relations `partner` (across), `neighbor` (on the same side), `diagonal`. |
+| `pairs` | Two dancers together, as `of` says: `partner`, `neighbor`, `men`, `women`, the `first` or `second` corners, or in a line of three the `right-partner` or `left-partner`. | Roles `dancing` and, for those left out of a set, `standing`. Relation `partner`, `centre`, `first`. Standing dancers have `aside` and `ahead`. |
+| `ring` | Any set, in order round its middle. | `k`, `reach`, `bearing`, `step`, `even_reach`, `first`, `centre`. Relation `next`. |
+| `couples-ring` | Couples side by side round one circle. | `k`, `member` (0 man, 1 woman), `couples`, `centre`. Relations `partner`, `previous`. |
+| `sidelines` | Everyone in the two lines of a longways set. | Relation `below`. |
+| `rows` | Three couples in longways places. | `side`, `row`. Relations `partner`, `below`. |
+| `longways` | A whole longways set and its head couple, at the top, or with `below`, in the middle below the foot. | Roles `head`, `lines`. Values `side`, `row`, `rows`, `top`, `first`, `foot`. Relations `partner`, `reeler`. |
+| `line-of-four` | Four in a line across the set. | Roles `middles`, `ends`. Value `side`. Relation `partner`. |
+| `threes` | Lines of three facing each other. | `place` (0 middle, 1 right, -1 left), `middle`, `along`, `forward`, `ahead`, `travel`. Relation `on-right`. |
+
+A new shape of set is the one thing that still needs Python: a function in `src/dancescore/movement.py` that finds the dancers and names them.
 
 ## Phrasing, progression, and calls
 

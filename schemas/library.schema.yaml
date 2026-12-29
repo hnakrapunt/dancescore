@@ -3,7 +3,6 @@ type: object
 required:
   - format
   - id
-  - figures
 additionalProperties: false
 properties:
   format:
@@ -29,45 +28,8 @@ properties:
           extends:
             type: string
           motion:
-            enum:
-              - cast
-              - corner-cross
-              - corner-turn
-              - corner-set
-              - down-and-back
-              - clap
-              - double-and-back
-              - star
-              - swing
-              - chain
-              - outside-and-back
-              - line-of-four-down
-              - arch-and-under
-              - turn-single
-              - line-around
-              - half-poussette
-              - cross-and-cast
-              - lead-up-and-cast
-              - sashay-the-set
-              - reel-the-set
-              - cast-off-and-arch
-              - branle-double
-              - six-singles
-              - pass-in-front
-              - promenade-turn
-              - balance
-              - trade-sides
-              - turn-under
-              - circle
-              - turn
-              - back-to-back
-              - forward-and-back
-              - changes
-              - set
-              - reel-of-three
-              - advance-and-retire
-              - pass-through
-              - wait
+            type: string
+            description: The movement this figure dances.
           sequence:
             type: array
             minItems: 1
@@ -103,4 +65,184 @@ properties:
           changes-partners:
             type: boolean
             description: Dancers finish with a new partner, so this figure must end the round.
+    additionalProperties: false
+  constants:
+    type: object
+    additionalProperties:
+      type:
+        - string
+        - number
+        - boolean
+    description: Named measurements for movement formulas, each able to use those above.
+  functions:
+    type: object
+    additionalProperties:
+      type:
+        - string
+        - number
+        - boolean
+    description: Functions for movement formulas, written as name(arguments).
+  movements:
+    type: object
+    patternProperties:
+      ^[a-z][a-z0-9-]*$:
+        type: object
+        additionalProperties: false
+        properties:
+          extends:
+            type: string
+            description: A movement to take everything from but the parameters. Its `let` can fix a parameter of that 
+              movement.
+          parameters:
+            type: object
+            description: What a figure may set, each a JSON Schema. Figures also set counts.
+          set:
+            description: The shape of set the movement is danced in, which names its dancers.
+            anyOf:
+              - enum:
+                  - couples-ring
+                  - group
+                  - line-of-four
+                  - longways
+                  - pairs
+                  - ring
+                  - rows
+                  - sidelines
+                  - square
+                  - threes
+              - type: object
+                required:
+                  - shape
+                properties:
+                  shape:
+                    enum:
+                      - couples-ring
+                      - group
+                      - line-of-four
+                      - longways
+                      - pairs
+                      - ring
+                      - rows
+                      - sidelines
+                      - square
+                      - threes
+                additionalProperties:
+                  type:
+                    - string
+                    - number
+                    - boolean
+          in-place:
+            type: boolean
+            description: Dancers hardly leave their places, yet all who move are dancing.
+          settle:
+            type: boolean
+            description: Ease into a new facing over the first count. On unless set false.
+          let:
+            type: object
+            additionalProperties:
+              type:
+                - string
+                - number
+                - boolean
+            description: Values and functions the whole set shares.
+          each:
+            type: object
+            additionalProperties:
+              type:
+                - string
+                - number
+                - boolean
+            description: Values and functions worked out for each dancer.
+          relations:
+            type: object
+            additionalProperties:
+              type:
+                - string
+                - number
+                - boolean
+            description: Further dancers each one knows, as the name of a relation the set gives.
+          require:
+            type: array
+            items:
+              type: object
+              required:
+                - that
+                - else
+              additionalProperties: false
+              properties:
+                that:
+                  type:
+                    - string
+                    - number
+                    - boolean
+                each:
+                  type: boolean
+                else:
+                  type: string
+          dancers:
+            type: array
+            description: Rules that place dancers. Each dancer takes the first that applies.
+            items:
+              type: object
+              additionalProperties: false
+              properties:
+                who:
+                  anyOf:
+                    - type: string
+                    - type: array
+                      items:
+                        type: string
+                if:
+                  type:
+                    - string
+                    - number
+                    - boolean
+                let:
+                  type: object
+                  additionalProperties:
+                    type:
+                      - string
+                      - number
+                      - boolean
+                at:
+                  type:
+                    - string
+                    - number
+                    - boolean
+                facing:
+                  type:
+                    - string
+                    - number
+                    - boolean
+          hands:
+            type: array
+            items:
+              type: object
+              required:
+                - with
+                - give
+              additionalProperties: false
+              properties:
+                who:
+                  anyOf:
+                    - type: string
+                    - type: array
+                      items:
+                        type: string
+                with:
+                  type: string
+                when:
+                  type:
+                    - string
+                    - number
+                    - boolean
+                give:
+                  anyOf:
+                    - const: both
+                    - type: array
+                      items:
+                        type: string
+                        description: left, right, or a formula that gives one of them.
+                      minItems: 2
+                      maxItems: 2
     additionalProperties: false

@@ -1,5 +1,6 @@
 """Declarative libraries are the source for defaults, documentation and schemas."""
 
+import functools
 import json
 import re
 import string
@@ -11,9 +12,8 @@ from jsonschema import Draft7Validator
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
-
-class DanceError(ValueError):
-    """An author-facing diagnostic."""
+from .errors import DanceError
+from .movement import SHAPES, compile_movements
 
 
 def load_yaml(path):
@@ -35,6 +35,8 @@ def parse_yaml(text, path):
 
 
 IDENTIFIER = r"^[a-z][a-z0-9-]*$"
+# The libraries every dance has: the movements, and the figures that dance them.
+BUILTIN = ("movements", "english-country")
 # Starting formations. A fixed set names its number of couples; the others take any number.
 FORMATIONS = {
     "circle": {"description": "One inward-facing circle with partners side by side."},
@@ -68,64 +70,6 @@ FORMATIONS = {
     },
 }
 CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16}
-DIAGONAL = {"enum": ["first", "second"]}
-ROWS = {"enum": ["top", "bottom"]}
-# Who dances a figure together: partners, the two on each side of a hands four, or its two men
-# or two women. In a line of three, the middle dancer and the one on their right or left.
-WITH = {"enum": ["partner", "neighbor", "men", "women", "right-partner", "left-partner"]}
-# Primitive contracts also constrain custom libraries. Defaults must satisfy these.
-CONTRACTS = {
-    "cast": {"direction": {"enum": ["down", "up"]}, "return": {"type": "boolean"}},
-    "corner-cross": {"corners": DIAGONAL},
-    "corner-turn": {"corners": DIAGONAL, "turns": {"enum": [1, 2]}},
-    "corner-set": {"corners": DIAGONAL},
-    "down-and-back": {"style": {"enum": ["lead", "slip"]}},
-    "clap": {},
-    "double-and-back": {"direction": {"enum": ["up", "down"]}},
-    "star": {"hand": {"enum": ["right", "left"]}, "turns": {"type": "number", "enum": [0.5, 1]}},
-    "swing": {"with": WITH, "balance": {"type": "boolean"}},
-    "chain": {},
-    "outside-and-back": {},
-    "line-of-four-down": {},
-    "arch-and-under": {},
-    "turn-single": {"direction": {"enum": ["left", "right"]}},
-    "line-around": {"line": {"enum": ["women", "men"]}},
-    "half-poussette": {"rows": ROWS, "top-man": {"enum": ["forward", "back"]}},
-    "cross-and-cast": {"rows": ROWS},
-    "lead-up-and-cast": {},
-    "sashay-the-set": {"path": {"enum": ["down-and-back", "up"]}},
-    "reel-the-set": {},
-    "cast-off-and-arch": {},
-    "branle-double": {"direction": {"enum": ["left", "right"]}},
-    "six-singles": {},
-    "pass-in-front": {},
-    "promenade-turn": {"direction": {"enum": ["out", "back"]}},
-    "balance": {},
-    "trade-sides": {},
-    "turn-under": {},
-    "circle": {
-        "turns": {"type": "number", "enum": [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]},
-        "direction": {"enum": ["left", "right"]},
-    },
-    "turn": {
-        "turns": {"type": "number", "enum": [0.5, 1, 1.5, 2]},
-        "direction": {"enum": ["left", "right"]},
-        "hands": {"enum": ["both", "right", "left", "none", "right-elbow", "left-elbow"]},
-        "with": WITH,
-    },
-    "back-to-back": {"shoulder": {"enum": ["right", "left"]}, "with": WITH},
-    "forward-and-back": {"distance": {"type": "number", "minimum": 10, "maximum": 40}},
-    "changes": {
-        "changes": {"type": "integer", "minimum": 1, "maximum": 8},
-        "first-pass": {"enum": ["left", "right"]},
-        "hands": {"enum": ["alternating", "none"]},
-    },
-    "set": {"with": WITH},
-    "reel-of-three": {"shoulder": {"enum": ["left", "right"]}},
-    "advance-and-retire": {"distance": {"type": "number", "minimum": 10, "maximum": 40}},
-    "pass-through": {},
-    "wait": {},
-}
 # Where and when a figure may be danced. An alias inherits these with everything else.
 RULES = {
     "formations": {
@@ -150,7 +94,7 @@ FIGURE_SCHEMA = {
     "properties": {
         "description": {"type": "string"},
         "extends": {"type": "string"},
-        "motion": {"enum": list(CONTRACTS)},
+        "motion": {"type": "string", "description": "The movement this figure dances."},
         "sequence": {"type": "array", "minItems": 1, "maxItems": 256},
         "defaults": {"type": "object"},
         "parameters": {"type": "object"},
@@ -159,10 +103,103 @@ FIGURE_SCHEMA = {
         **RULES,
     },
 }
+FORMULA = {"type": ["string", "number", "boolean"]}
+FORMULAS = {"type": "object", "additionalProperties": FORMULA}
+WHO = {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}
+HAND = {"type": "string", "description": "left, right, or a formula that gives one of them."}
+# A movement is the geometry behind figures: who stands where, facing which way, holding whom.
+MOVEMENT_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "extends": {
+            "type": "string",
+            "description": "A movement to take everything from but the parameters. Its `let` "
+            "can fix a parameter of that movement.",
+        },
+        "parameters": {
+            "type": "object",
+            "description": "What a figure may set, each a JSON Schema. Figures also set counts.",
+        },
+        "set": {
+            "description": "The shape of set the movement is danced in, which names its dancers.",
+            "anyOf": [
+                {"enum": list(SHAPES)},
+                {
+                    "type": "object",
+                    "required": ["shape"],
+                    "properties": {"shape": {"enum": list(SHAPES)}},
+                    "additionalProperties": FORMULA,
+                },
+            ],
+        },
+        "in-place": {
+            "type": "boolean",
+            "description": "Dancers hardly leave their places, yet all who move are dancing.",
+        },
+        "settle": {
+            "type": "boolean",
+            "description": "Ease into a new facing over the first count. On unless set false.",
+        },
+        "let": {**FORMULAS, "description": "Values and functions the whole set shares."},
+        "each": {**FORMULAS, "description": "Values and functions worked out for each dancer."},
+        "relations": {
+            **FORMULAS,
+            "description": "Further dancers each one knows, as the name of a relation the set gives.",
+        },
+        "require": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["that", "else"],
+                "additionalProperties": False,
+                "properties": {
+                    "that": FORMULA,
+                    "each": {"type": "boolean"},
+                    "else": {"type": "string"},
+                },
+            },
+        },
+        "dancers": {
+            "type": "array",
+            "description": "Rules that place dancers. Each dancer takes the first that applies.",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "who": WHO,
+                    "if": FORMULA,
+                    "let": FORMULAS,
+                    "at": FORMULA,
+                    "facing": FORMULA,
+                },
+            },
+        },
+        "hands": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["with", "give"],
+                "additionalProperties": False,
+                "properties": {
+                    "who": WHO,
+                    "with": {"type": "string"},
+                    "when": FORMULA,
+                    "give": {
+                        "anyOf": [
+                            {"const": "both"},
+                            {"type": "array", "items": HAND, "minItems": 2, "maxItems": 2},
+                        ]
+                    },
+                },
+            },
+        },
+    },
+}
 LIBRARY_SCHEMA = {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
-    "required": ["format", "id", "figures"],
+    "required": ["format", "id"],
     "additionalProperties": False,
     "properties": {
         "format": {"const": "dancescore-library/0.1"},
@@ -177,8 +214,46 @@ LIBRARY_SCHEMA = {
             "patternProperties": {IDENTIFIER: FIGURE_SCHEMA},
             "additionalProperties": False,
         },
+        "constants": {
+            **FORMULAS,
+            "description": "Named measurements for movement formulas, each able to use those above.",
+        },
+        "functions": {
+            **FORMULAS,
+            "description": "Functions for movement formulas, written as name(arguments).",
+        },
+        "movements": {
+            "type": "object",
+            "patternProperties": {IDENTIFIER: MOVEMENT_SCHEMA},
+            "additionalProperties": False,
+        },
     },
 }
+
+
+@functools.cache
+def builtin(name):
+    """A library every dance has, read once."""
+    data = load_yaml(str(files("dancescore").joinpath(f"data/{name}.yaml")))
+    checked_library().validate(data)
+    return data
+
+
+@functools.cache
+def checked_library():
+    return Draft7Validator(LIBRARY_SCHEMA)
+
+
+@functools.cache
+def builtin_movements():
+    """The movements of the built-in libraries, compiled once."""
+    data = [builtin(name) for name in BUILTIN]
+    return compile_movements(
+        **{
+            kind: {name: value for library in data for name, value in library.get(kind, {}).items()}
+            for kind in ("constants", "functions", "movements")
+        }
+    )
 
 
 class Library:
@@ -188,10 +263,11 @@ class Library:
         self.lineage = {}
         self.ids = []
         increments = []
-        builtin = files("dancescore").joinpath("data/english-country.yaml")
-        for path in [builtin, *paths]:
-            data = load_yaml(str(path)) if path is builtin else loader(path)
-            errors = list(Draft7Validator(LIBRARY_SCHEMA).iter_errors(data))
+        geometry = {"constants": {}, "functions": {}, "movements": {}}
+        own = 0
+        for path in [*BUILTIN, *paths]:
+            data = builtin(path) if path in BUILTIN else loader(path)
+            errors = [] if path in BUILTIN else list(checked_library().iter_errors(data))
             if errors:
                 raise DanceError(f"{path}: {errors[0].message}")
             if data["id"] in self.ids:
@@ -199,10 +275,19 @@ class Library:
             self.ids.append(data["id"])
             if "count-step" in data:
                 increments.append(data["count-step"])
-            for name, definition in data["figures"].items():
+            for kind, known in geometry.items():
+                for name, definition in data.get(kind, {}).items():
+                    if name in known:
+                        raise DanceError(f"Duplicate name in {kind}: {name}")
+                    known[name] = definition
+                    own += path not in BUILTIN
+            for name, definition in data.get("figures", {}).items():
                 if name in self.raw:
                     raise DanceError(f"Duplicate figure identifier: {name}")
                 self.raw[name] = deepcopy(definition)
+        self.movements, self.constants = (
+            compile_movements(**geometry) if own else builtin_movements()
+        )
         # The supported increments nest, so the largest satisfies every library.
         self.count_step = max(increments)
         self.call_lead = {**CALL_LEAD, "multipleOf": self.count_step}
@@ -243,7 +328,9 @@ class Library:
             if any(rule in result for rule in RULES):
                 raise DanceError(f"{name}: sequence aliases take their rules from their figures")
         else:
-            contract = {"counts": self.counts, **CONTRACTS[result["motion"]]}
+            if result["motion"] not in self.movements:
+                raise DanceError(f"{name}: unknown movement {result['motion']}")
+            contract = {"counts": self.counts, **self.movements[result["motion"]].parameters}
             params = result.setdefault("parameters", {})
             for param, spec in contract.items():
                 params.setdefault(param, deepcopy(spec))
@@ -327,9 +414,12 @@ class Library:
             if errors:
                 raise DanceError(f"{name}: {errors[0].message}")
             resolved = {**figure["defaults"], **overrides}
-            for key, spec in {"counts": self.counts, **CONTRACTS[figure["motion"]]}.items():
+            for key, spec in {
+                "counts": self.counts,
+                **self.movements[figure["motion"]].parameters,
+            }.items():
                 if not Draft7Validator(spec).is_valid(resolved[key]):
-                    raise DanceError(f"{name}.{key}: outside movement primitive's supported values")
+                    raise DanceError(f"{name}.{key}: outside the movement's supported values")
         return name, overrides
 
     def expand(self, sequence):

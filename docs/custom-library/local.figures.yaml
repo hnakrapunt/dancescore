@@ -14,3 +14,32 @@ figures:
     sequence:
       - circle-left
       - circle-right
+  side-right:
+    description: Partners come forward to stand right shoulder to right shoulder, and fall back.
+    motion: siding
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+      shoulder: right
+    call: Side {shoulder}
+    teaching: Come forward to your partner's {shoulder} shoulder, and fall back.
+movements:
+  siding:
+    parameters:
+      shoulder:
+        enum:
+          - right
+          - left
+    set: pairs
+    in-place: true
+    dancers:
+      - who: dancing
+        let:
+          across: partner - home
+          aside: (-across[1], across[0]) * (ABREAST / 2 / length(across))
+        at: home + (across / 2 + aside * (-1 if shoulder == 'right' else 1)) * sin(pi * u) ** 2
+        facing: angle_to(home, partner)

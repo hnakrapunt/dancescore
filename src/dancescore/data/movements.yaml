@@ -1,0 +1,1093 @@
+format: dancescore-library/0.1
+id: movements/1
+# Movements: the geometry behind every figure. A movement names the shape of set it is danced
+# in, which names the dancers, and gives formulas for where each stands and faces at every
+# moment `u` of it, from 0 to 1, and for the hands they hold. See the README.
+constants:
+  # The player draws a dancer at twice life size: 72 units across the shoulders, 22 behind
+  # the center and 38 in front to the tip of the head, with an outline. Paths keep them apart.
+  TOUCHING: 76  # shoulder to shoulder, outlines just meeting
+  ABREAST: 78  # two dancers side by side
+  FACING: 80  # two dancers face to face
+  PASSING: 80  # the lane two dancers share as they pass by the shoulder
+  ROOM: 40  # how far a standing dancer steps back for a couple leading past abreast
+  REEL: 42  # elbow in elbow, each dancer walks this far from the middle of the turn
+  ALLEY: 46  # how far the lines stand back for elbow turns in the middle and at each side
+  ARCH: 80 + ROOM  # where a dancer stands in an arch, for a couple to lead through abreast
+  CAST_RISE: 20  # sets how far a dancer steps up as they turn out to cast down
+  LANE: 184  # where a line marches down the outside, clear of a dancer standing in an arch
+  LINE: 3 * ABREAST / 2  # where the ends of a line of four stand, the middles being abreast
+  SWING_APART: TOUCHING + 1  # turned in, their shoulders need a little more room
+  SWING_IN: 40  # how far each partner in a swing turns from the way they walk toward the other
+  LINE_TILT: 20  # how far a dancer in a hand-held line turns in from the way it travels
+  LOOP: 38  # how far below a line of four its ends turn in, clear of the middles backing up
+  LINE_ROW: 40  # how far below the twos' places a line of four walks before the arch
+  # A ladies chain. The women swing CHAIN_PASS over to pass by the right. The man waits
+  # CHAIN_WAIT of the figure, standing CHAIN_WIDE back while they pass. The wheel starts with
+  # him CHAIN_HIS and her CHAIN_HER from the middle of their side, and he comes in to CHAIN_TURN.
+  CHAIN_PASS: 126
+  CHAIN_HIS: 52
+  CHAIN_HER: 40
+  CHAIN_TURN: 33
+  CHAIN_WAIT: 0.2
+  CHAIN_WIDE: 46
+  CORNER_ROOM: 20  # how far standing corners ease back while the others turn in the middle
+  PASS_INSIDE: 84  # a woman passing in front of a man clears his head by her own depth
+  REEL_LOOP: 52  # how far a reel of three swings to each side of its line
+  REEL_WAIT: 0.02  # how much of a reel its middle dancer stands at each end of it
+  THREE: 82  # between neighbors in a line of three, with room for its middle to turn to either
+functions:
+  # A point moved `amount` farther from a centre.
+  away(point, centre, amount): point + (point - centre) * (amount / length(point - centre))
+  # A cast is the long way round: it starts by turning away from where it is going. To cast
+  # down, a dancer turns up and out, away from their partner, and never across the set. A
+  # dancer who already faces out just goes. `side` is the dancer's side of the set, `sense` 1
+  # to cast down and -1 up, `turned` the way they face, `turning` how much of the cast the
+  # turn takes, and `path` the way they go: round and back, or down a place.
+  cast_loop(v, side, sense): >-
+    (side * (53 * swell(2 * v) + 11 * swell(2 * v) ** 2),
+    sense * 120 * (1 - cos(2 * pi * v) * (1 + sin(2 * pi * v) ** 2 / 2)))
+  cast_arc(v, side, sense): (side * 66 * sin(pi * v), sense * 80 * (1 - cos(pi * v)))
+  cast_about(side, sense, turned): side * sense * (90 * side - turned) % 360 / 180
+  cast_out(v, path, side, sense, turned, turning): >-
+    path(v, side, sense) - (0, sense * cast_about(side, sense, turned) * CAST_RISE
+    * sin(pi * min(1, v / turning)) * (1 - min(1, v / turning)))
+  cast_behind(path, side, sense, turned, turning): >-
+    side * sense
+    * (heading(lambda v: cast_out(v, path, side, sense, turned, turning), 0) - turned) % 360
+  cast_bend(behind): behind - 360 * (behind > 270)
+  cast_facing(u, path, side, sense, turned, turning): >-
+    (heading(lambda v: cast_out(v, path, side, sense, turned, turning), u)
+    - side * sense * cast_bend(cast_behind(path, side, sense, turned, turning))
+    * (1 - ease(u / turning))) % 360
+movements:
+  wait:
+    settle: false
+  star:
+    parameters:
+      hand:
+        enum:
+          - right
+          - left
+      turns:
+        type: number
+        enum:
+          - 0.5
+          - 1
+    set: square
+    let:
+      sign: 1 if hand == 'right' else -1
+    dancers:
+      - at: mix(centre, rotate(home, centre, sign * 2 * pi * turns * u), 1 - 0.32 * sin(pi * u))
+        facing: angle_to(here, centre) - sign * 70
+    hands:
+      - with: diagonal
+        give:
+          - hand
+          - hand
+  turn-single:
+    parameters:
+      direction:
+        enum:
+          - left
+          - right
+    set: square
+    in-place: true
+    let:
+      sign: 1 if direction == 'right' else -1
+    dancers:
+      - at: rotate(home, home + 0.19 * (home - centre), sign * 2 * pi * u)
+        facing: turned + sign * 360 * u
+  circle:
+    parameters:
+      turns:
+        type: number
+        enum:
+          - 0.25
+          - 0.5
+          - 0.75
+          - 1
+          - 1.25
+          - 1.5
+          - 2
+      direction:
+        enum:
+          - left
+          - right
+    set: ring
+    let:
+      theta: 2 * pi * turns * u * (1 if direction == 'left' else -1)
+      # A set that does not stand in a ring rounds out into one as it circles.
+      rounded: window(u, 0, 0.15, 0.85, 1)
+    dancers:
+      - at: >-
+          centre + polar(reach + (even_reach - reach) * rounded,
+          bearing + (first + k * step - bearing) * rounded + theta)
+        facing: angle_to(here, centre)
+    hands:
+      - with: next
+        give:
+          - left
+          - right
+  forward-and-back:
+    parameters:
+      distance:
+        type: number
+        minimum: 10
+        maximum: 40
+    set: sidelines
+    in-place: true
+    require:
+      - each: true
+        that: abs(abs(home[0]) - 80) <= 0.01
+        else: Forward and back requires dancers on the two sidelines
+    dancers:
+      - at: home - ((1 if home[0] > 0 else -1) * distance * sin(pi * u), 0)
+        facing: 270 if home[0] > 0 else 90
+    hands:
+      # Along each line, neighbors join hands, across minor sets too.
+      - with: below
+        give:
+          - right
+          - left
+  corner-cross:
+    parameters:
+      corners: &corners
+        enum:
+          - first
+          - second
+    set: square
+    dancers:
+      - if: corner == corners
+        let:
+          across: diagonal - home
+          lane: ABREAST / 2 / length(across) * swell(u)
+        at: home + across * u + (lane * across[1], -lane * across[0])
+        # Having passed by the right shoulder, each turns right, toward the other, to face
+        # back across.
+        facing: (angle_to(home, diagonal) + 180 * ease(4 * u - 3)) % 360
+      # The standing corners ease away from the middle while the others pass there.
+      - at: away(home, centre, 8 * window(u, 0.1, 0.36, 0.64, 0.9))
+  corner-set:
+    parameters:
+      corners: *corners
+    set: square
+    in-place: true
+    dancers:
+      - if: corner == corners
+        let:
+          across: diagonal - home
+          along: 0.24 * sin(pi * u) ** 2
+          aside: 0.055 * sin(4 * pi * u) if u < 0.5 else 0
+        at: home + across * along + (-across[1] * aside, across[0] * aside)
+        facing: angle_to(home, diagonal)
+  clap:
+    set: pairs
+    in-place: true
+    dancers:
+      - who: dancing
+        at: home + (4 * sin(4 * pi * u) ** 2 * (1 if partner[0] > home[0] else -1), 0)
+        facing: angle_to(home, partner)
+  double-and-back:
+    parameters:
+      direction:
+        enum:
+          - up
+          - down
+    set: pairs
+    let:
+      sign: -1 if direction == 'up' else 1
+    dancers:
+      - who: dancing
+        let:
+          left: home[0] < partner[0]
+        at: home + (0, sign * 80 * sin(pi * u))
+        facing: blend_angle(0 if sign < 0 else 180, 90 if left else 270, max(0, 8 * u - 7))
+    hands:
+      - with: partner
+        when: left
+        give:
+          - "'right' if sign < 0 else 'left'"
+          - "'left' if sign < 0 else 'right'"
+  half-poussette:
+    parameters:
+      rows: &rows
+        enum:
+          - top
+          - bottom
+      top-man:
+        enum:
+          - forward
+          - back
+    set:
+      shape: square
+      rows: true
+      partners: true
+    let:
+      sign: 1 if top_man == 'forward' else -1
+    dancers:
+      # The two couples move as units on opposite sides of the center line.
+      - let:
+          way: 1 - 2 * row
+        at: home + (way * sign * 122 * sin(pi * u), way * 80 * (1 - cos(pi * u)))
+        facing: 90 if side < 0 else 270
+    hands:
+      - with: partner
+        give: both
+  turn:
+    parameters:
+      turns:
+        type: number
+        enum:
+          - 0.5
+          - 1
+          - 1.5
+          - 2
+      direction:
+        enum:
+          - left
+          - right
+      hands:
+        enum:
+          - both
+          - right
+          - left
+          - none
+          - right-elbow
+          - left-elbow
+      with: &with
+        enum:
+          - partner
+          - neighbor
+          - men
+          - women
+          - right-partner
+          - left-partner
+    set:
+      shape: pairs
+      of: with_
+    let:
+      way: 1 if direction == 'right' else -1
+      # They close to half the distance, or until face to face, before adjacent pairs pass
+      # abreast. With elbows hooked the two are side by side, shoulders touching.
+      closeness(v): sin(min(1, min(v, 1 - v) * 8 * turns) * pi / 2) ** 2
+      elbows: hands in ('right-elbow', 'left-elbow')
+    dancers:
+      # Standing corners ease back while the others turn in the middle of the set. In a line
+      # of three, the partner not dancing faces the other line.
+      - who: standing
+        at: away(home, centre, aside * CORNER_ROOM * closeness(u))
+        facing: ahead
+      - who: dancing
+        let:
+          apart: length(partner - home)
+          closing: max(0, 1 - TOUCHING / apart if elbows else min(0.5, 1 - FACING / apart))
+          facing_partner: angle_to(track(u), now('partner'))
+          # Hooked elbows turn each dancer to face the way they walk. They have turned before
+          # they close, and face each other again as they part.
+          onward: angle_to(track(u), rotate(track(u), centre, 0.01 * way))
+        at: mix(centre, rotate(home, centre, 2 * pi * turns * u * way), 1 - closing * closeness(u))
+        facing: >-
+          blend_angle(facing_partner, onward, ease(2 * min(1, min(u, 1 - u) * 8 * turns)))
+          if elbows else facing_partner
+    hands:
+      - with: partner
+        when: hands == 'both'
+        give: both
+      - with: partner
+        when: hands in ('right', 'right-elbow')
+        give:
+          - right
+          - right
+      - with: partner
+        when: hands in ('left', 'left-elbow')
+        give:
+          - left
+          - left
+  corner-turn:
+    extends: turn
+    parameters:
+      corners: *corners
+      turns:
+        enum:
+          - 1
+          - 2
+    set:
+      shape: pairs
+      of: corners
+    let:
+      direction: "'right'"
+      hands: "'both'"
+  back-to-back:
+    parameters:
+      shoulder:
+        enum:
+          - right
+          - left
+      with: *with
+    set:
+      shape: pairs
+      of: with_
+    dancers:
+      - who: standing
+        facing: ahead
+      - who: dancing
+        let:
+          across: partner - home
+          lane: -PASSING / 2 / length(across) * swell(2 * u) * (1 if shoulder == 'right' else -1)
+        at: home + across * sin(pi * u) ** 2 + (-lane * across[1], lane * across[0])
+        facing: angle_to(home, partner)
+  set:
+    parameters:
+      with: *with
+    set:
+      shape: pairs
+      of: with_
+    in-place: true
+    dancers:
+      - who: standing
+        facing: ahead
+      - who: dancing
+        at: home + polar(10 * sin(2 * pi * u), radians(angle_to(home, partner)))
+        facing: angle_to(home, partner)
+  down-and-back:
+    parameters:
+      style:
+        enum:
+          - lead
+          - slip
+    set:
+      shape: square
+      partners: true
+    let:
+      t: 1 - abs(2 * u - 1)
+      slip: style == 'slip'
+    dancers:
+      # The ones narrow before passing between the twos, and turn toward each other at the
+      # bottom, so they keep room to face.
+      - who: top
+        at: >-
+          home + (-side * (80 - FACING / 2) * sin(min(1, 2 * t) * pi / 2),
+          (164 if slip else 208) * t)
+        facing: -side * 90 if slip else 180 + side * 180 * min(1, max(0, 8 * u - 3.5))
+      # The twos step back to let the ones through.
+      - who: bottom
+        at: home + (side * (ROOM - 12 * slip) * ease((t - 0.15) / 0.3), 0)
+        facing: -side * 90
+    hands:
+      - who: top
+        with: partner
+        when: slip
+        give: both
+      - who: top
+        with: partner
+        when: not slip and side < 0
+        give:
+          - "'left' if u < 0.5 else 'right'"
+          - "'right' if u < 0.5 else 'left'"
+  outside-and-back:
+    set:
+      shape: square
+      partners: true
+    dancers:
+      # The ones part, walk down the outside past the twos, turn alone and come back. Walking
+      # forward both ways, each turns in toward the set at the bottom.
+      - who: top
+        let:
+          path(v): (side * 68 * ease((1 - abs(2 * v - 1)) / 0.3), 208 * ease(1 - abs(2 * v - 1)))
+        at: home + path(u)
+        facing: >-
+          (heading(path, u) if 1 - abs(2 * u - 1) < 0.88
+          else 180 + side * 180 * ease((u - 0.44) / 0.12)) % 360
+      # The twos stand facing their partners.
+      - who: bottom
+        facing: -side * 90 % 360
+  line-of-four-down:
+    set:
+      shape: square
+      partners: true
+    let:
+      down: (160 + LINE_ROW) * ease(u)
+    dancers:
+      # The ones come down the middle and take the twos, who have stepped out, into a line of
+      # four that walks on down the hall. All finish facing down.
+      - who: top
+        at: home + (-side * (80 - ABREAST / 2) * ease(u / 0.4), down)
+        facing: 180
+      - who: bottom
+        at: home + (side * (LINE - 80) * ease(u / 0.5), max(0, down - 160))
+        facing: 180
+    hands:
+      - who: top
+        with: partner
+        when: down >= 160 and side < 0
+        give:
+          - left
+          - right
+      - who: bottom
+        with: neighbor
+        when: down >= 160
+        give:
+          - "'left' if side < 0 else 'right'"
+          - "'right' if side < 0 else 'left'"
+  arch-and-under:
+    set: line-of-four
+    dancers:
+      # The middles back up a place and open an arch once the ends are in front of them.
+      - who: middles
+        let:
+          wide: ease((u - 0.08) / 0.22) * (1 - ease((u - 0.75) / 0.25))
+        at: >-
+          (side * (ABREAST / 2 + (ARCH - ABREAST / 2) * wide)
+          + side * (80 - ABREAST / 2) * ease((u - 0.75) / 0.25),
+          home[1] - LINE_ROW * ease(u / 0.18))
+        facing: 180
+      # The ends turn in, come under the arch and lead up to the places above.
+      - who: ends
+        let:
+          bend(v): pi * v / 0.4
+          up(v): (v - 0.4) / 0.6
+          path(v): >-
+            (side * (ABREAST + ABREAST / 2 * cos(bend(v)) + 8 * max(0, sin(2 * bend(v)))),
+            home[1] + LOOP * sin(bend(v))) if v <= 0.4
+            else (side * (ABREAST / 2 + (80 - ABREAST / 2) * ease((up(v) - 0.55) / 0.45)),
+            home[1] - (160 + LINE_ROW) * up(v))
+        at: path(u)
+        facing: heading(path, min(u, 0.999))
+    hands:
+      - who: middles
+        with: partner
+        when: side < 0 and u < 0.8
+        give:
+          - left
+          - right
+      - who: ends
+        with: partner
+        when: side < 0 and 0.45 < u < 0.9
+        give:
+          - right
+          - left
+  swing:
+    parameters:
+      with: *with
+      balance:
+        type: boolean
+    set:
+      shape: pairs
+      of: with_
+    settle: false
+    require:
+      - each: true
+        that: role_of('partner') != role
+        else: A swing requires a man and a woman
+    let:
+      # With a balance, they first step in and out for 4 counts.
+      lead: 4 / counts if balance else 0
+      v: (u - lead) / (1 - lead)
+      # Facing across from the left side a dancer's right is down the set; from the right, up.
+      flank: -1 if first[0] < 0 else 1
+    dancers:
+      # Two dancers swing clockwise, right sides together and turned in toward each other. On
+      # one side of the set they finish facing across with the lady on the right; across the
+      # set they finish where they began, facing.
+      - who: dancing
+        let:
+          apart: length(partner - home)
+          beside: abs(home[0] - partner[0]) < 0.01
+          lady: home if role == 'women' else partner
+          gent: partner if role == 'women' else home
+          trade: beside and (lady[1] - gent[1]) * flank > 0
+          turns: max(1, round(counts * (1 - lead) / 4 - trade / 2)) + trade / 2
+          approach: min(1, min(v, 1 - v) * 8 * turns)
+          spot(w): >-
+            mix(centre, rotate(home, centre, 2 * pi * turns * w),
+            1 - (1 - SWING_APART / apart) * sin(min(1, min(w, 1 - w) * 8 * turns) * pi / 2) ** 2)
+          still: >-
+            (90 if flank < 0 else 270) if beside and v > 0.5
+            else angle_to(home, partner) if balance else turned
+        at: home + (partner - home) * (12 * sin(pi * u / lead) / apart) if u < lead else spot(v)
+        # They turn to each other on the first count of a balance. Swinging, they turn from
+        # there to walk round, each turned in toward the other as in a ballroom hold, and open
+        # out to face across.
+        facing: >-
+          blend_angle(turned, angle_to(home, partner), ease(u * counts)) if u < lead
+          else blend_angle(still, angle_to(here, rotate(here, centre, 0.01)) + SWING_IN,
+          ease(2 * approach))
+    hands:
+      - who: dancing
+        with: partner
+        when: u < lead
+        give:
+          - right
+          - right
+      - who: dancing
+        with: partner
+        when: u >= lead and sin(approach * pi / 2) ** 2 > 0.5
+        give: both
+  chain:
+    set: square
+    relations:
+      # Across the set, the one of the other role, and the one of a dancer's own.
+      opposite: "'partner' if role_of('partner') != role else 'diagonal'"
+      same: "'diagonal' if role_of('partner') != role else 'partner'"
+    require:
+      - each: true
+        that: role_of('neighbor') != role
+        else: A chain requires a man and a woman on each side of the set
+    let:
+      arrive: 0.5
+      wheel: ease((u - arrive) / (1 - arrive))
+    each:
+      # The women pull by the right across the set. Each man comes to the left side of the
+      # woman who arrives, facing out of the set as she does, and the two wheel to the left,
+      # the man backing up, until both face across with her in the place the other woman
+      # left. Where the women stand at the left of the men, it is drawn as its mirror image.
+      man: role == 'men'
+      his: home if man else opposite
+      place: neighbor if man else same
+      start: opposite if man else home
+      flank: -1 if his[0] < 0 else 1
+      middle: (his + place) / 2
+      gap: length(place - his)
+      along: (place - his) / gap
+      out: 90 * flank % 360
+      hand: 1 if flank * along[1] < 0 else -1
+      # A point `reach` from the middle toward the woman's place, wheeled left.
+      arm(reach, turned): >-
+        middle + (reach * (cos(turned) * along[0] - sin(turned) * flank),
+        reach * cos(turned) * along[1])
+      leg: arm(-CHAIN_HER, 0) - start
+      # Her way across, swinging over to pass the other woman by the right.
+      walk(v): >-
+        start + leg * ease(v / arrive)
+        + (leg[1], -leg[0]) * (hand * CHAIN_PASS / length(leg) * sin(pi * ease(v / arrive)))
+      # He steps back as the women pass, then turns left, as he will in the wheel, to face out.
+      step: ease((u - CHAIN_WAIT) / (arrive - 0.05 - CHAIN_WAIT))
+      # The wheel starts close and opens out to the two places as it comes round.
+      his_reach: >-
+        CHAIN_HIS + (CHAIN_TURN - CHAIN_HIS) * ease(wheel / 0.35)
+        + (gap / 2 - CHAIN_TURN) * ease((wheel - 0.5) / 0.5)
+      her_reach: CHAIN_HER + (gap / 2 - CHAIN_HER) * ease((wheel - 0.2) / 0.8)
+    dancers:
+      - if: man
+        at: >-
+          home + (arm(CHAIN_HIS, 0) - home) * step
+          + (flank * CHAIN_WIDE * window(u, 0, 0.15, 0.4, arrive), 0)
+          if u < arrive else arm(his_reach, pi * wheel)
+        facing: (out + 180 - hand * 180 * step if u < arrive else out - hand * 180 * wheel) % 360
+      - at: walk(u) if u < arrive else arm(-her_reach, pi * wheel)
+        facing: >-
+          blend_angle(heading(walk, u), out, ease((u / arrive - 0.6) / 0.4)) if u < arrive
+          else (out - hand * 180 * wheel) % 360
+    hands:
+      - with: same
+        when: not man and 0.15 < u < 0.38
+        give:
+          - right
+          - right
+      # They let go as the wheel opens out to their places.
+      - with: opposite
+        when: man and arrive - 0.04 < u < 0.86
+        give:
+          - "'left' if hand > 0 else 'right'"
+          - "'left' if hand > 0 else 'right'"
+  cast:
+    parameters:
+      direction:
+        enum:
+          - down
+          - up
+      return:
+        type: boolean
+    set:
+      shape: square
+      partners: true
+    settle: false
+    let:
+      sense: 1 if direction == 'down' else -1
+      turning: 0.15 if return_ else 0.3
+    each:
+      active: (row == 0) == (sense > 0)
+      # Everyone turns to their partner at the end.
+      to_partner: max(0, 8 * u - 7)
+    dancers:
+      # The active couple cast outside the other, and return through the middle or stay.
+      - if: active
+        let:
+          path: cast_loop if return_ else cast_arc
+        at: home + cast_out(u, path, side, sense, turned, turning)
+        facing: >-
+          blend_angle(cast_facing(u, path, side, sense, turned, turning),
+          angle_to(here, now('partner')), to_partner)
+      # Round and back, the cast comes up the middle abreast while the others step back.
+      - if: return_
+        at: home + (side * ROOM * window(u, 0.42, 0.58, 0.79, 0.94), 0)
+        facing: blend_angle(-side * 90, angle_to(here, now('partner')), to_partner)
+      # Otherwise the others lead through the middle to the place the cast leaves.
+      - let:
+          lead: ABREAST / 2 - 80
+        at: home + (side * lead * sin(pi * u), -sense * 80 * (1 - cos(pi * u)))
+        facing: >-
+          blend_angle(angle_to((0, 0), (side * lead * cos(pi * u), -sense * 80 * sin(pi * u))),
+          angle_to(here, now('partner')), to_partner)
+    hands:
+      - with: partner
+        when: side < 0 and active == return_ and (0.56 if return_ else 0.16) < u < 0.9
+        give:
+          - "'right' if sense > 0 else 'left'"
+          - "'left' if sense > 0 else 'right'"
+  cross-and-cast:
+    parameters:
+      rows: *rows
+    set:
+      shape: square
+      rows: true
+    let:
+      t: min(1, 2 * u)
+      w: 2 * u - 1
+    each:
+      to_partner: max(0, 8 * w - 7)
+    dancers:
+      # The top couple cross by the right, and then cast down a place from the other side.
+      - who: top
+        at: >-
+          (side * 80 * (1 - 2 * t), home[1] + side * ABREAST / 2 * swell(t)) if u <= 0.5
+          else (-side * 80, home[1]) + cast_out(w, cast_arc, -side, 1, -side * 90, 0.3)
+        facing: >-
+          -side * 90 if u <= 0.5
+          else blend_angle(cast_facing(w, cast_arc, -side, 1, -side * 90, 0.3),
+          angle_to(here, now('partner')), to_partner)
+      - who: bottom
+        if: u > 0.5
+        let:
+          lead: ABREAST / 2 - 80
+        at: home + (side * lead * sin(pi * w), -80 * (1 - cos(pi * w)))
+        facing: >-
+          blend_angle(angle_to((0, 0), (side * lead * cos(pi * w), -80 * sin(pi * w))),
+          angle_to(here, now('partner')), to_partner)
+    hands:
+      - who: bottom
+        with: partner
+        when: side < 0 and 0.16 < w < 0.9
+        give:
+          - right
+          - left
+  lead-up-and-cast:
+    set: rows
+    dancers:
+      # The bottom couple lead up the middle to the top and cast back to place.
+      - if: row == 2
+        let:
+          path(v): >-
+            (side * (80 - (80 - ABREAST / 2) * window(v, 0, 0.14, 0.38, 0.56)
+            + 64 * window(v, 0.44, 0.62, 0.85, 1)), home[1] - 222 * (1 - cos(2 * pi * v)))
+        at: path(u)
+        facing: heading(path, u)
+      # Each standing couple steps back as the threes lead up between them abreast, and is
+      # home again before the cast comes by.
+      - let:
+          room: window(u, 0.16, 0.27, 0.38, 0.5) if row == 0 else window(u, 0.02, 0.15, 0.25, 0.38)
+        at: home + (side * ROOM * room, 0)
+        facing: -side * 90
+    hands:
+      - with: partner
+        when: row == 2 and side < 0 and u < 0.46
+        give:
+          - right
+          - left
+  line-around:
+    parameters:
+      line:
+        enum:
+          - women
+          - men
+    set: rows
+    let:
+      flank: 1 if line == 'women' else -1
+      radius: 120
+      stretch: 320
+      half: stretch + pi * radius
+    dancers:
+      # The line they go round stands facing across.
+      - if: side != flank
+        facing: flank * 90 % 360
+      # Each follower takes the leader's track one row behind, including on the bends, and
+      # they turn to face across as they come home. Holding hands along the line, each turns
+      # a little toward the line they go round.
+      - let:
+          distance: (2 * half * u - row * 160) % (2 * half)
+          returning: distance >= half
+          t: distance % half
+          theta: min(pi, t / radius)
+          x: radius * cos(theta)
+          y: -radius * sin(theta) + max(0, t - pi * radius)
+        at: (flank * ((-x if returning else x) - 40), stretch - y if returning else y)
+        facing: >-
+          blend_angle(-flank * (degrees(theta) + LINE_TILT) + 180 * returning, -flank * 90,
+          ease((u - 0.9) / 0.1))
+    hands:
+      # The hand on the inside of the loop reaches back to the outside hand of the one behind.
+      - with: below
+        when: side == flank
+        give:
+          - "'left' if flank == 1 else 'right'"
+          - "'right' if flank == 1 else 'left'"
+  sashay-the-set:
+    parameters:
+      path:
+        enum:
+          - down-and-back
+          - up
+    set:
+      shape: longways
+      below: path == 'up'
+    let:
+      up: path == 'up'
+      # Down to the last couple and back. The lines make way once the couple has closed in.
+      gone: (foot - top) * (1 - abs(2 * u - 1))
+      near: ease(gone / 80)
+      # After a reel: from the middle below the foot, home to the top. The lines, still
+      # standing back, close in as the couple opens out into place.
+      rise: first - 160 - top
+      homeward: ease(1 + rise * (1 - u) / 80)
+    dancers:
+      # The top couple slips the length of the set with both hands joined.
+      - who: head
+        at: >-
+          (side * (REEL + (80 - REEL) * homeward), top + rise * u) if up
+          else home + (-side * (80 - FACING / 2) * near, gone)
+        facing: -side * 90
+      - who: lines
+        at: home + (side * (-ALLEY * homeward if up else (ROOM - 12) * near), 0)
+        facing: -side * 90
+    hands:
+      - who: head
+        with: partner
+        give: both
+  reel-the-set:
+    set: longways
+    let:
+      # Right elbow to your partner in the middle, left elbow to the next in each line, and
+      # so on to the foot. Each turn takes the same time, the opening one and a half its
+      # share more.
+      turns: 2 * rows + 1
+      v: u * turns
+      clamped(x): min(max(x, 0), turns)
+      # After x turns of the reel: the row being reeled, and how far into its two turns,
+      # the line's and then the partner's.
+      stage(x): >-
+        (min(int(max(0, x - 1.5) // 2), rows - 1),
+        max(0, x - 1.5) % 2 + (0 if max(0, x - 1.5) // 2 < rows else 2))
+      sides(x): x >= 1.5 and stage(x)[1] < 1
+      # The lines stand back far enough for both elbow turns to pass in the middle.
+      far: 80 + ALLEY - REEL
+    each:
+      reeling(x): row > 0 and sides(x) and stage(x)[0] == row - 1
+    dancers:
+      - who: head
+        let:
+          # Once and a half with your partner, closing in on the way down to the second
+          # couple. Then at each row, the line's turn at the side, and once round with your
+          # partner while moving on a place, or half round below the foot.
+          spot(x): >-
+            (0, top + 160 * x / 1.5) - side * polar(80 - (80 - REEL) * ease(2 * x), pi + 2 * pi * x)
+            if x < 1.5
+            else (0, top + 160 * (stage(x)[0] + stage(x)[1])) - side * polar(REEL, 2 * pi * (stage(x)[1] - 1))
+            if stage(x)[1] >= 1
+            else (side * (REEL * cos(2 * pi * stage(x)[1]) - far),
+            top + 160 * (stage(x)[0] + 1) - side * REEL * sin(2 * pi * stage(x)[1]))
+        at: spot(v)
+        # Elbow in elbow, each dancer faces the way they walk.
+        facing: >-
+          blend_angle(angle_to(spot(clamped(v - 0.001)), spot(clamped(v + 0.001))),
+          angle_to(here, now('partner')), ease(4 * (v - turns) + 1))
+      - who: lines
+        let:
+          spot(x): >-
+            (side * (far + REEL * cos(2 * pi * stage(x)[1])),
+            home[1] - side * REEL * sin(2 * pi * stage(x)[1]))
+          near(x): spot(x) if reeling(x) else spot(v)
+        at: spot(v) if reeling(v) else home + (side * ALLEY * ease(2 * v), 0)
+        facing: >-
+          blend_angle(-side * 90, angle_to(near(clamped(v - 0.001)), near(clamped(v + 0.001))),
+          window(stage(v)[1], 0, 0.12, 0.88, 1)) if reeling(v) else -side * 90
+    hands:
+      - who: lines
+        with: reeler
+        when: reeling(v)
+        give:
+          - left
+          - left
+      - who: head
+        with: partner
+        when: not sides(v) and v > 0.4
+        give:
+          - right
+          - right
+  cast-off-and-arch:
+    set: longways
+    let:
+      # Each line follows its leader down the outside. The leaders make an arch at the foot
+      # and the others come up through it, the second couple to the top.
+      out: (LANE - 80) / 2
+      under: (LANE - ABREAST / 2) / 2
+      bend: foot + 70  # the lines turn in below the arch
+      lane: pi * out + bend - top  # how far a dancer has walked where the outside lane ends
+      middle: lane + pi * under  # and where the walk up the middle begins
+      stretch: 160 + middle + bend - top  # every follower walks this far, a place apart
+      arrive: pi * out + foot - top
+      # The arch stands until the last couple is through it.
+      through: (middle + bend - foot + 64 + 160 * rows) / stretch
+      # The left line's way: up to the top, out, down the lane, in below the arch and up.
+      path(s): >-
+        (-80, top - s) if s <= 0
+        else (-80 - out + out * cos(s / out), top - out * sin(s / out)) if s <= pi * out
+        else (-LANE, top + s - pi * out) if s <= lane
+        else (under - LANE - under * cos((s - lane) / under), bend + under * sin((s - lane) / under))
+        if s <= middle
+        else (-ABREAST / 2, bend - (s - middle))
+      leader(x): >-
+        ((ARCH - 80) * ease((x - through) / (1 - through)) - ARCH, foot) if stretch * x >= arrive
+        else path(stretch * x) + ((LANE - ARCH) * ease((stretch * x - arrive) / 100 + 1), 0)
+    each:
+      # A follower steps out from the middle into place over the last few steps.
+      spot(x): >-
+        leader(x) if row == 0
+        else path(stretch * x - 160 * row) - ((80 - ABREAST / 2) * ease(1 - stretch * (1 - x) / 90), 0)
+      behind: spot(max(0, u - 0.001))
+      ahead: spot(min(1, u + 0.001))
+      walking: angle_to(behind, ahead) if dist(behind, ahead) > 0.000001 else 90
+      settled: ease((stretch * u - arrive) / 60 + 1) if row == 0 else ease(20 * u - 19)
+    dancers:
+      # The right line mirrors the left. Everyone turns to face in as they stop.
+      - at: (-side * spot(u)[0], spot(u)[1])
+        facing: -side * blend_angle(walking, 90, settled)
+    hands:
+      - who: lines
+        with: partner
+        when: side < 0 and stretch * u - 160 * row >= middle and stretch * (1 - u) >= 90
+        give:
+          - right
+          - left
+      - who: head
+        with: partner
+        when: arrive <= stretch * u and u < through
+        give: both
+  branle-double:
+    parameters:
+      direction:
+        enum:
+          - left
+          - right
+    set: couples-ring
+    let:
+      steps: 2
+      glance: 0
+      # Each step closes before the next weight transfer.
+      travel: steps * u - sin(2 * pi * steps * u) / (2 * pi)
+      angle: travel * pi / couples / 2 * (1 if direction == 'left' else -1)
+    dancers:
+      - at: rotate(home, centre, angle)
+        facing: angle_to(here, centre) + (1 if k % 2 == 0 else -1) * glance * sin(6 * pi * u)
+    hands:
+      - with: previous
+        give:
+          - left
+          - right
+  six-singles:
+    extends: branle-double
+    let:
+      direction: "'left'"
+      steps: 6
+      glance: 50
+  pass-in-front:
+    set: couples-ring
+    dancers:
+      # Each woman moves in front of her partner and out to the next man's right. She turns
+      # in to meet hands, then opens out toward the next partner.
+      - if: member == 1
+        let:
+          point: rotate(home, centre, 2 * pi / couples * u)
+        at: point * (1 - PASS_INSIDE * swell(u) / length(point))
+        facing: angle_to(here, centre) - 360 * u
+    hands:
+      - with: partner
+        when: member == 0 and 0.18 < u < 0.82
+        give: both
+  promenade-turn:
+    parameters:
+      direction:
+        enum:
+          - out
+          - back
+    set: couples-ring
+    let:
+      way: 1 if direction == 'out' else -1
+      inside_hand: (direction == 'out') == (u < 0.5)
+    each: &promenade
+      sign: 1 - 2 * member
+      inside: (length(home) < length(partner)) == (member == 0)
+      radius: length(home)
+      bearing: atan2(home[1], home[0])
+    dancers:
+      - let:
+          angle: bearing - way * 4 * pi / couples * u
+        at: polar(radius, angle)
+        facing: >-
+          degrees(angle) + (0 if way == 1 else 180)
+          + way * sign * 180 * min(1, max(0, 8 * u - 3.5))
+    hands:
+      - with: partner
+        when: member == 0
+        give:
+          - "'right' if inside_hand else 'left'"
+          - "'left' if inside_hand else 'right'"
+  balance:
+    set: couples-ring
+    in-place: true
+    each: *promenade
+    dancers:
+      # Partners stand 96 apart and close until their shoulders meet.
+      - at: >-
+          polar(radius + sign * (1 if inside else -1) * (96 - TOUCHING) / 2 * sin(pi * u) ** 2,
+          bearing)
+    hands:
+      - with: partner
+        when: member == 0
+        give:
+          - "'right' if inside else 'left'"
+          - "'left' if inside else 'right'"
+  trade-sides:
+    set: couples-ring
+    each: *promenade
+    require:
+      - each: true
+        that: inside
+        else: Trade sides from men inside, then turn under from women inside
+    dancers:
+      - at: >-
+          polar(radius + sign * 48 * (1 - cos(pi * u)),
+          bearing + sign * 50 * sin(pi * u) / radius)
+        facing: turned - 360 * u * member
+    hands:
+      - with: partner
+        when: member == 0 and not 0.2 < u < 0.8
+        give:
+          - "'right' if u <= 0.5 else 'left'"
+          - "'left' if u <= 0.5 else 'right'"
+  turn-under:
+    set: couples-ring
+    each: *promenade
+    require:
+      - each: true
+        that: not inside
+        else: Trade sides from men inside, then turn under from women inside
+    dancers:
+      - let:
+          angle: bearing - sign * pi / couples * u
+        at: polar(radius - sign * 48 * (1 - cos(pi * u)), angle)
+        facing: degrees(angle) + 360 * u * member
+    hands:
+      - with: partner
+        when: member == 0 and u <= 0.55
+        give:
+          - left
+          - right
+  reel-of-three:
+    parameters:
+      shoulder:
+        enum:
+          - left
+          - right
+    set: threes
+    let:
+      loop: REEL_LOOP * (1 if shoulder == 'left' else -1)
+    dancers:
+      # All three follow one figure of eight along their line, the middle dancer first
+      # passing the partner on the right. The ends start at its two ends and soon fall in
+      # evenly spaced. The middle dancer leaves a moment after the ends and is home a moment
+      # before them.
+      - let:
+          phase: 0 if place == 0 else 0.25 if place == 1 else 0.75
+          wait: REEL_WAIT if place == 0 else 0
+          gone(v): min(1, max(0, (v - wait) / (1 - 2 * wait)))
+          turn(v): 2 * pi * (phase + gone(v) + place / 12 * window(gone(v), 0, 0.15, 0.85, 1))
+          path(v): >-
+            middle + along * (THREE * sin(turn(v)))
+            + (-along[1], along[0]) * (loop * sin(2 * turn(v)))
+        at: path(u)
+        facing: blend_angle(heading(path, u), ahead, ease((u - 0.95) / 0.05))
+  advance-and-retire:
+    parameters:
+      distance:
+        type: number
+        minimum: 10
+        maximum: 40
+    set: threes
+    in-place: true
+    dancers:
+      # A line of three walks toward the line it faces and falls back, hands joined.
+      - at: home + forward * (distance * sin(pi * u))
+        facing: ahead
+    hands:
+      - with: on-right
+        give:
+          - right
+          - left
+  pass-through:
+    set: threes
+    dancers:
+      # A line of three walks through the line it faces to the place behind it. Both lines
+      # open out and keep left, so everyone passes the dancers they meet by the right shoulder.
+      - at: >-
+          home + along * ((place * THREE - PASSING / 2) * window(u, 0, 0.25, 0.75, 1))
+          + forward * (travel * u)
+        facing: ahead
+  changes:
+    parameters:
+      changes:
+        type: integer
+        minimum: 1
+        maximum: 8
+      first-pass:
+        enum:
+          - left
+          - right
+      hands:
+        enum:
+          - alternating
+          - none
+    set:
+      shape: square
+      partners: true
+    require:
+      - that: counts / changes >= 2
+        else: Allow at least two counts per change
+    let:
+      scaled: min(u * changes, changes - 0.000000001)
+      change: int(scaled)
+      across: change % 2 == 0
+      t: scaled - change
+      pass_right: (first_pass == 'right') == across
+    each:
+      # Changes go across the set and along it by turns. From the place a dancer has come
+      # to, this change takes them to the next, passing by the shoulder.
+      column: ((side + 1) // 2 + (change + 1) // 2) % 2
+      line: (row + change // 2) % 2
+      start: centre + (160 * column - 80, 160 * line - 80)
+      end: centre + (160 * (1 - column if across else column) - 80, 160 * (line if across else 1 - line) - 80)
+      leg: end - start
+      lane: -PASSING / 2 / length(leg) * swell(t) * (1 if pass_right else -1)
+    dancers:
+      # They finish with partners facing one another for the next figure.
+      - at: start + leg * t + (-lane * leg[1], lane * leg[0])
+        facing: angle_to(start, end) if u < 1 else angle_to(here, now('partner'))
+    hands:
+      - with: partner
+        when: hands == 'alternating' and across and 0.15 < t < 0.85
+        give: &passing
+          - "'right' if pass_right else 'left'"
+          - "'right' if pass_right else 'left'"
+      - with: neighbor
+        when: hands == 'alternating' and not across and 0.15 < t < 0.85
+        give: *passing

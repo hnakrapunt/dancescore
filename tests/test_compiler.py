@@ -10,9 +10,9 @@ import pytest
 from jsonschema import Draft7Validator
 
 from dancescore.compiler import ProgressionError, close, compile_document, compile_file
+from dancescore.geometry import angle_to
 from dancescore.library import FORMATIONS, DanceError, Library, load_yaml
 from dancescore.outputs import player_page
-from dancescore.patterns import angle_to
 from dancescore.preview import open_selection
 from dancescore.schema import dance_schema
 from dancescore.thumbnail import (
@@ -735,3 +735,69 @@ def test_yaml_input_uses_json_compatible_values(tmp_path, value):
     p.write_text(f"format: dancescore/0.1\ntitle: A\ntempo: {value}\nsequence: [wait]\n")
     with pytest.raises(DanceError):
         compile_file(p)
+
+
+MOVEMENT = """format: dancescore-library/0.1
+id: test/1
+figures:
+  step-in:
+    motion: step-in
+    formations:
+      - two-couple-proper
+    defaults:
+      counts: 4
+      reach: 20
+    call: Step in
+    teaching: Step in and back.
+movements:
+  step-in:
+    parameters:
+      reach:
+        type: number
+    set: pairs
+    dancers:
+      - who: dancing
+        at: {at}
+        facing: angle_to(home, partner)
+    hands:
+      - with: partner
+        give: both
+"""
+STEP_IN = "home + (partner - home) * (reach / length(partner - home) * sin(pi * u))"
+
+
+def test_a_library_describes_its_own_movements(tmp_path):
+    p = tmp_path / "own.yaml"
+    p.write_text(MOVEMENT.format(at=STEP_IN))
+    dance = {"title": "Own", "sequence": ["step-in"], "repeats": 1}
+    data = compile_document(dance, Library([p])).data
+    middle = next(frame for frame in data["frames"] if frame["count"] == 2)
+    # Each of the four dancers is the figure's reach nearer their partner, holding both hands.
+    assert [pose[0] for pose in middle["poses"]] == [-60, 60, -60, 60]
+    assert len(middle["hands"]) == 4
+    assert data["events"][0]["dancing"] == [0, 1, 2, 3]
+
+
+@pytest.mark.parametrize(
+    "at, message",
+    [
+        ("home.real", "Attribute is not allowed"),
+        ("sum(v for v in home)", "GeneratorExp is not allowed"),
+        ("__import__('os')", "cannot begin with an underscore"),
+        ("home +", "in formula"),
+        ("open('notes')", "name 'open' is not defined"),
+        ("nobody", "name 'nobody' is not defined"),
+    ],
+)
+def test_a_formula_is_arithmetic_and_nothing_else(tmp_path, at, message):
+    p = tmp_path / "own.yaml"
+    p.write_text(MOVEMENT.format(at=at))
+    with pytest.raises(DanceError, match=message):
+        compile_document({"title": "Own", "sequence": ["step-in"], "repeats": 1}, Library([p]))
+
+
+def test_a_figure_names_a_movement_some_library_describes(tmp_path):
+    p = tmp_path / "own.yaml"
+    p.write_text(MOVEMENT.format(at=STEP_IN).replace("motion: step-in", "motion: leap"))
+    with pytest.raises(DanceError, match="unknown movement leap"):
+        Library([p])

@@ -3548,6 +3548,37 @@ definitions:
           - circle-there-and-back
         additionalProperties: false
         description: Circle left and right, returning to place.
+      - type: string
+        const: side-right
+        description: Partners come forward to stand right shoulder to right shoulder, and fall back.
+      - type: object
+        properties:
+          side-right:
+            type: object
+            properties:
+              counts:
+                type: number
+                minimum: 0.25
+                multipleOf: 0.25
+                maximum: 256
+                description: Dancing counts in increments of 0.25.
+                default: 8
+              shoulder:
+                enum:
+                  - right
+                  - left
+                default: right
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - side-right
+        additionalProperties: false
+        description: Partners come forward to stand right shoulder to right shoulder, and fall back.
 title: DanceScore
 description: Figure-based country dance choreography
 oneOf:

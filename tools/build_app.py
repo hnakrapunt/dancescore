@@ -253,9 +253,12 @@ def build(library, out):
             "__init__.py",
             "preview.py",
             "compiler.py",
-            "patterns.py",
+            "errors.py",
+            "geometry.py",
+            "movement.py",
             "library.py",
             "schema.py",
+            "data/movements.yaml",
             "data/english-country.yaml",
         ):
             # Keep the cache key independent of the build time.
