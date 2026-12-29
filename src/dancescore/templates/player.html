@@ -701,14 +701,16 @@ reducedMotion.addEventListener('change',draw);
 function showPaths(event){
   tracks.replaceChildren();
   // Dancers whose movement carries on past the move, as a couple crossing over while they
-  // wait, show its whole path. Everyone else's ends where the move does.
-  const end=event.start+event.counts,{dancers:onward=[],until=end}=event.onward??{};
-  pathFrames=dance.frames.filter(f=>f.count>=event.start&&f.count<=until);
-  const rest=pathFrames.findLast(f=>f.count<=end);
-  pathFrames=pathFrames.map(f=>f.count<=end?f:{...f,poses:f.poses.map((pose,i)=>onward.includes(i)?pose:rest.poses[i])});
+  // wait or one dancing on through a sequence, show its whole path, and where they finish it.
+  // Everyone else's ends where the move does.
+  const end=event.start+event.counts;
+  const until=new Map((event.onward??[]).flatMap(({dancers,until})=>dancers.map(i=>[i,until])));
+  pathFrames=dance.frames.filter(f=>f.count>=event.start&&f.count<=Math.max(end,...until.values()));
+  const rest=dance.dancers.map((_,i)=>pathFrames.findLast(f=>f.count<=(until.get(i)??end)).poses[i]);
+  pathFrames=pathFrames.map(f=>f.count<=end?f:{...f,poses:f.poses.map((pose,i)=>f.count<=(until.get(i)??end)?pose:rest[i])});
   remainingPaths=[];
   const index=dance.events.indexOf(event),before=dance.events[index-1];
-  const carried=before?.round===event.round?before.onward?.dancers??[]:[];
+  const carried=before?.round===event.round?(before.onward??[]).flatMap(({dancers})=>dancers):[];
   const dancing=moversOf(index);
   dance.dancers.forEach((_,i)=>{
     // A dancer who only steps aside for the others has no path of their own.
@@ -781,8 +783,10 @@ function leadersOf(i,others){
   }
   // One who is ahead on the line as the move begins and walks off its end is followed too,
   // as the leader of a line follows its last dancer home.
+  const [homeX,homeY]=track[last];
+  const offEnd=o=>pathFrames.findIndex(f=>Math.hypot(f.poses[o][0]-homeX,f.poses[o][1]-homeY)<1.5*lane)>0;
   return others.filter(o=>(({along,against,early})=>asked>1 && against<=along/2
-    && (along>=.3*asked || early>=2 && against<=1))(tally.get(o)));
+    && (along>=.3*asked || early>=2 && against<=1 && offEnd(o)))(tally.get(o)));
 }
 // For each frame of the move, how far along the track a dancer's path is drawn. A follower's
 // path runs to the dancer in front: the first point ahead where it comes nearest to them. It

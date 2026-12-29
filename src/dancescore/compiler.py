@@ -122,7 +122,7 @@ def compile_document(document, library, samples=8):
     cycle = 0
     for section in sections:
         start = cycle
-        for name, definition, params, said in library.expand(section["sequence"], couples):
+        for name, definition, params, said, ahead in library.expand(section["sequence"], couples):
             # The library says where and when each figure may be danced.
             if formation not in definition["formations"]:
                 raise DanceError(
@@ -136,7 +136,7 @@ def compile_document(document, library, samples=8):
                 raise DanceError(f"{score[-1][0]} changes partners, so it must end the round")
             if len(score) >= 1024:
                 raise DanceError("Expanded dance exceeds 1024 figures")
-            score.append((name, definition, params, section["label"], cycle, said))
+            score.append((name, definition, params, section["label"], cycle, said, ahead))
             cycle += params["counts"]
         expected = library.number(
             section.get("counts", cycle - start),
@@ -198,8 +198,8 @@ def compile_document(document, library, samples=8):
                     positions[dancer] = slot // size
         places.append(positions)
         before = deepcopy(poses)
-        waiting_progress = 0
-        for index, (name, definition, params, section, offset, said) in enumerate(score):
+        waiting_progress = through = 0
+        for index, (name, definition, params, section, offset, said, ahead) in enumerate(score):
             start = repetition * cycle + offset
             movement = library.movements[definition["motion"]]
             try:
@@ -256,15 +256,28 @@ def compile_document(document, library, samples=8):
                 "teaching": definition["teaching"].format_map(params),
                 "call": definition["call"].format_map(params),
             }
-            # A couple still crossing over when a short figure ends carry on through the next.
-            # Their path is shown whole, to where the crossing ends.
+            # Some dancers carry on through the next figure, and their paths are shown whole.
+            # A couple still crossing over when a short figure ends: to where the crossing ends.
+            carrying = []
             if improper and waiting and waiting_progress < 8:
-                event["onward"] = {
-                    "dancers": sorted(i for pair in waiting for i in pair),
-                    "until": min(
-                        start + params["counts"] + 8 - waiting_progress, start - offset + cycle
-                    ),
-                }
+                crossed = start + params["counts"] + 8 - waiting_progress
+                carrying.append(
+                    {
+                        "dancers": sorted(i for pair in waiting for i in pair),
+                        "until": min(crossed, start - offset + cycle),
+                    }
+                )
+            # In a sequence that shows its paths whole, whoever danced the figure before and
+            # dances this one too: to the end of the sequence.
+            if through:
+                keeping = sorted(set(events[-1]["dancing"]) & set(dancing))
+                if keeping:
+                    events[-1].setdefault("onward", []).append(
+                        {"dancers": keeping, "until": start + params["counts"] + ahead}
+                    )
+            through = ahead
+            if carrying:
+                event["onward"] = carrying
             events.append(event)
             # A figure called as part of a sequence is named in the list but not called itself.
             text = said["teaching" if calling["profile"] == "teaching" else "call"]

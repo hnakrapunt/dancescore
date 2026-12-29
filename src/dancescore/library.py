@@ -6,7 +6,7 @@ import re
 import string
 from copy import deepcopy
 from importlib.resources import files
-from itertools import chain, repeat
+from itertools import accumulate, chain, repeat
 from pathlib import Path
 
 from jsonschema import Draft7Validator
@@ -86,6 +86,11 @@ FIGURE_SCHEMA = {
         "parameters": {"type": "object"},
         "call": {"type": "string"},
         "teaching": {"type": "string"},
+        "paths": {
+            "const": "whole",
+            "description": "For a sequence: dancers who keep moving from one of its figures "
+            "into the next show their path to the end of the sequence.",
+        },
         **RULES,
     },
 }
@@ -373,6 +378,8 @@ class Library:
                 result[key] = value
         if ("motion" in result) == ("sequence" in result):
             raise DanceError(f"{name}: define either motion or sequence")
+        if "paths" in result and "sequence" not in result:
+            raise DanceError(f"{name}: only a sequence shows its paths whole")
         if "sequence" in result:
             if result.get("parameters") or result.get("defaults"):
                 raise DanceError(
@@ -542,9 +549,10 @@ class Library:
         return result
 
     def expand(self, sequence, couples):
-        """Each figure to dance, with its parameters and the words that call it. A sequence
-        with a call of its own is called once, before its first figure, and the rest of it
-        is danced without a word."""
+        """Each figure to dance, with its parameters, the words that call it, and how many
+        counts of a sequence that shows its paths whole are still to come after it. A
+        sequence with a call of its own is called once, before its first figure, and the
+        rest of it is danced without a word."""
         for step in sequence:
             name, overrides = self.step(step)
             figure = self.figures[name]
@@ -554,15 +562,23 @@ class Library:
                 params["counts"] = self.number(
                     params["counts"], couples, f"{name}.counts", self.steps
                 )
-                yield name, figure, params, {key: said[key].format_map(params) for key in SAID}
-            elif "call" not in figure:
-                yield from self.expand(figure["sequence"], couples)
-            else:
+                yield name, figure, params, {key: said[key].format_map(params) for key in SAID}, 0
+                continue
+            parts = list(self.expand(figure["sequence"], couples))
+            if "call" in figure:
                 voices = chain([said], repeat(dict.fromkeys(SAID, "")))
                 leads = chain([overrides], repeat({}))
-                yield from (
-                    (part, definition, {**params, **lead}, voice)
-                    for (part, definition, params, _), voice, lead in zip(
-                        self.expand(figure["sequence"], couples), voices, leads
+                parts = [
+                    (part, definition, {**params, **lead}, voice, ahead)
+                    for (part, definition, params, _, ahead), voice, lead in zip(
+                        parts, voices, leads
                     )
-                )
+                ]
+            if "paths" in figure:
+                # What is left of the sequence after each figure, last to first.
+                left = [0, *accumulate(params["counts"] for _, _, params, *_ in reversed(parts))]
+                parts = [
+                    (*part[:4], max(part[4], after))
+                    for part, after in zip(parts, reversed(left[:-1]))
+                ]
+            yield from parts

@@ -806,11 +806,13 @@ figures:
     teaching: "Twos and ones half poussette. First man backs up to finish at the top."
   poussette-down:
     description: Ones change with twos, then threes, reversing the push.
+    paths: whole
     sequence:
       - poussette-past-twos
       - poussette-past-threes
   poussette-up:
     description: Ones return past threes and twos.
+    paths: whole
     sequence:
       - return-past-threes
       - return-past-twos

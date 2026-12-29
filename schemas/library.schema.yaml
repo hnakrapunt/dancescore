@@ -42,6 +42,10 @@ properties:
             type: string
           teaching:
             type: string
+          paths:
+            const: whole
+            description: 'For a sequence: dancers who keep moving from one of its figures into the next show their path to
+              the end of the sequence.'
           formations:
             type: array
             minItems: 1

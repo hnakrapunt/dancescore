@@ -635,6 +635,26 @@ def test_a_sequence_with_a_call_is_called_once_for_all_its_figures(tmp_path):
         compile_document({"title": "Bad", "sequence": [{"twice-round": {"lead": 4}}]}, library)
 
 
+def test_a_sequence_shown_whole_marks_who_dances_on_and_until_when(tmp_path):
+    path = tmp_path / "whole.figures.yaml"
+    path.write_text(
+        "format: dancescore-library/0.1\nid: whole/1\nfigures:\n"
+        "  round-and-back:\n    paths: whole\n"
+        "    sequence:\n      - circle-left\n      - circle-right\n      - circle-left\n"
+    )
+    library = Library([path])
+    document = {"title": "Whole", "repeats": 1, "sequence": ["round-and-back", "circle-right"]}
+    events = compile_document(document, library).data["events"]
+    # Every figure but the last says its dancers carry on to the end of the sequence. The
+    # last one, and a figure outside the sequence, say nothing.
+    assert [event.get("onward") for event in events] == [
+        [{"dancers": events[0]["dancing"], "until": 24}],
+        [{"dancers": events[1]["dancing"], "until": 24}],
+        None,
+        None,
+    ]
+
+
 def test_duplicate_keys_and_source_locations(tmp_path):
     p = tmp_path / "bad.dance.yaml"
     p.write_text("format: dancescore/0.1\ntitle: A\ntitle: B\nsequence: [wait]\n")
@@ -662,6 +682,7 @@ def test_duplicate_keys_and_source_locations(tmp_path):
         ("a: {sequence: [wait], formations: [circle]}", "take their rules from their figures"),
         ("a: {sequence: [wait], call: Wait}", "give both call and teaching, or neither"),
         ("a: {sequence: [wait], call: '{counts}', teaching: Wait}", "no parameters to name"),
+        ("a: {extends: wait, paths: whole}", "only a sequence shows its paths whole"),
     ],
 )
 def test_invalid_library_definitions(tmp_path, definition, message):
@@ -944,7 +965,8 @@ def test_a_crossing_that_outlasts_a_short_figure_is_marked_to_its_end():
     frames = {frame["count"]: frame["poses"] for frame in dance["frames"]}
     for event in marked:
         start = (event["round"] - 1) * dance["cycle-counts"]
-        assert event["start"] == start and event["onward"]["until"] == start + 8
-        for dancer in event["onward"]["dancers"]:
+        (crossing,) = event["onward"]
+        assert event["start"] == start and crossing["until"] == start + 8
+        for dancer in crossing["dancers"]:
             assert frames[start][dancer][:2] != frames[start + 8][dancer][:2]
             assert frames[start + 8][dancer][:2] == frames[start + 12][dancer][:2]
