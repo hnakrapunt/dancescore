@@ -1,13 +1,14 @@
 # yaml-language-server: $schema=../../schemas/dance.schema.yaml
+# For the tests: A triple-time proper longways: casts while the other couple steps aside, then corners crossing.
 format: dancescore/0.1
-title: The Hole in the Wall
-source:
-  url: https://www.upadouble.info/dance.php?id=HoleInTheWall
-  notes: "The Dancing Master, 1698. This reading uses right-shoulder corner crossings."
+title: Casts and Crossings
 formation: duple-minor-proper
 couples: 4
 tempo: 95
 counts-per-bar: 3
+source:
+  url: "https://example.org/casts-and-crossings"
+  notes: Made up for the tests.
 sections:
   - label: A1
     counts: 12

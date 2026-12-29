@@ -19,7 +19,7 @@ pytestmark = pytest.mark.skipif(
     not os.getenv("DANCESCORE_BROWSER_TESTS"), reason="opt-in headless browser check"
 )
 ROOT = Path(__file__).resolve().parents[1]
-# The tests keep their own copies of dances, so the published examples can change freely.
+# The tests have dances of their own, so the published library can change freely.
 DANCES = Path(__file__).parent / "dances"
 # Every control in the playback bar but Play, in order.
 KEYS = ["#loop", "#restart", "#previous", "#next", "#paths", "#speed", "#export-gif"]
@@ -626,11 +626,11 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 )
             page.goto((tmp_path / "index.html").as_uri() + "?sequence=1")
             assert "sequence" not in dict(parse_qsl(urlsplit(page.url).query))
-            write_player(compile_file(DANCES / "hole-in-the-wall.dance.yaml"), tmp_path)
+            write_player(compile_file(DANCES / "casts-and-crossings.dance.yaml"), tmp_path)
             page.reload()
             page.get_by_role("button", name="Source and notes").click()
             assert page.get_by_role("dialog").is_visible()
-            assert "1698" in page.get_by_role("dialog").inner_text()
+            assert "Made up for the tests" in page.get_by_role("dialog").inner_text()
             assert "notes" not in dict(parse_qsl(urlsplit(page.url).query))
             page.keyboard.press("Escape")
             assert not errors
@@ -850,7 +850,7 @@ def test_loop_repeats_forms_without_lead_and_finishes_current_form(tmp_path):
 def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
-    result = compile_file(DANCES / "la-chapelloise.dance.yaml")
+    result = compile_file(DANCES / "promenade-mixer.dance.yaml")
     write_player(result, tmp_path)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -996,7 +996,7 @@ def test_a_call_in_other_words_is_quoted_under_the_move_name(tmp_path):
 def test_phone_move_controls_and_scrub_tooltip(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
-    result = compile_file(DANCES / "la-chapelloise.dance.yaml")
+    result = compile_file(DANCES / "promenade-mixer.dance.yaml")
     write_player(result, tmp_path)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -1142,7 +1142,7 @@ def test_paths_never_come_and_go_within_a_move(tmp_path, path):
 def test_landing_places_show_where_dancers_finish(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
-    write_player(compile_file(DANCES / "baby-rose.dance.yaml"), tmp_path)
+    write_player(compile_file(DANCES / "balance-and-swing.dance.yaml"), tmp_path)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
@@ -1205,7 +1205,7 @@ def test_landing_places_show_where_dancers_finish(tmp_path):
             browser.close()
 
 
-def phone_page(browser, tmp_path, dance="la-chapelloise", **options):
+def phone_page(browser, tmp_path, dance="promenade-mixer", **options):
     write_player(compile_file(DANCES / f"{dance}.dance.yaml"), tmp_path)
     page = browser.new_page(
         viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, **options
@@ -1717,9 +1717,9 @@ def test_keyboard_works_the_library_and_the_player(built):
             assert picked.get_attribute("data-search") == first
             # Typing searches wherever the focus is, and Escape clears the search.
             page.evaluate("document.activeElement.blur()")
-            page.keyboard.type("gay gordons")
-            expect(page.locator("#filter")).to_have_value("gay gordons")
-            expect(picked.locator("b")).to_have_text("La Chapelloise")
+            page.keyboard.type("hall promenade")
+            expect(page.locator("#filter")).to_have_value("hall promenade")
+            expect(picked.locator("b")).to_have_text("Promenade Mixer")
             page.keyboard.press("Escape")
             expect(page.locator("#filter")).to_have_value("")
             # Enter opens the picked dance.
@@ -1884,9 +1884,9 @@ def test_hosted_library_url_and_local_selection(built):
             expect(page.locator("#status")).to_have_text("No matching dances.")
             expect(page.locator("#scores h3:visible")).to_have_count(0)
             for term, title in [
-                ("gay gordons", "La Chapelloise"),
-                ("O’Carolan’s Welcome", "March of the Three Kings"),
-                ("Ding Dong", "Toss the Duchess"),
+                ("hall promenade", "Promenade Mixer"),
+                ("Harper’s Welcome", "March of the Two Couples"),
+                ("Ring the", "Circle Exchange"),
             ]:
                 search.fill(term)
                 expect(page.locator("#scores div:visible")).to_have_count(1)
@@ -2001,7 +2001,7 @@ def test_loading_title_lands_on_the_heading_word_for_word(built, size):
                 };"""
             )
             # This title takes one line while loading and two in a phone's heading.
-            page.goto(base + "march-of-the-three-kings")
+            page.goto(base + "doubles-and-changes")
             page.wait_for_function("held.some(a=>a.effect.target.id==='loading')")
             landed = page.evaluate(
                 """() => {
@@ -2036,8 +2036,8 @@ def test_loading_title_lands_on_the_heading_word_for_word(built, size):
                 "March",
                 "of",
                 "the",
-                "Three",
-                "Kings",
+                "Two",
+                "Couples",
             ]
             for (word, x, y), (target, tx, ty) in zip(landed["words"], landed["targets"]):
                 assert word == target and abs(x - tx) < 1 and abs(y - ty) < 1
@@ -2048,7 +2048,7 @@ def test_loading_title_lands_on_the_heading_word_for_word(built, size):
             browser.close()
 
 
-@pytest.mark.parametrize("name", ["la-chapelloise", "orchard-lane"])
+@pytest.mark.parametrize("name", ["promenade-mixer", "orchard-lane"])
 def test_looping_carries_every_dancer_on_from_where_they_finished(tmp_path, name):
     from playwright.sync_api import sync_playwright
 

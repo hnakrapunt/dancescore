@@ -1,14 +1,15 @@
 # yaml-language-server: $schema=../../schemas/dance.schema.yaml
+# For the tests: Threes facing threes down a long room, where a three reaching an end turns about and waits a round.
 format: dancescore/0.1
-title: The Dashing White Sergeant
+title: Lines of Three
 formation: threes-facing-threes
 couples: 4
 repeats: 4
 tempo: 116
 source:
-  url: https://www.scottish-country-dancing-dictionary.com/dance-crib/dashing-white-sergeant.html
-  tune: The Dashing White Sergeant
-  notes: Scottish ceilidh dance, RSCDS Book 3. Usually danced round the room, threes moving clockwise meeting threes moving counterclockwise. Shown here down a long room, where a three reaching an end turns about and waits a round. Many dancers make arches to pass through, or start the reel by the right shoulder.
+  url: "https://example.org/lines-of-three"
+  tune: Lines of Three
+  notes: Made up for the tests.
 sections:
   - label: A1
     counts: 16

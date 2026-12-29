@@ -1,18 +1,19 @@
 # yaml-language-server: $schema=../../schemas/dance.schema.yaml
+# For the tests: A single-circle mixer with one exchange each round.
 format: dancescore/0.1
-title: Toss the Duchess
+title: Circle Exchange
 formation: circle-mixer
 couples: 6
 repeats: 6
 tempo: 108
 source:
-  url: https://www.pbm.com/~lindahl/dance/Official_Bransle.html
-  interpreter: Modern progressive version of the branle described by Thoinot Arbeau
-  tune: Branle de l'Official
+  url: "https://example.org/circle-exchange"
+  interpreter: The Test Assembly
+  tune: The Exchange
   aliases:
-    - Official Bransle
-    - Ding Dong Merrily on High
-  notes: One exchange per round. The diagram shows the floor path. A step across works without a lift.
+    - Ring the Bells
+    - Bells in the Round
+  notes: One exchange per round. The diagram shows the floor path.
 sections:
   - label: A
     counts: 16

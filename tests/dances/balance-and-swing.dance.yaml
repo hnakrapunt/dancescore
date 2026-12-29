@@ -1,29 +1,27 @@
 # yaml-language-server: $schema=../../schemas/dance.schema.yaml
+# For the tests: An improper contra that opens with a four-count balance, so a couple waiting out is still crossing over when the first move ends. Its swings wind round to new places.
 format: dancescore/0.1
-title: The Windup
+title: Balance and Swing
 formation: duple-minor-improper
 couples: 4
 tempo: 116
 source:
-  url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=929
-  author: Tom Lehmann, 2002
-  notes: Contra dance, duple improper. Do-si-do, then swing, first with a neighbor and then with a partner.
+  author: A. Caller
+  notes: Made up for the tests.
 sections:
   - label: A1
     counts: 16
     sequence:
-      - neighbor-do-si-do
-      - neighbor-swing
+      - neighbor-balance-and-swing
   - label: A2
     counts: 16
     sequence:
-      - long-lines-forward-and-back
       - circle-left-three-quarters
+      - partner-do-si-do
   - label: B1
     counts: 16
     sequence:
-      - partner-do-si-do
-      - partner-swing
+      - partner-balance-and-swing
   - label: B2
     counts: 16
     sequence:

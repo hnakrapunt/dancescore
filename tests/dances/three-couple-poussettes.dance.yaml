@@ -1,14 +1,14 @@
 # yaml-language-server: $schema=../../schemas/dance.schema.yaml
+# For the tests: A three-couple set in which each couple leads once, with poussettes whose paths are shown whole.
 format: dancescore/0.1
-title: The Physical Snob
+title: Three-Couple Poussettes
 formation: three-couple-proper
 repeats: 3
 counts-per-bar: 3
 tempo: 108
 source:
-  url: http://dominiondance.com/dance-terms-and-tips/physical-snob/
-  interpreter: Bernard Bentley, The Fallibroome Collection
-  tune: The Physical Snob
+  interpreter: The Test Assembly
+  tune: Three-Couple Poussettes
   notes: Slip jig. Each couple leads once. The first couple finishes at the bottom, leaving the order 2, 3, 1.
 sections:
   - label: A1

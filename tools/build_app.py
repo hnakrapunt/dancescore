@@ -12,10 +12,12 @@ import shutil
 import subprocess
 import tarfile
 import zipfile
+from concurrent.futures import ProcessPoolExecutor
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
+from dancescore.checks import problems
 from dancescore.compiler import compile_file
 from dancescore.library import BUILTIN, Library, load_yaml
 from dancescore.outputs import embedded_json, player_page, styled_template
@@ -136,7 +138,18 @@ def publish(worker, library, out, base="", browser=None):
     catalog = {}
     sources = {}
     compiled_dances = {}
-    for path in sorted(library.glob("*.dance.yaml")):
+    paths = sorted(library.glob("*.dance.yaml"))
+    # A dance that compiles can still be wrong: dancers overlapping, or a couple left facing
+    # out of the set. Those stop the build too. Each dance is checked on a core of its own.
+    with ProcessPoolExecutor() as pool:
+        wrong = [
+            f"{path.name}: {problem}"
+            for path, found in zip(paths, pool.map(problems, paths))
+            for problem in found
+        ]
+    if wrong:
+        raise ValueError("\n".join(wrong))
+    for path in paths:
         filenames = [path.name, *load_yaml(path).get("libraries", [])]
         for filename in filenames:
             if Path(filename).name != filename or not filename.endswith((".yaml", ".yml")):
@@ -302,7 +315,7 @@ def build(library, out):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dances", type=Path, default=ROOT / "examples", help="dances to publish")
+    parser.add_argument("--dances", type=Path, default=ROOT / "dances", help="dances to publish")
     parser.add_argument(
         "--out", type=Path, default=ROOT / "build", help="where the app and site go"
     )

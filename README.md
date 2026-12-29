@@ -37,7 +37,7 @@ Reloading reads the original files when the browser allows it. Otherwise the dan
 
 To build the reusable app from this checkout, run `uv run --locked python tools/build_app.py`. The first build uses curl to download a pinned Pyodide runtime and its Python packages. It checks their hashes and caches them under `build/browser`. Copy `build/DanceScore.html` anywhere. The static website goes in `build/site`.
 
-To publish a new dance, add a `*.dance.yaml` file and any sibling figure libraries to `examples/`. Each push to `main` validates the dances, builds the [server listing](https://hnakrapunt.github.io/dancescore/dances/index.json), each dance's compiled data under `compiled/`, the player page and the offline library, runs tests, and deploys to GitHub Pages. Use stable filenames to keep shared links working. The Pages workflow sets `DANCESCORE_SITE_URL` to the public site root so the build can render preview images with Chrome or Playwright Chromium and include their absolute URLs.
+To publish a new dance, add a `*.dance.yaml` file and any sibling figure libraries to `dances/`. Each push to `main` compiles and checks the dances, builds the [server listing](https://hnakrapunt.github.io/dancescore/dances/index.json), each dance's compiled data under `compiled/`, the player page and the offline library, runs tests, and deploys to GitHub Pages. Use stable filenames to keep shared links working. The Pages workflow sets `DANCESCORE_SITE_URL` to the public site root so the build can render preview images with Chrome or Playwright Chromium and include their absolute URLs.
 
 GitHub Pages lets browsers reuse a page for ten minutes, and a phone that restores a tab can show an older one for much longer. Each build therefore publishes its id in `build.txt`. An open page compares that with its own id when it loads and whenever its tab comes back into view, and reloads once if the site has moved on. A page showing a file from your device is left alone, because reloading it could ask for file permission again.
 
@@ -101,9 +101,9 @@ On a phone or tablet whose browser can share files, the finished GIF goes to the
 
 It leaves out the lead-in and playback controls. Tails start and end empty, so the loop closes on a clear floor. The GIF plays at 20 frames a second. To keep the file easy to share, a longer dance gets a smaller picture, from 640 pixels down to 320, and only the longest then drop to a lower frame rate. One form stays under about 5 MB and a whole dance aims for 24 MB. Everything runs locally, including for uploaded files, using the bundled MIT-licensed [gifenc 1.0.3](https://github.com/mattdesl/gifenc) encoder.
 
-## Example dances
+## The dances
 
-Each dance is one file in [`examples/`](examples/). The file name is the dance’s address in the hosted library, and this table goes by title, so renaming a file is all it takes to move a dance.
+The library’s dances are in [`dances/`](dances/), one file each. The file name is the dance’s address in the hosted library, and this table goes by title, so renaming a file is all it takes to move a dance.
 
 | Dance | What to try |
 | --- | --- |
@@ -137,7 +137,7 @@ For completion, default values, hover descriptions and validation in your editor
 # yaml-language-server: $schema=https://hnakrapunt.github.io/dancescore/schemas/dance.schema.yaml
 ```
 
-This works in any editor that runs `yaml-language-server`, such as VS Code with the YAML extension or Neovim with `yamlls`. The schemas are JSON Schema draft-07 written in YAML. `dance.schema.yaml` covers dances that use the built-in figures and `library.schema.yaml` covers figure libraries. In a checkout, a relative path such as `../schemas/dance.schema.yaml` works too, as the examples show.
+This works in any editor that runs `yaml-language-server`, such as VS Code with the YAML extension or Neovim with `yamlls`. The schemas are JSON Schema draft-07 written in YAML. `dance.schema.yaml` covers dances that use the built-in figures and `library.schema.yaml` covers figure libraries. In a checkout, a relative path such as `../schemas/dance.schema.yaml` works too, as the library’s dances show.
 
 The schema checks structure, figure identifiers and parameters. The app checks the choreography itself when it opens the dance.
 
@@ -157,7 +157,7 @@ sequence:
 
 Both half turns together return the dancers to their original places. Fixed-set dances must return everyone home; progressive dances must actually exchange the two couples’ rows while preserving their current sides. Unsupported arrangements produce errors rather than invented movement.
 
-The built-in vocabulary includes circles, partner back-to-back, two-hand and single-hand partner turns, setting, long lines forward and back, three/four changes, right- and left-hand stars, and waiting. For contra dances in an improper duple minor there are neighbor and partner balances and swings, and the two together under one call, neighbor do-si-dos and allemandes, the ladies chain and a circle of three quarters. A swing on the side of the set finishes facing across with the lady on the right. In a ladies chain the women pull by the right, and each man wheels the woman who arrives round to the left at his side, both facing the same way, until they face across. In a duple minor the ones can go down the outside and back, and a line of four can walk down the hall and progress with the ones arching for the twos. For a longways set danced as one, such as the [Virginia Reel](examples/virginia-reel.dance.yaml), the top couple can sashay down the set and back, reel the set and cast off to an arch at the foot. The dance schema lists every identifier with its description, and your editor offers them as completions. The default is a full turn/circle, eight counts for most traveling figures, four for setting/waiting, and four counts per change in the named three/four-change aliases. If you override the number of changes, also set the intended duration.
+The built-in vocabulary includes circles, partner back-to-back, two-hand and single-hand partner turns, setting, long lines forward and back, three/four changes, right- and left-hand stars, and waiting. For contra dances in an improper duple minor there are neighbor and partner balances and swings, and the two together under one call, neighbor do-si-dos and allemandes, the ladies chain and a circle of three quarters. A swing on the side of the set finishes facing across with the lady on the right. In a ladies chain the women pull by the right, and each man wheels the woman who arrives round to the left at his side, both facing the same way, until they face across. In a duple minor the ones can go down the outside and back, and a line of four can walk down the hall and progress with the ones arching for the twos. For a longways set danced as one, such as the [Virginia Reel](dances/virginia-reel.dance.yaml), the top couple can sashay down the set and back, reel the set and cast off to an arch at the foot. The dance schema lists every identifier with its description, and your editor offers them as completions. The default is a full turn/circle, eight counts for most traveling figures, four for setting/waiting, and four counts per change in the named three/four-change aliases. If you override the number of changes, also set the intended duration.
 
 Load local libraries relative to the dance file:
 
@@ -299,7 +299,7 @@ sections:
       - circle-right
 ```
 
-A declared section duration is checked against its expanded figures. A figure’s `counts`, a section’s `counts` and `repeats` can each be a number or a formula of `couples`, the number in the set, so a dance whose length depends on its size states the size once. The [Virginia Reel](examples/virginia-reel.dance.yaml) is written this way: `repeats: couples`, and a reel and a march that take `8 * couples - 4` and `4 * couples + 8` counts by the library’s defaults. Labels need not be A1/A2/B1/B2. `counts-per-bar` records the mapping to musical bars; `tempo` always means dancing counts per minute. This version uses one tempo and one bar mapping per dance, with no music synchronization.
+A declared section duration is checked against its expanded figures. A figure’s `counts`, a section’s `counts` and `repeats` can each be a number or a formula of `couples`, the number in the set, so a dance whose length depends on its size states the size once. The [Virginia Reel](dances/virginia-reel.dance.yaml) is written this way: `repeats: couples`, and a reel and a march that take `8 * couples - 4` and `4 * couples + 8` counts by the library’s defaults. Labels need not be A1/A2/B1/B2. `counts-per-bar` records the mapping to musical bars; `tempo` always means dancing counts per minute. This version uses one tempo and one bar mapping per dance, with no music synchronization.
 
 The English country library sets `count-step: 0.25` for figure and section durations, call leads, and minor marks on the timer ring. A library can specify `count-step: 0.5` or `count-step: 1` at its top level to require half or whole counts. The largest declared increment applies across the dance. Movement stays smooth. Pausing holds the start of the current count, and scrubbing and links use whole counts.
 
@@ -336,7 +336,9 @@ mise exec -- uv run python tools/build_app.py
 DANCESCORE_BROWSER_TESTS=1 mise exec -- uv run pytest
 ```
 
-The tests use their own copies of dances in `tests/dances`, and the browser tests build their own app from them, so the dances in `examples/` can change without touching a test. To build from another folder, run `tools/build_app.py --dances <folder> --out <folder>`.
+A dance that compiles can still be wrong. The build also checks that no two dancers overlap at the size the player draws them, at the dance’s own size and, where the formation takes any number of couples, with 2, 3, 6 and 16, and that no couple waiting out a round is left facing out of the set. A dance that fails stops the build, with the dancers and the count named. The checks are in [`src/dancescore/checks.py`](src/dancescore/checks.py).
+
+The tests have dances of their own in `tests/dances`, each made up to show one thing and named for it, and the browser tests build their own app from them. They never read `dances/`, so the library can change without touching a test. To build from another folder, run `tools/build_app.py --dances <folder> --out <folder>`.
 
 The tests run on every core at once, about 25 seconds for the whole suite with the browser tests on a 14-core laptop. Add `-n 0` to run them one at a time, which is easier to follow when debugging a single test.
 

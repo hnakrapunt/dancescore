@@ -1,14 +1,14 @@
 # yaml-language-server: $schema=../../schemas/dance.schema.yaml
+# For the tests: A proper longways with claps and half turns in each B part.
 format: dancescore/0.1
-title: The Comical Fellow
+title: Claps and Turns
 formation: duple-minor-proper
 tempo: 112
 source:
-  url: http://dominiondance.com/dance-terms-and-tips/comical-fellow/
-  author: Charles and Samuel Thompson, 1776
-  interpreter: Old Dominion Dance
-  tune: The Comical Fellow
-  notes: Both corners advance together. Clap your own hands four times before each half turn.
+  author: A. Caller, 1776
+  interpreter: The Test Assembly
+  tune: Claps and Turns
+  notes: Made up for the tests.
 sections:
   - label: A1
     counts: 16

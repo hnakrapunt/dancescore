@@ -1,15 +1,16 @@
 # yaml-language-server: $schema=../../schemas/dance.schema.yaml
+# For the tests: A proper longways of doubles, changes and a half poussette, with a tune whose name has an apostrophe.
 format: dancescore/0.1
-title: March of the Three Kings
+title: March of the Two Couples
 formation: duple-minor-proper
 tempo: 100
 source:
-  url: http://dominiondance.com/dance-terms-and-tips/carolans-welcome/
-  interpreter: Old Dominion Dance
-  tune: O'Carolan's Welcome
+  url: "https://example.org/doubles-and-changes"
+  interpreter: The Test Assembly
+  tune: "Harper's Welcome"
   aliases:
-    - Carolan's Welcome
-  notes: The source gives no counts. This practice timing gives each double and each pair of changes eight counts, then sixteen counts for the final half poussette.
+    - "The Harper's Welcome"
+  notes: Made up for the tests.
 sections:
   - label: A1
     counts: 16

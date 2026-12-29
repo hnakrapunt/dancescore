@@ -1,18 +1,18 @@
 # yaml-language-server: $schema=../../schemas/dance.schema.yaml
+# For the tests: A double-circle mixer known by other names, for the search, the phone layout and progression to the next partner.
 format: dancescore/0.1
-title: La Chapelloise
+title: Promenade Mixer
 formation: double-circle-mixer
 couples: 6
 repeats: 6
 tempo: 116
 source:
-  url: https://www.barndances.org.uk/detail.php?Title=English_Gay_Gordons
-  tune: Gay Gordons
+  url: "https://example.org/promenade-mixer"
+  tune: Hall Promenade
   aliases:
-    - All American Promenade
-    - Progressive Gay Gordons
-    - English Gay Gordons
-    - Gay Gordon
+    - Round the Hall
+    - Progressive Hall Promenade
+    - Hall Promenades
   notes: Start counterclockwise with men inside. Women move back one partner each round. Colors and labels show original couples.
 sections:
   - label: A

@@ -1,14 +1,14 @@
 # yaml-language-server: $schema=../../schemas/dance.schema.yaml
+# For the tests: A triple-time proper longways in which each diagonal turns twice round by two hands.
 format: dancescore/0.1
-title: Yellow Stockings
+title: Corner Turns
 formation: duple-minor-proper
 tempo: 110
 counts-per-bar: 3
 source:
-  url: http://dominiondance.com/dance-terms-and-tips/yellow-stockings/
-  author: John and William Neal, 1726
-  interpreter: Rich Jackson and George Fogg
-  tune: Yellow Stockings
+  author: A. Caller, 1726
+  interpreter: The Test Assembly
+  tune: Corner Turns
   notes: Slip jig. Each diagonal takes two hands for two turns.
 sections:
   - label: A1

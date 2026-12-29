@@ -2,14 +2,14 @@ import json
 import re
 from contextlib import suppress
 from copy import deepcopy
-from functools import cache
 from itertools import accumulate, combinations, pairwise
-from math import cos, dist, pi, radians, sin
+from math import cos, dist, radians, sin
 from pathlib import Path
 
 import pytest
 from jsonschema import Draft7Validator
 
+from dancescore.checks import crowded, facing_out, problems, room, tightest
 from dancescore.compiler import ProgressionError, close, compile_document, compile_file
 from dancescore.geometry import angle_to
 from dancescore.library import DanceError, Library, load_yaml
@@ -25,7 +25,7 @@ from dancescore.thumbnail import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-# The tests keep their own copies of dances, so the published examples can change freely.
+# The tests have dances of their own, so the published library can change freely.
 DANCES = Path(__file__).parent / "dances"
 SCORES = {path.name.split(".")[0]: load_yaml(path) for path in sorted(DANCES.glob("*.dance.yaml"))}
 # What the library says about each of its figures is what the tests hold the compiler to.
@@ -52,63 +52,11 @@ def sizes(formation):
     return [None] if "couples" in FORMATIONS[formation] else [2, None, 7]
 
 
-# The player's dancer at life size: a body 36 across and 22 deep (square for men, oval for
-# women) with a head of radius 8 on its front edge, each inside an outline 1.7 wide. It always draws
-# them at twice that.
-EDGE = 0.85
-HEAD = [((8 + EDGE) * cos(t), -11 + (8 + EDGE) * sin(t)) for t in (k * pi / 8 for k in range(16))]
-OUTLINES = {
-    "men": [(x * (18 + EDGE), y * (11 + EDGE)) for x in (-1, 1) for y in (-1, 1)] + HEAD,
-    "women": [
-        ((18 + EDGE) * cos(t), (11 + EDGE) * sin(t)) for t in (k * pi / 16 for k in range(32))
-    ]
-    + HEAD,
-}
-AXES = [(cos(t), sin(t)) for t in (k * pi / 36 for k in range(72))]
-
-
-@cache
-def reach(role, turn):
-    """How far a dancer turned by `turn` extends from its center along each axis."""
-    turned = [
-        (x * cos(turn) - y * sin(turn), x * sin(turn) + y * cos(turn)) for x, y in OUTLINES[role]
-    ]
-    return [max(x * ax + y * ay for x, y in turned) for ax, ay in AXES]
-
-
-def apart(a, b, roles):
-    """The size at which two outlines meet, judged along axes fixed to the first dancer."""
-    (ax, ay, facing), (bx, by, other) = a, b
-    turn = radians(facing)
-    x, y = bx - ax, by - ay
-    across, along = x * cos(turn) + y * sin(turn), y * cos(turn) - x * sin(turn)
-    mine, theirs = reach(roles[0], 0), reach(roles[1], radians(round((other - facing) % 360, 1)))
-    return max(
-        (across * ux + along * uy) / (mine[k] + theirs[k - len(AXES) // 2])
-        for k, (ux, uy) in enumerate(AXES)
-    )
-
-
-def room(a, b, roles):
-    """The largest size at which two dancers' outlines stay apart."""
-    return max(apart(a, b, roles), apart(b, a, roles[::-1]))
-
-
-def tightest(data):
-    roles = [dancer["role"] for dancer in data["dancers"]]
-    return min(
-        (room(a, b, (roles[i], roles[j])), frame["count"], i, j)
-        for frame in data["frames"]
-        for (i, a), (j, b) in combinations(enumerate(frame["poses"]), 2)
-        if dist(a[:2], b[:2]) < 90
-    )
-
-
 @pytest.mark.parametrize("path", sorted(DANCES.glob("*.dance.yaml")), ids=lambda path: path.name)
 def test_dancers_touch_but_never_overlap_at_full_size(path):
     result = compile_file(path)
     assert not result.warnings
-    assert tightest(result.data)[0] >= 2
+    assert crowded(result.data) == []
 
 
 @pytest.mark.parametrize(
@@ -185,8 +133,8 @@ def test_a_figure_claimed_for_the_wrong_formation_is_refused_not_broken(tmp_path
                 assert "is not danced in" not in str(refusal)
 
 
-def test_physical_snob_three_couple_order():
-    data = compile_file(DANCES / "physical-snob.dance.yaml").data
+def test_a_three_couple_set_changes_order_as_each_couple_leads():
+    data = compile_file(DANCES / "three-couple-poussettes.dance.yaml").data
     assert data["cycle-counts"] == 72
     positions = {f["count"]: f["poses"] for f in data["frames"]}
     for count, order in [
@@ -212,11 +160,11 @@ def test_places_follow_progression_and_waiting():
     data = compile_file(DANCES / "orchard-lane.dance.yaml").data
     # The second couple becomes neutral while out, then rejoins in first position.
     assert [row[2] for row in data["places"][:3]] == [1, -1, 0]
-    data = compile_file(DANCES / "physical-snob.dance.yaml").data
+    data = compile_file(DANCES / "three-couple-poussettes.dance.yaml").data
     assert [row[0] for row in data["places"][:3]] == [0, 2, 1]
 
 
-@pytest.mark.parametrize("name", ["la-chapelloise", "toss-the-duchess"])
+@pytest.mark.parametrize("name", ["promenade-mixer", "circle-exchange"])
 @pytest.mark.parametrize("couples", [2, 6, 16])
 def test_mixers_progress_without_reset(name, couples):
     doc = load_yaml(DANCES / f"{name}.dance.yaml")
@@ -235,29 +183,29 @@ def test_mixers_progress_without_reset(name, couples):
         compile_document(doc, Library())
 
 
-def test_king_and_corner_figures():
-    kings = compile_file(DANCES / "march-of-the-three-kings.dance.yaml").data
-    assert kings["source"]["tune"] == "O'Carolan's Welcome"
-    frames = {f["count"]: f for f in kings["frames"]}
+def test_doubles_changes_corner_turns_and_claps():
+    doubles = compile_file(DANCES / "doubles-and-changes.dance.yaml").data
+    assert doubles["source"]["tune"] == "Harper's Welcome"
+    frames = {f["count"]: f for f in doubles["frames"]}
     home = [p[:2] for p in frames[0]["poses"][:4]]
     for count in [16, 36, 40]:
         assert [p[:2] for p in frames[count]["poses"][:4]] == home[::-1]
     for count in [32, 44, 48]:
         assert [p[:2] for p in frames[count]["poses"][:4]] == home
     assert [p[:2] for p in frames[64]["poses"][:4]] == home[2:] + home[:2]
-    yellow = compile_file(DANCES / "yellow-stockings.dance.yaml").data
-    assert yellow["cycle-counts"] == 48
+    corners = compile_file(DANCES / "corner-turns.dance.yaml").data
+    assert corners["cycle-counts"] == 48
     for count, diagonal in [(3, [0, 3]), (15, [1, 2])]:
-        frame = next(f for f in yellow["frames"] if f["count"] == count)
+        frame = next(f for f in corners["frames"] if f["count"] == count)
         assert frame["hands"][0][:2] == diagonal
-    comical = compile_file(DANCES / "comical-fellow.dance.yaml").data
+    claps = compile_file(DANCES / "claps-and-turns.dance.yaml").data
     assert [
-        e["start"] for e in comical["events"] if e["figure"] == "clap-four" and e["round"] == 1
+        e["start"] for e in claps["events"] if e["figure"] == "clap-four" and e["round"] == 1
     ] == [48, 72]
 
 
-def test_hole_in_the_wall_first_round():
-    data = compile_file(DANCES / "hole-in-the-wall.dance.yaml").data
+def test_casts_and_crossings_first_round():
+    data = compile_file(DANCES / "casts-and-crossings.dance.yaml").data
     positions = {f["count"]: [p[:2] for p in f["poses"][:4]] for f in data["frames"]}
     a, b, c, d = positions[0]
     assert positions[12] == positions[24] == positions[42] == positions[0]
@@ -345,15 +293,19 @@ def test_a_cast_turns_out_the_long_way():
 
 @pytest.mark.parametrize("path", sorted(DANCES.glob("*.dance.yaml")), ids=lambda path: path.name)
 def test_a_couple_waiting_out_does_not_stand_facing_out_of_the_set(path):
-    data = compile_file(path).data
-    cycle = data["cycle-counts"]
-    for round_, places in enumerate(data["places"]):
-        frame = next(f for f in data["frames"] if f["count"] >= (round_ + 0.5) * cycle)
-        middle = sum(pose[1] for pose in frame["poses"]) / len(frame["poses"])
-        for (_, y, facing), place in zip(frame["poses"], places):
-            if place == -1:
-                out = 0 if y < middle else 180
-                assert abs((facing - out + 180) % 360 - 180) > 45
+    assert facing_out(compile_file(path).data) == []
+
+
+def test_the_checks_a_published_dance_must_pass_catch_what_they_are_for():
+    data = compile_file(DANCES / "practice.dance.yaml").data
+    assert crowded(data) == []
+    # Two dancers put in the same place overlap, and the check says who and when.
+    frame = data["frames"][len(data["frames"]) // 2]
+    frame["poses"][1] = list(frame["poses"][0])
+    (problem,) = crowded(data)
+    assert f"dancers 1 and 2 overlap at count {frame['count']:g}" in problem
+    # A whole dance is checked from its file, at its own size and at others.
+    assert problems(DANCES / "orchard-lane.dance.yaml") == []
 
 
 def test_corners_who_cross_turn_toward_each_other():
@@ -433,19 +385,21 @@ def test_a_chain_ends_with_each_man_wheeling_beside_the_woman_he_turns():
 
 
 def test_each_move_lists_the_dancers_who_dance_it():
-    events = compile_document(SCORES["hole-in-the-wall"] | {"couples": 2}, Library()).data["events"]
+    events = compile_document(SCORES["casts-and-crossings"] | {"couples": 2}, Library()).data[
+        "events"
+    ]
     cast, back, *_ = events
     # The ones cast while the twos step aside for them, and then the other way about.
     assert (cast["figure"], cast["dancing"]) == ("cast-down-and-return", [0, 1])
     assert (back["figure"], back["dancing"]) == ("cast-up-and-return", [2, 3])
     # Setting hardly moves a dancer, and still counts as dancing.
-    threes = compile_document(SCORES["the-dashing-white-sergeant"], Library()).data
+    threes = compile_document(SCORES["lines-of-three"], Library()).data
     setting = next(e for e in threes["events"] if e["figure"] == "set-on-the-right")
     assert len(setting["dancing"]) == 8
 
 
 def test_lines_of_three_pass_on_and_wait_a_round_at_each_end():
-    data = compile_document(SCORES["the-dashing-white-sergeant"], Library()).data
+    data = compile_document(SCORES["lines-of-three"], Library()).data
     first, last = data["frames"][0]["poses"], data["frames"][-1]["poses"]
     # Four lines down the room: after four rounds each stands where its opposite began.
     assert [d["role"] for d in data["dancers"][:3]] == ["men", "women", "women"]
@@ -990,7 +944,7 @@ def test_dancers_round_a_ring_follow_the_one_in_front():
 def test_a_crossing_that_outlasts_a_short_figure_is_marked_to_its_end():
     # The dance opens with a four-count balance, half the eight counts in which a couple
     # waiting out cross over. That figure says who is still crossing and when they finish.
-    dance = compile_file(DANCES / "baby-rose.dance.yaml").data
+    dance = compile_file(DANCES / "balance-and-swing.dance.yaml").data
     marked = [event for event in dance["events"] if "onward" in event]
     assert marked and all(event["counts"] < 8 for event in marked)
     frames = {frame["count"]: frame["poses"] for frame in dance["frames"]}
