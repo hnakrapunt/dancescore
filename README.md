@@ -79,21 +79,23 @@ It leaves out the lead-in and playback controls. Tails start and end empty, so t
 
 ## Example dances
 
-| File in `examples/` | What to try |
+Each dance is one file in [`examples/`](examples/). The file name is the dance’s address in the hosted library, and this table goes by title, so renaming a file is all it takes to move a dance.
+
+| Dance | What to try |
 | --- | --- |
-| [baby-rose.dance.yaml](examples/baby-rose.dance.yaml) | Contra by David Kaynor: a modern classic, often an evening's first contra |
-| [simplicity-star.dance.yaml](examples/simplicity-star.dance.yaml) | Contra by Tom Lehmann: a glossary dance meant for the first dance of an evening |
-| [the-windup.dance.yaml](examples/the-windup.dance.yaml) | Contra by Tom Lehmann: do-si-do, then swing, first with a neighbor and then with a partner |
-| [glossary-contra.dance.yaml](examples/glossary-contra.dance.yaml) | Contra by Ted Sannella: the basic figures in turn, with the ladies chain over and back |
-| [jeffersons-reel.dance.yaml](examples/jeffersons-reel.dance.yaml) | A beginners’ American longways: circles, stars, ones down the outside, then a line of four down the hall with an arch to progress |
-| [hole-in-the-wall.dance.yaml](examples/hole-in-the-wall.dance.yaml) | Casts, corner crossings, and progression in 48 counts |
-| [the-dashing-white-sergeant.dance.yaml](examples/the-dashing-white-sergeant.dance.yaml) | A Scottish ceilidh dance for lines of three: circle, set and turn, reels of three, then pass through to the next three |
-| [yellow-stockings.dance.yaml](examples/yellow-stockings.dance.yaml) | Double corner turns, slipping down the middle and four changes |
-| [toss-the-duchess.dance.yaml](examples/toss-the-duchess.dance.yaml) | The progressive [Official Bransle](https://www.pbm.com/~lindahl/dance/Official_Bransle.html) with one exchange per round |
-| [march-of-the-three-kings.dance.yaml](examples/march-of-the-three-kings.dance.yaml) | [Old Dominion’s version](http://dominiondance.com/dance-terms-and-tips/carolans-welcome/) to O’Carolan’s Welcome, with estimated rehearsal counts |
-| [comical-fellow.dance.yaml](examples/comical-fellow.dance.yaml) | The 40-bar dance with four claps and a half turn in each B section |
-| [physical-snob.dance.yaml](examples/physical-snob.dance.yaml) | Three couples take turns leading the set through poussettes and casts |
-| [la-chapelloise.dance.yaml](examples/la-chapelloise.dance.yaml) | [Progressive Gay Gordons](https://www.barndances.org.uk/detail.php?Title=English_Gay_Gordons) with balances and partner changes |
+| The Baby Rose | Contra by David Kaynor: a modern classic, often an evening's first contra |
+| Simplicity Star | Contra by Tom Lehmann: a glossary dance meant for the first dance of an evening |
+| The Windup | Contra by Tom Lehmann: do-si-do, then swing, first with a neighbor and then with a partner |
+| Glossary Contra | Contra by Ted Sannella: the basic figures in turn, with the ladies chain over and back |
+| Jefferson’s Reel | A beginners’ American longways: circles, stars, ones down the outside, then a line of four down the hall with an arch to progress |
+| The Hole in the Wall | Casts, corner crossings, and progression in 48 counts |
+| The Dashing White Sergeant | A Scottish ceilidh dance for lines of three: circle, set and turn, reels of three, then pass through to the next three |
+| Yellow Stockings | Double corner turns, slipping down the middle and four changes |
+| Toss the Duchess | The progressive [Official Bransle](https://www.pbm.com/~lindahl/dance/Official_Bransle.html) with one exchange per round |
+| March of the Three Kings | [Old Dominion’s version](http://dominiondance.com/dance-terms-and-tips/carolans-welcome/) to O’Carolan’s Welcome, with estimated rehearsal counts |
+| The Comical Fellow | The 40-bar dance with four claps and a half turn in each B section |
+| The Physical Snob | Three couples take turns leading the set through poussettes and casts |
+| La Chapelloise | [Progressive Gay Gordons](https://www.barndances.org.uk/detail.php?Title=English_Gay_Gordons) with balances and partner changes |
 
 The Hole in the Wall follows [The Dancing Master, 1698](https://playforddances.com/dances/hole-in-the-wall/) and [Up A Double](https://www.upadouble.info/dance.php?id=HoleInTheWall). This interpretation uses right-shoulder crossings.
 
