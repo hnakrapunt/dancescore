@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../schemas/dance.schema.yaml
 format: dancescore/0.1
-title: La Chapelloise
+title: Gay Gordons
 formation: double-circle-mixer
 couples: 6
 repeats: 6
@@ -13,6 +13,7 @@ source:
     - Progressive Gay Gordons
     - English Gay Gordons
     - Gay Gordon
+    - La Chapelloise
   notes: Start counterclockwise with men inside. Women move back one partner each round.
 sections:
   - label: A
