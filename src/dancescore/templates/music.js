@@ -111,7 +111,7 @@ function playAhead(){
   if(sung===null||time<heard||time>heard+1){hush();sung=time-.1;}
   heard=time;
   const period=tunePeriod();
-  for(let lap=Math.max(0,Math.floor(sung/period));lap*period<=ahead;lap++){
+  for(let lap=Math.max(0,Math.floor(sung/period));!lap||lap*period<=ahead;lap++){
     for(const note of tune.notes){
       const start=note.start-lead+lap*period;
       if(start>ahead)break;
