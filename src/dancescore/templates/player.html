@@ -53,6 +53,12 @@ a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underlin
 .dancer-label.dark{fill:#2a1f2a;stroke:#fff9ed80}
 .dancer-body,#hands{stroke:light-dark(#352633,#eadbc9);stroke-width:1.7}
 #tracks{opacity:.9}
+/* Where a dancer will finish: their own outline in their color, lit softly from behind. Each
+   layer is painted solid and made see-through as a whole, so it reads as one shape. */
+#ghosts .glow{opacity:.42;fill:currentColor;stroke:currentColor;stroke-width:6}
+#ghosts .rim{opacity:.8;fill:none;stroke:currentColor;stroke-width:2.2}
+#ghosts .cover{fill:var(--bg);stroke:none}
+#ghosts .tint{opacity:.3;fill:currentColor;stroke:none}
 h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
   overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
@@ -650,10 +656,24 @@ focusButton.onclick=()=>{
   draw();
 };
 new ResizeObserver(()=>{layoutFloor();draw();}).observe(stage);
+el('feGaussianBlur',{stdDeviation:3.2},el('filter',{id:'ghost-soft',x:'-60%',y:'-60%',width:'220%',height:'220%'}));
+// Under everything else on the floor: where each dancer will finish the move.
+const ghosts=el('g',{id:'ghosts'},scene);
 const tracks=el('g',{id:'tracks','stroke-linecap':'round','stroke-linejoin':'round'},scene);
 // The color each dancer wears now. It also draws the path ahead and the ribbon behind.
 const inks=dance.dancers.map(d=>palette[d.couple%palette.length]);
-let pathFrames=[],remainingPaths=[];
+let pathFrames=[],remainingPaths=[],landings=new Map();
+// How many times round a track winds, one way or the other.
+function laps(points){
+  const steps=points.filter((p,k)=>!k || Math.hypot(p[0]-points[k-1][0],p[1]-points[k-1][1])>.5);
+  let turned=0;
+  for(let k=2;k<steps.length;k++){
+    const bend=Math.atan2(steps[k][1]-steps[k-1][1],steps[k][0]-steps[k-1][0])
+      -Math.atan2(steps[k-1][1]-steps[k-2][1],steps[k-1][0]-steps[k-2][0]);
+    turned+=bend-2*Math.PI*Math.round(bend/(2*Math.PI));
+  }
+  return Math.abs(turned)/(2*Math.PI);
+}
 // Small flourishes mark the moves while the dance plays or is exported. They follow the dance's
 // own clock, so a GIF shows them too. A paused floor is the plain diagram.
 let exporting=false;
@@ -667,7 +687,7 @@ const shootCounts=.4,tipCounts=.2,armCounts=.375,settleCounts=.5,idleShade=.5;
 const moversOf=index=>new Set(dance.events[index].dancing);
 function updatePaths(){
   $('paths').setAttribute('aria-pressed',pathsVisible);
-  tracks.style.display=pathsVisible?'':'none';
+  tracks.style.display=ghosts.style.display=pathsVisible?'':'none';
 }
 updatePaths();
 $('paths').onclick=()=>{
@@ -697,6 +717,22 @@ function showPaths(event){
     if(points.some(p=>p!==points[0]))remainingPaths.push({i,carried:carried.includes(i),
       path:el('polyline',{fill:'none',stroke:inks[i]},tracks),head:el('path',{fill:inks[i]},tracks)});
   });
+  // A dancer who finishes the move somewhere else, or facing another way, is shown where.
+  // One who goes round and round to get there, as in a swing, shows that and not the path:
+  // where they finish is what matters.
+  const starts=pathFrames[0].poses,ends=pathFrames.at(-1).poses;
+  landings=new Map(remainingPaths.map(track=>[track.i,track]).filter(([i])=>
+    Math.hypot(ends[i][0]-starts[i][0],ends[i][1]-starts[i][1])>20
+    || Math.abs(((ends[i][2]-starts[i][2])%360+540)%360-180)>60));
+  ghostNodes.forEach((ghost,i)=>{
+    const [x,y,angle]=ends[i];
+    ghost.style.display=landings.has(i)?'':'none';
+    // Unlit until the paths are drawn, so hidden paths leave nothing behind.
+    ghost.style.opacity=0;
+    ghost.setAttribute('transform',`translate(${x} ${y}) scale(${bounds.dancerScale}) rotate(${angle})`);
+  });
+  for(const [i,{path,head}] of landings)
+    if(laps(pathFrames.map(f=>f.poses[i]))>1.25)path.style.display=head.style.display='none';
   const moving=remainingPaths.map(track=>track.i);
   // Averaged over a few frames, so a path's end keeps an even pace behind the dancer in front.
   const even=cut=>cut.map((_,t)=>{
@@ -861,6 +897,16 @@ function drawPaths(poses){
     const dx=(x-back[0])/reach*near,dy=(y-back[1])/reach*near;
     head.setAttribute('d',`M${x+dx*.8} ${y+dy*.8}L${x-dx*.5-dy*.62} ${y-dy*.5+dx*.62}L${x-dx*.5+dy*.62} ${y-dy*.5-dx*.62}Z`);
   }
+  // A landing place appears with the move's paths, waits for anyone still standing there,
+  // and fades as its dancer arrives.
+  for(const [i,{carried}] of landings){
+    const [x,y]=pathFrames.at(-1).poses[i];
+    const away=Math.hypot(poses[i][0]-x,poses[i][1]-y);
+    const crowd=Math.min(...poses.map(([ox,oy],o)=>o===i || !included(o)?Infinity:Math.hypot(ox-x,oy-y)));
+    // Bodies touch at 76 apart, so nobody stands over a landing place that shows.
+    const shown=(carried?1:growing)*Math.min(1,away/60)*Math.min(1,Math.max(0,(crowd-60)/20));
+    ghostNodes[i].style.opacity=coming.length?shown:0;
+  }
 }
 // One color dresses a dancer, the path ahead and the ribbon behind.
 function tint(i,color){
@@ -869,6 +915,7 @@ function tint(i,color){
   body.setAttribute('fill',color);
   label.classList.toggle('dark',darkInk[color]);
   ribbons[i].group.setAttribute('stroke',color);
+  ghostNodes[i].style.color=color;
   for(const {path,head} of remainingPaths.filter(track=>track.i===i)){
     path.setAttribute('stroke',color);
     head.setAttribute('fill',color);
@@ -942,6 +989,18 @@ function dancer(parent,d){
   return {g,body,label:el('text',{x:0,y:5.7,class:'dancer-label'},g)};
 }
 const nodes=dance.dancers.map(d=>dancer(scene,d));
+// A landing place is the dancer's own shape in four layers: glow, rim, a cover that hides
+// the lines inside, and a tint.
+const ghostNodes=dance.dancers.map(d=>{
+  const g=el('g',{},ghosts);
+  for(const [layer,attrs] of [['glow',{filter:'url(#ghost-soft)'}],['rim',{}],['cover',{}],['tint',{}]]){
+    const part=el('g',{class:layer,...attrs},g);
+    el('circle',{cx:0,cy:-11,r:8},part);
+    if(d.role==='men')el('rect',{x:-18,y:-11,width:36,height:22,rx:1},part);
+    else el('ellipse',{cx:0,cy:0,rx:18,ry:11},part);
+  }
+  return g;
+});
 function showSet(round){
   const group=focused?firstSets[round-1]:null;
   // Center a hands four, easing back to its real position as the third row joins.

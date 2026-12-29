@@ -1129,6 +1129,55 @@ def test_paths_never_come_and_go_within_a_move(tmp_path, path):
             browser.close()
 
 
+def test_landing_places_show_where_dancers_finish(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    write_player(compile_file(DANCES / "baby-rose.dance.yaml"), tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": 900, "height": 800})
+            page.goto((tmp_path / "index.html").as_uri())
+            # Whoever finishes a move somewhere else, or facing another way, has a landing
+            # place there, and nobody else has one.
+            wrong = page.evaluate("""() => dance.events.filter(e => e.round === 1).flatMap(event => {
+                seek(event.start + event.counts / 2);
+                const first = frameAt(event.start).poses, last = frameAt(event.start + event.counts).poses;
+                return ghostNodes.map((ghost, i) => {
+                    const moves = Math.hypot(last[i][0] - first[i][0], last[i][1] - first[i][1]) > 20
+                        || Math.abs(((last[i][2] - first[i][2]) % 360 + 540) % 360 - 180) > 60;
+                    return (ghost.style.display !== 'none') === (moves && event.dancing.includes(i))
+                        ? null : [event.figure, i];
+                }).filter(Boolean);
+            })""")
+            assert wrong == []
+            # A swing winds round and round, so it shows where the dancers finish and not
+            # the way there. A do-si-do brings them back, so it shows the way and no place.
+            look = """figure => {
+                const event = dance.events.find(e => e.figure === figure);
+                seek(event.start + event.counts / 2);
+                return [remainingPaths.filter(({path}) => path.style.display !== 'none').length,
+                    ghostNodes.filter(ghost => ghost.style.display !== 'none'
+                        && Number(ghost.style.opacity) > 0.5).length];
+            }"""
+            assert page.evaluate(look, "partner-swing") == [0, 8]
+            assert page.evaluate(look, "partner-do-si-do") == [8, 0]
+            # A landing place shows only once nobody stands on it, and fades as its dancer arrives.
+            crowded = page.evaluate("""() => [...Array(cycle).keys()].flatMap(count => {
+                seek(count);
+                const ends = pathFrames.at(-1).poses, now = poseAt(time).poses;
+                return [...landings.keys()].filter(i => Number(ghostNodes[i].style.opacity) > .01
+                    && now.some(([x, y], o) => o !== i
+                        && Math.hypot(x - ends[i][0], y - ends[i][1]) < 60)).map(i => [count, i]);
+            })""")
+            assert crowded == []
+            # They belong to the paths, and go when the paths do.
+            page.locator("#paths").click()
+            expect(page.locator("#ghosts")).to_be_hidden()
+        finally:
+            browser.close()
+
+
 def phone_page(browser, tmp_path, dance="la-chapelloise", **options):
     write_player(compile_file(DANCES / f"{dance}.dance.yaml"), tmp_path)
     page = browser.new_page(
