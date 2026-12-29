@@ -418,8 +418,8 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             )
             page.evaluate("dancescore.seek(32)")
             page.mouse.move(x, y)
-            assert page.locator("#before").inner_text() == "Partner, turn"
-            assert page.locator("#after").inner_text() == "Set to partner"
+            assert page.locator("#before").inner_text() == "Partner, two-hand turn"
+            assert page.locator("#after").inner_text() == "Set to your partner"
             assert "preview" in parts.nth(4).get_attribute("class")
             assert page.evaluate("dancescore.time") == 32
             expect(page.locator("#position")).to_be_hidden()
@@ -1011,7 +1011,7 @@ def test_loop_cues_respect_silent_forms_and_refresh_while_paused(tmp_path):
             for count, move in (
                 (126, "Forward, turn, back"),
                 (140, "Balance"),
-                (160, "Retrace"),
+                (160, "And back again"),
                 (187, "Under to next"),
             ):
                 page.evaluate("count => dancescore.seek(count)", count)
@@ -1173,7 +1173,7 @@ def test_phone_move_controls_and_scrub_tooltip(tmp_path):
             expect(page.locator(".cue #teaching")).to_be_visible()
             expect(page.locator("#spoken-call")).to_be_hidden()
             page.evaluate("dancescore.seek(140)")
-            page.get_by_role("button", name="Restart Retrace").tap()
+            page.get_by_role("button", name="Restart And back again").tap()
             assert page.evaluate("dancescore.time") == 136
             page.get_by_role("button", name="Jump to Balance").tap()
             assert page.evaluate("dancescore.time") == 144
@@ -1378,7 +1378,7 @@ def test_swipe_steps_moves_from_anywhere_in_the_move_panel(tmp_path, start, play
                 page.evaluate("dancescore.seek(5)")
             expect(figure).to_have_text("Forward, turn, back")
             touch_drag(page, start, -80)
-            expect(figure).to_have_text("Retrace")
+            expect(figure).to_have_text("And back again")
             touch_drag(page, start, 80)
             expect(figure).to_have_text("Forward, turn, back")
             touch_drag(page, start, 80)
@@ -1504,7 +1504,7 @@ def test_move_keys_and_reduced_motion_swipe(tmp_path):
             forward.tap()
             expect(figure).to_have_text("Forward, turn, back")
             forward.tap()
-            expect(figure).to_have_text("Retrace")
+            expect(figure).to_have_text("And back again")
             # Back returns to the start of a move that is under way, then to the move before.
             page.evaluate("dancescore.seek(11)")
             back.tap()
@@ -1525,7 +1525,7 @@ def test_move_keys_and_reduced_motion_swipe(tmp_path):
             assert live.bounding_box()["y"] == rest
             expect(page.locator(".ghost")).to_have_count(0)
             session.lift()
-            expect(figure).to_have_text("Retrace")
+            expect(figure).to_have_text("And back again")
 
             # Without looping, the last move steps to the final count and stops there.
             page.locator("#loop").tap()
@@ -1563,7 +1563,7 @@ def test_reel_rolls_on_as_each_move_begins(tmp_path):
             page.locator("#play").tap()
             # The page that was showing leaves as the next move takes the current place.
             page.wait_for_function("rolls === 1")
-            expect(page.locator("#figure")).to_have_text("Retrace")
+            expect(page.locator("#figure")).to_have_text("And back again")
             expect(page.locator(".ghost")).to_have_count(0)
             assert page.evaluate("""['.earlier', '.movement', '.cue'].every(line => {
                 const {translate, scale, opacity} = document.querySelector('#page ' + line).style;
@@ -1576,7 +1576,7 @@ def test_reel_rolls_on_as_each_move_begins(tmp_path):
             page.evaluate(watch)
             page.evaluate("dancescore.seek(7)")
             page.locator("#play").tap()
-            expect(page.locator("#figure")).to_have_text("Retrace")
+            expect(page.locator("#figure")).to_have_text("And back again")
             assert page.evaluate("rolls") == 0
         finally:
             browser.close()

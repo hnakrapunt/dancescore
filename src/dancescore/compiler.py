@@ -11,7 +11,7 @@ from pathlib import Path
 from jsonschema import Draft7Validator
 
 from .geometry import angle_to, ease, rotate, swell
-from .library import DanceError, Library, load_yaml
+from .library import DanceError, Library, load_yaml, say
 from .movement import close, movement_frames
 from .paths import followers
 from .schema import REPEATS, dance_schema
@@ -259,8 +259,8 @@ def compile_document(document, library, samples=8):
                 "dancing": dancing,
                 "start": start,
                 "counts": params["counts"],
-                "teaching": definition["teaching"].format_map(params),
-                "call": definition["call"].format_map(params),
+                "teaching": say(definition["teaching"], params),
+                "call": say(definition["call"], params),
             }
             # Some dancers carry on through the next figure, and their paths are shown whole.
             # A couple still crossing over when a short figure ends: to where the crossing ends.

@@ -662,7 +662,7 @@ def test_automatic_and_explicit_call_leads():
         result = compile_document(document, library)
         return [c["action-start"] - c["start"] for c in result.data["cues"]]
 
-    assert leads() == [2, 2, 3, 2]
+    assert leads() == [2, 2, 3, 3]
     document["calling"] = {"lead": 2.5}
     assert compile_document(document, library).data["preroll-counts"] == 2.5
     document["calling"] = {"lead": 4}

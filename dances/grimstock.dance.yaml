@@ -23,7 +23,8 @@ sections:
   - label: First A2
     counts: 16
     sequence:
-      - up-a-double
+      - up-a-double:
+          lead: 3.75
       - partner-set
       - all-turn-single
   - label: First B

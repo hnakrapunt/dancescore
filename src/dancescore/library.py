@@ -53,6 +53,40 @@ def sized(schema, description):
 IDENTIFIER = r"^[a-z][a-z0-9-]*$"
 # The words for a figure: its short call, and the fuller one for teaching.
 SAID = ("call", "teaching")
+TIMES = {
+    0.25: "a quarter of the way",
+    0.5: "halfway",
+    0.75: "three quarters",
+    1: "once round",
+    1.25: "once and a quarter",
+    1.5: "once and a half",
+    2: "twice round",
+}
+
+
+class Said(string.Formatter):
+    """Fills a call or a teaching line, putting a parameter into a caller's words.
+
+    `{turns:times}` says how far round, as "once and a half". `{hands:none=no hands|by
+    the hand}` says the words given for the value, or the last ones for any other."""
+
+    def format_field(self, value, spec):
+        if spec == "times":
+            if value not in TIMES:
+                raise ValueError(f"no words for {value} times")
+            return TIMES[value]
+        if "|" in spec or "=" in spec:
+            choices = spec.split("|")
+            otherwise = "" if "=" in choices[-1] else choices.pop()
+            words = dict(choice.split("=", 1) for choice in choices)
+            return words.get(str(value), otherwise)
+        return super().format_field(value, spec)
+
+
+def say(template, params):
+    return Said().vformat(template, (), params)
+
+
 # The libraries every dance has: the movements, and the figures that dance them.
 BUILTIN = ("movements", "formations", "english-country")
 CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16}
@@ -444,7 +478,7 @@ class Library:
                     for _, field, _, _ in string.Formatter().parse(result[key]):
                         if field and (not re.fullmatch(IDENTIFIER, field) or field not in params):
                             raise ValueError(f"unknown placeholder {field}")
-                    result[key].format_map(defaults)
+                    say(result[key], defaults)
                 except (ValueError, KeyError, TypeError) as exc:
                     raise DanceError(f"{name}.{key}: {exc}") from exc
         self.figures[name] = result
@@ -575,7 +609,7 @@ class Library:
                 params["counts"] = self.number(
                     params["counts"], couples, f"{name}.counts", self.steps
                 )
-                yield name, figure, params, {key: said[key].format_map(params) for key in SAID}, 0
+                yield name, figure, params, {key: say(said[key], params) for key in SAID}, 0
                 continue
             parts = list(self.expand(figure["sequence"], couples))
             if "call" in figure:

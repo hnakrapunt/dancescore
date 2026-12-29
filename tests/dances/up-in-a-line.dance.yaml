@@ -23,6 +23,7 @@ sections:
           counts: 3
       - neighbor-two-hand-turn:
           counts: 6
+          lead: 2.75
       - cast-and-lead:
           counts: 6
   - label: C

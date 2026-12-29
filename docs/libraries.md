@@ -34,7 +34,7 @@ figures:
 - A library cannot silently replace an existing identifier.
 - An alias inherits parameter schemas, defaults, instructions and geometry, and overrides what it names.
 - A figure’s `call` is also its name in the player, so write the few words a caller would say. A figure without one is shown by its identifier.
-- `call` and `teaching` can refer to parameters in braces. They are templates, not code.
+- `call` and `teaching` can refer to parameters in braces. They are templates, not code. `{turns:times}` says how far round in words, as “once and a half”, and `{hands:none=shoulder|hand}` says the words given for a value, or the last ones for any other.
 - A figure names the movement it dances as its `motion`. Movements are library data too, so a new figure with new geometry needs only YAML.
 
 ### Sequences
