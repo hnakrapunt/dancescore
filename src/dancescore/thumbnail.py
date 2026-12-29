@@ -3,12 +3,13 @@
 from collections import Counter
 from html import escape
 from itertools import combinations
-from math import atan2, degrees, dist, hypot
+from math import atan2, cos, degrees, dist, hypot, radians, sin
 
 from .compiler import figure_paths
 from .outputs import PALETTE
 
 SHOULDERS, DEPTH, HEAD = 72, 44, 16  # a dancer as the player draws one, at floor scale
+ARM = 30  # how far from a dancer's center the shoulder an arm starts at is, as in the player
 MARGIN = 62
 FRAME = 4, 3  # the shape of the frame a library card shows a thumbnail in
 REACH, APART = 100, 130  # two dancers this near could take hands; this far, they are not together
@@ -118,8 +119,13 @@ def thumbnail(data, count, frame=FRAME):
             f'transform="translate({tip[0]:.0f} {tip[1]:.0f}) rotate({turn:.0f})"/>'
         )
 
-    def held(i, j):
-        (ax, ay, _), (bx, by, _) = now["poses"][i], now["poses"][j]
+    def shoulder(dancer, hand):
+        x, y, facing = now["poses"][dancer]
+        reach = -ARM if hand == "left" else ARM
+        return x + reach * cos(radians(facing)), y + reach * sin(radians(facing))
+
+    def held(i, j, mine, theirs):
+        (ax, ay), (bx, by) = shoulder(i, mine), shoulder(j, theirs)
         return f'<line x1="{ax:.0f}" y1="{ay:.0f}" x2="{bx:.0f}" y2="{by:.0f}"/>'
 
     def body(dancer, pose, ink):
@@ -141,7 +147,7 @@ def thumbnail(data, count, frame=FRAME):
         '<g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'
         + "".join(ahead(way, inks[i]) for i, way in ways.items())
         + '</g><g stroke="currentColor" stroke-width="4" stroke-linecap="round">'
-        + "".join(held(i, j) for i, j, *_ in now["hands"] if {i, j} <= shown)
+        + "".join(held(*hold) for hold in now["hands"] if set(hold[:2]) <= shown)
         + '</g><g stroke="currentColor" stroke-width="3.4">'
         + "".join(body(data["dancers"][i], now["poses"][i], inks[i]) for i in ways)
         + "</g></g></svg>"

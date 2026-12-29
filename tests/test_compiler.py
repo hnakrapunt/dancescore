@@ -1,4 +1,5 @@
 import json
+import re
 from contextlib import suppress
 from copy import deepcopy
 from functools import cache
@@ -382,6 +383,10 @@ def test_a_dance_is_pictured_at_the_figure_that_brings_most_dancers_together(pat
     shown = len(data["longways-groups"][0][0] if data["longways-groups"] else data["dancers"])
     picture = thumbnail(data, count)
     assert picture.count("<circle") == shown
+    # Each hold is an arm of its own from the shoulder of the hand given, so two hands held
+    # show as two arms.
+    arms = re.findall(r"<line [^>]*>", picture)
+    assert len(arms) == len(set(arms))
     # The floor is drawn whichever way round fills a 4:3 frame better.
     width, height = map(int, picture.split('"')[1].split()[2:])
     assert min(4 / width, 3 / height) >= min(4 / height, 3 / width)
