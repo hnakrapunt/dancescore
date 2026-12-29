@@ -14,9 +14,9 @@ figures:
     sequence:
       - circle-left
       - circle-right
-  side-right:
+  meet-right:
     description: Partners come forward to stand right shoulder to right shoulder, and fall back.
-    motion: siding
+    motion: meeting
     formations:
       - two-couple-proper
       - two-couple-improper
@@ -25,10 +25,10 @@ figures:
     defaults:
       counts: 8
       shoulder: right
-    call: Side {shoulder}
+    call: Meet {shoulder}
     teaching: Come forward to your partner's {shoulder} shoulder, and fall back.
 movements:
-  siding:
+  meeting:
     parameters:
       shoulder:
         enum:

@@ -43,6 +43,19 @@ formations:
     rounds: to-the-bottom
     lengthwise: true
     start: *proper
+  longways-set:
+    description: Longways set of any length danced as one. Everyone finishes where they began.
+    group: Set dances
+    label: Whole set
+    fewest: 3
+    lengthwise: true
+    start: *proper
+  three-couple-set:
+    description: Longways set of three couples. Everyone finishes where they began.
+    group: Set dances
+    couples: 3
+    lengthwise: true
+    start: *proper
   two-couple-proper:
     description: Two couples, men on the left as viewed from the band.
     group: Set dances
@@ -69,6 +82,30 @@ formations:
     start:
       at: polar(mixer_ring(units), -pi / 2 - (i - 0.5) * pi / units)
       facing: angle_to(here, (0, 0))
+  circle-mixer-by-two:
+    description: >-
+      Inward-facing circle. Men and women pass on in opposite ways, each to the second
+      partner along.
+    group: Circles and mixers
+    label: Circle mixer
+    rounds: next-partner
+    partners-on: 2
+    fewest: 3
+    start:
+      at: polar(mixer_ring(units), -pi / 2 - (i - 0.5) * pi / units)
+      facing: angle_to(here, (0, 0))
+  couples-facing-couples:
+    description: >-
+      Couples facing couples down the room, each woman on her partner's right. Each couple
+      passes on to meet the next, and waits a round at either end.
+    group: Circles and mixers
+    label: Couples facing couples
+    rounds: minor-sets
+    waiting: cross-over
+    lengthwise: true
+    start:
+      at: ((-80 if member == 0 else 80) * (-1 if unit % 2 == 0 else 1), 160 * unit)
+      facing: 180 if unit % 2 == 0 else 0
   double-circle-mixer:
     description: Couples facing counterclockwise, men inside. Women progress back.
     group: Circles and mixers

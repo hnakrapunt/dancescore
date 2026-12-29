@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: The Bishop of Chester's Jig
+formation: duple-minor-proper
+tempo: 120
+counts-per-bar: 3
+source:
+  url: https://www.upadouble.info/dance.php?id=TheFitsComeOnMeNow
+  author: Henry Playford, 1686
+  interpreter: Cecil Sharp, The Country Dance Book, Part 4
+  tune: The Bishop of Chester's Jig
+  aliases:
+    - The Fit's Come on Me Now
+  notes: >-
+    A slip jig, three counts to the bar. Each strain is played twice. After partners change
+    places, each half figure eight brings a couple back to their own side.
+sections:
+  - label: A1
+    counts: 12
+    sequence:
+      - first-corners-round-neighbor
+      - partner-two-hand-turn:
+          counts: 6
+  - label: A2
+    counts: 12
+    sequence:
+      - second-corners-round-neighbor
+      - partner-two-hand-turn:
+          counts: 6
+  - label: B
+    counts: 24
+    sequence:
+      - partners-cross:
+          counts: 3
+      - ones-half-figure-eight:
+          counts: 9
+          lead: 3.25
+      - cast-up-and-lead:
+          counts: 3
+      - twos-half-figure-eight:
+          who: top
+          counts: 9
+          lead: 3.25

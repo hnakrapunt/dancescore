@@ -98,6 +98,9 @@ Fractions of a count: the English country library sets `count-step: 0.25` for fi
 | Duple minor | Couples trade places with their neighbors. An unpaired couple at an end waits out a round and comes back in the other role. In an improper set that couple crosses over during the first eight counts of waiting. |
 | `three-couple-proper`, `longways-proper` | The whole set dances together. The top couple finishes at the bottom and every other couple one place up: 2, 3, 1 for three couples. |
 | `circle-mixer`, `double-circle-mixer` | Finish each round with one exchange, `toss` or `turn-under`. Each man meets the next woman, wrapping from the last to the first. Numbers and couple colors stay with the original dancers. |
+| `circle-mixer-by-two` | Finish each round with `chain-and-turn`. Men and women pass on in opposite ways, so each man meets the second woman along. It needs at least three couples. |
+| `couples-facing-couples` | Couples face couples down the room, each woman on her partner’s right. A couple passes on to meet the next, as with `waltz-on`, and at either end turns about and waits a round. |
+| `three-couple-set`, `longways-set` | The whole set dances together and everyone finishes where they began. |
 | `threes-facing-threes` | `couples` counts lines of three, a man between two women, each facing another down the room. A line passes through the one it faces, and at either end turns about and waits a round. The middle dancer’s right and left partners are whoever stands on that side as the line faces. |
 | `circle` | Partners stand side by side facing in. |
 

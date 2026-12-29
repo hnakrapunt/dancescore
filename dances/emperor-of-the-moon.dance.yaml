@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: The Emperor of the Moon
+formation: duple-minor-proper
+tempo: 108
+source:
+  url: https://www-ssrl.slac.stanford.edu/~winston/mydances/emperor_of_the_moon.txt
+  author: Henry Playford, 1690
+  interpreter: Andrew Shaw, 2006
+  tune: The Emperor of the Moon
+  notes: >-
+    Everyone finishes the turn single facing their neighbor. In the first B the twos, now
+    above, cross, cast and dance the half figure eight; in the second the ones do the same.
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - partner-set
+      - turn-single-right
+      - neighbor-two-hand-turn
+  - label: A2
+    counts: 16
+    sequence:
+      - long-lines-forward-and-back
+      - partner-set
+      - cast-and-lead:
+          counts: 4
+  - label: B1
+    counts: 16
+    sequence:
+      - twos-cross:
+          with: top
+      - twos-cast-ones-lead:
+          counts: 4
+      - twos-half-figure-eight
+  - label: B2
+    counts: 16
+    sequence:
+      - ones-cross
+      - cast-and-lead:
+          counts: 4
+      - ones-half-figure-eight:
+          who: bottom

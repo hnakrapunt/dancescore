@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: The Spaniard
+formation: duple-minor-proper
+tempo: 112
+source:
+  url: http://dominiondance.com/dance-terms-and-tips/the-spaniard/
+  author: Charles and Samuel Thompson, 1777
+  interpreter: Old Dominion Dance, after The Apted Book of Country Dances
+  tune: The Spaniard
+  notes: The ones skip back up the middle before they cast. The circles are slipped.
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - first-corners-set-and-turn-single
+      - ones-two-hand-turn
+  - label: A2
+    counts: 16
+    sequence:
+      - second-corners-set-and-turn-single
+      - twos-two-hand-turn
+  - label: B1
+    counts: 16
+    sequence:
+      - lead-down-and-back
+      - cast-and-lead:
+          counts: 4
+  - label: B2
+    counts: 16
+    sequence:
+      - circle-left
+      - circle-right

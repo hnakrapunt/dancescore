@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Lord Byron's Maggot
+formation: duple-minor-proper
+tempo: 116
+source:
+  url: http://dominiondance.com/dance-terms-and-tips/lord-byrons-maggot/
+  author: Henry Playford, 1701
+  interpreter: Old Dominion Dance, after Cecil Sharp, The Country Dance Book, Part 6
+  tune: My Lord Byron's Maggot
+  aliases:
+    - My Lord Byron's Maggot
+  notes: >-
+    The first man beckons the second woman forward, and she beckons him as she falls back.
+    The claps are your own hands, your partner's right, your own, your partner's left, twice
+    through. Sharp has the men lead between the women and cast back to place where this
+    version has the back to back.
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - first-corners-set
+      - first-corners-turn
+  - label: A2
+    counts: 16
+    sequence:
+      - second-corners-set
+      - second-corners-turn
+  - label: B
+    counts: 24
+    sequence:
+      - partner-back-to-back
+      - clap-four
+      - clap-four
+      - cast-and-lead:
+          counts: 8
+          lead: 3.25

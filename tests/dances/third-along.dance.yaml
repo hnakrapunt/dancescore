@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Third Along
+formation: circle-mixer-by-two
+couples: 5
+repeats: 5
+sections:
+  - label: A
+    counts: 16
+    sequence:
+      - all-circle-left
+      - all-circle-right
+  - label: B
+    counts: 8
+    sequence:
+      - partner-set
+      - all-turn-single
+  - label: C
+    counts: 16
+    sequence:
+      - chain-and-turn

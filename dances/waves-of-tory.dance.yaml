@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Waves of Tory
+formation: longways-set
+couples: 5
+repeats: 2
+tempo: 116
+source:
+  url: http://dominiondance.com/dance-terms-and-tips/waves-of-tory/
+  interpreter: Old Dominion Dance
+  tune: Waves of Tory
+  notes: >-
+    An Irish dance for five or seven couples. For the dip and dive everyone takes inside
+    hands with their partner and faces the top couple, who face down the set. A couple that
+    reaches an end turns round and comes back, going under the next arch first.
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - long-lines-forward-and-back
+      - partner-right-hand-turn
+  - label: A2
+    counts: 16
+    sequence:
+      - long-lines-forward-and-back
+      - partner-left-hand-turn
+  - label: B
+    counts: 32
+    sequence:
+      - dip-and-dive

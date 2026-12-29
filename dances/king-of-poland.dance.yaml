@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: King of Poland
+formation: duple-minor-improper
+tempo: 112
+source:
+  url: https://www.upadouble.info/dance.php?id=KingOfPoland
+  author: Henry Playford, 1698
+  interpreter: Cecil Sharp, The Country Dance Book, Part 4
+  tune: King of Poland
+  notes: The changes are danced without hands. The ones finish their half turn facing down to new neighbors.
+sections:
+  - label: A1
+    counts: 8
+    sequence:
+      - neighbor-two-hand-turn:
+          turns: 1.5
+  - label: A2
+    counts: 8
+    sequence:
+      - partners-cross
+      - half-turn
+  - label: B1
+    counts: 12
+    sequence:
+      - twos-cast-ones-lead:
+          counts: 4
+      - three-changes:
+          hands: none
+          counts: 8
+  - label: B2
+    counts: 12
+    sequence:
+      - ones-half-figure-eight:
+          who: bottom
+      - ones-two-hand-turn:
+          with: bottom
+          turns: 0.5
+          counts: 4

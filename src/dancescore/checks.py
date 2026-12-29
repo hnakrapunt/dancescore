@@ -54,18 +54,22 @@ def room(a, b, roles):
 
 
 def tightest(data):
+    """The least room any two dancers have, when and between whom; none if all keep well apart."""
     roles = [dancer["role"] for dancer in data["dancers"]]
     return min(
-        (room(a, b, (roles[i], roles[j])), frame["count"], i, j)
-        for frame in data["frames"]
-        for (i, a), (j, b) in combinations(enumerate(frame["poses"]), 2)
-        if dist(a[:2], b[:2]) < 90
+        (
+            (room(a, b, (roles[i], roles[j])), frame["count"], i, j)
+            for frame in data["frames"]
+            for (i, a), (j, b) in combinations(enumerate(frame["poses"]), 2)
+            if dist(a[:2], b[:2]) < 90
+        ),
+        default=None,
     )
 
 
 def crowded(data):
     """The closest two dancers come, if at the size the player draws them they overlap."""
-    room, count, i, j = tightest(data)
+    room, count, i, j = tightest(data) or (2, 0, 0, 0)
     if room >= 2:
         return []
     return [f"dancers {i + 1} and {j + 1} overlap at count {count:g}: room for size {room:.2f}"]
@@ -95,8 +99,9 @@ def problems(path):
     library = Library([path.parent / name for name in document.get("libraries", [])])
     result = compile_file(path)
     found = [*result.warnings, *crowded(result.data), *facing_out(result.data)]
-    if "couples" not in library.formations[document.get("formation", "two-couple-proper")]:
-        for couples in SIZES:
+    formation = library.formations[document.get("formation", "two-couple-proper")]
+    if "couples" not in formation:
+        for couples in (size for size in SIZES if size >= formation["fewest"]):
             sized = compile_document({**document, "couples": couples, "repeats": 2}, library)
             found += [f"with {couples} couples, {problem}" for problem in crowded(sized.data)]
     return found

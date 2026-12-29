@@ -104,6 +104,7 @@ def compile_document(document, library, samples=8):
     progressive = shape["rounds"] == "minor-sets"
     whole = shape["rounds"] == "to-the-bottom"
     mixer = shape["rounds"] == "next-partner"
+    passes = shape["partners-on"]
     improper = shape["waiting"] == "cross-over"
 
     def members(c):
@@ -113,6 +114,8 @@ def compile_document(document, library, samples=8):
     couples = document.get("couples", fixed or 4)
     if fixed and couples != fixed:
         raise DanceError(f"{formation} requires couples: {fixed}")
+    if couples < shape["fewest"]:
+        raise DanceError(f"{formation} requires at least {shape['fewest']} couples")
     repeats = library.number(document.get("repeats", 4), couples, "repeats", REPEATS)
     tempo = document.get("tempo", 112)
     sections = document.get(
@@ -175,9 +178,11 @@ def compile_document(document, library, samples=8):
                     groups.append(members(a) + members(b))
                     active_couples.update((a, b))
         elif mixer:
-            # IDs and colors stay with the original dancers. Each woman moves one
-            # couple back, arriving beside the preceding man in floor order.
-            groups = [[2 * c, 2 * ((c + repetition) % couples) + 1] for c in range(couples)]
+            # IDs and colors stay with the original dancers. Each round a man's partner is
+            # the woman so many couples further on, as the formation says.
+            groups = [
+                [2 * c, 2 * ((c + passes * repetition) % couples) + 1] for c in range(couples)
+            ]
             mixer_pairs.append(groups)
             active_couples = set(range(couples))
         else:
@@ -347,7 +352,7 @@ def compile_document(document, library, samples=8):
             for c in range(couples):
                 for place, i in [
                     (2 * c, 2 * c),
-                    (2 * c + 1, 2 * ((c + repetition + 1) % couples) + 1),
+                    (2 * c + 1, 2 * ((c + passes * (repetition + 1)) % couples) + 1),
                 ]:
                     if not close(poses[i], rotate(origin[place], (0, 0), rotation)):
                         raise ProgressionError(

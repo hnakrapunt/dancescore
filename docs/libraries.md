@@ -70,7 +70,7 @@ The built-in ones are in [`src/dancescore/data/movements.yaml`](../src/dancescor
 
 ```yaml
 movements:
-  siding:
+  meeting:
     parameters:
       shoulder:
         enum:
@@ -159,7 +159,9 @@ formations:
 | `start` | Places each dancer, with the formulas a movement uses. `unit` is the couple, counted from 0, `member` the dancer’s number within it, `units` the number of couples and `i` the dancer’s number in the whole set. In `facing`, `here` is where they stand. |
 | `couples` | Fixes the size of the set. Without it a dance can ask for any number. |
 | `unit`, `units` | `unit` lists the roles of the dancers who stand together, a man and a woman unless given. `units` is what to call them, as `threes-facing-threes` does. |
+| `fewest` | The fewest units a set of any number can have. |
 | `rounds` | How each round is made up and how it must end. See below. |
+| `partners-on` | With `next-partner`, how many women on a man’s next partner is: one unless given. |
 | `waiting` | What a couple waiting out at an end does: `face-in`, or `cross-over` to change sides as well. |
 | `lengthwise: true` | Marks a long set down the room, which the player can show the first part of. |
 | `group`, `label` | `group` is the heading the library page lists its dances under, and `label` a few words shown beside a dance’s title. The small plan of the set in the list is drawn from `start`. |
@@ -169,7 +171,7 @@ formations:
 | `home` (default) | One set whose dancers all finish where they began. |
 | `minor-sets` | Neighboring units that face each other dance together and pass on, waiting a round at each end. |
 | `to-the-bottom` | The top couple finishes at the bottom and the others a place up. |
-| `next-partner` | Each woman finishes beside the next man. |
+| `next-partner` | Each man finishes beside the next woman, or the one `partners-on` says. |
 
 The compiler names no formation except the default, `two-couple-proper`. A new way for rounds to progress is the one thing here that still needs Python.
 

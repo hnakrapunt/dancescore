@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Prince William of Gloucester's Waltz
+formation: duple-minor-proper
+tempo: 120
+counts-per-bar: 3
+source:
+  url: https://www-ssrl.slac.stanford.edu/~winston/mydances/prince_william_of_glosters_waltz.txt
+  author: Thomas Preston, 1801
+  interpreter: The Playford Ball
+  tune: Prince William of Gloucester's Waltz
+  aliases:
+    - Prince William of Glo'ster's Waltz
+  notes: >-
+    The corners set forward, turn single back to place, then change places. Once all have
+    changed, the ones are below the twos, and the waltz round puts everyone on their own side.
+sections:
+  - label: A1
+    counts: 24
+    sequence:
+      - first-corners-set-and-turn-single:
+          counts: 12
+      - first-corners-cross:
+          counts: 12
+  - label: A2
+    counts: 24
+    sequence:
+      - second-corners-set-and-turn-single:
+          counts: 12
+      - second-corners-cross:
+          counts: 12
+  - label: B
+    counts: 24
+    sequence:
+      - waltz-round
+  - label: C
+    counts: 24
+    sequence:
+      - star-right:
+          counts: 12
+      - star-left:
+          counts: 12

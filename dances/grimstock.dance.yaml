@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Grimstock
+formation: three-couple-set
+repeats: 1
+tempo: 112
+source:
+  url: https://www.upadouble.info/dance.php?id=Grimstock
+  author: John Playford, 1651
+  interpreter: Cecil Sharp, The Country Dance Book, Part 2
+  tune: Grimstock
+  notes: >-
+    Three parts, each with its own hey. In the second hey partners take both hands and slip
+    whenever they meet in the middle. In the third the ones cross by the left, the lines
+    dance half a hey, and the ones cross back by the right into the other half.
+sections:
+  - label: First A1
+    counts: 16
+    sequence:
+      - up-a-double
+      - partner-set
+      - all-turn-single
+  - label: First A2
+    counts: 16
+    sequence:
+      - up-a-double
+      - partner-set
+      - all-turn-single
+  - label: First B
+    counts: 16
+    sequence:
+      - mirror-hey
+  - label: Second A1
+    counts: 16
+    sequence:
+      - side-right
+      - partner-set
+      - all-turn-single
+  - label: Second A2
+    counts: 16
+    sequence:
+      - side-left
+      - partner-set
+      - all-turn-single
+  - label: Second B
+    counts: 16
+    sequence:
+      - mirror-hey
+  - label: Third A1
+    counts: 16
+    sequence:
+      - partner-right-elbow-swing
+      - partner-set
+      - all-turn-single
+  - label: Third A2
+    counts: 16
+    sequence:
+      - partner-left-elbow-swing
+      - partner-set
+      - all-turn-single
+  - label: Third B
+    counts: 16
+    sequence:
+      - head-couple-cross:
+          shoulder: left
+      - half-hey-on-the-sides
+      - head-couple-cross:
+          with: bottom
+      - half-hey-on-the-sides:
+          ends: out

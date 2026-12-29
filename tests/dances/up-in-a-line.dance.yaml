@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Up in a Line
+formation: duple-minor-proper
+couples: 4
+repeats: 4
+counts-per-bar: 3
+sections:
+  - label: A
+    counts: 24
+    sequence:
+      - ones-cross-and-cast
+      - fall-into-line:
+          counts: 6
+      - line-up-and-back:
+          counts: 12
+  - label: B
+    counts: 24
+    sequence:
+      - ones-half-figure-eight:
+          counts: 9
+      - ones-turn-single:
+          counts: 3
+      - neighbor-two-hand-turn:
+          counts: 6
+      - cast-and-lead:
+          counts: 6
+  - label: C
+    counts: 48
+    sequence:
+      - waltz-round
+      - waltz-round

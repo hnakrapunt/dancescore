@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft7Validator
 
-from dancescore.checks import crowded, facing_out, problems, room, tightest
+from dancescore.checks import crowded, facing_out, problems, room
 from dancescore.compiler import ProgressionError, close, compile_document, compile_file
 from dancescore.geometry import angle_to
 from dancescore.library import DanceError, Library, load_yaml
@@ -49,7 +49,8 @@ def dance_figures(library, formation, sequence, couples=None):
 
 
 def sizes(formation):
-    return [None] if "couples" in FORMATIONS[formation] else [2, None, 7]
+    fewest = max(2, FORMATIONS[formation]["fewest"])
+    return [None] if "couples" in FORMATIONS[formation] else [fewest, None, 7]
 
 
 @pytest.mark.parametrize("path", sorted(DANCES.glob("*.dance.yaml")), ids=lambda path: path.name)
@@ -66,11 +67,12 @@ def test_dancers_touch_but_never_overlap_at_full_size(path):
         for name, score in SCORES.items()
         if "couples" not in FORMATIONS[score.get("formation", "two-couple-proper")]
         for couples in (2, 3, 6, 16)
+        if couples >= FORMATIONS[score["formation"]]["fewest"]
     ],
 )
 def test_other_set_sizes_leave_the_same_room(name, couples):
     document = {**SCORES[name], "couples": couples, "repeats": 2}
-    assert tightest(compile_document(document, Library()).data)[0] >= 2
+    assert crowded(compile_document(document, Library()).data) == []
 
 
 @pytest.mark.parametrize("name", FIGURES)

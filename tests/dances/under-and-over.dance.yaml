@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Under and Over
+formation: longways-set
+couples: 4
+repeats: 2
+sections:
+  - label: A
+    counts: 16
+    sequence:
+      - long-lines-forward-and-back
+      - partner-two-hand-turn
+  - label: B
+    counts: 32
+    sequence:
+      - dip-and-dive

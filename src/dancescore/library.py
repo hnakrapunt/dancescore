@@ -223,6 +223,17 @@ FORMATION_SCHEMA = {
             "on, waiting a round at each end. to-the-bottom: one set, the top couple finishing "
             "at the bottom. next-partner: couples, each woman finishing beside the next man.",
         },
+        "fewest": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The fewest units a set of any number can have: one unless given.",
+        },
+        "partners-on": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "With next-partner, how many women on a man's next partner is: one "
+            "unless given.",
+        },
         "waiting": {
             "enum": ["face-in", "cross-over"],
             "description": "What a couple waiting out at an end does: turn to face back in, or "
@@ -332,6 +343,8 @@ class Library:
                     "unit": ["men", "women"],
                     "units": "couples",
                     "rounds": "home",
+                    "partners-on": 1,
+                    "fewest": 1,
                     "waiting": "face-in",
                     "lengthwise": False,
                     **deepcopy(definition),

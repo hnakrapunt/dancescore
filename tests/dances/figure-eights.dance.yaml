@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Figure Eights
+formation: duple-minor-proper
+couples: 4
+repeats: 4
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - first-corners-set-and-turn-single
+      - ones-two-hand-turn
+  - label: A2
+    counts: 16
+    sequence:
+      - second-corners-round-neighbor:
+          counts: 8
+      - neighbor-back-to-back
+  - label: B1
+    counts: 16
+    sequence:
+      - balance-by-the-right
+      - change-by-the-right
+      - balance-by-the-left
+      - change-by-the-left
+  - label: B2
+    counts: 16
+    sequence:
+      - men-half-figure-eight
+      - women-half-figure-eight

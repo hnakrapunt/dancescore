@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Mr. Beveridge's Maggot
+formation: duple-minor-proper
+tempo: 100
+counts-per-bar: 3
+source:
+  url: https://www.upadouble.info/dance.php?id=MrBeveridgesMaggot-Sharp
+  author: Henry Playford, 1695
+  interpreter: Cecil Sharp, The Country Dance Book, Part 6
+  tune: Mr. Beveridge's Maggot
+  notes: >-
+    Both strains are played twice. The ones fall back after they cross, and take left hands
+    to turn back to their own side. In the line of four the ones are in the middle, each on
+    the other's side.
+sections:
+  - label: A1
+    counts: 12
+    sequence:
+      - ones-cross:
+          counts: 6
+      - neighbor-back-to-back:
+          counts: 6
+  - label: A2
+    counts: 12
+    sequence:
+      - ones-turn-single:
+          counts: 3
+      - neighbor-right-hand-turn:
+          counts: 3
+          lead: 2.25
+      - ones-left-hand-turn:
+          turns: 0.5
+          counts: 6
+          lead: 2.25
+  - label: B1
+    counts: 24
+    sequence:
+      - ones-cross-and-cast
+      - fall-into-line:
+          counts: 6
+      - line-up-and-back:
+          counts: 12
+  - label: B2
+    counts: 24
+    sequence:
+      - ones-half-figure-eight:
+          counts: 9
+      - ones-half-figure-eight:
+          counts: 9
+      - ones-cross-and-cast

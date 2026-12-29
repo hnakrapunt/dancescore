@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Spanish Waltz
+formation: couples-facing-couples
+couples: 6
+tempo: 126
+counts-per-bar: 3
+source:
+  url: http://dominiondance.com/dance-terms-and-tips/spanish-waltz/
+  interpreter: Old Dominion Dance
+  tune: Spanish Waltz
+  aliases:
+    - The Spanish Dance
+  notes: >-
+    Couples face couples, in a ring round the room or in a line down it. Each balance is a
+    step in and a step back with right hands joined, and in each change the man turns the
+    woman under. Four changes bring everyone home.
+sections:
+  - label: A
+    counts: 24
+    sequence:
+      - opposite-balance:
+          counts: 6
+      - opposite-change:
+          counts: 6
+      - balance-by-the-right:
+          counts: 6
+      - change-by-the-right:
+          counts: 6
+  - label: B
+    counts: 24
+    sequence:
+      - opposite-balance:
+          counts: 6
+      - opposite-change:
+          counts: 6
+      - balance-by-the-right:
+          counts: 6
+      - change-by-the-right:
+          counts: 6
+  - label: C
+    counts: 24
+    sequence:
+      - star-right:
+          counts: 12
+      - star-left:
+          counts: 12
+  - label: D
+    counts: 24
+    sequence:
+      - waltz-on

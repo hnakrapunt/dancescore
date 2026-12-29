@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Facing Fours
+formation: couples-facing-couples
+couples: 5
+repeats: 5
+counts-per-bar: 3
+sections:
+  - label: A
+    counts: 24
+    sequence:
+      - star-right:
+          counts: 12
+      - star-left:
+          counts: 12
+  - label: B
+    counts: 24
+    sequence:
+      - opposite-balance:
+          counts: 6
+      - opposite-change:
+          counts: 6
+      - balance-by-the-right:
+          counts: 6
+      - change-by-the-right:
+          counts: 6
+  - label: C
+    counts: 24
+    sequence:
+      - opposite-balance:
+          counts: 6
+      - opposite-change:
+          counts: 6
+      - balance-by-the-right:
+          counts: 6
+      - change-by-the-right:
+          counts: 6
+  - label: D
+    counts: 24
+    sequence:
+      - waltz-on

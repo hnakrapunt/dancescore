@@ -324,6 +324,9 @@ def couples_ring(scene, options):
     for k, i in enumerate(members):
         shape.values[i] = {"k": k, "member": k % 2}
         shape.related[i]["previous"] = members[k - 1]
+        # From a man, the women of the next couple round the ring and of the one after.
+        shape.related[i]["onward"] = members[(k + 3) % len(members)]
+        shape.related[i]["beyond"] = members[(k + 5) % len(members)]
     shape.relate("partner", scene.groups)
     return [shape]
 
@@ -419,8 +422,9 @@ def threes(scene, options):
 
 def pairs(scene, options):
     """Two dancers together, as `of` says: partners, the two on each side of a hands four, its
-    two men or women, its first or second corners, or in a line of three its middle dancer and
-    the one on their right or left. Those of the set left standing are named too."""
+    two men or women, its first or second corners, the couple at its top or bottom, or in a
+    line of three its middle dancer and the one on their right or left. Those of the set left
+    standing are named too."""
     who = options.get("of", "partner")
     poses, dancers = scene.initial, scene.dancers
     found, standing = [], []
@@ -436,6 +440,9 @@ def pairs(scene, options):
                     line.shared["ahead"],
                 )
             )
+    elif who == "partner" and all(len(group) == 2 for group in scene.groups):
+        # In a mixer each group is a man and the partner he has this round.
+        found = [list(group) for group in scene.groups]
     elif who == "partner":
         by_couple = {}
         for i in scene.everyone:
@@ -449,6 +456,13 @@ def pairs(scene, options):
             pair = [slots[0], slots[3]] if who == "first" else [slots[1], slots[2]]
             found.append(pair)
             standing.append(([i for i in slots if i not in pair], centre_of(poses, group), 1, None))
+    elif who in ("top", "bottom"):
+        for group in scene.groups:
+            # The couple at the top or bottom of a hands four, or of three couples.
+            slots = four(scene, group, False) if len(group) == 4 else three_couples(scene)
+            pair = slots[:2] if who == "top" else slots[-2:]
+            found.append(pair)
+            standing.append(([i for i in slots if i not in pair], centre_of(poses, group), 0, None))
     else:
         # Within each hands four: the two on each side of the set, or the two men or women.
         if any(len(group) != 4 for group in scene.groups):

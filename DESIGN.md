@@ -5,7 +5,7 @@ How DanceScore is put together, where its limits are, and how to extend it towar
 ## How it fits together
 
 - **Dances stay concise.** A library definition supplies defaults, parameter schemas, teaching language and prompt templates. The generated JSON Schema and the compiler both read those definitions.
-- **One compiled timeline** feeds the player, the GIF export and the preview pictures.
+- **One compiled timeline** feeds the player, the GIF and MP4 exports and the preview pictures. Both exports paint the same frames; the MP4 is encoded by the browser's own video encoder, H.264 where it has one and VP9 otherwise, with no audio.
 - **The compiler returns data only.** The player is one fixed page, built once, and the app hands it a compiled dance as an object. A dance’s title, notes and source reach the page through text properties, so no page is assembled from a dance’s text.
 - **Library dances are published compiled**, so only a visitor’s own YAML needs the compiler in the browser.
 - **Rules live in the library.** Which formations a figure belongs to, what it must come after and whether it ends the round are stated in the figure library, not in the compiler. A new figure brings its own rules, and the tests check every figure against them.
@@ -73,7 +73,7 @@ Use a small representative set of real dances to drive each extension. For each 
 5. Verify endpoints, timing, facing, partners, and progression against the source animation/instructions. Review the spoken prompts independently with a caller.
 6. Count a dance as converted only after the compiled dance passes those checks. A source record, a YAML skeleton, or a low-level path transcription is not a verified concise conversion.
 
-Further additions should follow actual corpus frequency. Likely needs include siding, arming, partner and neighbor swings, and additional heys. Collect the site’s figure and formation metadata before prioritizing them.
+Further additions should follow actual corpus frequency. Likely needs include more heys and figures for squares. Collect the site’s figure and formation metadata before prioritizing them.
 
 ## Import and coverage
 
