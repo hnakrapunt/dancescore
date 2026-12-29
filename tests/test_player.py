@@ -1138,15 +1138,18 @@ def test_landing_places_show_where_dancers_finish(tmp_path):
         try:
             page = browser.new_page(viewport={"width": 900, "height": 800})
             page.goto((tmp_path / "index.html").as_uri())
-            # Whoever finishes a move somewhere else, or facing another way, has a landing
-            # place there, and nobody else has one.
+            # Only a dancer who finishes a move somewhere else, or facing another way, has a
+            # landing place. One whose path runs to the dancer they follow needs none.
             wrong = page.evaluate("""() => dance.events.filter(e => e.round === 1).flatMap(event => {
                 seek(event.start + event.counts / 2);
                 const first = frameAt(event.start).poses, last = frameAt(event.start + event.counts).poses;
+                const followers = new Set(remainingPaths.filter(track =>
+                    track.leaders.length && track.path.style.display !== 'none').map(track => track.i));
                 return ghostNodes.map((ghost, i) => {
                     const moves = Math.hypot(last[i][0] - first[i][0], last[i][1] - first[i][1]) > 20
                         || Math.abs(((last[i][2] - first[i][2]) % 360 + 540) % 360 - 180) > 60;
-                    return (ghost.style.display !== 'none') === (moves && event.dancing.includes(i))
+                    return (ghost.getAttribute('display') !== 'none')
+                        === (moves && event.dancing.includes(i) && !followers.has(i))
                         ? null : [event.figure, i];
                 }).filter(Boolean);
             })""")
@@ -1157,20 +1160,20 @@ def test_landing_places_show_where_dancers_finish(tmp_path):
                 const event = dance.events.find(e => e.figure === figure);
                 seek(event.start + event.counts / 2);
                 return [remainingPaths.filter(({path}) => path.style.display !== 'none').length,
-                    ghostNodes.filter(ghost => ghost.style.display !== 'none'
-                        && Number(ghost.style.opacity) > 0.5).length];
+                    ghostNodes.filter(ghost => ghost.getAttribute('display') !== 'none'
+                        && Number(ghost.getAttribute('opacity')) > 0.5).length];
             }"""
             assert page.evaluate(look, "partner-swing") == [0, 8]
             assert page.evaluate(look, "partner-do-si-do") == [8, 0]
-            # A landing place shows only once nobody stands on it, and fades as its dancer arrives.
-            crowded = page.evaluate("""() => [...Array(cycle).keys()].flatMap(count => {
+            # Once it has appeared a landing place stays as it is, until its dancer is nearly there.
+            flickers = page.evaluate("""() => [...Array(cycle).keys()].flatMap(count => {
                 seek(count);
-                const ends = pathFrames.at(-1).poses, now = poseAt(time).poses;
-                return [...landings.keys()].filter(i => Number(ghostNodes[i].style.opacity) > .01
-                    && now.some(([x, y], o) => o !== i
-                        && Math.hypot(x - ends[i][0], y - ends[i][1]) < 60)).map(i => [count, i]);
+                const event = dance.events[activeIndex], ends = pathFrames.at(-1).poses, now = poseAt(time).poses;
+                return count === event.start ? [] : [...landings.keys()].filter(i =>
+                    Math.hypot(now[i][0] - ends[i][0], now[i][1] - ends[i][1]) > 60
+                    && ghostNodes[i].getAttribute('opacity') !== '1').map(i => [count, i]);
             })""")
-            assert crowded == []
+            assert flickers == []
             # They belong to the paths, and go when the paths do.
             page.locator("#paths").click()
             expect(page.locator("#ghosts")).to_be_hidden()

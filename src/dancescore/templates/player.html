@@ -717,30 +717,34 @@ function showPaths(event){
     if(points.some(p=>p!==points[0]))remainingPaths.push({i,carried:carried.includes(i),
       path:el('polyline',{fill:'none',stroke:inks[i]},tracks),head:el('path',{fill:inks[i]},tracks)});
   });
-  // A dancer who finishes the move somewhere else, or facing another way, is shown where.
-  // One who goes round and round to get there, as in a swing, shows that and not the path:
-  // where they finish is what matters.
-  const starts=pathFrames[0].poses,ends=pathFrames.at(-1).poses;
-  landings=new Map(remainingPaths.map(track=>[track.i,track]).filter(([i])=>
-    Math.hypot(ends[i][0]-starts[i][0],ends[i][1]-starts[i][1])>20
-    || Math.abs(((ends[i][2]-starts[i][2])%360+540)%360-180)>60));
-  ghostNodes.forEach((ghost,i)=>{
-    const [x,y,angle]=ends[i];
-    ghost.style.display=landings.has(i)?'':'none';
-    // Unlit until the paths are drawn, so hidden paths leave nothing behind.
-    ghost.style.opacity=0;
-    ghost.setAttribute('transform',`translate(${x} ${y}) scale(${bounds.dancerScale}) rotate(${angle})`);
-  });
-  for(const [i,{path,head}] of landings)
-    if(laps(pathFrames.map(f=>f.poses[i]))>1.25)path.style.display=head.style.display='none';
   const moving=remainingPaths.map(track=>track.i);
   // Averaged over a few frames, so a path's end keeps an even pace behind the dancer in front.
   const even=cut=>cut.map((_,t)=>{
     const near=cut.slice(Math.max(0,t-3),t+4);
     return near.reduce((sum,value)=>sum+value)/near.length;
   });
-  for(const track of remainingPaths)
-    track.cut=even(cutPoints(track.i,leadersOf(track.i,moving.filter(o=>o!==track.i))));
+  for(const track of remainingPaths){
+    track.leaders=leadersOf(track.i,moving.filter(o=>o!==track.i));
+    track.cut=even(cutPoints(track.i,track.leaders));
+    // One who goes round and round, as in a swing, shows no path: where they finish matters.
+    track.wound=laps(pathFrames.map(f=>f.poses[track.i]))>1.25;
+  }
+  // A dancer who finishes the move somewhere else, or facing another way, is shown where:
+  // if they wind round to get there, in place of the path, and otherwise unless their path
+  // already runs to the dancer they follow.
+  const starts=pathFrames[0].poses,ends=pathFrames.at(-1).poses;
+  landings=new Map(remainingPaths.map(track=>[track.i,track]).filter(([i,{wound,leaders}])=>
+    (wound || !leaders.length) && (Math.hypot(ends[i][0]-starts[i][0],ends[i][1]-starts[i][1])>20
+    || Math.abs(((ends[i][2]-starts[i][2])%360+540)%360-180)>60)));
+  ghostNodes.forEach((ghost,i)=>{
+    const [x,y,angle]=ends[i];
+    ghost.setAttribute('display',landings.has(i)?'inline':'none');
+    // Unlit until the paths are drawn, so hidden paths leave nothing behind.
+    ghost.setAttribute('opacity',0);
+    ghost.setAttribute('transform',`translate(${x} ${y}) scale(${bounds.dancerScale}) rotate(${angle})`);
+  });
+  for(const {path,head,wound} of landings.values())
+    if(wound)path.style.display=head.style.display='none';
 }
 const lane=12;
 // The distance still to go from each point of a track.
@@ -757,7 +761,7 @@ function remaining(points){
 function leadersOf(i,others){
   const track=pathFrames.map(f=>f.poses[i]),left=remaining(track),last=track.length-1;
   const sample=Math.max(1,Math.ceil(last/32)),thin=Math.max(1,Math.ceil(last/128));
-  const tally=new Map(others.map(o=>[o,{along:0,against:0}]));
+  const tally=new Map(others.map(o=>[o,{along:0,against:0,early:0}]));
   let asked=0;
   for(let t=0;t<last && left[t+1]>2*lane;t+=sample){
     asked++;
@@ -768,12 +772,17 @@ function leadersOf(i,others){
         const [x,y]=track[k];
         if(Math.hypot(ox-x,oy-y)>=1.5*lane)continue;
         const dx=track[k+1][0]-x,dy=track[k+1][1]-y;
-        tally.get(o)[speed>.2 && dx*vx+dy*vy>.5*speed*Math.hypot(dx,dy)?'along':'against']++;
+        const along=speed>.2 && dx*vx+dy*vy>.5*speed*Math.hypot(dx,dy);
+        tally.get(o)[along?'along':'against']++;
+        if(along && asked<=4)tally.get(o).early++;
         break;
       }
     }
   }
-  return others.filter(o=>(({along,against})=>asked>1 && along>=.3*asked && against<=along/2)(tally.get(o)));
+  // One who is ahead on the line as the move begins and walks off its end is followed too,
+  // as the leader of a line follows its last dancer home.
+  return others.filter(o=>(({along,against,early})=>asked>1 && against<=along/2
+    && (along>=.3*asked || early>=2 && against<=1))(tally.get(o)));
 }
 // For each frame of the move, how far along the track a dancer's path is drawn. A follower's
 // path runs to the dancer in front: the first point ahead where it comes nearest to them. It
@@ -897,15 +906,11 @@ function drawPaths(poses){
     const dx=(x-back[0])/reach*near,dy=(y-back[1])/reach*near;
     head.setAttribute('d',`M${x+dx*.8} ${y+dy*.8}L${x-dx*.5-dy*.62} ${y-dy*.5+dx*.62}L${x-dx*.5+dy*.62} ${y-dy*.5-dx*.62}Z`);
   }
-  // A landing place appears with the move's paths, waits for anyone still standing there,
-  // and fades as its dancer arrives.
+  // A landing place appears with the move's paths, stays as it is, and fades as its dancer
+  // arrives. It lies under the dancers, so anyone else who stands on it covers it.
   for(const [i,{carried}] of landings){
-    const [x,y]=pathFrames.at(-1).poses[i];
-    const away=Math.hypot(poses[i][0]-x,poses[i][1]-y);
-    const crowd=Math.min(...poses.map(([ox,oy],o)=>o===i || !included(o)?Infinity:Math.hypot(ox-x,oy-y)));
-    // Bodies touch at 76 apart, so nobody stands over a landing place that shows.
-    const shown=(carried?1:growing)*Math.min(1,away/60)*Math.min(1,Math.max(0,(crowd-60)/20));
-    ghostNodes[i].style.opacity=coming.length?shown:0;
+    const [x,y]=pathFrames.at(-1).poses[i],away=Math.hypot(poses[i][0]-x,poses[i][1]-y);
+    ghostNodes[i].setAttribute('opacity',coming.length?(carried?1:growing)*Math.min(1,away/60):0);
   }
 }
 // One color dresses a dancer, the path ahead and the ribbon behind.
