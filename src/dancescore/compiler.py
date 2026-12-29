@@ -122,7 +122,7 @@ def compile_document(document, library, samples=8):
     cycle = 0
     for section in sections:
         start = cycle
-        for name, definition, params in library.expand(section["sequence"], couples):
+        for name, definition, params, said in library.expand(section["sequence"], couples):
             # The library says where and when each figure may be danced.
             if formation not in definition["formations"]:
                 raise DanceError(
@@ -136,7 +136,7 @@ def compile_document(document, library, samples=8):
                 raise DanceError(f"{score[-1][0]} changes partners, so it must end the round")
             if len(score) >= 1024:
                 raise DanceError("Expanded dance exceeds 1024 figures")
-            score.append((name, definition, params, section["label"], cycle))
+            score.append((name, definition, params, section["label"], cycle, said))
             cycle += params["counts"]
         expected = library.number(
             section.get("counts", cycle - start),
@@ -199,7 +199,7 @@ def compile_document(document, library, samples=8):
         places.append(positions)
         before = deepcopy(poses)
         waiting_progress = 0
-        for index, (name, definition, params, section, offset) in enumerate(score):
+        for index, (name, definition, params, section, offset, said) in enumerate(score):
             start = repetition * cycle + offset
             movement = library.movements[definition["motion"]]
             try:
@@ -257,7 +257,8 @@ def compile_document(document, library, samples=8):
                 "call": definition["call"].format_map(params),
             }
             events.append(event)
-            text = event["teaching"] if calling["profile"] == "teaching" else event["call"]
+            # A figure called as part of a sequence is named in the list but not called itself.
+            text = said["teaching" if calling["profile"] == "teaching" else "call"]
             if text and repetition < calling["fade-after"]:
                 spoken_counts = (
                     max(1, len(re.findall(r"\S+", text))) * tempo / calling["speech-rate"]

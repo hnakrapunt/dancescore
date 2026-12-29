@@ -595,6 +595,46 @@ def test_aliases_and_macros_are_loaded_into_editor_schema():
     )
 
 
+def test_a_sequence_with_a_call_is_called_once_for_all_its_figures(tmp_path):
+    path = tmp_path / "called.figures.yaml"
+    path.write_text(
+        "format: dancescore-library/0.1\nid: called/1\nfigures:\n"
+        "  round-and-back:\n    call: Circle both ways\n    teaching: Circle left, then right.\n"
+        "    sequence:\n      - circle-left\n      - circle-right\n"
+        "  twice-round:\n    sequence:\n      - round-and-back\n      - circle-left\n"
+    )
+    library = Library([path])
+
+    def compiled(step, **calling):
+        document = {"title": "Called", "repeats": 1, "sequence": [step], "calling": calling}
+        Draft7Validator(dance_schema(library)).validate({"format": "dancescore/0.1", **document})
+        return compile_document(document, library).data
+
+    dance = compiled("twice-round")
+    # Each figure is a move of its own, under its own name.
+    assert [event["call"] for event in dance["events"]] == [
+        "Circle left",
+        "Circle right",
+        "Circle left",
+    ]
+    # The sequence's call is said before its first figure, and nothing before the others in
+    # it. A figure outside it is called as usual.
+    assert [(cue["action-start"], cue["text"]) for cue in dance["cues"]] == [
+        (0, "Circle both ways"),
+        (16, "Circle left"),
+    ]
+    assert compiled("twice-round", profile="teaching")["cues"][0]["text"] == (
+        "Circle left, then right."
+    )
+    # The one call can be timed like any other.
+    cue = compiled({"round-and-back": {"lead": 4}})["cues"][0]
+    assert cue["action-start"] - cue["start"] == 4
+    with pytest.raises(DanceError, match="accept no parameters but lead"):
+        compile_document({"title": "Bad", "sequence": [{"round-and-back": {"counts": 8}}]}, library)
+    with pytest.raises(DanceError, match="accept no parameters$"):
+        compile_document({"title": "Bad", "sequence": [{"twice-round": {"lead": 4}}]}, library)
+
+
 def test_duplicate_keys_and_source_locations(tmp_path):
     p = tmp_path / "bad.dance.yaml"
     p.write_text("format: dancescore/0.1\ntitle: A\ntitle: B\nsequence: [wait]\n")
@@ -620,6 +660,8 @@ def test_duplicate_keys_and_source_locations(tmp_path):
         ("a: {extends: wait, formations: [ballroom]}", "unknown formation ballroom"),
         ("a: {extends: wait, after: nothing}", "unknown figure nothing"),
         ("a: {sequence: [wait], formations: [circle]}", "take their rules from their figures"),
+        ("a: {sequence: [wait], call: Wait}", "give both call and teaching, or neither"),
+        ("a: {sequence: [wait], call: '{counts}', teaching: Wait}", "no parameters to name"),
     ],
 )
 def test_invalid_library_definitions(tmp_path, definition, message):

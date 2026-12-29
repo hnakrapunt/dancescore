@@ -268,49 +268,75 @@ figures:
       direction: left
       hands: left
     description: Turn the neighbor beside you by the left hand.
-  neighbor-balance-and-swing:
-    motion: swing
+  neighbor-balance:
+    motion: balance-in
     formations:
       - two-couple-improper
       - duple-minor-improper
     defaults:
-      counts: 16
+      counts: 4
       with: neighbor
-      balance: true
     parameters:
       with:
         enum:
           - neighbor
-    description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
-    call: "Neighbor, balance and swing"
-    teaching: "Balance your neighbor, then swing. Finish facing across with the lady on the right."
-  neighbor-swing:
-    extends: neighbor-balance-and-swing
-    defaults:
-      counts: 8
-      balance: false
-    description: Swing the neighbor beside you; finish facing across, lady on the right.
-    call: "Neighbor, swing"
-    teaching: "Swing your neighbor. Finish facing across with the lady on the right."
-  partner-balance-and-swing:
-    extends: neighbor-balance-and-swing
+    description: Take right hands with the neighbor beside you, step in and step back.
+    call: "Neighbor, balance"
+    teaching: "Take right hands with your neighbor. Step in and step back."
+  partner-balance:
+    extends: neighbor-balance
     defaults:
       with: partner
     parameters:
       with:
         enum:
           - partner
-    description: Balance and swing your partner. On the side of the set, finish facing across, lady on the right.
-    call: "Partner, balance and swing"
-    teaching: "Balance your partner, then swing. Finish facing across with the lady on the right."
-  partner-swing:
-    extends: partner-balance-and-swing
+    description: Take right hands with your partner, step in and step back.
+    call: "Partner, balance"
+    teaching: "Take right hands with your partner. Step in and step back."
+  neighbor-swing:
+    motion: swing
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
     defaults:
       counts: 8
-      balance: false
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Swing the neighbor beside you; finish facing across, lady on the right.
+    call: "Neighbor, swing"
+    teaching: "Swing your neighbor. Finish facing across with the lady on the right."
+  partner-swing:
+    extends: neighbor-swing
+    defaults:
+      with: partner
+    parameters:
+      with:
+        enum:
+          - partner
     description: Swing your partner. On the side of the set, finish facing across, lady on the right.
     call: "Partner, swing"
     teaching: "Swing your partner. Finish facing across with the lady on the right."
+  # Called as one: the balance and the swing are separate moves under a single call.
+  neighbor-balance-and-swing:
+    description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
+    call: "Neighbor, balance and swing"
+    teaching: "Balance your neighbor, then swing. Finish facing across with the lady on the right."
+    sequence:
+      - neighbor-balance
+      - neighbor-swing:
+          counts: 12
+  partner-balance-and-swing:
+    description: Balance and swing your partner. On the side of the set, finish facing across, lady on the right.
+    call: "Partner, balance and swing"
+    teaching: "Balance your partner, then swing. Finish facing across with the lady on the right."
+    sequence:
+      - partner-balance
+      - partner-swing:
+          counts: 12
   ladies-chain:
     motion: chain
     formations:

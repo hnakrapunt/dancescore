@@ -742,11 +742,13 @@ function cutPoints(i,leaders){
   const togo=new Map(leaders.map(o=>[o,remaining(pathFrames.map(f=>f.poses[o]))]));
   // One who only pauses, as partners do at the turn of a balance, is still followed.
   const stopped=(o,t)=>togo.get(o)[t]<2;
+  // From `free` on, the path is let go to run to its own end.
+  const run=free=>{
   const met=new Set();
-  let reached=0,pace=1;
-  return pathFrames.map((frame,t)=>{
+  let reached=0,pace=1,freed=last;
+  const cut=pathFrames.map((frame,t)=>{
     const from=Math.max(Math.ceil(reached),t+1);
-    const stop=from>=last?last:Math.min(last,...leaders.filter(o=>!stopped(o,t)).map(o=>{
+    const stop=from>=last || t>=free?last:Math.min(last,...leaders.filter(o=>!stopped(o,t)).map(o=>{
       const far=track.slice(from).map(([x,y])=>Math.hypot(frame.poses[o][0]-x,frame.poses[o][1]-y));
       const nearest=Math.min(...far);
       // One who has been on the line and left it, as partners do when a turn opens out, no
@@ -764,11 +766,21 @@ function cutPoints(i,leaders){
       while(first && far[first-1]<=low+lane/3)first--;
       return from+first;
     }));
+    if(stop===last && from<last)freed=Math.min(freed,t);
     if(!t)return reached=stop;
     const next=Math.min(stop,reached+Math.min(pace+.35,5,(last-reached)/4+1));
     pace=Math.max(1,next-reached);
     return reached=next;
   });
+  return {cut,freed};
+  };
+  // The one in front slows as they stop or turn off the line, and the path's end would slow
+  // with them before running on. It is let go as that slowing begins, so it keeps its pace.
+  const {cut,freed}=run(last);
+  if(freed<2 || freed>=last)return cut;
+  const from=Math.max(1,freed-12),gains=cut.slice(from,freed).map((far,k)=>far-cut[from+k-1]);
+  const slow=gains.findIndex(gain=>gain<.95*Math.max(...gains));
+  return slow<0?cut:run(from+slow).cut;
 }
 // For each frame of the move, how far along a dancer's track their path ends. A path that
 // runs to the dancer in front stops short of them, with room for its arrowhead, and the room

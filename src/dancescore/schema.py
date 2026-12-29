@@ -23,7 +23,8 @@ def dance_schema(library: Library):
         properties = deepcopy(figure.get("parameters", {}))
         for key, spec in properties.items():
             spec["default"] = figure["defaults"][key]
-        if "motion" in figure:
+        # Anything with a call of its own can have that call timed.
+        if "call" in figure:
             properties["lead"] = {
                 **library.call_lead,
                 "description": "Start this call this many counts early, overriding calling.lead.",

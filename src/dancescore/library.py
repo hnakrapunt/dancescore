@@ -6,6 +6,7 @@ import re
 import string
 from copy import deepcopy
 from importlib.resources import files
+from itertools import chain, repeat
 from pathlib import Path
 
 from jsonschema import Draft7Validator
@@ -50,6 +51,8 @@ def sized(schema, description):
 
 
 IDENTIFIER = r"^[a-z][a-z0-9-]*$"
+# The words for a figure: its short call, and the fuller one for teaching.
+SAID = ("call", "teaching")
 # The libraries every dance has: the movements, and the figures that dance them.
 BUILTIN = ("movements", "formations", "english-country")
 CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16}
@@ -377,6 +380,12 @@ class Library:
                 )
             if any(rule in result for rule in RULES):
                 raise DanceError(f"{name}: sequence aliases take their rules from their figures")
+            # A sequence with a call of its own is called once, for all of its figures.
+            if ("call" in result) != ("teaching" in result):
+                raise DanceError(f"{name}: give both call and teaching, or neither")
+            for key in ("call", "teaching"):
+                if any(field for _, field, _, _ in string.Formatter().parse(result.get(key, ""))):
+                    raise DanceError(f"{name}.{key}: a sequence has no parameters to name")
         else:
             if result["motion"] not in self.movements:
                 raise DanceError(f"{name}: unknown movement {result['motion']}")
@@ -491,8 +500,17 @@ class Library:
             raise DanceError(f"Unknown figure: {name}")
         figure = self.figures[name]
         if "sequence" in figure:
-            if overrides:
-                raise DanceError(f"{name}: sequence aliases do not accept parameters")
+            # Only a sequence that is called as one has a call to time.
+            schema = {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {"lead": self.call_lead} if "call" in figure else {},
+            }
+            if not Draft7Validator(schema).is_valid(overrides):
+                raise DanceError(
+                    f"{name}: sequence aliases accept no parameters"
+                    + (" but lead" if "call" in figure else "")
+                )
         else:
             schema = {
                 "type": "object",
@@ -524,14 +542,27 @@ class Library:
         return result
 
     def expand(self, sequence, couples):
+        """Each figure to dance, with its parameters and the words that call it. A sequence
+        with a call of its own is called once, before its first figure, and the rest of it
+        is danced without a word."""
         for step in sequence:
             name, overrides = self.step(step)
             figure = self.figures[name]
-            if "sequence" in figure:
-                yield from self.expand(figure["sequence"], couples)
-            else:
+            said = {key: figure.get(key, "") for key in SAID}
+            if "sequence" not in figure:
                 params = {**figure["defaults"], **overrides}
                 params["counts"] = self.number(
                     params["counts"], couples, f"{name}.counts", self.steps
                 )
-                yield name, figure, params
+                yield name, figure, params, {key: said[key].format_map(params) for key in SAID}
+            elif "call" not in figure:
+                yield from self.expand(figure["sequence"], couples)
+            else:
+                voices = chain([said], repeat(dict.fromkeys(SAID, "")))
+                leads = chain([overrides], repeat({}))
+                yield from (
+                    (part, definition, {**params, **lead}, voice)
+                    for (part, definition, params, _), voice, lead in zip(
+                        self.expand(figure["sequence"], couples), voices, leads
+                    )
+                )

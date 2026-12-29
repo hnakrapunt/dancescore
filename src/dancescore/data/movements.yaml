@@ -467,11 +467,28 @@ movements:
         give:
           - right
           - left
+  balance-in:
+    parameters:
+      with: *with
+    set:
+      shape: pairs
+      of: with_
+    settle: false
+    dancers:
+      # Two dancers turn to each other on the first count, step in and step back. They stay
+      # facing, ready for what follows.
+      - who: dancing
+        at: home + (partner - home) * (12 * sin(pi * u) / length(partner - home))
+        facing: blend_angle(turned, angle_to(home, partner), ease(u * counts))
+    hands:
+      - who: dancing
+        with: partner
+        give:
+          - right
+          - right
   swing:
     parameters:
       with: *with
-      balance:
-        type: boolean
     set:
       shape: pairs
       of: with_
@@ -481,9 +498,6 @@ movements:
         that: role_of('partner') != role
         else: A swing requires a man and a woman
     let:
-      # With a balance, they first step in and out for 4 counts.
-      lead: 4 / counts if balance else 0
-      v: (u - lead) / (1 - lead)
       # Facing across from the left side a dancer's right is down the set; from the right, up.
       flank: -1 if first[0] < 0 else 1
     dancers:
@@ -497,32 +511,22 @@ movements:
           lady: home if role == 'women' else partner
           gent: partner if role == 'women' else home
           trade: beside and (lady[1] - gent[1]) * flank > 0
-          turns: max(1, round(counts * (1 - lead) / 4 - trade / 2)) + trade / 2
-          approach: min(1, min(v, 1 - v) * 8 * turns)
+          turns: max(1, round(counts / 4 - trade / 2)) + trade / 2
+          approach: min(1, min(u, 1 - u) * 8 * turns)
           spot(w): >-
             mix(centre, rotate(home, centre, 2 * pi * turns * w),
             1 - (1 - SWING_APART / apart) * sin(min(1, min(w, 1 - w) * 8 * turns) * pi / 2) ** 2)
-          still: >-
-            (90 if flank < 0 else 270) if beside and v > 0.5
-            else angle_to(home, partner) if balance else turned
-        at: home + (partner - home) * (12 * sin(pi * u / lead) / apart) if u < lead else spot(v)
-        # They turn to each other on the first count of a balance. Swinging, they turn from
-        # there to walk round, each turned in toward the other as in a ballroom hold, and open
-        # out to face across.
+          still: (90 if flank < 0 else 270) if beside and u > 0.5 else turned
+        at: spot(u)
+        # They turn from the way they face to walk round, each turned in toward the other as
+        # in a ballroom hold, and open out to face across.
         facing: >-
-          blend_angle(turned, angle_to(home, partner), ease(u * counts)) if u < lead
-          else blend_angle(still, angle_to(here, rotate(here, centre, 0.01)) + SWING_IN,
+          blend_angle(still, angle_to(here, rotate(here, centre, 0.01)) + SWING_IN,
           ease(2 * approach))
     hands:
       - who: dancing
         with: partner
-        when: u < lead
-        give:
-          - right
-          - right
-      - who: dancing
-        with: partner
-        when: u >= lead and sin(approach * pi / 2) ** 2 > 0.5
+        when: sin(approach * pi / 2) ** 2 > 0.5
         give: both
   chain:
     set: square

@@ -1196,11 +1196,11 @@ definitions:
         additionalProperties: false
         description: Turn the neighbor beside you by the left hand.
       - type: string
-        const: neighbor-balance-and-swing
-        description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
+        const: neighbor-balance
+        description: Take right hands with the neighbor beside you, step in and step back.
       - type: object
         properties:
-          neighbor-balance-and-swing:
+          neighbor-balance:
             type: object
             properties:
               with:
@@ -1223,10 +1223,7 @@ definitions:
                     maximum: 256
                   - type: string
                 description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
-                default: 16
-              balance:
-                type: boolean
-                default: true
+                default: 4
               lead:
                 type: number
                 minimum: 1
@@ -1235,9 +1232,49 @@ definitions:
                 description: Start this call this many counts early, overriding calling.lead.
             additionalProperties: false
         required:
-          - neighbor-balance-and-swing
+          - neighbor-balance
         additionalProperties: false
-        description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
+        description: Take right hands with the neighbor beside you, step in and step back.
+      - type: string
+        const: partner-balance
+        description: Take right hands with your partner, step in and step back.
+      - type: object
+        properties:
+          partner-balance:
+            type: object
+            properties:
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                  - enum:
+                      - partner
+                default: partner
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - partner-balance
+        additionalProperties: false
+        description: Take right hands with your partner, step in and step back.
       - type: string
         const: neighbor-swing
         description: Swing the neighbor beside you; finish facing across, lady on the right.
@@ -1267,9 +1304,6 @@ definitions:
                   - type: string
                 description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
-              balance:
-                type: boolean
-                default: false
               lead:
                 type: number
                 minimum: 1
@@ -1281,49 +1315,6 @@ definitions:
           - neighbor-swing
         additionalProperties: false
         description: Swing the neighbor beside you; finish facing across, lady on the right.
-      - type: string
-        const: partner-balance-and-swing
-        description: Balance and swing your partner. On the side of the set, finish facing across, lady on the right.
-      - type: object
-        properties:
-          partner-balance-and-swing:
-            type: object
-            properties:
-              with:
-                allOf:
-                  - enum:
-                      - partner
-                      - neighbor
-                      - men
-                      - women
-                      - right-partner
-                      - left-partner
-                  - enum:
-                      - partner
-                default: partner
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 0.25
-                    multipleOf: 0.25
-                    maximum: 256
-                  - type: string
-                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
-                default: 16
-              balance:
-                type: boolean
-                default: true
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - partner-balance-and-swing
-        additionalProperties: false
-        description: Balance and swing your partner. On the side of the set, finish facing across, lady on the right.
       - type: string
         const: partner-swing
         description: Swing your partner. On the side of the set, finish facing across, lady on the right.
@@ -1353,9 +1344,6 @@ definitions:
                   - type: string
                 description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
-              balance:
-                type: boolean
-                default: false
               lead:
                 type: number
                 minimum: 1
@@ -1367,6 +1355,44 @@ definitions:
           - partner-swing
         additionalProperties: false
         description: Swing your partner. On the side of the set, finish facing across, lady on the right.
+      - type: string
+        const: neighbor-balance-and-swing
+        description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
+      - type: object
+        properties:
+          neighbor-balance-and-swing:
+            type: object
+            properties:
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - neighbor-balance-and-swing
+        additionalProperties: false
+        description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
+      - type: string
+        const: partner-balance-and-swing
+        description: Balance and swing your partner. On the side of the set, finish facing across, lady on the right.
+      - type: object
+        properties:
+          partner-balance-and-swing:
+            type: object
+            properties:
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - partner-balance-and-swing
+        additionalProperties: false
+        description: Balance and swing your partner. On the side of the set, finish facing across, lady on the right.
       - type: string
         const: ladies-chain
         description: The women cross by the right hand and are turned by the opposite man to face back in.
