@@ -2,7 +2,7 @@ format: dancescore-library/0.1
 id: movements/1
 # Movements: the geometry behind every figure. A movement names the shape of set it is danced
 # in, which names the dancers, and gives formulas for where each stands and faces at every
-# moment `u` of it, from 0 to 1, and for the hands they hold. See the README.
+# moment `u` of it, from 0 to 1, and for the hands they hold. See docs/libraries.md.
 constants:
   # The player draws a dancer at twice life size: 72 units across the shoulders, 22 behind
   # the center and 38 in front to the tip of the head, with an outline. Paths keep them apart.

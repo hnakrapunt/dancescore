@@ -1,7 +1,7 @@
 format: dancescore-library/0.1
 id: formations/1
 # Formations: how a set stands at the start, how each round is made up of it, and how the
-# library page lists its dances. Up is toward the band, at the top. See the README.
+# library page lists its dances. Up is toward the band, at the top. See docs/libraries.md.
 functions:
   # In a single circle, neighbors stand 100 apart, or further in a small ring so its pairs
   # can pass inside.
