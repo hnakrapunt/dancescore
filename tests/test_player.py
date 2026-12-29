@@ -1,5 +1,6 @@
 """Run with DANCESCORE_BROWSER_TESTS=1 after playwright install chromium."""
 
+import fcntl
 import os
 import re
 import subprocess
@@ -25,12 +26,23 @@ KEYS = ["#loop", "#restart", "#previous", "#next", "#paths", "#speed", "#export-
 
 
 @pytest.fixture(scope="session")
-def built(tmp_path_factory):
-    """The offline app and the website, built from the test dances."""
-    out = tmp_path_factory.mktemp("build")
-    subprocess.run(
-        [sys.executable, ROOT / "tools/build_app.py", "--dances", DANCES, "--out", out], check=True
-    )
+def built(tmp_path_factory, worker_id):
+    """The offline app and the website, built from the test dances. The tests run in several
+    processes at once: the first to ask builds it, and the others wait and share it."""
+
+    def build(out):
+        command = [sys.executable, ROOT / "tools/build_app.py", "--dances", DANCES, "--out", out]
+        subprocess.run(command, check=True)
+        return out
+
+    if worker_id == "master":
+        return build(tmp_path_factory.mktemp("build"))
+    # Each process has its own folder inside the one this run was given.
+    out = tmp_path_factory.getbasetemp().parent / "build"
+    with open(f"{out}.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not out.exists():
+            build(tmp_path_factory.mktemp("build")).rename(out)
     return out
 
 

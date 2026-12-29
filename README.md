@@ -310,6 +310,8 @@ DANCESCORE_BROWSER_TESTS=1 mise exec -- uv run pytest
 
 The tests use their own copies of dances in `tests/dances`, and the browser tests build their own app from them, so the dances in `examples/` can change without touching a test. To build from another folder, run `tools/build_app.py --dances <folder> --out <folder>`.
 
+The tests run on every core at once, about 25 seconds for the whole suite with the browser tests on a 14-core laptop. Add `-n 0` to run them one at a time, which is easier to follow when debugging a single test.
+
 `mise.toml` pins the local development tools and `uv.lock` pins dependencies. After changing a figure library, run `mise exec -- uv run python tools/write_schemas.py` to regenerate `schemas/`. A test fails while they are out of date.
 
 The tests ask the library what each figure allows: every figure is danced in each formation it lists, at several set sizes, and is refused everywhere else, and each test dance is danced at other set sizes. Tests also cover schema and compiler agreement, library inheritance and cycles, exact figure endpoints, progression and end effects for two through six couples, call lead-in and fading, output escaping, and headless playback. The browser tests also drive the offline app and the website once they are built.

@@ -10,10 +10,12 @@ requires-python = ">=3.11"
 dependencies = ["ruamel.yaml>=0.18,<0.19", "jsonschema>=4.23,<5"]
 
 [dependency-groups]
-dev = ["pytest>=8,<10", "ruff>=0.11", "playwright>=1.50", "Pillow>=11,<13"]
+dev = ["pytest>=8,<10", "pytest-xdist>=3.6,<4", "ruff>=0.11", "playwright>=1.50", "Pillow>=11,<13"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The tests share nothing, so they run on every core.
+addopts = "-n auto"
 
 [tool.ruff]
 line-length = 100
