@@ -729,17 +729,23 @@ function leadersOf(i,others){
 // For each frame of the move, how far along the track a dancer's path is drawn. A follower's
 // path runs to the dancer in front: the first point ahead that is as near to them as any. It
 // never comes back towards the follower. Once the one in front stops or is past the end, the
-// path runs on to its own end, growing steadily and never all at once.
+// path runs on to its own end, growing steadily and never all at once. It does the same once
+// the one in front has left the line.
 function cutPoints(i,leaders){
   const track=pathFrames.map(f=>f.poses[i]),last=track.length-1;
   const togo=new Map(leaders.map(o=>[o,remaining(pathFrames.map(f=>f.poses[o]))]));
   const stopped=(o,t)=>togo.get(o)[t]-togo.get(o)[Math.min(last,t+8)]<2;
+  const met=new Set();
   let reached=0;
   return pathFrames.map((frame,t)=>{
     const from=Math.max(reached,t+1);
     const stop=from>=last?last:Math.min(last,...leaders.filter(o=>!stopped(o,t)).map(o=>{
       const far=track.slice(from).map(([x,y])=>Math.hypot(frame.poses[o][0]-x,frame.poses[o][1]-y));
       const nearest=Math.min(...far);
+      // One who has been on the line and left it, as partners do when a turn opens out, no
+      // longer cuts it short.
+      if(nearest<=1.5*lane)met.add(o);
+      else if(met.has(o))return last;
       return from+far.findIndex(d=>d<=nearest+lane/3);
     }));
     return reached=t?Math.min(stop,reached+5):stop;
