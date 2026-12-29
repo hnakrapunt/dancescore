@@ -13,6 +13,7 @@ from jsonschema import Draft7Validator
 from .geometry import angle_to, ease, rotate, swell
 from .library import DanceError, Library, load_yaml
 from .movement import close, movement_frames
+from .paths import followers
 from .schema import REPEATS, dance_schema
 
 # How far each of two neighboring couples waiting out moves away to turn past the other.
@@ -357,6 +358,9 @@ def compile_document(document, library, samples=8):
                 "Fixed-set sequence does not return dancers to their starting places"
             )
     preroll = max(0, -min((c["start"] for c in cues), default=0))
+    for event in events:
+        if following := followers({"frames": frames, "dancers": dancers}, event):
+            event["paths"] = following
     return Compiled(
         {
             "format": "dancescore-compiled/0.1",

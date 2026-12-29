@@ -961,6 +961,32 @@ def test_a_count_formula_must_give_a_count_that_is_allowed(parts, message):
         sized_dance(3, **parts)
 
 
+@pytest.mark.parametrize("path", sorted(DANCES.glob("*.dance.yaml")), ids=lambda path: path.name)
+def test_each_move_says_where_its_followers_paths_end(path):
+    data = compile_file(path).data
+    counts = [frame["count"] for frame in data["frames"]]
+    for event in data["events"]:
+        end = max(
+            [event["start"] + event["counts"], *(c["until"] for c in event.get("onward", []))]
+        )
+        frames = sum(event["start"] <= count <= end for count in counts)
+        for following in event.get("paths", []):
+            # Followers and those they follow all dance the move.
+            assert {following["dancer"], *following["leaders"]} <= set(event["dancing"])
+            assert following["leaders"] and following["dancer"] not in following["leaders"]
+            # A path's end is given for every frame, never falls back, and reaches the
+            # end of the track as the move finishes.
+            cut = following["cut"]
+            assert len(cut) == frames and cut == sorted(cut)
+            assert 0 < cut[0] and cut[-1] == pytest.approx(frames - 1, abs=1e-3)
+
+
+def test_dancers_round_a_ring_follow_the_one_in_front():
+    data = compile_file(DANCES / "practice.dance.yaml").data
+    ring = next(event for event in data["events"] if event["figure"] == "circle-left")
+    assert sorted(following["dancer"] for following in ring["paths"]) == ring["dancing"]
+
+
 def test_a_crossing_that_outlasts_a_short_figure_is_marked_to_its_end():
     # The dance opens with a four-count balance, half the eight counts in which a couple
     # waiting out cross over. That figure says who is still crossing and when they finish.

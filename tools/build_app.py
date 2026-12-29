@@ -271,6 +271,7 @@ def build(library, out):
             "errors.py",
             "geometry.py",
             "movement.py",
+            "paths.py",
             "library.py",
             "schema.py",
             *(f"data/{name}.yaml" for name in BUILTIN),

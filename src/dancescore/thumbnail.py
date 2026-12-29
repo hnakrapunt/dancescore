@@ -7,7 +7,7 @@ from math import atan2, cos, degrees, dist, hypot, radians, sin
 
 from .compiler import figure_paths
 from .outputs import PALETTE
-from .paths import path_ends, remaining
+from .paths import movers, remaining, tracks
 
 SHOULDERS, DEPTH, HEAD = 72, 44, 16  # a dancer as the player draws one, at floor scale
 ARM = 30  # how far from a dancer's center the shoulder an arm starts at is, as in the player
@@ -102,12 +102,14 @@ def thumbnail(data, count, frame=FRAME):
     inks = [PALETTE[dancer["couple"] % len(PALETTE)] for dancer in data["dancers"]]
     minor = data["longways-groups"]
     shown = set(minor[0][0]) if minor else set(range(len(inks)))
-    tracks, ends = path_ends(data, event)
+    moves = tracks(data, event)
+    cuts = {path["dancer"]: path["cut"] for path in event.get("paths", [])}
 
     def way(i):
         """The path of `i` from now to where the player ends it."""
-        track = [frame[i] for frame in tracks]
-        left, last, cut = remaining(track), len(track) - 1, ends[i][1][at]
+        track = [frame[i] for frame in moves]
+        left, last = remaining(track), len(track) - 1
+        cut = cuts[i][at] if i in cuts else last
         whole, part = min(last, int(cut)), cut % 1
         reach = left[whole] - (left[whole] - left[min(last, whole + 1)]) * part
         # A path that stops at the dancer in front leaves room there for its arrowhead.
@@ -120,7 +122,7 @@ def thumbnail(data, count, frame=FRAME):
         along = (left[before] - tip) / step if step else 0
         return [*kept, [a + (b - a) * along for a, b in zip(track[before], track[before + 1])]]
 
-    ways = {i: way(i) for i in sorted(shown & ends.keys())}
+    ways = {i: way(i) for i in sorted(shown.intersection(movers(moves, event)))}
     points = [frame["poses"][i][:2] for frame in frames for i in shown]
     left, top = (min(p[axis] for p in points) - MARGIN for axis in (0, 1))
     right, bottom = (max(p[axis] for p in points) + MARGIN for axis in (0, 1))

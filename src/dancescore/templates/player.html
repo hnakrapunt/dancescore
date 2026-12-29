@@ -720,15 +720,14 @@ function showPaths(event){
     if(points.some(p=>p!==points[0]))remainingPaths.push({i,carried:carried.includes(i),
       path:el('polyline',{fill:'none',stroke:inks[i]},tracks),head:el('path',{fill:inks[i]},tracks)});
   });
-  const moving=remainingPaths.map(track=>track.i);
-  // Averaged over a few frames, so a path's end keeps an even pace behind the dancer in front.
-  const even=cut=>cut.map((_,t)=>{
-    const near=cut.slice(Math.max(0,t-3),t+4);
-    return near.reduce((sum,value)=>sum+value)/near.length;
-  });
+  // The compiler settles who follows whom along a line and where each of their paths ends,
+  // frame by frame, so a path never comes and goes while the move is danced. Every other
+  // path runs to its end.
+  const following=new Map((event.paths??[]).map(path=>[path.dancer,path]));
   for(const track of remainingPaths){
-    track.leaders=leadersOf(track.i,moving.filter(o=>o!==track.i));
-    track.cut=even(cutPoints(track.i,track.leaders));
+    const {leaders=[],cut}=following.get(track.i)??{};
+    track.leaders=leaders;
+    track.cut=cut??pathFrames.map(()=>pathFrames.length-1);
     // One who goes round and round, as in a swing.
     track.wound=laps(pathFrames.map(f=>f.poses[track.i]))>1.25;
   }
@@ -747,95 +746,12 @@ function showPaths(event){
     ghost.setAttribute('transform',`translate(${x} ${y}) scale(${bounds.dancerScale}) rotate(${angle})`);
   });
 }
-const lane=12;
 // The distance still to go from each point of a track.
 function remaining(points){
   const left=new Float64Array(points.length);
   for(let k=points.length-2;k>=0;k--)
     left[k]=left[k+1]+Math.hypot(points[k+1][0]-points[k][0],points[k+1][1]-points[k][1]);
   return left;
-}
-// A dancer follows another when, for much of the move, the other is on the line ahead and
-// travelling along it the same way, as in a ring or a turn. A dancer who crosses the line,
-// stands on it or comes the other way is not followed. This is settled once for the move,
-// so a path never comes and goes while the move is danced.
-function leadersOf(i,others){
-  const track=pathFrames.map(f=>f.poses[i]),left=remaining(track),last=track.length-1;
-  const sample=Math.max(1,Math.ceil(last/32)),thin=Math.max(1,Math.ceil(last/128));
-  const tally=new Map(others.map(o=>[o,{along:0,against:0,early:0}]));
-  let asked=0;
-  for(let t=0;t<last && left[t+1]>2*lane;t+=sample){
-    asked++;
-    for(const o of others){
-      const [ox,oy]=pathFrames[t].poses[o],[nx,ny]=pathFrames[t+1].poses[o];
-      const vx=nx-ox,vy=ny-oy,speed=Math.hypot(vx,vy);
-      for(let k=t+1;k<last && left[k]>2*lane;k+=thin){
-        const [x,y]=track[k];
-        if(Math.hypot(ox-x,oy-y)>=1.5*lane)continue;
-        const dx=track[k+1][0]-x,dy=track[k+1][1]-y;
-        const along=speed>.2 && dx*vx+dy*vy>.5*speed*Math.hypot(dx,dy);
-        tally.get(o)[along?'along':'against']++;
-        if(along && asked<=4)tally.get(o).early++;
-        break;
-      }
-    }
-  }
-  // One who is ahead on the line as the move begins and walks off its end is followed too,
-  // as the leader of a line follows its last dancer home.
-  const [homeX,homeY]=track[last];
-  const offEnd=o=>pathFrames.findIndex(f=>Math.hypot(f.poses[o][0]-homeX,f.poses[o][1]-homeY)<1.5*lane)>0;
-  return others.filter(o=>(({along,against,early})=>asked>1 && against<=along/2
-    && (along>=.3*asked || early>=2 && against<=1 && offEnd(o)))(tally.get(o)));
-}
-// For each frame of the move, how far along the track a dancer's path is drawn. A follower's
-// path runs to the dancer in front: the first point ahead where it comes nearest to them. It
-// never comes back towards the follower. Once the one in front stops for good or is past the end, the
-// path runs on to its own end, gathering speed and slowing as it arrives, never all at once.
-// It does the same once the one in front has left the line.
-function cutPoints(i,leaders){
-  const track=pathFrames.map(f=>f.poses[i]),last=track.length-1;
-  const togo=new Map(leaders.map(o=>[o,remaining(pathFrames.map(f=>f.poses[o]))]));
-  // One who only pauses, as partners do at the turn of a balance, is still followed.
-  const stopped=(o,t)=>togo.get(o)[t]<2;
-  // From `free` on, the path is let go to run to its own end.
-  const run=free=>{
-  const met=new Set();
-  let reached=0,pace=1,freed=last;
-  const cut=pathFrames.map((frame,t)=>{
-    const from=Math.max(Math.ceil(reached),t+1);
-    const stop=from>=last || t>=free?last:Math.min(last,...leaders.filter(o=>!stopped(o,t)).map(o=>{
-      const far=track.slice(from).map(([x,y])=>Math.hypot(frame.poses[o][0]-x,frame.poses[o][1]-y));
-      const nearest=Math.min(...far);
-      // One who has been on the line and left it, as partners do when a turn opens out, no
-      // longer cuts it short.
-      if(nearest<=1.5*lane)met.add(o);
-      else if(met.has(o))return last;
-      // The first place the track comes to them and clearly draws away again, not a nearer
-      // one it reaches later: a swing that ends in the partner's place still follows them.
-      let first=0;
-      for(let k=1;k<far.length;k++){
-        if(far[k]<far[first])first=k;
-        else if(first && far[k]-far[first]>2*lane)break;
-      }
-      const low=far[first];
-      while(first && far[first-1]<=low+lane/3)first--;
-      return from+first;
-    }));
-    if(stop===last && from<last)freed=Math.min(freed,t);
-    if(!t)return reached=stop;
-    const next=Math.min(stop,reached+Math.min(pace+.35,5,(last-reached)/4+1));
-    pace=Math.max(1,next-reached);
-    return reached=next;
-  });
-  return {cut,freed};
-  };
-  // The one in front slows as they stop or turn off the line, and the path's end would slow
-  // with them before running on. It is let go as that slowing begins, so it keeps its pace.
-  const {cut,freed}=run(last);
-  if(freed<2 || freed>=last)return cut;
-  const from=Math.max(1,freed-12),gains=cut.slice(from,freed).map((far,k)=>far-cut[from+k-1]);
-  const slow=gains.findIndex(gain=>gain<.95*Math.max(...gains));
-  return slow<0?cut:run(from+slow).cut;
 }
 // For each frame of the move, how far along a dancer's track their path ends. A path that
 // runs to the dancer in front stops short of them, with room for its arrowhead, and the room

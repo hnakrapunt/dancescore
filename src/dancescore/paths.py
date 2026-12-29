@@ -1,9 +1,10 @@
-"""Where a dancer's path ends while a move is danced, for a still picture of it.
+"""Where a dancer's path ends while a move is danced.
 
-This is the player's rule, which `templates/player.html` works out as it draws: dancers who
-follow one another along the same line each show the path to the dancer in front, and nobody's
-path runs over another's. A test holds the two to the same answers."""
+Dancers who follow one another along the same line each show the path to the dancer in front,
+so nobody's path runs over another's. The compiler settles this once for each move and records
+it there, and the player and the still pictures both draw what it says."""
 
+from bisect import bisect_left, bisect_right
 from math import ceil, dist
 
 LANE = 12
@@ -14,11 +15,11 @@ def tracks(data, event):
     dancers whose movement carries on past it, to the end of that, each then standing still."""
     end = event["start"] + event["counts"]
     until = {i: carry["until"] for carry in event.get("onward", []) for i in carry["dancers"]}
-    frames = [
-        frame
-        for frame in data["frames"]
-        if event["start"] <= frame["count"] <= max([end, *until.values()])
-    ]
+    first = bisect_left(data["frames"], event["start"], key=lambda frame: frame["count"])
+    after = bisect_right(
+        data["frames"], max([end, *until.values()]), key=lambda frame: frame["count"]
+    )
+    frames = data["frames"][first:after]
     rest = [
         next(f for f in reversed(frames) if f["count"] <= until.get(i, end))["poses"][i][:2]
         for i in range(len(data["dancers"]))
@@ -153,12 +154,19 @@ def even(cut):
     return [sum(near) / len(near) for near in (cut[max(0, t - 3) : t + 4] for t in range(len(cut)))]
 
 
-def path_ends(data, event):
-    """For each dancer with a path in a move, the dancers they follow and, frame by frame,
-    how far along their track the path is drawn."""
+def followers(data, event):
+    """The dancers of a move whose paths end at another dancer: for each, the `leaders` they
+    follow and `cut`, how far along their track the path is drawn at each frame of the move,
+    counted in frames. Every other path is drawn to its end throughout."""
     frames = tracks(data, event)
     moving = movers(frames, event)
     followed = {i: leaders_of(frames, i, [o for o in moving if o != i]) for i in moving}
-    return frames, {
-        i: (leaders, even(cut_points(frames, i, leaders))) for i, leaders in followed.items()
-    }
+    return [
+        {
+            "dancer": i,
+            "leaders": leaders,
+            "cut": [round(far, 3) for far in even(cut_points(frames, i, leaders))],
+        }
+        for i, leaders in followed.items()
+        if leaders
+    ]
