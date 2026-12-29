@@ -55,7 +55,7 @@ def _player():
     replacements = {
         "__PALETTE__": json.dumps(PALETTE),
         "__GIFENC__": templates.joinpath("gifenc.js").read_text(),
-        "__GIF_EXPORT__": templates.joinpath("export-gif.js").read_text(),
+        "__EXPORT__": templates.joinpath("export.js").read_text(),
         "__MUSIC__": templates.joinpath("music.js").read_text(),
     }
     return re.sub(

@@ -215,19 +215,19 @@ button[aria-pressed="false"] .off{display:inline}
 .off.cut{stroke:var(--control-surface,var(--bg));stroke-width:5.5}
 #speed span{height:21px;font:750 15px/21px var(--text);font-variant-numeric:tabular-nums}
 #speed[data-changed]{color:var(--accent)}
-#export-gif :is(.ring,.stop,.share),#export-gif[data-share] .save,#export-percent:empty{display:none}
-#export-gif[data-share] .share{display:inline}
+#export :is(.ring,.stop,.share),#export[data-share] .save,#export-percent:empty{display:none}
+#export[data-share] .share{display:inline}
 #export-percent{font-variant-numeric:tabular-nums}
-/* While the GIF renders, a ring fills clockwise round a stop mark and the caption counts up. */
-#export-gif[data-exporting]{color:var(--accent)}
-#export-gif[data-exporting] :is(.save,.share){display:none}
-#export-gif[data-exporting] :is(.ring,.stop){display:inline}
-#export-gif[data-exporting]::after{content:none}
+/* While a file renders, a ring fills clockwise round a stop mark and the caption counts up. */
+#export[data-exporting]{color:var(--accent)}
+#export[data-exporting] :is(.save,.share){display:none}
+#export[data-exporting] :is(.ring,.stop){display:inline}
+#export[data-exporting]::after{content:none}
 .ring{rotate:-90deg;transform-origin:center;stroke-dasharray:var(--progress,0) 1}
 .ring.track{stroke-dasharray:none;opacity:.25}
 .stop{fill:currentColor;stroke:none}
-/* A finished GIF waiting to be shared. */
-#export-gif[data-ready]{color:var(--bg);background:var(--accent)}
+/* A finished file waiting to be shared. */
+#export[data-ready]{color:var(--bg);background:var(--accent)}
 #export-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #export-status.error{width:max-content;max-width:calc(100vw - 24px);height:auto;clip-path:none;
   bottom:100%;right:12px;z-index:3;padding:6px 10px;border-radius:6px;
@@ -246,6 +246,9 @@ button[aria-pressed="false"] .off{display:inline}
 #speed-menu{--wide:330px}
 #speed-menu:popover-open{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
 #speed-menu button{justify-content:center;gap:5px;padding:0}
+#export-menu{--wide:150px}
+#export-menu [hidden]{display:none}
+#export-menu small{color:var(--muted);font:500 12px var(--text)}
 #music-menu{--wide:300px}
 #music-menu:popover-open{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 #music-menu p,#music-menu [role=menuitem]{grid-column:1/-1;margin:0}
@@ -465,13 +468,17 @@ button[hidden]{display:none}
       <button role="menuitemradio" aria-checked="false" value="1.5" tabindex="-1">1½×</button>
       <button role="menuitemradio" aria-checked="false" value="2" tabindex="-1">2×</button>
     </div>
-    <button id="export-gif" data-caption="GIF" aria-label="Save GIF" title="Save GIF">
+    <button id="export" data-caption="Save" aria-label="Save a GIF or video" aria-haspopup="menu" aria-expanded="false" title="Save a GIF or video">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="save" d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>
         <path class="share" d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/>
         <circle class="ring track" cx="12" cy="12" r="10"/><circle class="ring" cx="12" cy="12" r="10" pathLength="1"/>
         <rect class="stop" x="8.5" y="8.5" width="7" height="7" rx="1.2"/></svg>
       <span id="export-percent" aria-hidden="true"></span>
     </button>
+    <div id="export-menu" class="choice-menu" popover role="menu" aria-labelledby="export">
+      <button role="menuitem" value="gif">GIF <small>picture</small></button>
+      <button role="menuitem" value="mp4">MP4 <small>video</small></button>
+    </div>
   </div>
   <p id="export-status" role="status"></p>
 </section>
@@ -1683,7 +1690,8 @@ const shortcuts=[
   {keys:['m'],shown:'M',does:'Metronome',run:press('metronome'),on:'metronome'},
   {keys:['u'],shown:'U',does:'Music: mute or unmute, or choose a MIDI file',run:()=>muteMusic(),on:'music'},
   {keys:['f'],shown:'F',does:'Focus on the first set',run:press('focus'),on:'focus'},
-  {keys:['g'],shown:'G',does:'Save a GIF',run:press('export-gif'),on:'export-gif'},
+  {keys:['g'],shown:'G',does:'Save a GIF',run:()=>saveAs('gif'),on:'export'},
+  {keys:['v'],shown:'V',does:'Save an MP4 video',run:()=>saveAs('mp4')},
   {keys:['t'],shown:'T',does:'Color theme',run:press('theme'),on:'theme'},
   {keys:['i'],shown:'I',does:'Source and notes',run:press('info'),on:'info'},
   {keys:['/','Escape'],shown:'/ or Esc',does:'Dance library',run:press('browse')},
@@ -1787,5 +1795,5 @@ requestAnimationFrame(tick);
 // Deterministic background export and browser verification hook.
 window.dancescore={dance,seek,pressed,get time(){return time;},get ticked(){return ticked;},
   get tune(){return tune;},get sung(){return sung;},get first(){return firstCount;},get voices(){return voices.size;}};
-__GIF_EXPORT__
+__EXPORT__
 </script></body></html>

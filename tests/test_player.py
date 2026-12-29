@@ -3,6 +3,7 @@
 import fcntl
 import os
 import re
+import struct
 import subprocess
 import sys
 from itertools import pairwise
@@ -22,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # The tests have dances of their own, so the published library can change freely.
 DANCES = Path(__file__).parent / "dances"
 # Every control in the playback bar but Play, in order.
-KEYS = ["#loop", "#restart", "#previous", "#next", "#paths", "#speed", "#export-gif"]
+KEYS = ["#loop", "#restart", "#previous", "#next", "#paths", "#speed", "#export"]
 
 
 @pytest.fixture(scope="session")
@@ -638,7 +639,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             browser.close()
 
 
-def test_floor_paths_and_one_click_gif_export(tmp_path):
+def test_floor_paths_and_gif_export(tmp_path):
     from PIL import Image
     from playwright.sync_api import expect, sync_playwright
 
@@ -697,7 +698,7 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
             # The whole-dance GIF repeats the rounds until all of them are home: three passes here.
             assert (
                 page.evaluate("""() => {
-                const passes=gifPasses(), start=frameAt(0).poses, finish=dance.frames.at(-1).poses;
+                const passes=exportPasses(), start=frameAt(0).poses, finish=dance.frames.at(-1).poses;
                 const joined=passes.every((pass,k)=>pass.every((dancer,track)=>{
                     const [x,y,facing]=finish[track];
                     const [x0,y0,facing0]=start[passes[(k+1)%passes.length].indexOf(dancer)];
@@ -710,8 +711,8 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
             page.evaluate("""() => {
                 window.renderFull=renderGif;
                 renderGif=options=>renderFull({...options,fps:2,width:160});
-                document.querySelector('#export-gif').click();
-                document.querySelector('#export-gif').click();
+                saveAs('gif');
+                document.querySelector('#export').click();
             }""")
             expect(page.locator("#export-status")).to_have_text("GIF export canceled.")
 
@@ -722,7 +723,7 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
                 document.querySelector('#floor').innerHTML,
                 document.querySelector('#meta').textContent].join('|')"""
 
-            def export(name, seek=None):
+            def export(seek=None):
                 before, still = page.url, page.evaluate(visible)
                 page.evaluate(
                     """source => {
@@ -739,7 +740,9 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
                     visible,
                 )
                 with page.expect_download() as download:
-                    page.get_by_role("button", name=name, exact=True).click()
+                    # The Save key offers the kinds of file.
+                    page.get_by_role("button", name="Save a GIF or video", exact=True).click()
+                    page.get_by_role("menuitem", name="GIF").click()
                     expect(page.get_by_role("button", name="Cancel GIF export")).to_be_visible()
                     if seek is not None:
                         # The player stays usable while the GIF renders.
@@ -766,7 +769,7 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
 
             # Every GIF is the whole dance at double speed, with the band on the left.
             form = 32 * 60 / 108 * 1000
-            delays, size = export("Save GIF")
+            delays, size = export()
             assert sum(delays) == pytest.approx(3 * 4 * form / 2, abs=10)
             assert size[0] > size[1]
             # Nothing the player is set to, or is changed to on the way, alters it.
@@ -774,7 +777,7 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
             page.locator("#paths").click()
             choose_menu(page, "Playback speed", "1½×")
             choose_menu(page, "Color theme", "Light")
-            assert export("Save GIF", seek=40) == (delays, size)
+            assert export(seek=40) == (delays, size)
             # Dark, whatever the theme on screen.
             assert (
                 page.evaluate(
@@ -786,6 +789,151 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
                 )
                 < 80
             )
+        finally:
+            browser.close()
+
+
+def boxes(data, start=0, end=None):
+    """The boxes of an MP4 file between two offsets: (name, where its contents start, its end)."""
+    end, found = len(data) if end is None else end, []
+    while start < end:
+        size, name = struct.unpack(">I4s", data[start : start + 8])
+        found.append((name.decode(), start + 8, start + size))
+        start += size
+    return found
+
+
+def box(data, *path):
+    """The contents of the box at a path of names from the top of an MP4 file."""
+    start, end = 0, len(data)
+    for name in path:
+        (start, end), *others = [(a, b) for found, a, b in boxes(data, start, end) if found == name]
+        assert not others
+    return data[start:end]
+
+
+def test_mp4_export_is_the_gif_as_a_video(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    compiled = compile_file(DANCES / "orchard-lane.dance.yaml")
+    write_player(compiled, tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": 1280, "height": 800})
+            page.goto((tmp_path / "index.html").as_uri())
+            page.wait_for_function("window.dancescore")
+            # A coarse video is enough to check, and quick to make.
+            page.evaluate("""() => {
+                window.renderFull=renderVideo;
+                renderVideo=options=>renderFull({...options,rate:5,longest:320});
+            }""")
+            # The whole dance at double speed, as the GIF is.
+            seconds = (
+                compiled.data["duration-counts"]
+                * page.evaluate("exportPasses().length")
+                * 60
+                / compiled.data["tempo"]
+                / 2
+            )
+            frames = round(seconds * 5)
+            status = page.locator("#export-status")
+
+            def check(data):
+                names = [name for name, *_ in boxes(data)]
+                assert names == ["ftyp", "moov", "mdat"]
+                assert box(data, "ftyp")[:4] == b"isom"
+                scale, duration = struct.unpack(">II", box(data, "moov", "mvhd")[12:20])
+                assert (
+                    duration / scale == pytest.approx(frames / 5) == pytest.approx(seconds, abs=0.2)
+                )
+                table = ("moov", "trak", "mdia", "minf", "stbl")
+                assert struct.unpack(">II", box(data, *table, "stts")[4:12]) == (1, frames)
+                uniform, count = struct.unpack(">II", box(data, *table, "stsz")[4:12])
+                sizes = struct.unpack(f">{count}I", box(data, *table, "stsz")[12:])
+                assert (uniform, count) == (0, frames)
+                # Every sample lies in the data, which the one chunk's offset points to.
+                (offset,) = struct.unpack(">I", box(data, *table, "stco")[8:12])
+                ((start, end),) = [(a, b) for name, a, b in boxes(data) if name == "mdat"]
+                assert (offset, offset + sum(sizes)) == (start, end) == (start, len(data))
+                keys = struct.unpack(">I", box(data, *table, "stss")[4:8])[0]
+                assert struct.unpack(">I", box(data, *table, "stss")[8:12]) == (1,) and keys > 1
+                entry = box(data, *table, "stsd")[8:]
+                width, height = struct.unpack(">HH", entry[32:36])
+                assert width == 320 and height % 2 == 0 and width > height
+                return entry[4:8].decode(), width, height
+
+            # The browser plays it: the right size and length, and a frame from the middle.
+            plays = """async bytes => {
+                const video=document.createElement('video');
+                video.muted=true;
+                video.src=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'video/mp4'}));
+                await new Promise((done,fail)=>{video.onloadedmetadata=done;video.onerror=()=>fail(video.error);});
+                video.currentTime=video.duration/2;
+                await new Promise((done,fail)=>{video.onseeked=done;video.onerror=()=>fail(video.error);});
+                const canvas=new OffscreenCanvas(video.videoWidth,video.videoHeight).getContext('2d');
+                canvas.drawImage(video,0,0);
+                const pixels=canvas.getImageData(0,0,video.videoWidth,video.videoHeight).data;
+                let lit=0,dark=0;
+                for(let p=0;p<pixels.length;p+=4)Math.max(pixels[p],pixels[p+1],pixels[p+2])>120?lit++:dark++;
+                return [video.videoWidth,video.videoHeight,video.duration,lit>50,dark>lit];
+            }"""
+
+            # V saves the video without the menu, and the key cancels it while it renders.
+            page.keyboard.press("v")
+            expect(page.get_by_role("button", name="Cancel MP4 export")).to_be_visible()
+            page.keyboard.press("v")
+            expect(status).to_have_text("MP4 export canceled.")
+            page.get_by_role("button", name="Save a GIF or video", exact=True).click()
+            expect(page.get_by_role("menuitem")).to_have_text(["GIF picture", "MP4 video"])
+            expect(page.get_by_role("menuitem", name="GIF")).to_be_focused()
+            page.keyboard.press("ArrowDown")
+            with page.expect_download() as download:
+                page.keyboard.press("Enter")
+            expect(status).to_have_text("MP4 download started.")
+            assert download.value.suggested_filename == "orchard-lane.mp4"
+            data = Path(download.value.path()).read_bytes()
+            codec, width, height = check(data)
+            # Dark, with the dancers on it, whatever the theme on screen.
+            assert page.evaluate(plays, list(data)) == [
+                width,
+                height,
+                pytest.approx(frames / 5),
+                True,
+                True,
+            ]
+
+            # Where the browser has no H.264 encoder the video is VP9, in the same file.
+            other = "vp09" if codec == "avc1" else "avc1"
+            if page.evaluate(
+                "code => videoCodec(320,180,videoCodecs.filter(c=>c.startsWith(code)))", other
+            ):
+                data = bytes(
+                    page.evaluate(
+                        """code => renderFull({rate:5,longest:320,
+                        codecs:videoCodecs.filter(c=>c.startsWith(code))})
+                        .then(file => file.arrayBuffer()).then(bytes => [...new Uint8Array(bytes)])""",
+                        other,
+                    )
+                )
+                assert check(data) == (other, width, height)
+                assert page.evaluate(plays, list(data))[:3] == [
+                    width,
+                    height,
+                    pytest.approx(frames / 5),
+                ]
+
+            # A browser that cannot encode video offers the GIF alone.
+            bare = browser.new_page()
+            bare.add_init_script("delete window.VideoEncoder")
+            bare.goto((tmp_path / "index.html").as_uri())
+            bare.wait_for_function("window.dancescore")
+            bare.get_by_role("button", name="Save a GIF or video", exact=True).click()
+            expect(bare.get_by_role("menuitem")).to_have_text(["GIF picture"])
+            bare.keyboard.press("Escape")
+            bare.keyboard.press("v")
+            expect(bare.locator("#export-status")).to_be_empty()
+            expect(bare.locator("#export")).not_to_have_attribute("data-exporting", "")
         finally:
             browser.close()
 
@@ -1463,7 +1611,7 @@ def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
                 '"Next"',
                 '"Paths"',
                 '"Speed"',
-                '"GIF"',
+                '"Save"',
             ]
             for switch in ("#loop", "#paths"):
                 strike = page.locator(f"{switch} .off").last
@@ -1481,14 +1629,19 @@ def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
                 window.renderFull=renderGif;
                 renderGif=options=>renderFull({...options,fps:2,width:160});
             }""")
-            gif = page.locator("#export-gif")
+            gif = page.locator("#export")
+
+            def save():
+                gif.tap()
+                page.get_by_role("menuitem", name="GIF").tap()
+
             expect(gif).to_have_attribute("data-share", "")
             expect(gif.locator(".share")).to_be_visible()
-            gif.tap()
+            save()
             # The finished GIF waits on the button for a tap that can open the share sheet.
             expect(gif).to_have_accessible_name("Share GIF")
             expect(gif).to_have_attribute("data-ready", "")
-            assert caption("#export-gif") == '"Share"'
+            assert caption("#export") == '"Share"'
             assert page.evaluate("window.shared") is None
             page.evaluate("window.tapped = true")
             gif.tap()
@@ -1499,14 +1652,14 @@ def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
             expect(gif).not_to_have_attribute("data-ready", "")
 
             # While a tap still counts, the share sheet opens as soon as the GIF is done.
-            gif.tap()
+            save()
             expect(page.locator("#export-status")).to_have_text("GIF shared.")
             page.wait_for_function("shared.length === 2")
 
             # A GIF is the same whatever the player is set to, so one that is waiting is still
             # shared after the theme and speed change.
             page.evaluate("window.tapped = false")
-            gif.tap()
+            save()
             expect(gif).to_have_accessible_name("Share GIF")
             choose_menu(page, "Color theme", "Light")
             choose_menu(page, "Playback speed", "1½×")
@@ -2318,7 +2471,7 @@ def test_looping_carries_every_dancer_on_from_where_they_finished(tmp_path, name
             assert worn(page.evaluate(snapshot), numbered) == finish
 
             # Enough laps bring everyone home, as the whole-dance GIF does.
-            for _ in range(page.evaluate("gifPasses().length") - 1):
+            for _ in range(page.evaluate("exportPasses().length") - 1):
                 page.evaluate("seek(dance.events.at(-1).start); nextMove()")
             assert worn(page.evaluate(snapshot), numbered) == home
         finally:
