@@ -10,7 +10,7 @@ function readTune(bytes,tempo){
   const division=view.getUint16(12);
   if(division&0x8000)throw new Error('timed in film frames, not beats');
   const played=[];
-  const signatures=[];
+  const signatures=[],volumes=[];
   let quarter=null,length=0;
   for(let at=8+view.getUint32(4);at+8<=bytes.length;){
     const end=Math.min(bytes.length,at+8+view.getUint32(at+4)),isTrack=tag(at)==='MTrk';
@@ -36,8 +36,9 @@ function readTune(bytes,tempo){
         at+=kind===12||kind===13?1:2;
         const force=bytes[at-1];
         if(kind===8||kind===9)release(key,tick);
+        if(kind===11 && pitch===7)volumes.push({tick,channel,level:(force/100)**2});
         if(kind===9 && force && channel!==9){
-          const note={start:tick,end:null,pitch,force:force/127};
+          const note={start:tick,end:null,pitch,channel,force:force/127};
           held.set(key,note);
           played.push(note);
         }
@@ -63,7 +64,11 @@ function readTune(bytes,tempo){
   const pace=6e7/(quarter??5e5)*division/ticks;
   const far=scale=>Math.abs(Math.log(pace/scale/tempo));
   if(beats%2===0 && !compound(beats,note) && far(2)<far(1))ticks*=2;
-  const notes=played.map(({start,end,...rest})=>({...rest,start:(start-zero)/ticks,end:(end-zero)/ticks}))
+  // A channel's volume setting scales its notes: 100, the usual setting, leaves them as they are.
+  volumes.sort((a,b)=>a.tick-b.tick);
+  const volume=({start,channel})=>volumes.findLast(set=>set.channel===channel && set.tick<=start)?.level??1;
+  const notes=played.map(({start,end,channel,force,pitch})=>
+    ({pitch,force:force*volume({start,channel}),start:(start-zero)/ticks,end:(end-zero)/ticks}))
     .sort((a,b)=>a.start-b.start);
   return {notes,beats:Math.max(...notes.map(({end})=>end))};
 }
@@ -91,37 +96,69 @@ function sing({pitch,force},when,length){
   tone.onended=()=>voices.delete(voice);
   voices.add(voice);
 }
-// Notes are given to the sound clock a little ahead, as the metronome's ticks are. The tune
-// starts at count one, its upbeat in the lead-in before,, stops with the dance, and is silent once it has run out.
+// Notes are given to the sound clock a little ahead, as the metronome's ticks are. The tune's
+// lead-in beats and its upbeat sound before count one, it stops with the dance, and it is
+// silent once it has run out.
 function playAhead(){
   if(!tune||!playing||exporting||audio?.state!=='running'){
     if(sung!==null)hush();
     sung=null;
     return;
   }
-  const rate=dance.tempo/60*speed,ahead=Math.min(time+.12*rate,dance['duration-counts']);
+  const rate=dance.tempo/60*speed,last=dance['duration-counts'],ahead=Math.min(time+.12*rate,last);
   // After a jump the tune picks up from the new count.
   if(sung===null||time<heard||time>heard+1){hush();sung=time-.1;}
   heard=time;
-  const last=dance['duration-counts'];
   for(const note of tune.notes){
-    if(note.start>ahead)break;
-    if(note.start<=sung||note.start>=last)continue;
-    sing(note,audio.currentTime+Math.max(0,note.start-time)/rate,(Math.min(note.end,last)-note.start)/rate);
+    const start=note.start-lead;
+    if(start>ahead)break;
+    if(start<=sung||start>=last)continue;
+    sing(note,audio.currentTime+Math.max(0,start-time)/rate,(Math.min(note.end-lead,last)-start)/rate);
   }
   sung=Math.max(sung,ahead);
 }
-const musicKey=$('music'),tuneFile=$('tune');
-function markMusic(name){
+// With a tune chosen, the Music key opens its menu: how many of the tune's beats come before
+// count one, and a way to stop it. The dance's lead-in grows to hold them.
+const musicKey=$('music'),tuneFile=$('tune'),musicMenu=$('music-menu'),leads=[...musicMenu.querySelectorAll('[role=menuitemradio]')];
+let lead=0,tuneName='';
+function markMusic(){
   musicKey.setAttribute('aria-pressed',Boolean(tune));
-  musicKey.title=tune?`Stop the music: ${name}`:'Play a MIDI file with the dance';
+  musicKey.setAttribute('aria-expanded',musicMenu.matches(':popover-open'));
+  musicKey.title=tune?`Music: ${tuneName}`:'Play a MIDI file with the dance';
+  for(const item of leads)item.setAttribute('aria-checked',Number(item.value)===lead);
+  const atStart=time<=firstCount;
+  firstCount=-Math.ceil(Math.max(dance['preroll-counts'],tune?lead-tune.notes[0].start:0));
+  if(atStart||time<firstCount)seek(firstCount);
 }
 markMusic();
 musicKey.onclick=()=>{
   if(!tune){tuneFile.click();return;}
-  tune=null;
-  markMusic();
+  const box=musicKey.getBoundingClientRect();
+  musicMenu.style.setProperty('--key-right',Math.max(8,innerWidth-box.right)+'px');
+  musicMenu.style.bottom=(innerHeight-box.top+6)+'px';
+  musicMenu.togglePopover();
 };
+musicMenu.addEventListener('toggle',event=>{
+  markMusic();
+  if(event.newState==='open')leads.find(item=>Number(item.value)===lead).focus();
+});
+musicMenu.addEventListener('click',event=>{
+  const item=event.target.closest('button');
+  if(!item)return;
+  if(item.value==='stop')tune=null;
+  else lead=Number(item.value);
+  musicMenu.hidePopover();
+  markMusic();
+  musicKey.focus();
+});
+musicMenu.addEventListener('keydown',event=>{
+  const items=[...musicMenu.querySelectorAll('button')],index=items.indexOf(document.activeElement);
+  const forward=(index+1)%items.length,back=(index+items.length-1)%items.length;
+  const jump={ArrowDown:forward,ArrowUp:back,ArrowRight:forward,ArrowLeft:back,Home:0,End:items.length-1};
+  if(!Object.hasOwn(jump,event.key))return;
+  event.preventDefault();
+  items[jump[event.key]].focus();
+});
 tuneFile.onchange=async()=>{
   const [file]=tuneFile.files;
   tuneFile.value='';
@@ -129,9 +166,11 @@ tuneFile.onchange=async()=>{
   const status=$('export-status');
   try{
     tune=readTune(new Uint8Array(await file.arrayBuffer()),dance.tempo);
+    tuneName=file.name;
+    lead=0;
     status.classList.remove('error');
     status.textContent=`Playing ${file.name}.`;
-    markMusic(file.name);
+    markMusic();
     wakeSound();
   }catch(error){
     status.classList.add('error');

@@ -1520,10 +1520,11 @@ def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
             browser.close()
 
 
-def midi(notes, *, division=96, quarter=500000, signature=(4, 2), upbeat=0):
+def midi(notes, *, division=96, quarter=500000, signature=(4, 2), upbeat=0, volumes=()):
     """A one-track MIDI file of (start tick, length in ticks, pitch, channel) notes.
 
     An upbeat is that many ticks in a short bar of its own before the first whole bar.
+    Volumes are (tick, channel, setting) changes of a channel's volume.
     """
 
     def varlen(value):
@@ -1540,6 +1541,7 @@ def midi(notes, *, division=96, quarter=500000, signature=(4, 2), upbeat=0):
             (0, -1, b"\xff\x51\x03" + quarter.to_bytes(3, "big")),
             *([(0, -1, meter(1, 3))] if upbeat else []),
             (upbeat, -1, meter(*signature)),
+            *((tick, -1, bytes([0xB0 | channel, 7, level])) for tick, channel, level in volumes),
             *(
                 event
                 for start, length, pitch, channel in notes
@@ -1592,6 +1594,14 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             assert lifted[:3] == [[-1 / 3, 0], [0, 1], [1, 2]]
             # A reel written in four at twice the dancers' pace has two of its notes to a count.
             assert beats([(96, 96, 60, 0)], quarter=pace // 2) == [[0.5, 1]]
+            # A channel's volume setting scales the notes that follow it on that channel.
+            data = list(
+                midi([(0, 96, 60, 0), (0, 96, 64, 1), (96, 96, 64, 1)], volumes=[(96, 1, 50)])
+            )
+            forces = page.evaluate(
+                "data => readTune(new Uint8Array(data), 120).notes.map(({force}) => force)", data
+            )
+            assert forces == pytest.approx([96 / 127, 96 / 127, 96 / 127 / 4])
             # Percussion is left out.
             assert beats([(0, 96, 60, 9), (96, 96, 60, 0)], quarter=pace) == [[1, 2]]
 
@@ -1599,9 +1609,12 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             expect(music).to_have_attribute("aria-pressed", "false")
             page.evaluate("""() => {
                 window.sang = [];
+                window.heardAt = [];
+                const rate = () => dance.tempo / 60 * speed;
                 const voice = sing;
                 sing = (note, when, length) => {
                     sang.push([note.start, length]);
+                    heardAt.push(Math.round(8 * (dancescore.time + (when - audio.currentTime) * rate())) / 8);
                     voice(note, when, length);
                 };
             }""")
@@ -1613,7 +1626,12 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
                     {"name": name, "mimeType": "audio/midi", "buffer": midi(notes, quarter=pace)}
                 )
                 expect(music).to_have_attribute("aria-pressed", "true")
-                expect(music).to_have_attribute("title", f"Stop the music: {name}")
+                expect(music).to_have_attribute("title", f"Music: {name}")
+
+            def stop():
+                page.keyboard.press("u")
+                page.get_by_role("menuitem", name="Stop the music").click()
+                expect(music).to_have_attribute("aria-pressed", "false")
 
             # A tune shorter than the dance ends early: here after its second beat.
             choose("short.mid", [(0, 96, 60, 0), (96, 96, 64, 0)])
@@ -1626,22 +1644,42 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             page.keyboard.press("k")
             assert page.evaluate("sang") == [[0, 1 / rate], [1, 1 / rate]]
             assert page.evaluate("dancescore.voices") == 0
-            # Pressing the key again stops the music.
+            # The key now opens the tune's menu. Beats of music before count one sound in a
+            # lead-in long enough to hold them, and the dance starts there.
+            lead_in = page.evaluate("dancescore.first")
+            assert lead_in > -6
             page.keyboard.press("u")
-            expect(music).to_have_attribute("aria-pressed", "false")
+            expect(page.get_by_role("menuitemradio", name="0")).to_be_focused()
+            page.keyboard.press("ArrowRight")
+            page.keyboard.press("ArrowRight")
+            page.keyboard.press("Enter")
+            expect(page.locator("#music-menu")).to_be_hidden()
+            page.evaluate("sang.length = 0; heardAt.length = 0; seek(dancescore.first)")
+            page.keyboard.press("k")
+            page.wait_for_function("dancescore.time > 1")
+            page.keyboard.press("k")
+            assert page.evaluate("sang") == [[0, 1 / rate], [1, 1 / rate]]
+            assert page.evaluate("heardAt") == [-2, -1]
+            page.keyboard.press("Home")
+            page.keyboard.press("u")
+            page.get_by_role("menuitemradio", name="6").click()
+            assert page.evaluate("[dancescore.first, dancescore.time]") == [-6, -6]
+            # Stopping the music gives the dance its own lead-in back.
+            stop()
+            assert page.evaluate("[dancescore.first, dancescore.time]") == [lead_in, lead_in]
 
             # A longer tune is cut off where the dance ends.
             last = counts - 1
             choose("long.mid", [(last * 96, 960, 60, 0), ((counts + 1) * 96, 96, 64, 0)])
             if page.locator("#loop").get_attribute("aria-pressed") == "true":
                 page.keyboard.press("r")
-            page.evaluate(f"sang.length = 0; seek({counts - 2})")
+            page.evaluate(f"sang.length = 0; heardAt.length = 0; seek({counts - 2})")
             page.keyboard.press("k")
             expect(page.locator("#play")).to_have_accessible_name("Play")
             assert page.evaluate("sang") == [[last, 1 / rate]]
 
             # A file that is not MIDI says so and leaves the music off.
-            page.keyboard.press("u")
+            stop()
             with page.expect_file_chooser() as chooser:
                 page.keyboard.press("u")
             chooser.value.set_files(
