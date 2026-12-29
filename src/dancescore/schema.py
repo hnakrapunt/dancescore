@@ -127,7 +127,9 @@ def dance_schema(library: Library):
                         "description": "The address of a MIDI file.",
                     },
                     "lead-in": {
-                        "enum": [0, 1, 2, 3, 4, 6, 8],
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 32,
                         "default": 0,
                         "description": "Beats of the tune before count one.",
                     },

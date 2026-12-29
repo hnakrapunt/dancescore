@@ -1129,7 +1129,7 @@ movements:
       - who: standing
         facing: ahead
       # Two dancers change places, passing by the shoulder, and turn that way to face back.
-      # With a hand joined the woman turns under it as they pass.
+      # With a hand joined the woman turns under it as they pass, and the man keeps facing her.
       - who: dancing
         let:
           across: partner - home
@@ -1139,6 +1139,7 @@ movements:
         at: home + across * ease(u) + (lane * across[1], -lane * across[0])
         facing: >-
           (angle_to(home, partner) - sign * 180 * ease(1.6 * u - 0.3) if under
+          else angle_to(here, now('partner')) if hand != 'none'
           else angle_to(home, partner) + sign * 180 * ease(4 * u - 3)) % 360
     hands:
       - who: dancing
