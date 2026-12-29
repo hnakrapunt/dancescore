@@ -284,14 +284,14 @@ button[hidden]{display:none}
   h1{white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:20px}
   #meta{font-size:11px;grid-column:1/-1;grid-row:2}
   /* Too narrow for the keys at full size: they share the row evenly, with the first key out at the edge. */
-  .controls{gap:2px 0;padding:0 10px 10px;--key:min(44px,calc((100vw - 68px)/9))}
+  .controls{gap:2px 0;padding:0 10px 10px;--key:min(44px,calc((100vw - 68px)/10))}
   .bank{gap:0}
   .bank.before{justify-content:space-between}
   #loop,#next,#play{margin:0}
 }
 @media(max-width:350px){
   h1{font-size:15px;-webkit-line-clamp:3}
-  .controls{padding:0 6px 8px;--key:calc((100vw - 60px)/9)}
+  .controls{padding:0 6px 8px;--key:calc((100vw - 60px)/10)}
   .bank>button{font-size:9px}
 }
 @media(max-height:620px) and (orientation:portrait){
@@ -403,6 +403,11 @@ button[hidden]{display:none}
     <input id="scrub" type="range" step="1" aria-label="Dance timeline in counts">
   </div>
   <div class="bank before">
+    <button id="music" data-caption="Music" aria-label="Music" aria-pressed="false" title="Music">
+      <svg viewBox="0 0 24 24"><path d="M9 17.5V5l10-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>
+        <path class="off cut" d="M4 4l16 16"/><path class="off" d="M4 4l16 16"/></svg>
+    </button>
+    <input id="tune" type="file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
     <button id="metronome" data-caption="Beat" aria-label="Metronome" aria-pressed="false" title="Metronome">
       <svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5Z"/><path d="M12 17L17.5 6"/><circle cx="16.2" cy="8.6" r="1.6" fill="currentColor"/>
         <path class="off cut" d="M4 4l16 16"/><path class="off" d="M4 4l16 16"/></svg>
@@ -1656,6 +1661,7 @@ const shortcuts=[
   {keys:['r'],shown:'R',does:'Repeat: loop the dance',run:press('loop'),on:'loop'},
   {keys:['p'],shown:'P',does:'Show or hide paths',run:press('paths'),on:'paths'},
   {keys:['m'],shown:'M',does:'Metronome',run:press('metronome'),on:'metronome'},
+  {keys:['u'],shown:'U',does:'Music: play a MIDI file',run:press('music'),on:'music'},
   {keys:['f'],shown:'F',does:'Focus on the first set',run:press('focus'),on:'focus'},
   {keys:['g'],shown:'G',does:'Save a GIF',run:press('export-gif'),on:'export-gif'},
   {keys:['t'],shown:'T',does:'Color theme',run:press('theme'),on:'theme'},
@@ -1692,7 +1698,7 @@ try{metronome=host.localStorage.getItem('dancescore.metronome')==='1';}catch{}
 const perBar=dance['counts-per-bar'];
 const downbeat=count=>((count%perBar)+perBar)%perBar===0;
 function wakeSound(){
-  if(!metronome)return;
+  if(!metronome&&!tune)return;
   try{
     audio??=new (window.AudioContext||window.webkitAudioContext)();
     if(audio.state==='suspended')audio.resume();
@@ -1734,8 +1740,10 @@ $('metronome').onclick=()=>{
   wakeSound();
   showBeat();
 };
+__MUSIC__
 function tick(now){
   tickAhead();
+  playAhead();
   if(playing && last!==null && !loader?.open){
     if(stoppingAt===null)stoppingAt=(Math.floor(Math.max(0,time)/cycle)+1)*cycle;
     time+=(now-last)/1000*dance.tempo/60*speed;
@@ -1757,6 +1765,7 @@ function tick(now){
 draw();
 requestAnimationFrame(tick);
 // Deterministic background export and browser verification hook.
-window.dancescore={dance,seek,pressed,get time(){return time;},get ticked(){return ticked;}};
+window.dancescore={dance,seek,pressed,get time(){return time;},get ticked(){return ticked;},
+  get tune(){return tune;},get sung(){return sung;},get voices(){return voices.size;}};
 __GIF_EXPORT__
 </script></body></html>

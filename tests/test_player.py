@@ -1520,6 +1520,141 @@ def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
             browser.close()
 
 
+def midi(notes, *, division=96, quarter=500000, signature=(4, 2), upbeat=0):
+    """A one-track MIDI file of (start tick, length in ticks, pitch, channel) notes.
+
+    An upbeat is that many ticks in a short bar of its own before the first whole bar.
+    """
+
+    def varlen(value):
+        groups = [value & 127]
+        while value := value >> 7:
+            groups.append(value & 127 | 128)
+        return bytes(reversed(groups))
+
+    def meter(beats, note):
+        return b"\xff\x58\x04" + bytes([beats, note, 24, 8])
+
+    events = sorted(
+        [
+            (0, -1, b"\xff\x51\x03" + quarter.to_bytes(3, "big")),
+            *([(0, -1, meter(1, 3))] if upbeat else []),
+            (upbeat, -1, meter(*signature)),
+            *(
+                event
+                for start, length, pitch, channel in notes
+                for event in (
+                    (start, 1, bytes([0x90 | channel, pitch, 96])),
+                    (start + length, 0, bytes([0x80 | channel, pitch, 0])),
+                )
+            ),
+        ]
+    )
+    track, at = b"", 0
+    for tick, _, message in events:
+        track += varlen(tick - at) + message
+        at = tick
+    track += b"\x00\xff\x2f\x00"
+    header = b"MThd" + (6).to_bytes(4, "big") + bytes([0, 0, 0, 1]) + division.to_bytes(2, "big")
+    return header + b"MTrk" + len(track).to_bytes(4, "big") + track
+
+
+def test_music_plays_a_midi_file_beat_for_count(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        try:
+            write_player(compile_file(DANCES / "practice.dance.yaml"), tmp_path)
+            page = browser.new_page(viewport={"width": 1100, "height": 800})
+            page.goto((tmp_path / "index.html").as_uri())
+            tempo, counts = page.evaluate("[dance.tempo, dance['duration-counts']]")
+
+            def beats(notes, **options):
+                data = list(midi(notes, **options))
+                return page.evaluate(
+                    "([data, tempo]) => readTune(new Uint8Array(data), tempo).notes"
+                    ".map(({start, end}) => [start, end])",
+                    [data, tempo],
+                )
+
+            pace = round(6e7 / tempo)
+            # A beat is the signature's note, and a dotted one in jig time.
+            assert beats([(0, 96, 60, 0), (96, 48, 62, 0)], quarter=pace) == [[0, 1], [1, 1.5]]
+            jig = beats([(0, 48, 60, 0), (144, 48, 62, 0)], signature=(6, 3), quarter=pace * 2 // 3)
+            assert jig == [[0, 1 / 3], [1, 4 / 3]]
+            # The notes of an upbeat come before beat zero.
+            lifted = beats(
+                [(0, 48, 57, 0), (48, 144, 60, 0), (192, 144, 62, 0)] + [(336, 2880, 64, 0)],
+                signature=(6, 3),
+                upbeat=48,
+            )
+            assert lifted[:3] == [[-1 / 3, 0], [0, 1], [1, 2]]
+            # A reel written in four at twice the dancers' pace has two of its notes to a count.
+            assert beats([(96, 96, 60, 0)], quarter=pace // 2) == [[0.5, 1]]
+            # Percussion is left out.
+            assert beats([(0, 96, 60, 9), (96, 96, 60, 0)], quarter=pace) == [[1, 2]]
+
+            music = page.locator("#music")
+            expect(music).to_have_attribute("aria-pressed", "false")
+            page.evaluate("""() => {
+                window.sang = [];
+                const voice = sing;
+                sing = (note, when, length) => {
+                    sang.push([note.start, length]);
+                    voice(note, when, length);
+                };
+            }""")
+
+            def choose(name, notes):
+                with page.expect_file_chooser() as chooser:
+                    page.keyboard.press("u")
+                chooser.value.set_files(
+                    {"name": name, "mimeType": "audio/midi", "buffer": midi(notes, quarter=pace)}
+                )
+                expect(music).to_have_attribute("aria-pressed", "true")
+                expect(music).to_have_attribute("title", f"Stop the music: {name}")
+
+            # A tune shorter than the dance ends early: here after its second beat.
+            choose("short.mid", [(0, 96, 60, 0), (96, 96, 64, 0)])
+            for _ in range(3):
+                page.keyboard.press(">")
+            rate = tempo / 60 * 2
+            page.evaluate("seek(0)")
+            page.keyboard.press("k")
+            page.wait_for_function("dancescore.time > 4")
+            page.keyboard.press("k")
+            assert page.evaluate("sang") == [[0, 1 / rate], [1, 1 / rate]]
+            assert page.evaluate("dancescore.voices") == 0
+            # Pressing the key again stops the music.
+            page.keyboard.press("u")
+            expect(music).to_have_attribute("aria-pressed", "false")
+
+            # A longer tune is cut off where the dance ends.
+            last = counts - 1
+            choose("long.mid", [(last * 96, 960, 60, 0), ((counts + 1) * 96, 96, 64, 0)])
+            if page.locator("#loop").get_attribute("aria-pressed") == "true":
+                page.keyboard.press("r")
+            page.evaluate(f"sang.length = 0; seek({counts - 2})")
+            page.keyboard.press("k")
+            expect(page.locator("#play")).to_have_accessible_name("Play")
+            assert page.evaluate("sang") == [[last, 1 / rate]]
+
+            # A file that is not MIDI says so and leaves the music off.
+            page.keyboard.press("u")
+            with page.expect_file_chooser() as chooser:
+                page.keyboard.press("u")
+            chooser.value.set_files(
+                {"name": "tune.mid", "mimeType": "audio/midi", "buffer": b"RIFF"}
+            )
+            expect(page.locator("#export-status")).to_have_text(
+                "Could not play tune.mid: not a MIDI file."
+            )
+            expect(music).to_have_attribute("aria-pressed", "false")
+        finally:
+            browser.close()
+
+
 def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
