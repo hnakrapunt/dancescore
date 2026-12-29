@@ -2,7 +2,8 @@
 format: dancescore/0.1
 title: March of the Three Kings
 formation: duple-minor-proper
-tempo: 100
+tempo: 108
+counts-per-bar: 3
 music:
   file: march-of-the-three-kings.mid
   lead-in: 2
@@ -12,27 +13,35 @@ source:
   tune: O'Carolan's Welcome
   aliases:
     - Carolan's Welcome
-  notes: The source gives no counts. This practice timing gives each double and each pair of changes eight counts, then sixteen counts for the final half poussette.
+  notes: A waltz-time dance, one step to a beat. The source gives no counts. This timing gives each double and each pair of changes four bars, then eight bars for the final half poussette.
 sections:
   - label: A1
-    counts: 16
+    counts: 24
     sequence:
-      - up-a-double
-      - two-changes
+      - up-a-double:
+          counts: 12
+      - two-changes:
+          counts: 12
   - label: A2
-    counts: 16
+    counts: 24
     sequence:
-      - down-a-double
-      - two-changes
+      - down-a-double:
+          counts: 12
+      - two-changes:
+          counts: 12
   - label: B1
-    counts: 16
+    counts: 24
     sequence:
-      - star-right-half
-      - turn-single-left
-      - star-left-half
-      - turn-single-right
+      - star-right-half:
+          counts: 6
+      - turn-single-left:
+          counts: 6
+      - star-left-half:
+          counts: 6
+      - turn-single-right:
+          counts: 6
   - label: B2
-    counts: 16
+    counts: 24
     sequence:
       - half-poussette:
-          counts: 16
+          counts: 24
