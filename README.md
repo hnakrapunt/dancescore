@@ -74,7 +74,7 @@ Link previews and library cards show the same still, drawn from the same compile
 
 ## The player
 
-The player is silent: it makes no speech or music.
+The player makes no speech or music. Its only sound is an optional [metronome](#metronome).
 
 ### The floor
 
@@ -154,6 +154,7 @@ The large center button plays or pauses. Every other control is a small key with
 
 | Key | What it does |
 | --- | --- |
+| **Beat** | A switch for the [metronome](#metronome), off by default. |
 | **Loop** | A switch, on by default. See [Looping](#looping). |
 | **Restart** | Goes back to the lead-in. |
 | **Back** | Returns to the start of the current move if it is underway, and otherwise to the move before. |
@@ -185,6 +186,16 @@ Where the screen is wider than 960 px and taller than 540 px, the keys share the
 - **Restart** returns everyone to their first places.
 - Turn **Loop** off to stop on the final count of the current form.
 
+### Metronome
+
+**Beat** turns on a metronome you can hear and see while the dance plays.
+
+- **Sound:** a tick on every count, higher on the first count of each bar, as `counts-per-bar` gives it. It follows the playback speed and counts in through the lead-in.
+- **Sight:** the bandstand lights on every count, brighter on the first of a bar, and dims before the next.
+- It stops when the dance is paused, and is never part of a GIF.
+- The choice stays in your browser. It is not part of a shared link.
+- Where a browser gives no sound, the bandstand still shows the beat.
+
 ### Keyboard
 
 Everything can be done from the keyboard. The keys work wherever the focus is, so a button that was just clicked does not keep Space for itself. An open menu or dialog keeps its own keys until it closes.
@@ -207,6 +218,7 @@ In the player the keys follow video players where they have one for the same thi
 | < and > | Slower or faster |
 | R | Repeat: loop the dance |
 | P | Show or hide paths |
+| M | Metronome |
 | F | Focus on the first set |
 | G | Save a GIF |
 | T | Color theme |

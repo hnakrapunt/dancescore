@@ -1754,6 +1754,26 @@ def test_keyboard_works_the_library_and_the_player(built):
             looping = player.locator("#loop").get_attribute("aria-pressed")
             page.keyboard.press("r")
             expect(player.locator("#loop")).not_to_have_attribute("aria-pressed", looping)
+            # The metronome ticks each count while the dance plays, and the bandstand lights.
+            beat = player.locator("#metronome")
+            expect(beat).to_have_attribute("aria-pressed", "false")
+            page.keyboard.press("m")
+            expect(beat).to_have_attribute("aria-pressed", "true")
+            page.keyboard.press("k")
+            frame.wait_for_function(
+                "dancescore.ticked >= dancescore.time + 0 && dancescore.ticked > 1"
+            )
+            assert frame.evaluate(
+                "Number(document.querySelector('.band').style.getPropertyValue('--pulse')) > 0"
+            )
+            page.keyboard.press("k")
+            assert (
+                frame.evaluate("document.querySelector('.band').style.getPropertyValue('--pulse')")
+                == "0"
+            )
+            assert frame.evaluate("host.localStorage.getItem('dancescore.metronome')") == "1"
+            page.keyboard.press("m")
+            expect(beat).to_have_attribute("aria-pressed", "false")
             # A key pressed with the focus outside the player still reaches it.
             page.evaluate("window.focus()")
             page.keyboard.press("k")

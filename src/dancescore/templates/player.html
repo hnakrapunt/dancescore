@@ -41,11 +41,13 @@ a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underlin
 .band{position:absolute;top:2px;left:50%;height:var(--band);translate:-50% 0;pointer-events:none;overflow:visible;
   fill:none;stroke:var(--muted);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 .band-left .band{top:50%;left:var(--band-x);translate:-50% -50%;rotate:-90deg}
-.band .dais{fill:var(--card);stroke:var(--edge)}
+.band .dais{stroke:var(--edge)}
 .band .lip{stroke:var(--edge);stroke-width:2.2}
 .band text{stroke:none;fill:var(--muted);font:700 10.5px var(--text);letter-spacing:.03em}
 .band .name{fill:var(--ink);font:800 14px var(--display);letter-spacing:0}
 .band .up{fill:var(--accent);stroke:none}
+/* The metronome: the band's platform lights on each count and dies away before the next. */
+.band .dais{fill:color-mix(in srgb,var(--accent) calc(var(--pulse,0)*55%),var(--card))}
 #floor{position:absolute;inset:0;margin:auto auto 0;width:100%;height:calc(100% - var(--band) - 4px);overflow:visible}
 .band-left #floor{width:calc(100% - 2*var(--band) - 4px);height:calc(100% - 6px)}
 .band-left .dancer-label{transform:rotate(90deg)}
@@ -281,15 +283,15 @@ button[hidden]{display:none}
   header .title{display:contents}
   h1{white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:20px}
   #meta{font-size:11px;grid-column:1/-1;grid-row:2}
-  /* Too narrow for the keys at full size: they share the row evenly, with Loop out at the edge. */
-  .controls{gap:2px 0;padding:0 10px 10px;--key:min(44px,calc((100vw - 68px)/8))}
+  /* Too narrow for the keys at full size: they share the row evenly, with the first key out at the edge. */
+  .controls{gap:2px 0;padding:0 10px 10px;--key:min(44px,calc((100vw - 68px)/9))}
   .bank{gap:0}
   .bank.before{justify-content:space-between}
   #loop,#next,#play{margin:0}
 }
 @media(max-width:350px){
   h1{font-size:15px;-webkit-line-clamp:3}
-  .controls{padding:0 6px 8px;--key:calc((100vw - 60px)/8)}
+  .controls{padding:0 6px 8px;--key:calc((100vw - 60px)/9)}
   .bank>button{font-size:9px}
 }
 @media(max-height:620px) and (orientation:portrait){
@@ -401,6 +403,10 @@ button[hidden]{display:none}
     <input id="scrub" type="range" step="1" aria-label="Dance timeline in counts">
   </div>
   <div class="bank before">
+    <button id="metronome" data-caption="Beat" aria-label="Metronome" aria-pressed="false" title="Metronome">
+      <svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5Z"/><path d="M12 17L17.5 6"/><circle cx="16.2" cy="8.6" r="1.6" fill="currentColor"/>
+        <path class="off cut" d="M4 4l16 16"/><path class="off" d="M4 4l16 16"/></svg>
+    </button>
     <button id="loop" data-caption="Loop" aria-label="Loop dance" aria-pressed="false" title="Loop dance">
       <svg viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3"/>
         <path class="off cut" d="M4 4l16 16"/><path class="off" d="M4 4l16 16"/></svg>
@@ -976,7 +982,7 @@ const roundStart=()=>Math.max(0,Math.min(dance['duration-counts']-cycle,
 let stoppingAt=null;
 const wholeCount=n=>Math.max(firstCount,Math.min(endCount,Math.floor(n)));
 let time=firstCount;
-let playing=false,last=null;
+let playing=false,last=null,metronome=false,audio=null,ticked=-Infinity;
 let speed=Number(choiceMenu('speed',prefs.get('speed'),value=>{speed=Number(value);markSpeed();syncLink();},{above:true}));
 // Like a switch that is on, the speed key takes the accent while it changes the playback.
 const markSpeed=()=>$('speed').toggleAttribute('data-changed',speed!==1);
@@ -1299,6 +1305,7 @@ function draw(){
   const index=eventAt(complete?stoppingAt-.0001:time), event=dance.events[index];
   showSet(event.round);
   const f=poseAt(time);
+  showBeat();
   drawDancers(f,event.round);
   const leadIn=time<0;
   let leaving=null;
@@ -1349,6 +1356,7 @@ function toggle(){
   if(time>=dance['duration-counts'])lapOn();
   if(time>=dance['duration-counts'] || (stoppingAt!==null && time===stoppingAt)){time=0;stoppingAt=null;}
   playing=!playing;
+  if(playing)wakeSound();
   if(playing && stoppingAt===null)stoppingAt=(Math.floor(Math.max(0,time)/cycle)+1)*cycle;
   if(!playing)time=wholeCount(time);
   $('play').setAttribute('aria-label',playing?'Pause':'Play');
@@ -1647,6 +1655,7 @@ const shortcuts=[
   {keys:['>'],shown:'>',does:'Faster',run:stepSpeed(1)},
   {keys:['r'],shown:'R',does:'Repeat: loop the dance',run:press('loop'),on:'loop'},
   {keys:['p'],shown:'P',does:'Show or hide paths',run:press('paths'),on:'paths'},
+  {keys:['m'],shown:'M',does:'Metronome',run:press('metronome'),on:'metronome'},
   {keys:['f'],shown:'F',does:'Focus on the first set',run:press('focus'),on:'focus'},
   {keys:['g'],shown:'G',does:'Save a GIF',run:press('export-gif'),on:'export-gif'},
   {keys:['t'],shown:'T',does:'Color theme',run:press('theme'),on:'theme'},
@@ -1676,7 +1685,57 @@ function pressed(event){
   return true;
 }
 document.addEventListener('keydown',event=>{if(pressed(event))event.preventDefault();});
+// The metronome ticks on every count, higher on the first of a bar, and the bandstand lights
+// with it. Ticks are given to the sound clock a little ahead, so they land on the count
+// whatever the screen is doing.
+try{metronome=host.localStorage.getItem('dancescore.metronome')==='1';}catch{}
+const perBar=dance['counts-per-bar'];
+const downbeat=count=>((count%perBar)+perBar)%perBar===0;
+function wakeSound(){
+  if(!metronome)return;
+  try{
+    audio??=new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume();
+  }catch{} // No sound here: the bandstand still shows the beat.
+}
+function click(count,when){
+  const tone=audio.createOscillator(),level=audio.createGain(),strong=downbeat(count);
+  tone.frequency.value=strong?1568:1047;
+  level.gain.setValueAtTime(strong?.5:.28,when);
+  level.gain.exponentialRampToValueAtTime(.001,when+.05);
+  tone.connect(level).connect(audio.destination);
+  tone.start(when);
+  tone.stop(when+.06);
+}
+function tickAhead(){
+  if(!metronome||!playing){ticked=-Infinity;return;}
+  const rate=dance.tempo/60*speed,ahead=time+.12*rate;
+  // After a jump back, as when the dance goes round again, the counts start over.
+  if(ticked>ahead+.5)ticked=Math.ceil(time)-1;
+  for(let count=Math.ceil(time-1e-6);count<=ahead;count++){
+    if(count<=ticked)continue;
+    ticked=count;
+    if(audio?.state==='running')click(count,audio.currentTime+Math.max(0,count-time)/rate);
+  }
+}
+function showBeat(){
+  const beating=metronome && playing && !exporting,since=time-Math.floor(time);
+  bandstand.style.setProperty('--pulse',beating?((1-since)**3*(downbeat(Math.floor(time))?1:.55)).toFixed(3):0);
+}
+function markMetronome(){
+  $('metronome').setAttribute('aria-pressed',metronome);
+  $('metronome').title=metronome?'Stop the metronome':'Metronome';
+}
+markMetronome();
+$('metronome').onclick=()=>{
+  metronome=!metronome;
+  try{host.localStorage.setItem('dancescore.metronome',metronome?'1':'0');}catch{}
+  markMetronome();
+  wakeSound();
+  showBeat();
+};
 function tick(now){
+  tickAhead();
   if(playing && last!==null && !loader?.open){
     if(stoppingAt===null)stoppingAt=(Math.floor(Math.max(0,time)/cycle)+1)*cycle;
     time+=(now-last)/1000*dance.tempo/60*speed;
@@ -1698,6 +1757,6 @@ function tick(now){
 draw();
 requestAnimationFrame(tick);
 // Deterministic background export and browser verification hook.
-window.dancescore={dance,seek,pressed,get time(){return time;}};
+window.dancescore={dance,seek,pressed,get time(){return time;},get ticked(){return ticked;}};
 __GIF_EXPORT__
 </script></body></html>

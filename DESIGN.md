@@ -34,7 +34,7 @@ Other progression patterns need their own checks.
 - Heading follows the figure, with a short transition into its facing.
 - Hand links illustrate the connection. They do not constrain arm length or model limbs.
 - Setting is a small side-to-side displacement, not detailed footwork.
-- The player is silent. Audio is not part of the first implementation.
+- The player speaks no calls and plays no music. Its one sound is a metronome tick, scheduled on the audio clock a little ahead so it lands on the count.
 
 ### Room for the dancers
 
