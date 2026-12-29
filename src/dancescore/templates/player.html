@@ -729,11 +729,12 @@ function showPaths(event){
   for(const track of remainingPaths){
     track.leaders=leadersOf(track.i,moving.filter(o=>o!==track.i));
     track.cut=even(cutPoints(track.i,track.leaders));
-    // One who goes round and round, as in a swing, shows no path: where they finish matters.
+    // One who goes round and round, as in a swing.
     track.wound=laps(pathFrames.map(f=>f.poses[track.i]))>1.25;
   }
   // A dancer who winds round to finish the move somewhere else, or facing another way, is
-  // shown where, in place of the path. A path that is drawn shows where it ends by itself.
+  // shown where: their path runs to their partner, as in any turn, and not to where they
+  // finish. Any other path shows where it ends by itself.
   const starts=pathFrames[0].poses,ends=pathFrames.at(-1).poses;
   landings=new Map(remainingPaths.map(track=>[track.i,track]).filter(([i,{wound}])=>
     wound && (Math.hypot(ends[i][0]-starts[i][0],ends[i][1]-starts[i][1])>20
@@ -745,7 +746,6 @@ function showPaths(event){
     ghost.setAttribute('opacity',0);
     ghost.setAttribute('transform',`translate(${x} ${y}) scale(${bounds.dancerScale}) rotate(${angle})`);
   });
-  for(const {path,head} of landings.values())path.style.display=head.style.display='none';
 }
 const lane=12;
 // The distance still to go from each point of a track.

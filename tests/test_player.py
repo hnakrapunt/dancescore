@@ -1151,12 +1151,11 @@ def test_landing_places_show_where_dancers_finish(tmp_path):
             page = browser.new_page(viewport={"width": 900, "height": 800})
             page.goto((tmp_path / "index.html").as_uri())
             # Only a dancer who winds round to finish a move somewhere else, or facing another
-            # way, has a landing place. One whose path is drawn needs none.
+            # way, has a landing place. Any other path shows where it ends.
             wrong = page.evaluate("""() => dance.events.filter(e => e.round === 1).flatMap(event => {
                 seek(event.start + event.counts / 2);
                 const first = frameAt(event.start).poses, last = frameAt(event.start + event.counts).poses;
-                const wound = new Set(remainingPaths.filter(track =>
-                    track.path.style.display === 'none').map(track => track.i));
+                const wound = new Set(remainingPaths.filter(track => track.wound).map(track => track.i));
                 return ghostNodes.map((ghost, i) => {
                     const moves = Math.hypot(last[i][0] - first[i][0], last[i][1] - first[i][1]) > 20
                         || Math.abs(((last[i][2] - first[i][2]) % 360 + 540) % 360 - 180) > 60;
@@ -1166,8 +1165,9 @@ def test_landing_places_show_where_dancers_finish(tmp_path):
                 }).filter(Boolean);
             })""")
             assert wrong == []
-            # A swing winds round and round, so it shows where the dancers finish and not
-            # the way there. A do-si-do brings them back, so it shows the way and no place.
+            # A swing winds round and round to somewhere new, so it shows where the dancers
+            # finish as well as the way to their partner, as any turn does. A do-si-do brings
+            # them back, so it shows the way and no place.
             look = """figure => {
                 const event = dance.events.find(e => e.figure === figure);
                 seek(event.start + event.counts / 2);
@@ -1175,7 +1175,7 @@ def test_landing_places_show_where_dancers_finish(tmp_path):
                     ghostNodes.filter(ghost => ghost.getAttribute('display') !== 'none'
                         && Number(ghost.getAttribute('opacity')) > 0.5).length];
             }"""
-            assert page.evaluate(look, "partner-swing") == [0, 8]
+            assert page.evaluate(look, "partner-swing") == [8, 8]
             assert page.evaluate(look, "partner-do-si-do") == [8, 0]
             # Once it has appeared a landing place stays as it is, until its dancer is nearly there.
             flickers = page.evaluate("""() => [...Array(cycle).keys()].flatMap(count => {
