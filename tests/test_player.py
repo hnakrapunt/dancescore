@@ -1620,8 +1620,9 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             }""")
 
             def choose(name, notes):
+                page.keyboard.press("u")
                 with page.expect_file_chooser() as chooser:
-                    page.keyboard.press("u")
+                    page.locator("#choose-tune").click()
                 chooser.value.set_files(
                     {"name": name, "mimeType": "audio/midi", "buffer": midi(notes, quarter=pace)}
                 )
@@ -1644,11 +1645,12 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             page.keyboard.press("k")
             assert page.evaluate("sang") == [[0, 1 / rate], [1, 1 / rate]]
             assert page.evaluate("dancescore.voices") == 0
-            # The key now opens the tune's menu. Beats of music before count one sound in a
+            # The menu names the tune. Beats of music before count one sound in a
             # lead-in long enough to hold them, and the dance starts there.
             lead_in = page.evaluate("dancescore.first")
             assert lead_in > -6
             page.keyboard.press("u")
+            expect(page.locator("#choose-tune")).to_have_text("short.mid")
             expect(page.get_by_role("menuitemradio", name="0")).to_be_focused()
             page.keyboard.press("ArrowRight")
             page.keyboard.press("ArrowRight")
@@ -1670,6 +1672,11 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
 
             # A longer tune is cut off where the dance ends.
             last = counts - 1
+            page.keyboard.press("u")
+            expect(page.get_by_role("menuitemradio", name="6")).to_have_attribute(
+                "aria-checked", "true"
+            )
+            page.get_by_role("menuitemradio", name="0").click()
             choose("long.mid", [(last * 96, 960, 60, 0), ((counts + 1) * 96, 96, 64, 0)])
             if page.locator("#loop").get_attribute("aria-pressed") == "true":
                 page.keyboard.press("r")
@@ -1680,8 +1687,11 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
 
             # A file that is not MIDI says so and leaves the music off.
             stop()
+            page.keyboard.press("u")
+            expect(page.get_by_role("menuitem", name="Stop the music")).to_be_hidden()
+            expect(page.locator("#choose-tune")).to_be_focused()
             with page.expect_file_chooser() as chooser:
-                page.keyboard.press("u")
+                page.keyboard.press("Enter")
             chooser.value.set_files(
                 {"name": "tune.mid", "mimeType": "audio/midi", "buffer": b"RIFF"}
             )

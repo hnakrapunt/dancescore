@@ -117,14 +117,16 @@ function playAhead(){
   }
   sung=Math.max(sung,ahead);
 }
-// With a tune chosen, the Music key opens its menu: how many of the tune's beats come before
-// count one, and a way to stop it. The dance's lead-in grows to hold them.
+// The Music key opens its menu: the file to play, how many of the tune's beats come before
+// count one, and a way to stop it. The dance's lead-in grows to hold those beats.
 const musicKey=$('music'),tuneFile=$('tune'),musicMenu=$('music-menu'),leads=[...musicMenu.querySelectorAll('[role=menuitemradio]')];
 let lead=0,tuneName='';
 function markMusic(){
   musicKey.setAttribute('aria-pressed',Boolean(tune));
   musicKey.setAttribute('aria-expanded',musicMenu.matches(':popover-open'));
   musicKey.title=tune?`Music: ${tuneName}`:'Play a MIDI file with the dance';
+  $('choose-tune').textContent=tune?tuneName:'Choose a MIDI file';
+  $('stop-tune').hidden=!tune;
   for(const item of leads)item.setAttribute('aria-checked',Number(item.value)===lead);
   const atStart=time<=firstCount;
   firstCount=-Math.ceil(Math.max(dance['preroll-counts'],tune?lead-tune.notes[0].start:0));
@@ -132,7 +134,6 @@ function markMusic(){
 }
 markMusic();
 musicKey.onclick=()=>{
-  if(!tune){tuneFile.click();return;}
   const box=musicKey.getBoundingClientRect();
   musicMenu.style.setProperty('--key-right',Math.max(8,innerWidth-box.right)+'px');
   musicMenu.style.bottom=(innerHeight-box.top+6)+'px';
@@ -140,12 +141,13 @@ musicKey.onclick=()=>{
 };
 musicMenu.addEventListener('toggle',event=>{
   markMusic();
-  if(event.newState==='open')leads.find(item=>Number(item.value)===lead).focus();
+  if(event.newState==='open')(tune?leads.find(item=>Number(item.value)===lead):$('choose-tune')).focus();
 });
 musicMenu.addEventListener('click',event=>{
   const item=event.target.closest('button');
   if(!item)return;
-  if(item.value==='stop')tune=null;
+  if(item.value==='choose')tuneFile.click();
+  else if(item.value==='stop')tune=null;
   else lead=Number(item.value);
   musicMenu.hidePopover();
   markMusic();
@@ -167,7 +169,6 @@ tuneFile.onchange=async()=>{
   try{
     tune=readTune(new Uint8Array(await file.arrayBuffer()),dance.tempo);
     tuneName=file.name;
-    lead=0;
     status.classList.remove('error');
     status.textContent=`Playing ${file.name}.`;
     markMusic();

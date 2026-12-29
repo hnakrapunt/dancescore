@@ -248,7 +248,9 @@ button[aria-pressed="false"] .off{display:inline}
 #speed-menu button{justify-content:center;gap:5px;padding:0}
 #music-menu{--wide:300px}
 #music-menu:popover-open{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-#music-menu p,#music-menu [value=stop]{grid-column:1/-1;margin:0}
+#music-menu p,#music-menu [role=menuitem]{grid-column:1/-1;margin:0}
+#music-menu [hidden]{display:none}
+#choose-tune{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;text-align:start}
 #music-menu p{padding:6px 7px 4px;color:var(--muted);font:650 12px var(--text)}
 #music-menu [role=menuitemradio]{justify-content:center;gap:4px;padding:0}
 @media(prefers-reduced-motion:no-preference){
@@ -414,6 +416,7 @@ button[hidden]{display:none}
     </button>
     <input id="tune" type="file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
     <div id="music-menu" class="choice-menu" popover role="menu" aria-labelledby="music">
+      <button id="choose-tune" role="menuitem" value="choose">Choose a MIDI file</button>
       <p id="lead-label">Beats of music before count one</p>
       <button role="menuitemradio" aria-checked="true" value="0">0</button>
       <button role="menuitemradio" aria-checked="false" value="1">1</button>
@@ -422,7 +425,7 @@ button[hidden]{display:none}
       <button role="menuitemradio" aria-checked="false" value="4">4</button>
       <button role="menuitemradio" aria-checked="false" value="6">6</button>
       <button role="menuitemradio" aria-checked="false" value="8">8</button>
-      <button role="menuitem" value="stop">Stop the music</button>
+      <button id="stop-tune" role="menuitem" value="stop" hidden>Stop the music</button>
     </div>
     <button id="metronome" data-caption="Beat" aria-label="Metronome" aria-pressed="false" title="Metronome">
       <svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5Z"/><path d="M12 17L17.5 6"/><circle cx="16.2" cy="8.6" r="1.6" fill="currentColor"/>
