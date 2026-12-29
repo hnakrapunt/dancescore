@@ -18,17 +18,17 @@ function gifPasses(){
   }
 }
 // Every GIF is the same picture of its dance, whatever the player shows: the whole set with the
-// band on the left and the paths drawn, at double speed, for the whole dance. The floor is laid
-// out that way only while a frame is copied, in the color theme the export began with.
+// band on the left and the paths drawn, in the dark theme, at double speed, for the whole dance.
+// The floor is laid out that way only while a frame is copied.
 const gifSpeed=2;
 let gifBounds;
-function gifView(scheme,run){
+function gifView(run){
   const root=document.documentElement.style,kept={bounds,focused,pathsVisible,scheme:root.colorScheme};
   try{
     bounds=gifBounds??=floorBounds(false);
     focused=false;
     pathsVisible=true;
-    root.colorScheme=scheme;
+    root.colorScheme='dark';
     layoutFloor(true);
     updatePaths();
     return run();
@@ -86,15 +86,14 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
     .filter(([rate,size],i,all)=>!i || rate!==all[i-1][0] || size!==all[i-1][1]);
   const canvas=document.createElement('canvas');
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  const scheme=document.documentElement.style.colorScheme;
-  const [floorWidth,floorHeight,background]=gifView(scheme,()=>[svg.viewBox.baseVal.width,
+  const [floorWidth,floorHeight,background]=gifView(()=>[svg.viewBox.baseVal.width,
     svg.viewBox.baseVal.height,getComputedStyle(document.documentElement).backgroundColor]);
   const properties=['fill','stroke','stroke-width','stroke-linecap','stroke-linejoin',
     'stroke-dasharray','opacity','visibility','display','font-family','font-size','font-weight',
     'text-anchor','paint-order','vector-effect'];
   function copyFloor(count){
     const pass=Math.floor(count/span),now=time,worn=wearing;
-    try{return gifView(scheme,()=>{
+    try{return gifView(()=>{
       exporting=true;
       time=count-pass*span;
       // A dancer who has changed places keeps their own color, and number in a circle, on the next pass.
@@ -204,8 +203,6 @@ const gifFile=gif=>new File([gif],
   (dance.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'dance')+'.gif',{type:'image/gif'});
 const sharesGif=matchMedia('(pointer:coarse)').matches && Boolean(navigator.canShare?.({files:[gifFile('')]}));
 exportButton.toggleAttribute('data-share',sharesGif);
-// A finished GIF depends only on the color theme. One made before that changed is not shared.
-const gifMade=()=>getComputedStyle(document.documentElement).backgroundColor;
 function labelExport(){
   const label=exportController?'Cancel GIF export':readyGif?'Share GIF':'Save GIF';
   exportButton.setAttribute('aria-label',label);
@@ -240,10 +237,10 @@ exportButton.onclick=async()=>{
     return;
   }
   if(readyGif){
-    const {gif,made}=readyGif;
+    const {gif}=readyGif;
     readyGif=null;
     labelExport();
-    if(made===gifMade())return shareGif(gif);
+    return shareGif(gif);
   }
   exportController=new AbortController();
   exportButton.dataset.exporting='';
@@ -252,7 +249,6 @@ exportButton.onclick=async()=>{
   exportStatus.classList.remove('error');
   exportStatus.textContent='Preparing GIF.';
   try{
-    const made=gifMade();
     const gif=await renderGif({
       signal:exportController.signal,
       onProgress:value=>{
@@ -266,7 +262,7 @@ exportButton.onclick=async()=>{
     // than a tap lasts waits on the button for the next one.
     else if(navigator.userActivation?.isActive)await shareGif(gif);
     else{
-      readyGif={gif,made};
+      readyGif={gif};
       exportStatus.textContent='GIF ready to share.';
     }
   }catch(error){

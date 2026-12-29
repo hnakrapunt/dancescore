@@ -734,13 +734,14 @@ function leadersOf(i,others){
 }
 // For each frame of the move, how far along the track a dancer's path is drawn. A follower's
 // path runs to the dancer in front: the first point ahead where it comes nearest to them. It
-// never comes back towards the follower. Once the one in front stops or is past the end, the
+// never comes back towards the follower. Once the one in front stops for good or is past the end, the
 // path runs on to its own end, gathering speed and slowing as it arrives, never all at once.
 // It does the same once the one in front has left the line.
 function cutPoints(i,leaders){
   const track=pathFrames.map(f=>f.poses[i]),last=track.length-1;
   const togo=new Map(leaders.map(o=>[o,remaining(pathFrames.map(f=>f.poses[o]))]));
-  const stopped=(o,t)=>togo.get(o)[t]-togo.get(o)[Math.min(last,t+8)]<2;
+  // One who only pauses, as partners do at the turn of a balance, is still followed.
+  const stopped=(o,t)=>togo.get(o)[t]<2;
   const met=new Set();
   let reached=0,pace=1;
   return pathFrames.map((frame,t)=>{

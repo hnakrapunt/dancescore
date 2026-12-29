@@ -762,7 +762,19 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
             page.locator("#loop").click()
             page.locator("#paths").click()
             choose_menu(page, "Playback speed", "1½×")
+            choose_menu(page, "Color theme", "Light")
             assert export("Save GIF", seek=40) == (delays, size)
+            # Dark, whatever the theme on screen.
+            assert (
+                page.evaluate(
+                    """renderGif().then(gif => createImageBitmap(gif)).then(image => {
+                const canvas=new OffscreenCanvas(1,1).getContext('2d');
+                canvas.drawImage(image,0,0);
+                return Math.max(...canvas.getImageData(0,0,1,1).data.slice(0,3));
+            })"""
+                )
+                < 80
+            )
         finally:
             browser.close()
 
@@ -1092,6 +1104,27 @@ def test_paths_never_come_and_go_within_a_move(tmp_path, path):
                 return jumps;
             })""")
             assert jumps == []
+            # A path that ends at the dancer in front waits while they pause with further to
+            # go, as partners do at the turn of a balance. It does not run on without them,
+            # unless they have been on its line and left it.
+            creeps = page.evaluate("""() => dance.events.filter(e => e.round === 1).flatMap(event => {
+                seek(event.start);
+                const moving = remainingPaths.map(track => track.i);
+                return remainingPaths.flatMap(({i, cut}) => {
+                    const track = pathFrames.map(frame => frame.poses[i]);
+                    const leaders = leadersOf(i, moving.filter(o => o !== i)).map(o => {
+                        const places = pathFrames.map(frame => frame.poses[o]);
+                        const near = places.map(([x, y], t) => track.slice(t + 1).some(
+                            ([px, py]) => Math.hypot(px - x, py - y) <= 18));
+                        return {left: remaining(places), near, met: near.indexOf(true)};
+                    });
+                    return leaders.length ? [...cut.keys()].slice(4, -12).filter(t =>
+                        leaders.every(({left, near, met}) => left[t + 8] > 2
+                            && left[t] - left[t + 8] < 2 && (near[t] || met < 0 || met > t))
+                        && cut[t + 1] - cut[t] > 1.2).map(t => [event.figure, i, t]) : [];
+                });
+            })""")
+            assert creeps == []
         finally:
             browser.close()
 
@@ -1394,15 +1427,17 @@ def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
             expect(page.locator("#export-status")).to_have_text("GIF shared.")
             page.wait_for_function("shared.length === 2")
 
-            # A GIF made before the theme changed is not shared: the next tap makes a new one.
+            # A GIF is the same whatever the player is set to, so one that is waiting is still
+            # shared after the theme and speed change.
             page.evaluate("window.tapped = false")
             gif.tap()
             expect(gif).to_have_accessible_name("Share GIF")
-            choose_menu(page, "Color theme", "Dark")
+            choose_menu(page, "Color theme", "Light")
+            choose_menu(page, "Playback speed", "1½×")
             page.evaluate("window.tapped = true")
             gif.tap()
             page.wait_for_function("shared.length === 3")
-            assert page.evaluate("shared.map(({files}) => files[0].size)")[2] != page.evaluate(
+            assert page.evaluate("shared.map(({files}) => files[0].size)")[2] == page.evaluate(
                 "shared[1].files[0].size"
             )
         finally:
