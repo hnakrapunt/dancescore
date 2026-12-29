@@ -51,9 +51,12 @@ properties:
     default: 112
     description: Dancing counts per minute, independent of musical meter.
   repeats:
-    type: integer
-    minimum: 1
-    maximum: 32
+    anyOf:
+      - type: integer
+        minimum: 1
+        maximum: 32
+      - type: string
+    description: The number of rounds, or a formula of couples, the number in the set.
     default: 4
   counts-per-bar:
     type: number
@@ -83,11 +86,13 @@ properties:
           type: string
           minLength: 1
         counts:
-          type: number
-          minimum: 0.25
-          multipleOf: 0.25
-          maximum: 4096
-          description: Dancing counts in increments of 0.25.
+          anyOf:
+            - type: number
+              minimum: 0.25
+              multipleOf: 0.25
+              maximum: 4096
+            - type: string
+          description: The counts this section must come to, or a formula of couples, the number in the set.
         sequence:
           type: array
           minItems: 1
@@ -175,11 +180,13 @@ definitions:
                       - true
                 default: true
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 12
               lead:
                 type: number
@@ -215,11 +222,13 @@ definitions:
                       - true
                 default: true
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 12
               lead:
                 type: number
@@ -255,11 +264,13 @@ definitions:
                       - false
                 default: false
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 6
               lead:
                 type: number
@@ -289,11 +300,13 @@ definitions:
                       - first
                 default: first
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 6
               lead:
                 type: number
@@ -323,11 +336,13 @@ definitions:
                       - second
                 default: second
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 6
               lead:
                 type: number
@@ -365,11 +380,13 @@ definitions:
                   - right
                 default: left
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -410,11 +427,13 @@ definitions:
                   - right
                 default: left
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 6
               lead:
                 type: number
@@ -452,11 +471,13 @@ definitions:
                   - right
                 default: right
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -495,11 +516,13 @@ definitions:
                       - partner
                 default: partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -565,11 +588,13 @@ definitions:
                       - partner
                 default: partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -635,11 +660,13 @@ definitions:
                       - partner
                 default: partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -705,11 +732,13 @@ definitions:
                       - partner
                 default: partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -772,11 +801,13 @@ definitions:
                       - partner
                 default: partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -839,11 +870,13 @@ definitions:
                       - partner
                 default: partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -909,11 +942,13 @@ definitions:
                       - partner
                 default: partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -952,11 +987,13 @@ definitions:
                       - partner
                 default: partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -995,11 +1032,13 @@ definitions:
                       - neighbor
                 default: neighbor
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -1065,11 +1104,13 @@ definitions:
                       - neighbor
                 default: neighbor
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -1135,11 +1176,13 @@ definitions:
                       - neighbor
                 default: neighbor
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -1173,11 +1216,13 @@ definitions:
                       - neighbor
                 default: neighbor
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 16
               balance:
                 type: boolean
@@ -1214,11 +1259,13 @@ definitions:
                       - neighbor
                 default: neighbor
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               balance:
                 type: boolean
@@ -1255,11 +1302,13 @@ definitions:
                       - partner
                 default: partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 16
               balance:
                 type: boolean
@@ -1296,11 +1345,13 @@ definitions:
                       - partner
                 default: partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               balance:
                 type: boolean
@@ -1325,11 +1376,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -1370,11 +1423,13 @@ definitions:
                   - right
                 default: left
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -1408,11 +1463,13 @@ definitions:
                       - partner
                 default: partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -1439,11 +1496,13 @@ definitions:
                 maximum: 40
                 default: 40
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -1484,11 +1543,13 @@ definitions:
                   - none
                 default: alternating
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 16
               lead:
                 type: number
@@ -1529,11 +1590,13 @@ definitions:
                   - none
                 default: alternating
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 12
               lead:
                 type: number
@@ -1574,11 +1637,13 @@ definitions:
                   - none
                 default: alternating
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 16
               lead:
                 type: number
@@ -1608,11 +1673,13 @@ definitions:
                       - first
                 default: first
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               turns:
                 enum:
@@ -1647,11 +1714,13 @@ definitions:
                       - second
                 default: second
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               turns:
                 enum:
@@ -1686,11 +1755,13 @@ definitions:
                       - first
                 default: first
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 12
               turns:
                 allOf:
@@ -1728,11 +1799,13 @@ definitions:
                       - second
                 default: second
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 12
               turns:
                 allOf:
@@ -1770,11 +1843,13 @@ definitions:
                       - first
                 default: first
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -1804,11 +1879,13 @@ definitions:
                       - second
                 default: second
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -1838,11 +1915,13 @@ definitions:
                       - lead
                 default: lead
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 12
               lead:
                 type: number
@@ -1872,11 +1951,13 @@ definitions:
                       - slip
                 default: slip
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 6
               lead:
                 type: number
@@ -1898,11 +1979,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -1971,11 +2054,13 @@ definitions:
                       - partner
                 default: partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -2017,11 +2102,13 @@ definitions:
                       - up
                 default: up
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -2051,11 +2138,13 @@ definitions:
                       - down
                 default: down
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -2101,11 +2190,13 @@ definitions:
                       - alternating
                 default: alternating
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -2144,11 +2235,13 @@ definitions:
                       - 0.5
                 default: 0.5
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -2187,11 +2280,13 @@ definitions:
                       - 0.5
                 default: 0.5
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -2230,11 +2325,13 @@ definitions:
                       - 1
                 default: 1
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -2273,11 +2370,13 @@ definitions:
                       - 1
                 default: 1
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -2299,11 +2398,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 16
               lead:
                 type: number
@@ -2325,11 +2426,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -2351,11 +2454,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -2385,11 +2490,13 @@ definitions:
                       - left
                 default: left
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -2419,11 +2526,13 @@ definitions:
                       - right
                 default: right
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -2453,11 +2562,13 @@ definitions:
                       - women
                 default: women
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 12
               lead:
                 type: number
@@ -2487,11 +2598,13 @@ definitions:
                       - men
                 default: men
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 12
               lead:
                 type: number
@@ -2513,11 +2626,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 6
               rows:
                 enum:
@@ -2549,11 +2664,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 6
               rows:
                 enum:
@@ -2585,11 +2702,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 6
               rows:
                 enum:
@@ -2621,11 +2740,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 6
               rows:
                 enum:
@@ -2657,11 +2778,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 6
               rows:
                 enum:
@@ -2717,11 +2840,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 6
               rows:
                 enum:
@@ -2748,11 +2873,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 12
               lead:
                 type: number
@@ -2782,11 +2909,13 @@ definitions:
                       - down-and-back
                 default: down-and-back
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 16
               lead:
                 type: number
@@ -2816,11 +2945,13 @@ definitions:
                       - up
                 default: up
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -2837,20 +2968,22 @@ definitions:
         const: reel-the-set
         description: >-
           Top couple reels to the foot, right elbow to partner and left elbow to each dancer down
-          the lines. Four counts a turn makes 28 counts for four couples and 8 more for each further
-          couple. Follow it with sashay-back.
+          the lines. It takes four counts a turn, so 28 counts for four couples and 8 more for each
+          further couple. Follow it with sashay-back.
       - type: object
         properties:
           reel-the-set:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
-                default: 28
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
+                default: 8 * couples - 4
               lead:
                 type: number
                 minimum: 1
@@ -2863,24 +2996,28 @@ definitions:
         additionalProperties: false
         description: >-
           Top couple reels to the foot, right elbow to partner and left elbow to each dancer down
-          the lines. Four counts a turn makes 28 counts for four couples and 8 more for each further
-          couple. Follow it with sashay-back.
+          the lines. It takes four counts a turn, so 28 counts for four couples and 8 more for each
+          further couple. Follow it with sashay-back.
       - type: string
         const: cast-off-and-arch
-        description: Top couple leads each line down the outside and arches at the foot. The others come up through the 
-          arch, each couple a place higher.
+        description: >-
+          Top couple leads each line down the outside and arches at the foot. The others come up
+          through the arch, each couple a place higher. A longer set takes longer at the same walk:
+          24 counts for four couples and 4 more for each further couple.
       - type: object
         properties:
           cast-off-and-arch:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
-                default: 24
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
+                default: 4 * couples + 8
               lead:
                 type: number
                 minimum: 1
@@ -2891,8 +3028,10 @@ definitions:
         required:
           - cast-off-and-arch
         additionalProperties: false
-        description: Top couple leads each line down the outside and arches at the foot. The others come up through the 
-          arch, each couple a place higher.
+        description: >-
+          Top couple leads each line down the outside and arches at the foot. The others come up
+          through the arch, each couple a place higher. A longer set takes longer at the same walk:
+          24 counts for four couples and 4 more for each further couple.
       - type: string
         const: double-left
         description: Two side steps to the left with a close after each.
@@ -2910,11 +3049,13 @@ definitions:
                       - left
                 default: left
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -2944,11 +3085,13 @@ definitions:
                       - right
                 default: right
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -2970,11 +3113,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 12
               lead:
                 type: number
@@ -2996,11 +3141,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -3030,11 +3177,13 @@ definitions:
                       - out
                 default: out
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -3064,11 +3213,13 @@ definitions:
                       - back
                 default: back
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -3090,11 +3241,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -3116,11 +3269,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -3142,11 +3297,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -3180,11 +3337,13 @@ definitions:
                       - right-partner
                 default: right-partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -3218,11 +3377,13 @@ definitions:
                       - left-partner
                 default: left-partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -3289,11 +3450,13 @@ definitions:
                       - right-partner
                 default: right-partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -3360,11 +3523,13 @@ definitions:
                       - left-partner
                 default: left-partner
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number
@@ -3391,11 +3556,13 @@ definitions:
                   - right
                 default: left
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 16
               lead:
                 type: number
@@ -3422,11 +3589,13 @@ definitions:
                 maximum: 40
                 default: 40
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -3448,11 +3617,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 8
               lead:
                 type: number
@@ -3474,11 +3645,13 @@ definitions:
             type: object
             properties:
               counts:
-                type: number
-                minimum: 0.25
-                multipleOf: 0.25
-                maximum: 256
-                description: Dancing counts in increments of 0.25.
+                anyOf:
+                  - type: number
+                    minimum: 0.25
+                    multipleOf: 0.25
+                    maximum: 256
+                  - type: string
+                description: Dancing counts in increments of 0.25, or a formula of couples, the number in the set.
                 default: 4
               lead:
                 type: number

@@ -851,13 +851,14 @@ movements:
         else path(stretch * x) + ((LANE - ARCH) * ease((stretch * x - arrive) / 100 + 1), 0)
     each:
       # A follower steps out from the middle into place over the last few steps.
+      # Steps are measured in distance, so a longer set turns in no sooner.
       spot(x): >-
         leader(x) if row == 0
         else path(stretch * x - 160 * row) - ((80 - ABREAST / 2) * ease(1 - stretch * (1 - x) / 90), 0)
       behind: spot(max(0, u - 0.001))
       ahead: spot(min(1, u + 0.001))
       walking: angle_to(behind, ahead) if dist(behind, ahead) > 0.000001 else 90
-      settled: ease((stretch * u - arrive) / 60 + 1) if row == 0 else ease(20 * u - 19)
+      settled: ease((stretch * u - arrive) / 60 + 1) if row == 0 else ease(1 - stretch * (1 - u) / 60)
     dancers:
       # The right line mirrors the left. Everyone turns to face in as they stop.
       - at: (-side * spot(u)[0], spot(u)[1])

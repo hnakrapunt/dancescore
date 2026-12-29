@@ -751,22 +751,18 @@ def test_floor_paths_and_one_click_gif_export(tmp_path):
                     image.seek(frame)
                     return image.info["duration"]
 
-                return [delay(frame) for frame in range(image.n_frames)]
+                return [delay(frame) for frame in range(image.n_frames)], image.size
 
+            # Every GIF is the whole dance at double speed, with the band on the left.
             form = 32 * 60 / 108 * 1000
-            delays = export("Save GIF of the whole dance")
-            assert sum(delays) == pytest.approx(3 * 4 * form, abs=10)
-            assert len(delays) == 427
+            delays, size = export("Save GIF")
+            assert sum(delays) == pytest.approx(3 * 4 * form / 2, abs=10)
+            assert size[0] > size[1]
+            # Nothing the player is set to, or is changed to on the way, alters it.
             page.locator("#loop").click()
-            delays = export("Save GIF of this form", seek=40)
-            assert sum(delays) == pytest.approx(form, abs=10)
-            assert len(delays) == 36
-            # At full quality, one form stays small enough to share.
-            assert page.evaluate("renderFull().then(gif => gif.size)") < 5_000_000
-            # The GIF runs at the speed the player is set to.
+            page.locator("#paths").click()
             choose_menu(page, "Playback speed", "1½×")
-            delays = export("Save GIF of this form")
-            assert sum(delays) == pytest.approx(form / 1.5, abs=10)
+            assert export("Save GIF", seek=40) == (delays, size)
         finally:
             browser.close()
 
@@ -1398,11 +1394,11 @@ def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
             expect(page.locator("#export-status")).to_have_text("GIF shared.")
             page.wait_for_function("shared.length === 2")
 
-            # A GIF made before the speed changed is not shared: the next tap makes a new one.
+            # A GIF made before the theme changed is not shared: the next tap makes a new one.
             page.evaluate("window.tapped = false")
             gif.tap()
             expect(gif).to_have_accessible_name("Share GIF")
-            choose_menu(page, "Playback speed", "1½×")
+            choose_menu(page, "Color theme", "Dark")
             page.evaluate("window.tapped = true")
             gif.tap()
             page.wait_for_function("shared.length === 3")

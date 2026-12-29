@@ -577,9 +577,7 @@ const orientation=el('g',{},el('g',{'clip-path':'url(#floor-window)'}));
 const scene=el('g',{},orientation);
 let bounds;
 // Use one scale for an entire play-through. Never crop a cast or a waiting crossover.
-function fitFloor(){
-  focusButton.setAttribute('aria-pressed',focused);
-  focusButton.title=focused?`Show all ${unitName}`:'Focus on first set';
+function floorBounds(focused){
   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
   for(const frame of dance.frames){
     const group=focused?firstSets[Math.min(firstSets.length-1,Math.floor(frame.count/cycle))]:null;
@@ -594,12 +592,18 @@ function fitFloor(){
     for(const frame of dance.frames)for(const [x,y] of frame.poses)
       reachX=reachY=Math.max(reachX,reachY,Math.hypot(x-cx,y-cy));
   }
-  bounds={cx,cy,reachX,reachY};
+  return {cx,cy,reachX,reachY};
+}
+function fitFloor(){
+  focusButton.setAttribute('aria-pressed',focused);
+  focusButton.title=focused?`Show all ${unitName}`:'Focus on first set';
+  bounds=floorBounds(focused);
   layoutFloor();
 }
 // A dancer's own reach from its center at scale 1: a shoulder corner and its outline.
 const dancerReach=23;
-function layoutFloor(){
+// A GIF always has the band on the left. The player turns a long set that way where it fits better.
+function layoutFloor(bandLeft=false){
   const {cx,cy,reachX,reachY}=bounds;
   const width=stage.clientWidth,height=stage.clientHeight,band=bandstand.clientHeight;
   // Allow for the bandstand above, or on the left with matching space on the right.
@@ -607,7 +611,7 @@ function layoutFloor(){
     const w=reachX+margin,h=reachY+margin;
     const upright=Math.min(width/(2*w),(height-band-4)/(2*h));
     const sideways=Math.min((width-2*band-4)/(2*h),(height-6)/(2*w));
-    const left=longways && sideways>upright;
+    const left=bandLeft || longways && sideways>upright;
     return {left,margin,scale:Math.max(.001,left?sideways:upright)};
   };
   // Dancers are always twice life size, the size the figures are laid out for: at their
@@ -669,6 +673,8 @@ updatePaths();
 $('paths').onclick=()=>{
   pathsVisible=!pathsVisible;
   updatePaths();
+  // Hidden paths are left undrawn, so start the move's paths afresh either way.
+  lastEvent=null;
   draw();
 };
 reducedMotion.addEventListener('change',draw);
@@ -727,7 +733,7 @@ function leadersOf(i,others){
   return others.filter(o=>(({along,against})=>asked>1 && along>=.3*asked && against<=along/2)(tally.get(o)));
 }
 // For each frame of the move, how far along the track a dancer's path is drawn. A follower's
-// path runs to the dancer in front: the first point ahead that is as near to them as any. It
+// path runs to the dancer in front: the first point ahead where it comes nearest to them. It
 // never comes back towards the follower. Once the one in front stops or is past the end, the
 // path runs on to its own end, gathering speed and slowing as it arrives, never all at once.
 // It does the same once the one in front has left the line.
@@ -746,12 +752,46 @@ function cutPoints(i,leaders){
       // longer cuts it short.
       if(nearest<=1.5*lane)met.add(o);
       else if(met.has(o))return last;
-      return from+far.findIndex(d=>d<=nearest+lane/3);
+      // The first place the track comes to them and clearly draws away again, not a nearer
+      // one it reaches later: a swing that ends in the partner's place still follows them.
+      let first=0;
+      for(let k=1;k<far.length;k++){
+        if(far[k]<far[first])first=k;
+        else if(first && far[k]-far[first]>2*lane)break;
+      }
+      const low=far[first];
+      while(first && far[first-1]<=low+lane/3)first--;
+      return from+first;
     }));
     if(!t)return reached=stop;
     const next=Math.min(stop,reached+Math.min(pace+.35,5,(last-reached)/4+1));
     pace=Math.max(1,next-reached);
     return reached=next;
+  });
+}
+// For each frame of the move, how far along a dancer's track their path ends. A path that
+// runs to the dancer in front stops short of them, with room for its arrowhead, and the room
+// closes up as the path runs on to its own end. However the end is set, it gathers speed
+// gently, from no slower than its dancer walks: it may stop at once, as when it meets the one
+// in front, but never lurches forward. A longer, faster track gathers speed sooner.
+function tipsOf(track){
+  const points=pathFrames.map(f=>f.poses[track.i]),left=remaining(points),last=points.length-1;
+  const along=k=>{
+    const base=Math.min(last,Math.floor(k)),next=Math.min(last,base+1);
+    return left[0]-(left[base]+(left[next]-left[base])*(k-base));
+  };
+  const room=17*bounds.dancerScale,surge=Math.max(.5,.15*left[0]/last);
+  let pace=0;
+  track.scale=bounds.dancerScale;
+  track.length=left[0];
+  track.tips=[];
+  track.cut.forEach((cut,t)=>{
+    const wanted=along(cut)-room*Math.min(1,(last-cut)/6),was=track.tips[t-1];
+    // It keeps at least a frame ahead of its dancer, and never gains on them by a whole stretch.
+    const walked=along(t)-along(t-1);
+    const tip=t<2?wanted:Math.min(wanted,Math.max(was+Math.min(Math.max(pace,walked)+surge,walked+30),along(t+1)));
+    pace=t?Math.max(0,tip-was):0;
+    track.tips.push(tip);
   });
 }
 // Where each dancer goes in the rest of this move: a dashed line to an arrowhead.
@@ -770,16 +810,14 @@ function drawPaths(poses){
   const next=pathFrames[at+1],between=next?Math.min(1,Math.max(0,(time-pathFrames[at].count)/(next.count-pathFrames[at].count))):0;
   // Once the line is drawn its arrowhead grows on the end.
   const tipped=shoots?easeOut((since-shootCounts)/tipCounts):1;
-  for(const {i,path,head,cut} of remainingPaths){
+  for(const track of remainingPaths){
+    const {i,path,head}=track;
     const ahead=[poses[i],...coming.map(f=>f.poses[i])].map(p=>p.slice(0,2));
     const left=remaining(ahead),end=ahead.length-1;
-    // Where the path stops moves smoothly between the frames, so its end never jumps.
-    const cutNow=cut[at]+((cut[at+1]??cut[at])-cut[at])*between;
-    const stop=Math.min(end,Math.max(Math.min(1,end),cutNow-at)),base=Math.floor(stop);
-    const toStop=left[0]-(left[base]+(left[Math.min(end,base+1)]-left[base])*(stop-base));
-    // A path that runs to the dancer in front stops short of them, with room for its arrowhead.
-    // The room closes up over the last few frames as the path runs on to its own end.
-    const follows=stop<end-1e-6,whole=toStop-17*bounds.dancerScale*Math.min(1,(end-stop)/6);
+    // How far along the whole track the path ends, moving smoothly between the frames.
+    if(track.scale!==bounds.dancerScale)tipsOf(track);
+    const tipNow=track.tips[at]+((track.tips[at+1]??track.tips[at])-track.tips[at])*between;
+    const follows=tipNow<track.length-1e-6,whole=tipNow-(track.length-left[0]);
     // While the path shoots out it ends part of the way along, at a point between two frames.
     const drawn=Math.max(0,whole)*grown,partial=grown<1 || follows;
     const reaches=ahead.findIndex((_,k)=>k && left[0]-left[k]>=drawn);

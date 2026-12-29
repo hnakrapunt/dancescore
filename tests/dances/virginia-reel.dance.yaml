@@ -3,6 +3,7 @@ format: dancescore/0.1
 title: Virginia Reel
 formation: longways-proper
 couples: 4
+repeats: couples
 tempo: 120
 source:
   url: https://socalfolkdance.org/syllabi/syllabus_instructor_oakes_2018/Virginia_Reel_American.pdf
@@ -11,7 +12,8 @@ source:
   notes: >-
     The American descendant of Sir Roger de Coverley, in the version where every couple dances
     the opening figures. The head couple reels at four counts a turn and finishes at the foot,
-    so each couple leads once. With more couples, allow the reel 8 more counts for each.
+    so the dance is as many rounds as there are couples. The reel and the march take longer
+    in a longer set, so there is no fixed length: change couples and the rest follows.
 sections:
   - label: Lines
     counts: 16
@@ -33,11 +35,11 @@ sections:
     sequence:
       - head-couple-sashay
   - label: Reel
-    counts: 36
+    counts: 8 * couples + 4
     sequence:
       - reel-the-set
       - sashay-back
   - label: March
-    counts: 24
+    counts: 4 * couples + 8
     sequence:
       - cast-off-and-arch

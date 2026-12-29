@@ -2,7 +2,9 @@
 
 from copy import deepcopy
 
-from .library import Library
+from .library import Library, sized
+
+REPEATS = {"type": "integer", "minimum": 1, "maximum": 32}
 
 
 def object_schema(properties, required=()):
@@ -47,7 +49,10 @@ def dance_schema(library: Library):
     section = object_schema(
         {
             "label": {"type": "string", "minLength": 1},
-            "counts": {**library.counts, "maximum": 4096},
+            "counts": sized(
+                {**library.steps, "maximum": 4096},
+                "The counts this section must come to, or a formula",
+            ),
             "sequence": sequence,
         },
         ["label", "sequence"],
@@ -85,7 +90,10 @@ def dance_schema(library: Library):
                 "default": 112,
                 "description": "Dancing counts per minute, independent of musical meter.",
             },
-            "repeats": {"type": "integer", "minimum": 1, "maximum": 32, "default": 4},
+            "repeats": {
+                **sized(REPEATS, "The number of rounds, or a formula"),
+                "default": 4,
+            },
             "counts-per-bar": {"type": "number", "enum": [1, 1.5, 2, 3, 4, 5, 6], "default": 2},
             "sequence": sequence,
             "sections": {"type": "array", "minItems": 1, "maxItems": 32, "items": section},

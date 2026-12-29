@@ -10,19 +10,35 @@ function gifPasses(){
   const passes=[home()];
   // A finish that is not an exchange of places, or a cycle that runs too long, exports one pass.
   if(!handOn)return passes;
-  const limit=gifLongest*speed*dance.tempo/60/dance['duration-counts'];
+  const limit=gifLongest*gifSpeed*dance.tempo/60/dance['duration-counts'];
   for(;;){
     const last=passes.at(-1),next=handOn.map((_,track)=>last[handOn.indexOf(track)]);
     if(next.every((dancer,track)=>dancer===track))return passes;
     if(passes.push(next)>limit)return [home()];
   }
 }
-// A dance that repeats exports whole while looping is on, and one form otherwise.
-const gifScope=()=>{
-  const repeats=dance['duration-counts']>cycle || gifPasses().length>1;
-  const whole=looping && repeats;
-  return {whole,label:'Save GIF'+(repeats?whole?' of the whole dance':' of this form':'')};
-};
+// Every GIF is the same picture of its dance, whatever the player shows: the whole set with the
+// band on the left and the paths drawn, at double speed, for the whole dance. The floor is laid
+// out that way only while a frame is copied, in the color theme the export began with.
+const gifSpeed=2;
+let gifBounds;
+function gifView(scheme,run){
+  const root=document.documentElement.style,kept={bounds,focused,pathsVisible,scheme:root.colorScheme};
+  try{
+    bounds=gifBounds??=floorBounds(false);
+    focused=false;
+    pathsVisible=true;
+    root.colorScheme=scheme;
+    layoutFloor(true);
+    updatePaths();
+    return run();
+  }finally{
+    ({bounds,focused,pathsVisible}=kept);
+    root.colorScheme=kept.scheme;
+    layoutFloor();
+    updatePaths();
+  }
+}
 // Later frames repaint only what changed, cropped to the changed area.
 function gifChange(previous,next,width,clear){
   let top=Infinity,left=width,right=-1,bottom=-1;
@@ -56,42 +72,35 @@ function poseFloor(event,since,until){
   showTrails(frame.poses,since,until);
   showIdle(dance.events.indexOf(event));
 }
-const gifLook=()=>[svg.getAttribute('viewBox'),stage.className,bounds.dancerScale,focused,pathsVisible,
-  getComputedStyle(document.documentElement).backgroundColor].join();
 let gifRendering=false;
 async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
   if(gifRendering)throw Error('A GIF is already being rendered.');
   fps=Math.max(1,Math.min(30,fps));
   width=Math.max(160,Math.min(960,width));
-  const {whole}=gifScope();
   const span=dance['duration-counts'];
-  const passes=whole?gifPasses():[home()];
-  const start=whole?0:(dance.events[activeIndex].round-1)*cycle;
-  const counts=whole?span*passes.length:cycle;
-  // The GIF runs at the playback speed set when it starts.
-  const seconds=counts*60/dance.tempo/speed;
+  const passes=gifPasses();
+  const start=0,counts=span*passes.length;
+  const seconds=counts*60/dance.tempo/gifSpeed;
   const budget=(counts>cycle?gifWholeBytes:gifFormBytes)*.9;
   const plans=[[fps,width],...gifPlans].map(([rate,size])=>[Math.min(rate,fps),Math.min(size,width)])
     .filter(([rate,size],i,all)=>!i || rate!==all[i-1][0] || size!==all[i-1][1]);
   const canvas=document.createElement('canvas');
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  const {width:floorWidth,height:floorHeight}=svg.viewBox.baseVal;
-  const background=getComputedStyle(document.documentElement).backgroundColor;
-  const look=gifLook();
+  const scheme=document.documentElement.style.colorScheme;
+  const [floorWidth,floorHeight,background]=gifView(scheme,()=>[svg.viewBox.baseVal.width,
+    svg.viewBox.baseVal.height,getComputedStyle(document.documentElement).backgroundColor]);
   const properties=['fill','stroke','stroke-width','stroke-linecap','stroke-linejoin',
     'stroke-dasharray','opacity','visibility','display','font-family','font-size','font-weight',
     'text-anchor','paint-order','vector-effect'];
   function copyFloor(count){
-    // Colors, paths and framing are fixed when the export starts.
-    if(gifLook()!==look)throw new DOMException('The view changed during the export.','InvalidStateError');
-    const pass=whole?Math.floor(count/span):0,now=time,worn=wearing;
-    try{
+    const pass=Math.floor(count/span),now=time,worn=wearing;
+    try{return gifView(scheme,()=>{
       exporting=true;
       time=count-pass*span;
       // A dancer who has changed places keeps their own color, and number in a circle, on the next pass.
       wearing=passes[pass%passes.length];
       // Ribbons begin and end empty, so the loop closes on a clear floor.
-      poseFloor(dance.events[eventAt(time)],start,start+(whole?span:cycle));
+      poseFloor(dance.events[eventAt(time)],start,start+span);
       const clone=svg.cloneNode(true);
       const originals=[svg,...svg.querySelectorAll('*')];
       const copies=[clone,...clone.querySelectorAll('*')];
@@ -103,7 +112,7 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
         if(node.classList.contains('dancer-label'))copies[j].style.transform=style.transform;
       });
       return clone;
-    }finally{
+    });}finally{
       exporting=false;
       time=now;
       wearing=worn;
@@ -195,18 +204,16 @@ const gifFile=gif=>new File([gif],
   (dance.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'dance')+'.gif',{type:'image/gif'});
 const sharesGif=matchMedia('(pointer:coarse)').matches && Boolean(navigator.canShare?.({files:[gifFile('')]}));
 exportButton.toggleAttribute('data-share',sharesGif);
-// Everything a finished GIF depends on. One made before any of it changed is not shared.
-const gifMade=()=>[gifLook(),speed,looping,gifScope().whole || dance.events[activeIndex].round].join();
+// A finished GIF depends only on the color theme. One made before that changed is not shared.
+const gifMade=()=>getComputedStyle(document.documentElement).backgroundColor;
 function labelExport(){
-  const label=exportController?'Cancel GIF export':readyGif?'Share GIF':gifScope().label;
+  const label=exportController?'Cancel GIF export':readyGif?'Share GIF':'Save GIF';
   exportButton.setAttribute('aria-label',label);
   exportButton.title=label;
   exportButton.toggleAttribute('data-ready',Boolean(readyGif));
   exportButton.dataset.caption=readyGif?'Share':'GIF';
 }
 labelExport();
-// The loop button's own handler runs first, so this reads the new setting.
-$('loop').addEventListener('click',labelExport);
 function downloadGif(gif){
   const file=gifFile(gif),url=URL.createObjectURL(file);
   const link=document.createElement('a');
@@ -266,8 +273,7 @@ exportButton.onclick=async()=>{
     if(error.name==='AbortError')exportStatus.textContent='GIF export canceled.';
     else{
       exportStatus.classList.add('error');
-      exportStatus.textContent=error.name==='InvalidStateError'?
-        'The view changed, so the GIF was canceled. Save it again.':'Could not save GIF. Try again.';
+      exportStatus.textContent='Could not save GIF. Try again.';
     }
   }finally{
     delete exportButton.dataset.exporting;

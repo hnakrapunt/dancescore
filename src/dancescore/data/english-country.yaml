@@ -841,11 +841,11 @@ figures:
       - three-couple-proper
       - longways-proper
     defaults:
-      counts: 28
+      counts: 8 * couples - 4
     description: >-
       Top couple reels to the foot, right elbow to partner and left elbow to each dancer down
-      the lines. Four counts a turn makes 28 counts for four couples and 8 more for each further
-      couple. Follow it with sashay-back.
+      the lines. It takes four counts a turn, so 28 counts for four couples and 8 more for each
+      further couple. Follow it with sashay-back.
     call: "Head couple, reel"
     teaching: "Head couple, right elbow once and a half. Then left elbow to the next in line and right to your partner, down the set."
   cast-off-and-arch:
@@ -854,8 +854,11 @@ figures:
       - three-couple-proper
       - longways-proper
     defaults:
-      counts: 24
-    description: Top couple leads each line down the outside and arches at the foot. The others come up through the arch, each couple a place higher.
+      counts: 4 * couples + 8
+    description: >-
+      Top couple leads each line down the outside and arches at the foot. The others come up
+      through the arch, each couple a place higher. A longer set takes longer at the same walk:
+      24 counts for four couples and 4 more for each further couple.
     call: "Cast off, make an arch"
     teaching: "Head couple turn out and lead the lines down the outside, then arch at the foot. The others come up through the arch."
   double-left:

@@ -13,7 +13,7 @@ from jsonschema import Draft7Validator
 from .geometry import angle_to, ease, rotate, swell
 from .library import DanceError, Library, load_yaml
 from .movement import close, movement_frames
-from .schema import dance_schema
+from .schema import REPEATS, dance_schema
 
 # How far each of two neighboring couples waiting out moves away to turn past the other.
 WAITING_ROOM = 24
@@ -112,7 +112,8 @@ def compile_document(document, library, samples=8):
     couples = document.get("couples", fixed or 4)
     if fixed and couples != fixed:
         raise DanceError(f"{formation} requires couples: {fixed}")
-    repeats, tempo = document.get("repeats", 4), document.get("tempo", 112)
+    repeats = library.number(document.get("repeats", 4), couples, "repeats", REPEATS)
+    tempo = document.get("tempo", 112)
     sections = document.get(
         "sections", [{"label": "Dance", "sequence": document.get("sequence", [])}]
     )
@@ -121,7 +122,7 @@ def compile_document(document, library, samples=8):
     cycle = 0
     for section in sections:
         start = cycle
-        for name, definition, params in library.expand(section["sequence"]):
+        for name, definition, params in library.expand(section["sequence"], couples):
             # The library says where and when each figure may be danced.
             if formation not in definition["formations"]:
                 raise DanceError(
@@ -137,9 +138,15 @@ def compile_document(document, library, samples=8):
                 raise DanceError("Expanded dance exceeds 1024 figures")
             score.append((name, definition, params, section["label"], cycle))
             cycle += params["counts"]
-        if "counts" in section and abs(cycle - start - section["counts"]) > 1e-6:
+        expected = library.number(
+            section.get("counts", cycle - start),
+            couples,
+            f"Section {section['label']}",
+            {"type": "number"},
+        )
+        if abs(cycle - start - expected) > 1e-6:
             raise DanceError(
-                f"Section {section['label']}: expected {section['counts']} counts, got {cycle - start}"
+                f"Section {section['label']}: expected {expected} counts, got {cycle - start}"
             )
         section_info.append({"label": section["label"], "start": start, "counts": cycle - start})
     if cycle > 4096 or len(score) > 1024:

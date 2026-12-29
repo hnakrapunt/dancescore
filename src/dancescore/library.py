@@ -13,7 +13,14 @@ from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
 from .errors import DanceError
-from .movement import SHAPES, compile_movements, starting_places
+from .movement import (
+    FUNCTIONS,
+    SHAPES,
+    compile_movements,
+    formula,
+    starting_places,
+    work_out,
+)
 
 
 def load_yaml(path):
@@ -32,6 +39,14 @@ def parse_yaml(text, path):
     except (OSError, YAMLError, TypeError, ValueError) as exc:
         raise DanceError(f"{path}: {exc}") from exc
     return data
+
+
+def sized(schema, description):
+    """A number, or a formula that gives one from the number of couples in the set."""
+    return {
+        "anyOf": [schema, {"type": "string"}],
+        "description": f"{description} of couples, the number in the set.",
+    }
 
 
 IDENTIFIER = r"^[a-z][a-z0-9-]*$"
@@ -323,13 +338,16 @@ class Library:
         # The supported increments nest, so the largest satisfies every library.
         self.count_step = max(increments)
         self.call_lead = {**CALL_LEAD, "multipleOf": self.count_step}
-        self.counts = {
+        self.steps = {
             "type": "number",
             "minimum": self.count_step,
             "multipleOf": self.count_step,
             "maximum": 256,
-            "description": f"Dancing counts in increments of {self.count_step:g}.",
         }
+        # A figure can take longer in a longer set, so its counts can depend on the set's size.
+        self.counts = sized(
+            self.steps, f"Dancing counts in increments of {self.count_step:g}, or a formula"
+        )
         for name in self.raw:
             self._resolve(name, [])
         for name, figure in self.figures.items():
@@ -369,6 +387,8 @@ class Library:
             defaults = result.get("defaults", {})
             if set(defaults) != set(contract) or set(params) != set(contract):
                 raise DanceError(f"{name}: parameters/defaults must be exactly {sorted(contract)}")
+            if isinstance(defaults.get("counts"), str):
+                formula(defaults["counts"], f"{name}.counts")
             for param, spec in params.items():
                 try:
                     Draft7Validator.check_schema(spec)
@@ -491,11 +511,27 @@ class Library:
                     raise DanceError(f"{name}.{key}: outside the movement's supported values")
         return name, overrides
 
-    def expand(self, sequence):
+    def number(self, value, couples, where, schema):
+        """A number as given, or worked out from a formula of the number of couples."""
+        if not isinstance(value, str):
+            return value
+        env = {"__builtins__": {}, **FUNCTIONS, **self.context, "couples": couples}
+        result = work_out(formula(value, where), env)
+        if isinstance(result, float) and result.is_integer():
+            result = int(result)
+        if isinstance(result, bool) or not Draft7Validator(schema).is_valid(result):
+            raise DanceError(f"{where}: {value} gives {result} for {couples} couples")
+        return result
+
+    def expand(self, sequence, couples):
         for step in sequence:
             name, overrides = self.step(step)
             figure = self.figures[name]
             if "sequence" in figure:
-                yield from self.expand(figure["sequence"])
+                yield from self.expand(figure["sequence"], couples)
             else:
-                yield name, figure, {**figure["defaults"], **overrides}
+                params = {**figure["defaults"], **overrides}
+                params["counts"] = self.number(
+                    params["counts"], couples, f"{name}.counts", self.steps
+                )
+                yield name, figure, params

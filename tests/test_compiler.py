@@ -586,7 +586,7 @@ def test_bad_section_duration_and_precondition():
 
 def test_aliases_and_macros_are_loaded_into_editor_schema():
     library = Library([DANCES / "local.figures.yaml"])
-    expanded = list(library.expand(["circle-there-and-back", "left-first-three-changes"]))
+    expanded = list(library.expand(["circle-there-and-back", "left-first-three-changes"], 2))
     assert [e[0] for e in expanded] == ["circle-left", "circle-right", "left-first-three-changes"]
     assert expanded[-1][2]["hands"] == "none"
     assert expanded[-1][2]["first-pass"] == "left"
@@ -855,3 +855,39 @@ def test_every_formation_stands_its_dancers_apart_and_lists_them(formation):
         )
         listing = library.listing(formation, units)
         assert listing["group"] and len(listing["plan"]) <= 3 * len(FORMATIONS[formation]["unit"])
+
+
+def sized_dance(couples, **parts):
+    document = {"format": "dancescore/0.1", "title": "Sized", "formation": "circle"}
+    return compile_document({**document, "couples": couples, **parts}, Library())
+
+
+@pytest.mark.parametrize("couples", [2, 3, 7])
+def test_counts_and_repeats_follow_the_number_of_couples(couples):
+    section = {
+        "label": "A",
+        "counts": "4 * couples + 4",
+        "sequence": [{"wait": {"counts": "4 * couples"}}, "wait"],
+    }
+    dance = sized_dance(couples, repeats="couples", sections=[section]).data
+    assert dance["cycle-counts"] == 4 * couples + 4
+    assert {event["round"] for event in dance["events"]} == set(range(1, couples + 1))
+
+
+@pytest.mark.parametrize(
+    "parts, message",
+    [
+        ({"sequence": [{"wait": {"counts": "couples / 8"}}]}, "gives 0.375 for 3 couples"),
+        ({"sequence": [{"wait": {"counts": "couples +"}}]}, "invalid syntax"),
+        ({"sequence": [{"wait": {"counts": "dancers * 2"}}]}, "'dancers' is not defined"),
+        ({"repeats": "couples / 2", "sequence": ["wait"]}, "repeats: couples / 2 gives 1.5"),
+        ({"repeats": "couples * 20", "sequence": ["wait"]}, "gives 60 for 3 couples"),
+        (
+            {"sections": [{"label": "A", "counts": "couples", "sequence": ["wait"]}]},
+            "Section A: expected 3 counts, got 4",
+        ),
+    ],
+)
+def test_a_count_formula_must_give_a_count_that_is_allowed(parts, message):
+    with pytest.raises(DanceError, match=message):
+        sized_dance(3, **parts)
