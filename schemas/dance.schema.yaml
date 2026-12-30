@@ -6972,6 +6972,124 @@ definitions:
         additionalProperties: false
         description: Partners come forward to stand left shoulder to left shoulder, and fall back.
       - type: string
+        const: hey-for-four
+        description: >-
+          All four weave across the set and back, passing in the middle and at the sides by
+          turns, until everyone is home. `first` says who starts by passing in the middle.
+      - type: object
+        properties:
+          hey-for-four:
+            type: object
+            properties:
+              first:
+                enum:
+                  - women
+                  - men
+                default: women
+              half:
+                allOf:
+                  - type: boolean
+                  - enum:
+                      - false
+                default: false
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 16
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - hey-for-four
+        additionalProperties: false
+        description: >-
+          All four weave across the set and back, passing in the middle and at the sides by
+          turns, until everyone is home. `first` says who starts by passing in the middle.
+      - type: string
+        const: half-hey-for-four
+        description: >-
+          Half a hey for four, which leaves everyone across the set in the place diagonally
+          opposite. `first` says who starts by passing in the middle.
+      - type: object
+        properties:
+          half-hey-for-four:
+            type: object
+            properties:
+              first:
+                enum:
+                  - women
+                  - men
+                default: women
+              half:
+                allOf:
+                  - type: boolean
+                  - enum:
+                      - true
+                default: true
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - half-hey-for-four
+        additionalProperties: false
+        description: >-
+          Half a hey for four, which leaves everyone across the set in the place diagonally
+          opposite. `first` says who starts by passing in the middle.
+      - type: string
         const: mirror-hey
         description: >-
           A hey for three on each side at once, the two lines mirroring each other: the ones go

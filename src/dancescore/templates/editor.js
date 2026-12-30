@@ -359,6 +359,23 @@ function row(label,field){
   (field.matches('input,textarea')?field:field.querySelector('input')).setAttribute('aria-label',label);
   return make('div',{className:'row'},make('span',{textContent:label,ariaHidden:'true'}),field);
 }
+// The one that was open folds, and this one stays where it is as it opens.
+function unfold(move,at){
+  const top=move.getBoundingClientRect().top;
+  editing.at=at;
+  editor.querySelector('.move.at')?.classList.remove('at');
+  move.classList.add('at');
+  editor.scrollTop+=move.getBoundingClientRect().top-top;
+}
+// A press on the player's timeline opens the move danced there, and brings it into view.
+function showScrubbed(){
+  const moves=editor.querySelectorAll('.move'),{good,shown}=editing??{};
+  // While the player keeps an earlier version of the dance, its moves may be other ones.
+  if(!good || shown!==moves.length)return;
+  const at=frame.contentWindow.dancescore.move??0;
+  unfold(moves[at],at);
+  moves[at].scrollIntoView({block:'nearest'});
+}
 // The move being worked on goes back to a line. Its grip takes the focus, so the keys go on from there.
 function fold(){
   const move=editor.querySelector('.move.at');
@@ -531,12 +548,7 @@ function drawEditor(){
       // Working on a move shows it in the player.
       const work=()=>{
         if(move.classList.contains('at'))return;
-        editing.at=at;
-        // The one that was open folds, and this one stays where it is as it opens.
-        const top=move.getBoundingClientRect().top;
-        editor.querySelector('.move.at')?.classList.remove('at');
-        move.classList.add('at');
-        editor.scrollTop+=move.getBoundingClientRect().top-top;
+        unfold(move,at);
         showMove();
       };
       // Its buttons and its grip do their own work and leave it as it is.
@@ -661,7 +673,7 @@ async function written(){
   return (await ask({edit:{do:'write',document:dance,head}})).text;
 }
 async function preview(){
-  const id=++previewing,was=editing;
+  const id=++previewing,was=editing,count=was.document.sections.reduce((sum,{sequence})=>sum+sequence.length,0);
   const text=await written(),files={...was.files,[was.name]:text};
   const result=await ask({edit:{do:'preview',files}});
   if(id!==previewing || editing!==was)return;
@@ -678,10 +690,12 @@ async function preview(){
   if(was.said.at?.[0]==='end')offerWays(id);
   const held=frame.hidden?null:frame.contentWindow.dancescore?.time;
   was.good=result.dance;
+  was.shown=null;
   await display(result,was.name,async()=>files);
   if(id!==previewing)return;
-  const count=countOfMove()??held;
-  if(count!=null)frame.contentWindow.dancescore?.seek(Math.max(0,Math.floor(count)));
+  was.shown=count;
+  const from=countOfMove()??held;
+  if(from!=null)frame.contentWindow.dancescore?.seek(Math.max(0,Math.floor(from)));
 }
 // Whether what has been written is in a file yet.
 function tellKept(){
@@ -693,6 +707,8 @@ function watch(on){
   editor.classList.toggle('watching',on);
   const button=editor.querySelector('.switch');
   if(button)button.textContent=on?'Back to moves':'Preview';
+  // The move gone to in the player is there to be worked on.
+  if(!on)editor.querySelector('.move.at')?.scrollIntoView({block:'nearest'});
   if(!on && button?.offsetParent)frame.contentDocument?.querySelector('#play[aria-label="Pause"]')?.click();
 }
 // A copy of a dance, from its files, opens in the editor. The original is not touched.

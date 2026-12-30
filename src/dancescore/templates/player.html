@@ -1288,6 +1288,8 @@ function endPointerScrub(event){
   if(event.pointerId!==scrubPointer)return;
   scrubPointer=null;
   endScrubHint();
+  // The page that opened the dance may want to show what was gone to.
+  if(event.type==='pointerup')window.dispatchEvent(new Event('scrubbed'));
 }
 document.addEventListener('pointerup',endPointerScrub,true);
 document.addEventListener('pointercancel',endPointerScrub,true);
@@ -1901,7 +1903,7 @@ function tick(now){
 draw();
 requestAnimationFrame(tick);
 // Deterministic background export and browser verification hook.
-window.dancescore={dance,seek,pressed,get time(){return time;},get ticked(){return ticked;},
+window.dancescore={dance,seek,pressed,get time(){return time;},get move(){return dance.events[activeIndex]?.move;},get ticked(){return ticked;},
   get tune(){return tune;},get sung(){return sung;},get first(){return firstCount;},get voices(){return voices.size;},
   // The page that opened the dance can hand over its spec, which then joins the Save menu.
   offerSpec(read){specOf=read;exportMenu.querySelector('[value=spec]').hidden=false;}};

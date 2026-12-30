@@ -33,6 +33,8 @@ constants:
   CHAIN_WIDE: 46
   CORNER_ROOM: 20  # how far standing corners ease back while the others turn in the middle
   PASS_INSIDE: 84  # a woman passing in front of a man clears his head by her own depth
+  HEY_WIDE: 62  # how far a hey for four swings to each side of its line
+  HEY_LONG: 0.3  # how much farther out than their places its dancers loop round
   REEL_LOOP: 52  # how far a reel of three swings to each side of its line
   REEL_WAIT: 0.02  # how much of a reel its middle dancer stands at each end of it
   THREE: 82  # between neighbors in a line of three, with room for its middle to turn to either
@@ -1453,6 +1455,45 @@ movements:
           lane: -(TOUCHING / 2 + 2) / length(across) * aside * (1 if shoulder == 'right' else -1)
         at: home + across * 0.5 * near + (-lane * across[1], lane * across[0])
         facing: angle_to(home, partner)
+  hey-for-four:
+    icon: hey
+    parameters:
+      first:
+        enum:
+          - women
+          - men
+      half:
+        type: boolean
+    set: square
+    settle: false
+    require:
+      - each: true
+        that: role_of('diagonal') == role
+        else: A hey for four requires a man and a woman on each side of the set
+    let:
+      gone: 0.5 if half else 1
+      # They close from the square into the line of the hey, and open out of it at the end.
+      closed(v): window(v, 0, 0.09 / gone, 1 - 0.09 / gone, 1)
+    each:
+      # All four follow one track, a quarter of it apart: across the set and back, weaving
+      # over the line between the sides at three places. Where they pass on the two sides
+      # they stand in a square, which is where it begins and ends. Those who start pass in
+      # the middle while the others loop round at the ends.
+      down: 2 * row - 1
+      start: atan2(down, side)
+      way: 1 if (side * down > 0) == (role == first) else -1
+      reach_out: length(home - centre)
+      track(v): >-
+        centre + (reach_out * (1 + HEY_LONG * closed(v))
+        * cos(start + way * 2 * pi * gone * v),
+        (reach_out + (HEY_WIDE - reach_out) * closed(v))
+        * sin(3 * (start + way * 2 * pi * gone * v)))
+      across: 90 if track(1)[0] < centre[0] else 270
+    dancers:
+      - at: track(u)
+        facing: >-
+          blend_angle(blend_angle(turned, heading(track, min(0.999, max(0.001, u))),
+          ease(u * counts)), across, ease((u - 1) * counts + 1))
   hey-on-the-sides:
     icon: hey
     parameters:

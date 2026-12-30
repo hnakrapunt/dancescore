@@ -169,6 +169,25 @@ def test_a_right_and_left_through_trades_sides_with_the_lady_still_on_the_right(
     assert all(pose[2] == (90 if pose[0] < 0 else 270) for pose in end)
 
 
+@pytest.mark.parametrize("first", ["women", "men"])
+def test_a_hey_for_four_brings_everyone_home_and_half_of_one_across(first):
+    def dance(name):
+        document = {"title": "Hey", "formation": "two-couple-improper"}
+        document["sequence"] = [{name: {"first": first}}]
+        return compile_document(document, Library(), draft=True).data
+
+    whole, half = dance("hey-for-four"), dance("half-hey-for-four")
+    home = whole["frames"][0]["poses"]
+    assert all(close(a, b) for a, b in zip(whole["frames"][-1]["poses"], home))
+    centre = [sum(pose[axis] for pose in home) / 4 for axis in (0, 1)]
+    for start, end in zip(home, half["frames"][-1]["poses"]):
+        assert close(end, [2 * centre[0] - start[0], 2 * centre[1] - start[1]])
+    # Those named start by passing each other in the middle, two counts in.
+    passing = next(frame["poses"] for frame in whole["frames"] if frame["count"] == 2)
+    middle = {i for i, pose in enumerate(passing) if abs(pose[0] - centre[0]) < 20}
+    assert {whole["dancers"][i]["role"] for i in middle} == {first} and len(middle) == 2
+
+
 def test_a_petronella_turn_moves_everyone_one_place_to_the_right():
     document = {"title": "Spin", "formation": "two-couple-improper"}
     document["sequence"] = ["petronella-turn"] * 4

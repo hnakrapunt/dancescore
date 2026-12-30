@@ -100,6 +100,8 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .section>header small{flex:none;color:var(--muted);white-space:nowrap}
   #editor .move{margin:6px 0 0;padding:6px;border-radius:6px;background:var(--card);border:1px solid transparent}
   #editor .move.at{border-color:var(--accent)}
+  /* Brought into view, a move clears the bar above it. */
+  #editor .move{scroll-margin:56px 0 40px}
   #editor .move>div:first-child{display:flex;gap:4px;align-items:center}
   #editor .move>div:first-child .chooser{flex:1}
   #editor .move>div:first-child .chooser input{font-weight:650}
@@ -914,6 +916,7 @@ frame.onload=()=>{
     event.stopPropagation();
     fold();
   },true);
+  frame.contentWindow.addEventListener('scrubbed',showScrubbed);
   fileTools.querySelector('#browse').hidden=false;
   // Move the same controls and their file access handlers into the player's header.
   doc.querySelector('header')?.prepend(fileTools);

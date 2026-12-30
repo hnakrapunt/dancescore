@@ -3033,6 +3033,21 @@ def test_a_library_dance_is_edited_as_a_copy(built, hosted):
             expect(player.locator("h1")).to_have_text("Orchard Lane")
             expect(player.locator("#meta")).to_contain_text("8 couples")
 
+            # A press on the player's timeline opens the move danced there in the list.
+            player.get_by_role("button", name="Edit a copy").click()
+            expect(editor.locator("#kept")).to_have_text("Original unchanged")
+            expect(page.locator("#loading")).to_be_hidden()
+            page.wait_for_function("() => editing.shown")
+            expect(player.locator("#strip")).to_be_visible()
+            strip = player.locator("#strip").bounding_box()
+            page.mouse.click(strip["x"] + strip["width"] - 6, strip["y"] + strip["height"] / 2)
+            expect(editor.locator(".move").last).to_have_class("move at")
+            expect(editor.locator(".move").last).to_be_in_viewport()
+            page.mouse.click(strip["x"] + 6, strip["y"] + strip["height"] / 2)
+            expect(editor.locator(".move").first).to_have_class("move at")
+            expect(editor.locator(".move.at")).to_have_count(1)
+            editor.get_by_role("button", name="Close").click()
+
             # On a phone the list and the dance take turns on the screen.
             page.set_viewport_size({"width": 390, "height": 844})
             player.get_by_role("button", name="Edit a copy").click()

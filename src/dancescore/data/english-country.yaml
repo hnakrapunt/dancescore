@@ -1640,6 +1640,42 @@ figures:
         enum:
           - left
     description: Partners come forward to stand left shoulder to left shoulder, and fall back.
+  hey-for-four:
+    motion: hey-for-four
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+    defaults:
+      counts: 16
+      first: women
+      half: false
+    parameters:
+      first:
+        enum:
+          - women
+          - men
+      half:
+        enum:
+          - false
+    description: >-
+      All four weave across the set and back, passing in the middle and at the sides by
+      turns, until everyone is home. `first` says who starts by passing in the middle.
+    call: "{first:women=Ladies|Men} start a hey"
+    teaching: "{first:women=Ladies|Men} pass in the middle to begin a hey for four. Weave across the set and back to place."
+  half-hey-for-four:
+    extends: hey-for-four
+    defaults:
+      counts: 8
+      half: true
+    parameters:
+      half:
+        enum:
+          - true
+    description: >-
+      Half a hey for four, which leaves everyone across the set in the place diagonally
+      opposite. `first` says who starts by passing in the middle.
+    call: "{first:women=Ladies|Men} start a half hey"
+    teaching: "{first:women=Ladies|Men} pass in the middle to begin half a hey for four, and finish on the other side."
   mirror-hey:
     motion: hey-on-the-sides
     formations:
