@@ -51,8 +51,29 @@ def built(tmp_path_factory, worker_id):
 
 
 def choose_menu(container, trigger, option):
-    container.get_by_role("button", name=trigger, exact=True).click()
+    """Choose from a key's menu. Where a phone's strip folds the settings away, the choices are
+    laid out in the More sheet instead."""
+    key, more = (
+        container.get_by_role("button", name=trigger, exact=True),
+        container.locator("#more"),
+    )
+    if key.count():
+        key.click()
+    elif container.locator("#more-menu").is_hidden():
+        more.click()
     container.get_by_role("menuitemradio", name=option, exact=True).click()
+
+
+def press_key(page, selector, press="click"):
+    """Press a settings key. Where a phone's strip folds the settings away, the More sheet is
+    opened first, and Speed and Save need no pressing: their choices are laid out in it."""
+    more, key = page.locator("#more"), page.locator(selector)
+    # A page just resized folds its keys on the next frame.
+    page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    if more.is_visible() and not key.is_visible() and page.locator("#more-menu").is_hidden():
+        getattr(more, press)()
+    if key.is_visible():
+        getattr(key, press)()
 
 
 def write_player(compiled, directory):
@@ -476,13 +497,15 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert background() != light
             page.set_viewport_size({"width": 320, "height": 568})
             speed_menu = page.get_by_role("menu", name="Playback speed")
-            page.get_by_role("button", name="Playback speed").press("ArrowDown")
-            expect(speed_menu.get_by_role("menuitemradio", name="1×")).to_be_focused()
+            # On a phone the speeds are a row of the More sheet, stepped through with the arrows.
+            press_key(page, "#speed")
+            speed_menu.get_by_role("menuitemradio", name="1×").focus()
             page.keyboard.press("ArrowLeft")
             expect(speed_menu.get_by_role("menuitemradio", name="¾×")).to_be_focused()
             page.keyboard.press("Enter")
-            expect(page.get_by_role("button", name="Playback speed")).to_have_text("¾×")
+            expect(page.locator("#speed")).to_have_text("¾×")
             choose_menu(page, "Playback speed", "1×")
+            page.keyboard.press("Escape")
             for width, height in [
                 (320, 568),
                 (390, 844),
@@ -539,7 +562,13 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 assert play_center - (previous["x"] + previous["width"] / 2) == pytest.approx(
                     next_move["x"] + next_move["width"] / 2 - play_center, abs=1
                 )
-                keys = [page.locator(key).bounding_box() for key in KEYS]
+                # Where the strip is too narrow for every key, the settings keys fold into More.
+                on_strip = [
+                    key for key in KEYS if page.locator(f".controls > .bank > {key}").count()
+                ]
+                assert on_strip == (KEYS if width > 520 else ["#restart", "#previous", "#next"])
+                keys = [page.locator(key).bounding_box() for key in on_strip]
+                assert all(key["width"] >= 44 for key in keys) or width > 520
                 assert len({(key["y"], key["width"], key["height"]) for key in keys}) == 1
                 assert [key["x"] for key in keys] == sorted(key["x"] for key in keys)
                 assert all(a["x"] + a["width"] <= b["x"] + 0.5 for a, b in pairwise(keys))
@@ -744,7 +773,7 @@ def test_floor_paths_and_gif_export(tmp_path):
                 )
                 with page.expect_download() as download:
                     # The Save key offers the kinds of file.
-                    page.get_by_role("button", name="Save a GIF or video", exact=True).click()
+                    press_key(page, "#export")
                     page.get_by_role("menuitem", name="GIF").click()
                     expect(page.get_by_role("button", name="Cancel GIF export")).to_be_visible()
                     if seek is not None:
@@ -753,7 +782,8 @@ def test_floor_paths_and_gif_export(tmp_path):
                         page.evaluate("count => dancescore.seek(count)", seek)
                 assert download.value.suggested_filename.endswith(".gif")
                 painted, progress = page.evaluate(
-                    "cancelAnimationFrame(watching), [[...painted], progress.map(parseFloat)]"
+                    """cancelAnimationFrame(watching),
+                    [[...painted], progress.map(text => parseFloat(text.replace('GIF ', '')))]"""
                 )
                 if seek is None:
                     assert painted == [still] == [page.evaluate(visible)]
@@ -776,8 +806,8 @@ def test_floor_paths_and_gif_export(tmp_path):
             assert sum(delays) == pytest.approx(3 * 4 * form / 2, abs=10)
             assert size[0] > size[1]
             # Nothing the player is set to, or is changed to on the way, alters it.
-            page.locator("#loop").click()
-            page.locator("#paths").click()
+            press_key(page, "#loop")
+            press_key(page, "#paths")
             choose_menu(page, "Playback speed", "1½×")
             choose_menu(page, "Color theme", "Light")
             assert export(seek=40) == (delays, size)
@@ -1531,7 +1561,7 @@ def test_move_keys_and_reduced_motion_swipe(tmp_path):
             expect(figure).to_have_text("And back again")
 
             # Without looping, the last move steps to the final count and stops there.
-            page.locator("#loop").tap()
+            press_key(page, "#loop", "tap")
             page.evaluate("dancescore.seek(30)")
             expect(figure).to_have_text("Under to next")
             forward.tap()
@@ -1619,7 +1649,7 @@ def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
             for switch in ("#loop", "#paths"):
                 strike = page.locator(f"{switch} .off").last
                 expect(strike).to_be_hidden()
-                page.locator(switch).tap()
+                press_key(page, switch, "tap")
                 expect(strike).to_be_visible()
                 page.locator(switch).tap()
             speed = page.locator("#speed")
@@ -1635,14 +1665,18 @@ def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
             gif = page.locator("#export")
 
             def save():
-                gif.tap()
+                press_key(page, "#export", "tap")
                 page.get_by_role("menuitem", name="GIF").tap()
 
             expect(gif).to_have_attribute("data-share", "")
-            expect(gif.locator(".share")).to_be_visible()
             save()
-            # The finished GIF waits on the button for a tap that can open the share sheet.
+            # The finished GIF waits on the button for a tap that can open the share sheet. On a
+            # phone the button shows in the More sheet in place of the kinds of file, and More
+            # is lit.
             expect(gif).to_have_accessible_name("Share GIF")
+            expect(gif.locator(".share")).to_be_visible()
+            expect(page.get_by_role("menuitem", name="GIF")).to_be_hidden()
+            expect(page.locator("#more")).to_have_attribute("data-busy", "")
             expect(gif).to_have_attribute("data-ready", "")
             assert caption("#export") == '"Share"'
             assert page.evaluate("window.shared") is None
@@ -1863,16 +1897,21 @@ def test_focus_tracks_first_minor_set_and_waiting_couple(tmp_path):
             page.goto((tmp_path / "index.html").as_uri() + "?speed=2")
             assert page.locator("#speed-menu [aria-checked=true]").all_inner_texts() == ["2×"]
             expect(page.locator("#speed")).to_have_text("2×")
-            # On the narrowest phone the menu is wider than the space left of its key, and stays
-            # on screen.
+            # On the narrowest phone the speeds are a row of the More sheet, which stays on screen
+            # and stays open while a speed is chosen.
             page.set_viewport_size({"width": 320, "height": 568})
-            page.get_by_role("button", name="Playback speed", exact=True).click()
+            press_key(page, "#speed")
             left, right = page.evaluate("""(() => {
-                const box=document.querySelector('#speed-menu').getBoundingClientRect();
+                const box=document.querySelector('#more-menu').getBoundingClientRect();
                 return [box.left, innerWidth-box.right];
             })()""")
             assert left >= 8 and right >= 8
+            page.get_by_role("menuitemradio", name="¾×").click()
+            assert urlsplit(page.url).query == "speed=0.75"
+            expect(page.locator("#more-menu")).to_be_visible()
+            page.get_by_role("menuitemradio", name="2×").click()
             page.keyboard.press("Escape")
+            expect(page.locator("#more-menu")).to_be_hidden()
             page.set_viewport_size({"width": 1280, "height": 720})
             page.goto((tmp_path / "index.html").as_uri() + "?tick=8&speed=1&loop=1&paths=1")
             # Settings at their defaults stay out of the address.

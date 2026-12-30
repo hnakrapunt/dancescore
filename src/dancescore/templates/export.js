@@ -372,14 +372,15 @@ async function save(kind){
   exportController=Object.assign(new AbortController(),{kind});
   exportButton.dataset.exporting='';
   labelExport();
-  exportPercent.textContent='0%';
+  // The key names what is being made beside how far along it is.
+  exportPercent.textContent=`${kind.name} 0%`;
   exportStatus.classList.remove('error');
   exportStatus.textContent=`Preparing ${kind.name}.`;
   try{
     const file=exportFile(await kind.render({
       signal:exportController.signal,
       onProgress:value=>{
-        exportPercent.textContent=Math.round(value*100)+'%';
+        exportPercent.textContent=`${kind.name} ${Math.round(value*100)}%`;
         exportButton.style.setProperty('--progress',value);
       },
     }),kind);
@@ -409,7 +410,7 @@ async function save(kind){
 // The keyboard saves either kind directly, and cancels or shares as the key would. A kind the
 // browser cannot make is not offered.
 function saveAs(name){
-  if(!exportButton.checkVisibility())return;
+  if(!exportButton.checkVisibility()&&!inSheet(exportButton))return;
   if(exportController || readyFile)exportButton.click();
   else if(!exportMenu.querySelector(`[value=${name}]`).hidden)save(kinds[name]);
 }
@@ -433,8 +434,11 @@ exportMenu.addEventListener('toggle',event=>{
 exportMenu.addEventListener('click',event=>{
   const item=event.target.closest('button');
   if(!item)return;
-  exportMenu.hidePopover();
-  exportButton.focus();
+  // Laid out in the More sheet, the kinds are not a menu to close.
+  if(exportMenu.matches(':popover-open')){
+    exportMenu.hidePopover();
+    exportButton.focus();
+  }
   save(kinds[item.value]);
 });
 exportMenu.addEventListener('keydown',event=>{

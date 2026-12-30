@@ -210,6 +210,29 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 .bank>button:disabled{opacity:.3;cursor:default;background:none;color:var(--muted)}
 .bank>button[aria-pressed="true"]{background:none}
 .bank>button:not(:disabled):hover{background:var(--wash)}
+/* Where the strip is too narrow for every key at a thumb's width, the settings fold into the
+   More key's sheet: the switches in a row, then the speeds and the kinds of file to save, each
+   laid out in a row of its own with nothing to open over the sheet. While a file is being
+   made or waits to be shared, the Save key takes the place of the kinds, and More is lit. */
+#more{display:none}
+#more[aria-expanded="true"]{background:var(--wash)}
+#more[aria-expanded="true"],#more[data-busy]{color:var(--accent)}
+#more::after{white-space:nowrap}
+#more-menu{position:fixed;inset:auto 0;margin:0 auto;width:min(344px,calc(100vw - 16px));padding:8px;gap:6px 0;
+  flex-wrap:wrap;justify-content:space-around;border:1px solid var(--edge);border-radius:14px;background:var(--card);
+  color:var(--ink);box-shadow:0 6px 18px var(--dialog-shade);--key:56px}
+#more-menu:not(:popover-open),#more-menu>#speed,#more-menu>#export:not(.busy),#export.busy+.row{display:none}
+#more-menu>#export{width:100%;height:56px;padding-top:6px;border-top:1px solid var(--edge);border-radius:0}
+/* In the sheet a file being made says so in words, with the way to stop it. */
+#more-menu>#export[data-exporting]{flex-direction:row;align-items:center;gap:10px;padding:6px 8px 0;font-size:13px}
+#more-menu>#export[data-exporting] #export-percent::before{content:"Making "}
+#more-menu>#export[data-exporting]::after{content:"Cancel";margin-left:auto;color:var(--muted)}
+#more-menu>button{height:48px}
+.choice-menu.row{position:static;flex:none;display:flex;align-items:center;gap:2px;width:100%;max-height:none!important;
+  padding:6px 0 0;border:0;border-top:1px solid var(--edge);border-radius:0;box-shadow:none;background:none;overflow:visible}
+.choice-menu.row::before{content:attr(data-caption);flex:none;width:44px;color:var(--muted);font:650 10px/1.15 var(--text)}
+.choice-menu.row button{flex:1 1 0;width:auto;min-width:0;height:44px;justify-content:center;gap:6px;padding:0}
+.choice-menu.row button[aria-checked="true"]::after{content:none}
 .off{display:none}
 button[aria-pressed="false"] .off{display:inline}
 .off.cut{stroke:var(--control-surface,var(--bg));stroke-width:5.5}
@@ -217,7 +240,7 @@ button[aria-pressed="false"] .off{display:inline}
 #speed[data-changed]{color:var(--accent)}
 #export :is(.ring,.stop,.share),#export[data-share] .save,#export-percent:empty{display:none}
 #export[data-share] .share{display:inline}
-#export-percent{font-variant-numeric:tabular-nums}
+#export-percent{font-variant-numeric:tabular-nums;white-space:nowrap}
 /* While a file renders, a ring fills clockwise round a stop mark and the caption counts up. */
 #export[data-exporting]{color:var(--accent)}
 #export[data-exporting] :is(.save,.share){display:none}
@@ -286,16 +309,14 @@ button[hidden]{display:none}
   header .title{display:contents}
   h1{white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:20px}
   #meta{font-size:11px;grid-column:1/-1;grid-row:2}
-  /* Too narrow for the keys at full size: they share the row evenly, with the first key out at the edge. */
-  .controls{gap:2px 0;padding:0 10px 10px;--key:min(44px,calc((100vw - 68px)/10))}
+  .controls{gap:2px 0;padding:0 10px 10px;--key:44px}
   .bank{gap:0}
   .bank.before{justify-content:space-between}
   #loop,#next,#play{margin:0}
 }
 @media(max-width:350px){
   h1{font-size:15px;-webkit-line-clamp:3}
-  .controls{padding:0 6px 8px;--key:calc((100vw - 60px)/10)}
-  .bank>button{font-size:9px}
+  .controls{padding:0 6px 8px}
 }
 @media(max-height:620px) and (orientation:portrait){
   #meta{display:none}
@@ -336,6 +357,15 @@ button[hidden]{display:none}
 }
 @media(orientation:landscape) and (max-height:300px){
   .teaching{margin-top:2px;line-height:1.15}
+}
+/* Too narrow for every key at a thumb's width, whichever way the screen is turned: the strip
+   keeps the keys that move through the dance, and the settings keys fold into More. */
+@media(max-width:520px){
+  .controls{--key:min(52px,calc((100vw - 68px)/5.5))}
+  .controls>.bank{gap:6px}
+  .bank.before{justify-content:flex-end}
+  #more{display:flex}
+  #play{margin:0 8px}
 }
 </style>
 </head>
@@ -440,7 +470,7 @@ button[hidden]{display:none}
     </button>
     <button id="speed" data-caption="Speed" aria-label="Playback speed" title="Playback speed" aria-haspopup="menu"
       aria-expanded="false" popovertarget="speed-menu"><span>1×</span></button>
-    <div id="speed-menu" class="choice-menu" popover role="menu" aria-labelledby="speed" aria-orientation="horizontal">
+    <div id="speed-menu" class="choice-menu" popover data-caption="Speed" role="menu" aria-labelledby="speed" aria-orientation="horizontal">
       <button role="menuitemradio" aria-checked="false" value="0.5" tabindex="-1">½×</button>
       <button role="menuitemradio" aria-checked="false" value="0.75" tabindex="-1">¾×</button>
       <button role="menuitemradio" aria-checked="true" value="1" tabindex="-1">1×</button>
@@ -455,10 +485,15 @@ button[hidden]{display:none}
         <rect class="stop" x="8.5" y="8.5" width="7" height="7" rx="1.2"/></svg>
       <span id="export-percent" aria-hidden="true"></span>
     </button>
-    <div id="export-menu" class="choice-menu" popover role="menu" aria-labelledby="export">
+    <div id="export-menu" class="choice-menu" popover data-caption="Save" role="menu" aria-labelledby="export">
       <button role="menuitem" value="gif">GIF <small>picture</small></button>
       <button role="menuitem" value="mp4">MP4 <small>video</small></button>
     </div>
+    <button id="more" data-caption="More" aria-label="More controls" title="More controls" aria-haspopup="true"
+      aria-expanded="false" popovertarget="more-menu">
+      <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>
+    </button>
+    <div id="more-menu" class="bank" popover role="group" aria-label="More controls"></div>
   </div>
   <p id="export-status" role="status"></p>
 </section>
@@ -519,6 +554,8 @@ function choiceMenu(id,initial,change,{above=false}={}){
     if(!item)return;
     mark(item);
     change(item.value);
+    // Laid out in the More sheet, the choices stay where they are.
+    if(!menu.matches(':popover-open'))return;
     menu.hidePopover();
     trigger.focus();
   });
@@ -1649,7 +1686,19 @@ document.addEventListener('pointercancel',endDrag);
 // Every control has a key, and the keys work wherever the focus is: a button that was just
 // clicked does not take Space for itself. Where a video player has a key for the same
 // thing, it is that key.
-const press=id=>()=>$(id)?.checkVisibility()&&$(id).click();
+// A switch folded into the More sheet still answers its shortcut. For Speed or Save, whose
+// choices are laid out in the sheet, the shortcut opens the sheet at them.
+const inSheet=key=>key.parentElement===moreMenu&&!key.hidden;
+function reach(key){
+  if(!key)return false;
+  if(!inSheet(key))return key.checkVisibility();
+  const choices=key.nextElementSibling;
+  if(key.classList.contains('busy')||!choices?.classList.contains('row'))return true;
+  if(!moreMenu.matches(':popover-open'))moreMenu.showPopover();
+  (choices.querySelector('[aria-checked=true]')??choices.querySelector('button:not([hidden])')).focus();
+  return false;
+}
+const press=id=>()=>reach($(id))&&$(id).click();
 const stepSpeed=way=>()=>{
   const speeds=[...$('speed-menu').querySelectorAll('button')];
   speeds[speeds.findIndex(item=>item.getAttribute('aria-checked')==='true')+way]?.click();
@@ -1748,6 +1797,46 @@ $('metronome').onclick=()=>{
   wakeSound();
   showBeat();
 };
+// Where the strip is too narrow for every key at a thumb's width, it keeps the keys that move
+// through the dance: Restart, Back, Play and Next. The settings fold into the More key's sheet:
+// the switches, then the speeds and the kinds of file each in a row, in place of the Speed and
+// Save keys and the menus they open. While a file is being made or waits to be shared, the
+// Save key shows in the sheet in place of the kinds, and the More key is lit.
+const moreKey=$('more'),moreMenu=$('more-menu');
+const switches=['music','metronome','loop','paths'].map($);
+const [speedKey,speedMenu,saveKey,saveMenu]=['speed','speed-menu','export','export-menu'].map($);
+const narrow=matchMedia('(max-width:520px)');
+function foldKeys(){
+  const sheet=narrow.matches;
+  if(!sheet && moreMenu.matches(':popover-open'))moreMenu.hidePopover();
+  // A menu in the sheet is a row of it, and anywhere else pops up from its key.
+  for(const menu of [speedMenu,saveMenu]){
+    menu.classList.toggle('row',sheet);
+    menu.toggleAttribute('popover',!sheet);
+  }
+  if(sheet)return moreMenu.append(...switches,speedKey,speedMenu,saveKey,saveMenu);
+  $('restart').before(...switches.slice(0,3));
+  moreKey.before(switches[3],speedKey,speedMenu,saveKey,saveMenu);
+}
+narrow.addEventListener('change',foldKeys);
+foldKeys();
+// With the sheet closed, the More key says what the Save key would: the file being made and
+// how far along it is, then that it is ready to share.
+function showSaving(){
+  const making=$('export-percent').textContent,ready=saveKey.dataset.caption==='Share';
+  saveKey.classList.toggle('busy',Boolean(making)||ready);
+  moreKey.toggleAttribute('data-busy',Boolean(making)||ready);
+  moreKey.dataset.caption=making||(ready?'Share':'More');
+}
+new MutationObserver(showSaving).observe(saveKey,
+  {attributeFilter:['data-exporting','data-caption'],childList:true,characterData:true,subtree:true});
+showSaving();
+moreMenu.addEventListener('beforetoggle',event=>{
+  const open=event.newState==='open';
+  moreKey.setAttribute('aria-expanded',open);
+  // The sheet sits clear of the strip's tallest key, Play.
+  if(open)moreMenu.style.bottom=(innerHeight-$('play').getBoundingClientRect().top+8)+'px';
+});
 __MUSIC__
 function tick(now){
   tickAhead();
