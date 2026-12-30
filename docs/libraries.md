@@ -58,7 +58,7 @@ Aliases inherit both and can override them. What a figure can follow is not list
 The published dance schema lists only the built-in figures, so an editor using it flags figures from your own library. The app itself validates against both.
 
 - `schemas/custom.schema.yaml` is a dance schema that includes `docs/custom-library/local.figures.yaml`. In a checkout, add your library to `tools/write_schemas.py` to generate one the same way.
-- `schemas/library.schema.yaml` is the schema for writing a library.
+- `schemas/library.schema.yaml` is the schema for writing a library. It knows what each movement takes, so an editor completes and checks a figure’s `defaults` and `parameters`, and offers the figures, movements, formations and icons there are.
 - Examples: `docs/custom-library/custom.dance.yaml` and `docs/custom-library/local.figures.yaml`.
 
 ### Icons

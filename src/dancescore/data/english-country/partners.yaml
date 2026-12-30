@@ -1,0 +1,572 @@
+# yaml-language-server: $schema=../../../../schemas/library.schema.yaml
+# Two dancers together: with a partner, or the neighbor beside you.
+format: dancescore-library/0.1
+id: english-country-partners/1
+figures:
+  partner-back-to-back:
+    description: Back to back with your partner, passing right shoulders; finish facing partner.
+    motion: back-to-back
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - circle
+      - double-circle
+      - couples-facing-couples
+    defaults:
+      counts: 8
+      shoulder: right
+      with: partner
+    parameters:
+      shoulder:
+        enum:
+          - right
+          - left
+      with:
+        enum:
+          - partner
+    call: Partner, back to back
+    teaching: Pass your partner by the {shoulder} shoulder, go round back to back, and fall back to place.
+  partner-two-hand-turn:
+    description: Turn your partner clockwise with both hands; finish facing partner.
+    motion: turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - longways-set
+      - three-couple-set
+      - circle
+      - double-circle
+      - couples-facing-couples
+    defaults:
+      counts: 8
+      turns: 1
+      direction: right
+      hands: both
+      with: partner
+    parameters:
+      turns:
+        type: number
+        enum:
+          - 0.5
+          - 1
+          - 1.5
+          - 2
+      direction:
+        enum:
+          - right
+          - left
+      hands:
+        enum:
+          - both
+      with:
+        enum:
+          - partner
+    call: "Partner, two-hand turn{turns:0.5= halfway|}"
+    teaching: "{hands:both=Two-hand|right=Right-hand|left=Left-hand|Without hands,} turn your partner {turns:times}."
+  partner-right-hand-turn:
+    extends: partner-two-hand-turn
+    description: Right-hand turn with partner.
+    defaults:
+      hands: right
+    parameters:
+      direction:
+        enum:
+          - right
+      hands:
+        enum:
+          - right
+    call: "Partner, {hands}-hand turn"
+  partner-left-hand-turn:
+    extends: partner-two-hand-turn
+    description: Left-hand turn with partner.
+    defaults:
+      direction: left
+      hands: left
+    parameters:
+      direction:
+        enum:
+          - left
+      hands:
+        enum:
+          - left
+    call: "Partner, {hands}-hand turn"
+  partner-right-elbow-swing:
+    extends: partner-right-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - longways-set
+      - three-couple-set
+      - circle
+      - couples-facing-couples
+    description: Hook right elbows with partner and turn once, side by side and facing opposite ways.
+    defaults:
+      hands: right-elbow
+    parameters:
+      hands:
+        enum:
+          - right-elbow
+    call: Right-elbow swing
+    teaching: Hook right elbows with your partner and swing {turns:times}.
+  partner-left-elbow-swing:
+    extends: partner-left-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - longways-set
+      - three-couple-set
+      - circle
+      - couples-facing-couples
+    description: Hook left elbows with partner and turn once, side by side and facing opposite ways.
+    defaults:
+      hands: left-elbow
+    parameters:
+      hands:
+        enum:
+          - left-elbow
+    call: Left-elbow swing
+    teaching: Hook left elbows with your partner and swing {turns:times}.
+  partner-do-si-do:
+    extends: partner-back-to-back
+    description: Do-si-do your partner, passing right shoulders; finish facing partner.
+    call: Partner, do-si-do
+    teaching: Do-si-do your partner, passing {shoulder} shoulders.
+  neighbor-do-si-do:
+    extends: partner-do-si-do
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+      - circle
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Do-si-do the neighbor beside you.
+    call: Neighbor, do-si-do
+    teaching: Do-si-do your neighbor, passing {shoulder} shoulders.
+  neighbor-allemande-right:
+    extends: partner-right-hand-turn
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+      - circle
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Turn the neighbor beside you by the right hand.
+    call: Neighbor, allemande {hands}
+    teaching: Allemande {hands} with your neighbor {turns:times}.
+  neighbor-allemande-left:
+    extends: neighbor-allemande-right
+    defaults:
+      direction: left
+      hands: left
+    parameters:
+      direction:
+        enum:
+          - left
+      hands:
+        enum:
+          - left
+    description: Turn the neighbor beside you by the left hand.
+  neighbor-balance:
+    motion: balance-in
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+      - circle
+    defaults:
+      counts: 4
+      with: neighbor
+      hand: right
+    parameters:
+      with:
+        enum:
+          - neighbor
+      hand:
+        enum:
+          - right
+    description: Take right hands with the neighbor beside you, step in and step back.
+    call: Neighbor, balance
+    teaching: "Take right hands with your neighbor and balance: step in, step back."
+  neighbor-swing:
+    motion: swing
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+      - circle
+    defaults:
+      counts: 8
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Swing the neighbor beside you; finish facing in, lady on the right. In a circle they are your new partner.
+    call: "Neighbor, swing"
+    teaching: "Swing your neighbor. Finish facing in with the lady on the right."
+  partner-swing:
+    extends: neighbor-swing
+    defaults:
+      with: partner
+    parameters:
+      with:
+        enum:
+          - partner
+    description: Swing your partner. Side by side, finish facing in, lady on the right.
+    call: "Partner, swing"
+    teaching: "Swing your partner. Finish facing in with the lady on the right."
+  # Called as one: the balance and the swing are separate moves under a single call.
+  neighbor-balance-and-swing:
+    description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
+    call: "Neighbor, balance and swing"
+    teaching: "Balance your neighbor, then swing. Finish facing in with the lady on the right."
+    sequence:
+      - neighbor-balance
+      - neighbor-swing:
+          counts: 12
+  partner-balance-and-swing:
+    description: Balance and swing your partner. Side by side, finish facing in, lady on the right.
+    call: "Partner, balance and swing"
+    teaching: "Balance your partner, then swing. Finish facing in with the lady on the right."
+    sequence:
+      - partner-balance
+      - partner-swing:
+          counts: 12
+  partner-set:
+    description: Set to partner, right then left, remaining in place.
+    motion: set
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - circle
+      - double-circle
+      - three-couple-set
+      - couples-facing-couples
+    defaults:
+      counts: 4
+      with: partner
+    parameters:
+      with:
+        enum:
+          - partner
+    call: Set to your partner
+    teaching: Face your partner and set, right and left.
+  neighbor-two-hand-turn:
+    extends: partner-two-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - circle
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Turn the neighbor beside you with both hands.
+    call: "Neighbor, two-hand turn{turns:0.5= halfway|}"
+    teaching: "{hands:both=Two-hand|right=Right-hand|left=Left-hand|Without hands,} turn your neighbor {turns:times}."
+  neighbor-right-hand-turn:
+    extends: neighbor-two-hand-turn
+    defaults:
+      hands: right
+    parameters:
+      direction:
+        enum:
+          - right
+      hands:
+        enum:
+          - right
+    description: Turn the neighbor beside you by the right hand.
+    call: "Neighbor, {hands}-hand turn"
+  neighbor-back-to-back:
+    extends: partner-back-to-back
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - circle
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Back to back with the neighbor beside you.
+    call: Neighbor, back to back
+    teaching: Pass your neighbor by the {shoulder} shoulder, go round back to back, and fall back to place.
+  partners-cross:
+    motion: cross
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - couples-facing-couples
+      - circle
+    defaults:
+      counts: 4
+      shoulder: right
+      hand: none
+      with: partner
+    parameters:
+      shoulder:
+        enum:
+          - right
+          - left
+      hand:
+        enum:
+          - none
+      with:
+        enum:
+          - partner
+    description: Partners change places, passing by the shoulder.
+    call: "Partners, cross"
+    teaching: "Change places with your partner, passing {shoulder} shoulders."
+  change-by-the-right:
+    extends: partners-cross
+    defaults:
+      hand: right
+    parameters:
+      hand:
+        enum:
+          - right
+      shoulder:
+        enum:
+          - right
+    description: Partners change places by the right hand, the woman turning under.
+    call: "Change places"
+    teaching: "Keep right hands and change places, the lady turning under."
+  change-by-the-left:
+    extends: partners-cross
+    defaults:
+      hand: left
+      shoulder: left
+    parameters:
+      hand:
+        enum:
+          - left
+      shoulder:
+        enum:
+          - left
+    description: Partners change places by the left hand, the woman turning under.
+    call: "Change back"
+    teaching: "Keep left hands and change places, the lady turning under."
+  partner-balance:
+    extends: neighbor-balance
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - couples-facing-couples
+      - circle
+    defaults:
+      with: partner
+    parameters:
+      with:
+        enum:
+          - partner
+      hand:
+        enum:
+          - right
+          - left
+    description: Take right or left hands with your partner, step in and step back.
+    call: "{hand:right=Right|Left}-hand balance"
+    teaching: "Take {hand} hands with your partner and balance: step in, step back."
+  opposite-balance:
+    extends: partner-balance
+    formations:
+      - couples-facing-couples
+    defaults:
+      with: neighbor
+    parameters:
+      hand:
+        enum:
+          - right
+      with:
+        enum:
+          - neighbor
+    description: Take right hands with the one facing you, step in and step back.
+    call: Opposite, balance
+    teaching: "Take right hands with your opposite and balance: step in, step back."
+  opposite-change:
+    extends: change-by-the-right
+    formations:
+      - couples-facing-couples
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Change places with the one facing you by the right hand, the woman turning under.
+    call: "Change places"
+    teaching: "Keep right hands and change places with your opposite, the lady turning under."
+  side-right:
+    motion: siding
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - three-couple-set
+      - circle
+    defaults:
+      counts: 8
+      shoulder: right
+      with: partner
+    parameters:
+      shoulder:
+        enum:
+          - right
+      with:
+        enum:
+          - partner
+    description: Partners come forward to stand right shoulder to right shoulder, and fall back.
+    call: Side {shoulder}
+    teaching: Go forward to meet your partner {shoulder} shoulder to {shoulder} shoulder, and fall back.
+  side-left:
+    extends: side-right
+    defaults:
+      shoulder: left
+    parameters:
+      shoulder:
+        enum:
+          - left
+    description: Partners come forward to stand left shoulder to left shoulder, and fall back.
+  neighbor-left-hand-turn:
+    extends: neighbor-right-hand-turn
+    defaults:
+      direction: left
+      hands: left
+    parameters:
+      direction:
+        enum:
+          - left
+      hands:
+        enum:
+          - left
+    description: Turn the neighbor beside you by the left hand.
+    call: "Neighbor, {hands}-hand turn"
+  partner-shoulder-round:
+    extends: partner-two-hand-turn
+    defaults:
+      hands: none
+    parameters:
+      hands:
+        enum:
+          - none
+    description: Walk round your partner face to face, without hands.
+    call: "Partner, {direction} shoulder round"
+    teaching: "Walk round your partner {turns:times} by the {direction} shoulder, without hands, looking at each other."
+  neighbor-shoulder-round:
+    extends: neighbor-two-hand-turn
+    defaults:
+      hands: none
+    parameters:
+      hands:
+        enum:
+          - none
+    description: Walk round the neighbor beside you face to face, without hands.
+    call: "Neighbor, {direction} shoulder round"
+    teaching: "Walk round your neighbor {turns:times} by the {direction} shoulder, without hands, looking at each other."
+  neighbor-set:
+    extends: partner-set
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - circle
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Set to the neighbor beside you, right then left.
+    call: Set to your neighbor
+    teaching: Face your neighbor and set, right and left.
+  neighbors-change-by-the-right:
+    extends: change-by-the-right
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+      - circle
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Neighbors change places by the right hand, the woman turning under.
+    call: Neighbors, change places
+    teaching: Give right hands to your neighbor and change places, the lady turning under.
+  neighbors-change-by-the-left:
+    extends: change-by-the-left
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+      - circle
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Neighbors change places by the left hand, the woman turning under.
+    call: Neighbors, change places
+    teaching: Give left hands to your neighbor and change places, the lady turning under.
+  neighbors-cross:
+    extends: partners-cross
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - circle
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Neighbors change places, passing by the shoulder.
+    call: Neighbors, change places
+    teaching: "Change places with your neighbor, passing {shoulder} shoulders."

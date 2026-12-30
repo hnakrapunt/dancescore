@@ -5,13 +5,13 @@ from pathlib import Path
 
 from ruamel.yaml import YAML
 
-from dancescore.library import LIBRARY_SCHEMA, Library
-from dancescore.schema import dance_schema
+from dancescore.library import Library
+from dancescore.schema import dance_schema, library_schema
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = {
     "dance.schema.yaml": lambda: dance_schema(Library()),
-    "library.schema.yaml": lambda: LIBRARY_SCHEMA,
+    "library.schema.yaml": lambda: library_schema(Library()),
     # An example of a dance schema that includes a local figure library.
     "custom.schema.yaml": lambda: dance_schema(
         Library([ROOT / "docs/custom-library/local.figures.yaml"])

@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../../../schemas/library.schema.yaml
+# Lines of three, facing another three.
+format: dancescore-library/0.1
+id: english-country-threes/1
+figures:
+  set-on-the-right:
+    description: The middle dancer of each three sets to the partner on their right.
+    motion: set
+    formations:
+      - threes-facing-threes
+    defaults:
+      counts: 4
+      with: right-partner
+    parameters:
+      with:
+        enum:
+          - right-partner
+    call: Set right
+    teaching: Middles, set to the partner on your right.
+  set-on-the-left:
+    extends: set-on-the-right
+    description: The middle dancer of each three sets to the partner on their left.
+    defaults:
+      with: left-partner
+    parameters:
+      with:
+        enum:
+          - left-partner
+    call: Set left
+    teaching: Middles, set to the partner on your left.
+  turn-on-the-right:
+    description: The middle dancer of each three turns the partner on their right by both hands.
+    motion: turn
+    formations:
+      - threes-facing-threes
+    defaults:
+      counts: 4
+      turns: 1
+      direction: right
+      hands: both
+      with: right-partner
+    parameters:
+      turns:
+        enum:
+          - 1
+      direction:
+        enum:
+          - right
+      hands:
+        enum:
+          - both
+      with:
+        enum:
+          - right-partner
+    call: And turn
+    teaching: Middles, two-hand turn the partner on your right once round.
+  turn-on-the-left:
+    extends: turn-on-the-right
+    description: The middle dancer of each three turns the partner on their left by both hands.
+    defaults:
+      with: left-partner
+    parameters:
+      with:
+        enum:
+          - left-partner
+    call: And turn
+    teaching: Middles, two-hand turn the partner on your left once round.
+  reel-of-three:
+    description: Each line of three dances a figure of eight along its own line.
+    motion: reel-of-three
+    formations:
+      - threes-facing-threes
+    defaults:
+      counts: 16
+      shoulder: left
+    parameters:
+      shoulder:
+        enum:
+          - left
+          - right
+    call: "Reel of three"
+    teaching: "Middles pass the partner on your right by the {shoulder} shoulder to begin a reel of three."
+  advance-and-retire:
+    description: Lines of three walk toward each other and fall back.
+    motion: advance-and-retire
+    formations:
+      - threes-facing-threes
+    defaults:
+      counts: 8
+      distance: 40
+    parameters:
+      distance:
+        type: number
+        minimum: 10
+        maximum: 40
+    call: Advance and retire
+    teaching: Join hands in lines of three. Advance and retire.
+  pass-through:
+    description: Lines of three pass through each other to meet the next three.
+    motion: pass-through
+    formations:
+      - threes-facing-threes
+    defaults:
+      counts: 8
+    call: "Pass through"
+    teaching: "Advance again and pass the three you face by the right shoulder to meet the next three."

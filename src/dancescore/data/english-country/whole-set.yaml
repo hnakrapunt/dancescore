@@ -1,0 +1,186 @@
+# yaml-language-server: $schema=../../../../schemas/library.schema.yaml
+# A whole set at once, by its lines.
+format: dancescore-library/0.1
+id: english-country-whole-set/1
+figures:
+  long-lines-forward-and-back:
+    description: Lines advance toward each other and fall back; finish facing across.
+    motion: forward-and-back
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - longways-set
+    defaults:
+      counts: 8
+      distance: 40
+    parameters:
+      distance:
+        type: number
+        minimum: 10
+        maximum: 40
+    call: Lines forward and back
+    teaching: Join hands along the lines. Go forward a double and fall back.
+  up-a-double:
+    motion: double-and-back
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - three-couple-set
+    defaults:
+      counts: 8
+      direction: up
+    parameters:
+      direction:
+        enum:
+          - up
+    description: Lead up a double and fall back to place.
+    call: Up a double and back
+    teaching: Take inside hands with your partner. Lead up a double and fall back.
+  down-a-double:
+    extends: up-a-double
+    defaults:
+      direction: down
+    parameters:
+      direction:
+        enum:
+          - down
+    description: Lead down a double and fall back to place.
+    call: Down a double and back
+    teaching: Take inside hands with your partner. Lead down a double and fall back.
+  head-couple-sashay:
+    motion: sashay-the-set
+    formations:
+      - three-couple-proper
+      - longways-proper
+    defaults:
+      counts: 16
+      path: down-and-back
+    parameters:
+      path:
+        enum:
+          - down-and-back
+    description: Top couple slips down the middle of the whole set and back with both hands joined.
+    call: "Head couple, sashay down"
+    teaching: "Head couple join both hands, slip down the middle to the foot and back to place."
+  sashay-back:
+    extends: head-couple-sashay
+    defaults:
+      counts: 8
+      path: up
+    parameters:
+      path:
+        enum:
+          - up
+    description: After a reel, the top couple slips from the foot back up to place.
+    call: "Sashay back"
+    teaching: "Head couple join both hands and slip back up the middle to the top."
+  reel-the-set:
+    motion: reel-the-set
+    formations:
+      - three-couple-proper
+      - longways-proper
+    defaults:
+      counts:
+        per-couple: 8
+        plus: -4
+    description: >-
+      Top couple reels to the foot, right elbow to partner and left elbow to each dancer down
+      the lines. It takes four counts a turn, so 28 counts for four couples and 8 more for each
+      further couple. Follow it with sashay-back.
+    call: "Head couple, reel"
+    teaching: "Head couple, right elbow once and a half. Then left elbow to the next in line and right to your partner, down the set."
+  cast-off-and-arch:
+    motion: cast-off-and-arch
+    formations:
+      - three-couple-proper
+      - longways-proper
+    defaults:
+      counts:
+        per-couple: 4
+        plus: 8
+    description: >-
+      Top couple leads each line down the outside and arches at the foot. The others come up
+      through the arch, each couple a place higher. A longer set takes longer at the same walk:
+      24 counts for four couples and 4 more for each further couple.
+    call: "Cast off, make an arch"
+    teaching: "Head couple turn out and lead the lines down the outside, then arch at the foot. The others come up through the arch."
+  dip-and-dive:
+    motion: dip-and-dive
+    formations:
+      - longways-set
+    defaults:
+      counts: 32
+    description: >-
+      Couples take inside hands, the top couple facing down and the rest up. They pass by
+      turns under an arch and over, each couple turning at the end of the set to come back,
+      until all are home.
+    call: "Dip and dive"
+    teaching: "Top couple face down and go under the next couple's arch, then arch over the next. Turn at each end and keep going until you are home."
+  mirror-hey:
+    motion: hey-on-the-sides
+    formations:
+      - three-couple-set
+    defaults:
+      counts: 16
+      mirror: true
+      ends: in
+      half: false
+    parameters:
+      mirror:
+        enum:
+          - true
+      ends:
+        enum:
+          - in
+      half:
+        enum:
+          - false
+    description: >-
+      A hey for three on each side at once, the two lines mirroring each other: the ones go
+      down the middle as the twos come up the outside and the threes up the middle.
+    call: "Mirror hey"
+    teaching: "Ones go down between the twos, who come up the outside, and the threes come up the middle. Keep weaving until all are home."
+  half-hey-on-the-sides:
+    extends: mirror-hey
+    defaults:
+      counts: 6
+      mirror: false
+      half: true
+    parameters:
+      mirror:
+        enum:
+          - false
+      ends:
+        enum:
+          - in
+          - out
+      half:
+        enum:
+          - true
+    description: Half a hey for three on each side, which changes the ends of each line.
+    call: "Half hey"
+    teaching: "Half a hey for three on each side. The top and bottom dancers of each line change ends."
+  head-couple-cross:
+    extends: partners-cross
+    formations:
+      - three-couple-set
+    defaults:
+      counts: 2
+      with: top
+    parameters:
+      with:
+        title: from the
+        enum:
+          - top
+          - bottom
+    description: The ones change places, passing by the shoulder. `with` says which end they are at.
+    call: "Ones, cross"
+    teaching: "Ones change places, passing {shoulder} shoulders."

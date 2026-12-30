@@ -20,12 +20,12 @@ from dancescore.compiler import (
     compile_file,
 )
 from dancescore.geometry import angle_to, heading, unhurried
-from dancescore.library import DanceError, Library, load_yaml
+from dancescore.library import BUILTIN, DanceError, Library, load_yaml
 from dancescore.movement import movement_frames
 from dancescore.outputs import player_page
 from dancescore.paths import cut_points, stubs
 from dancescore.preview import open_selection
-from dancescore.schema import dance_schema
+from dancescore.schema import dance_schema, library_schema
 from dancescore.suggest import Round
 from dancescore.thumbnail import (
     defining_moment,
@@ -860,10 +860,9 @@ def test_compiler_returns_data_and_the_player_page_never_changes():
 
 
 def test_checked_in_schemas_match_their_libraries():
-    from dancescore.library import LIBRARY_SCHEMA
 
     assert load_yaml(ROOT / "schemas/dance.schema.yaml") == dance_schema(Library())
-    assert load_yaml(ROOT / "schemas/library.schema.yaml") == LIBRARY_SCHEMA
+    assert load_yaml(ROOT / "schemas/library.schema.yaml") == library_schema(Library())
     assert load_yaml(ROOT / "schemas/custom.schema.yaml") == dance_schema(
         Library([ROOT / "docs/custom-library/local.figures.yaml"])
     )
@@ -1299,3 +1298,65 @@ def test_a_round_that_lasts_no_time_cannot_be_danced():
         compile_document({"title": "Still", "sequence": [filling]}, Library())
     assert caught.value.at == ("sequence", 0)
     compile_document({"title": "Late", "sequence": ["circle-left", filling]}, Library())
+
+
+DATA = ROOT / "src/dancescore/data"
+FILES = [path for path in sorted(DATA.rglob("*.yaml")) if path.name != "messages.yaml"]
+
+
+def test_every_file_of_the_library_is_read():
+    assert {str(path.relative_to(DATA).with_suffix("")) for path in FILES} == set(BUILTIN)
+
+
+@pytest.mark.parametrize("path", [*FILES, *(ROOT / "docs").rglob("*.figures.yaml")], ids=str)
+def test_a_library_file_names_its_schema_and_passes_it(path):
+    first = path.read_text().splitlines()[0]
+    schema = path.parent / first.removeprefix("# yaml-language-server: $schema=")
+    assert schema.resolve() == ROOT / "schemas/library.schema.yaml"
+    Draft7Validator(library_schema(Library())).validate(load_yaml(path))
+
+
+@pytest.mark.parametrize(
+    "figure, said",
+    [
+        # A value, a name and a choice that the movement of the figure it extends does not have.
+        ({"extends": "circle-left", "defaults": {"turns": "twice"}}, "a.turns"),
+        ({"extends": "circle-left", "defaults": {"turn": 2}}, "must be exactly"),
+        ({"extends": "circle-left", "defaults": {"counts": 0}}, "a.counts"),
+        ({"extends": "circle-left", "parameters": {"way": {"enum": ["left"]}}}, "must be exactly"),
+        # And the same of the movement it names itself.
+        (
+            {
+                "motion": "turn-alone",
+                "formations": ["circle"],
+                "defaults": {"counts": 4, "direction": "up"},
+                "call": "Turn",
+                "teaching": "Turn.",
+            },
+            "a.direction",
+        ),
+    ],
+)
+def test_a_wrong_default_is_found_in_the_editor_and_on_loading(tmp_path, figure, said):
+    library = {"format": "dancescore-library/0.1", "id": "own/1", "figures": {"a": figure}}
+    assert not Draft7Validator(library_schema(Library())).is_valid(library)
+    with pytest.raises(DanceError, match=said) as caught:
+        Library(["own.yaml"], loader=lambda _: library)
+    # It is said in a line, without the whole of the schema it broke.
+    assert "\n" not in str(caught.value)
+
+
+def test_a_choice_its_movement_cannot_take_is_found_on_loading():
+    choices = {"direction": {"enum": ["left", "up"]}}
+    figure = {"extends": "circle-left", "parameters": choices}
+    library = {"format": "dancescore-library/0.1", "id": "own/1", "figures": {"a": figure}}
+    with pytest.raises(DanceError, match="a.direction: circle cannot take up"):
+        Library(["own.yaml"], loader=lambda _: library)
+
+
+@pytest.mark.parametrize("wrong", [("160 * unit", "160 * units_"), ("dist(here, began)", "hre")])
+def test_a_mistake_in_a_formation_is_found_on_loading(tmp_path, wrong):
+    p = tmp_path / "own.yaml"
+    p.write_text(FORMATION.replace(*wrong))
+    with pytest.raises(DanceError, match="facing-couples"):
+        Library([p])

@@ -1,0 +1,302 @@
+# yaml-language-server: $schema=../../../../schemas/library.schema.yaml
+# The corners of a set, and its men or women alone.
+format: dancescore-library/0.1
+id: english-country-corners/1
+figures:
+  first-corners-cross:
+    description: First diagonal trades places by the right shoulder.
+    motion: corner-cross
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 6
+      corners: first
+    parameters:
+      corners:
+        enum:
+          - first
+    call: First corners, cross
+    teaching: First corners change places, passing right shoulders.
+  second-corners-cross:
+    extends: first-corners-cross
+    description: Second diagonal trades places by the right shoulder.
+    defaults:
+      corners: second
+    parameters:
+      corners:
+        enum:
+          - second
+    call: Second corners, cross
+    teaching: Second corners change places, passing right shoulders.
+  first-corners-turn:
+    description: Top left and bottom right turn with two hands.
+    motion: corner-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+      corners: first
+      turns: 1
+    parameters:
+      corners:
+        enum:
+          - first
+    call: "First corners, {turns:2=turn twice|two-hand turn}"
+    teaching: First corners two-hand turn {turns:times} and fall back to place.
+  second-corners-turn:
+    extends: first-corners-turn
+    description: Top right and bottom left turn with two hands.
+    defaults:
+      corners: second
+    parameters:
+      corners:
+        enum:
+          - second
+    call: "Second corners, {turns:2=turn twice|two-hand turn}"
+    teaching: Second corners two-hand turn {turns:times} and fall back to place.
+  first-corners-set:
+    description: First corners set forward and fall back.
+    motion: corner-set
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+      corners: first
+      retire: fall-back
+    parameters:
+      corners:
+        enum:
+          - first
+      retire:
+        enum:
+          - fall-back
+    call: First corners, set
+    teaching: First corners set forward to each other and fall back to place.
+  second-corners-set:
+    extends: first-corners-set
+    description: Second corners set forward and fall back.
+    defaults:
+      corners: second
+    parameters:
+      corners:
+        enum:
+          - second
+    call: Second corners, set
+    teaching: Second corners set forward to each other and fall back to place.
+  women-around:
+    motion: line-around
+    formations:
+      - three-couple-proper
+    defaults:
+      counts: 12
+      line: women
+    parameters:
+      line:
+        enum:
+          - women
+    description: The women's line skips around the men.
+    call: Ladies around
+    teaching: Ladies join hands in a line. The first lady leads them up, round the men and back to place.
+  men-around:
+    extends: women-around
+    defaults:
+      line: men
+    parameters:
+      line:
+        enum:
+          - men
+    description: The men's line skips around the women.
+    call: Men around
+    teaching: Men join hands in a line. The first man leads them up, round the ladies and back to place.
+  men-half-figure-eight:
+    extends: ones-half-figure-eight
+    defaults:
+      who: men
+      first: top
+    parameters:
+      who:
+        enum:
+          - men
+      first:
+        enum:
+          - top
+          - bottom
+    description: The men cross between the women and go round them to each other's place.
+    call: Men, half figure eight
+    teaching: Men cross between the ladies, the first man going first, and loop round one of them into each other's place.
+  women-half-figure-eight:
+    extends: men-half-figure-eight
+    defaults:
+      who: women
+    parameters:
+      who:
+        enum:
+          - women
+    description: The women cross between the men and go round them to each other's place.
+    call: Ladies, half figure eight
+    teaching: Ladies cross between the men, the first lady going first, and loop round one of them into each other's place.
+  first-corners-set-and-turn-single:
+    extends: first-corners-set
+    defaults:
+      retire: turn-single
+    parameters:
+      retire:
+        enum:
+          - turn-single
+    description: First corners set forward and turn single back to place.
+    call: First corners, set and turn single
+    teaching: First corners set forward to each other, then turn single back to place.
+  second-corners-set-and-turn-single:
+    extends: first-corners-set-and-turn-single
+    defaults:
+      corners: second
+    parameters:
+      corners:
+        enum:
+          - second
+    description: Second corners set forward and turn single back to place.
+    call: Second corners, set and turn single
+    teaching: Second corners set forward to each other, then turn single back to place.
+  first-corners-round-neighbor:
+    motion: round-neighbor
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 6
+      corners: first
+    parameters:
+      corners:
+        enum:
+          - first
+    description: >-
+      The first man casts down round the second man and comes up the middle to place, while
+      the second woman goes up the middle and casts down round the first woman.
+    call: "First corners, round your neighbor"
+    teaching: "First man cast round the second man and come up the middle. Second lady up the middle and cast back."
+  second-corners-round-neighbor:
+    extends: first-corners-round-neighbor
+    defaults:
+      corners: second
+    parameters:
+      corners:
+        enum:
+          - second
+    description: >-
+      The first woman casts down round the second woman and comes up the middle to place,
+      while the second man goes up the middle and casts down round the first man.
+    call: "Second corners, round your neighbor"
+    teaching: "First lady cast round the second lady and come up the middle. Second man up the middle and cast back."
+  women-allemande-right:
+    extends: partner-right-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      with: women
+    parameters:
+      with:
+        enum:
+          - women
+    description: The two women turn by the right hand in the middle.
+    call: "Ladies, allemande {hands}"
+    teaching: "Ladies allemande {hands} in the middle {turns:times}."
+  women-allemande-left:
+    extends: partner-left-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      with: women
+    parameters:
+      with:
+        enum:
+          - women
+    description: The two women turn by the left hand in the middle.
+    call: "Ladies, allemande {hands}"
+    teaching: "Ladies allemande {hands} in the middle {turns:times}."
+  women-do-si-do:
+    extends: partner-do-si-do
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      with: women
+    parameters:
+      with:
+        enum:
+          - women
+    description: The two women do-si-do in the middle.
+    call: Ladies, do-si-do
+    teaching: "Ladies do-si-do in the middle, passing {shoulder} shoulders."
+  men-allemande-right:
+    extends: partner-right-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      with: men
+    parameters:
+      with:
+        enum:
+          - men
+    description: The two men turn by the right hand in the middle.
+    call: "Men, allemande {hands}"
+    teaching: "Men allemande {hands} in the middle {turns:times}."
+  men-allemande-left:
+    extends: partner-left-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      with: men
+    parameters:
+      with:
+        enum:
+          - men
+    description: The two men turn by the left hand in the middle.
+    call: "Men, allemande {hands}"
+    teaching: "Men allemande {hands} in the middle {turns:times}."
+  men-do-si-do:
+    extends: partner-do-si-do
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      with: men
+    parameters:
+      with:
+        enum:
+          - men
+    description: The two men do-si-do in the middle.
+    call: Men, do-si-do
+    teaching: "Men do-si-do in the middle, passing {shoulder} shoulders."

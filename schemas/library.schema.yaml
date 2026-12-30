@@ -21,16 +21,406 @@ properties:
             type: string
           extends:
             type: string
+            anyOf:
+              - enum:
+                  - advance-and-retire
+                  - all-circle-left
+                  - all-circle-right
+                  - arch-and-under
+                  - balance
+                  - balance-the-ring
+                  - cast-and-lead
+                  - cast-down-and-return
+                  - cast-off-and-arch
+                  - cast-up-and-lead
+                  - cast-up-and-return
+                  - chain-and-turn
+                  - change-by-the-left
+                  - change-by-the-right
+                  - circle-left
+                  - circle-left-three-quarters
+                  - circle-right
+                  - circle-right-three-quarters
+                  - clap-and-circle-left
+                  - clap-four
+                  - dip-and-dive
+                  - double-left
+                  - double-right
+                  - down-a-double
+                  - fall-into-line
+                  - first-corners-cross
+                  - first-corners-round-neighbor
+                  - first-corners-set
+                  - first-corners-set-and-turn-single
+                  - first-corners-turn
+                  - four-changes
+                  - half-circle-left
+                  - half-circle-right
+                  - half-hey-for-four
+                  - half-hey-on-the-sides
+                  - half-poussette
+                  - head-couple-cross
+                  - head-couple-sashay
+                  - hey-for-four
+                  - into-the-middle-and-back
+                  - ladies-chain
+                  - lead-down-and-back
+                  - lead-up-and-cast
+                  - line-of-four-down
+                  - line-up-and-back
+                  - long-lines-forward-and-back
+                  - men-allemande-left
+                  - men-allemande-right
+                  - men-around
+                  - men-do-si-do
+                  - men-half-figure-eight
+                  - mirror-hey
+                  - neighbor-allemande-left
+                  - neighbor-allemande-right
+                  - neighbor-back-to-back
+                  - neighbor-balance
+                  - neighbor-balance-and-swing
+                  - neighbor-do-si-do
+                  - neighbor-left-hand-turn
+                  - neighbor-right-hand-turn
+                  - neighbor-set
+                  - neighbor-shoulder-round
+                  - neighbor-swing
+                  - neighbor-two-hand-turn
+                  - neighbors-change-by-the-left
+                  - neighbors-change-by-the-right
+                  - neighbors-cross
+                  - ones-back-to-back
+                  - ones-cross
+                  - ones-cross-and-cast
+                  - ones-figure-eight
+                  - ones-half-figure-eight
+                  - ones-left-hand-turn
+                  - ones-outside-and-back
+                  - ones-right-hand-turn
+                  - ones-turn-single
+                  - ones-two-hand-turn
+                  - opposite-balance
+                  - opposite-change
+                  - partner-back-to-back
+                  - partner-balance
+                  - partner-balance-and-swing
+                  - partner-do-si-do
+                  - partner-left-elbow-swing
+                  - partner-left-hand-turn
+                  - partner-right-elbow-swing
+                  - partner-right-hand-turn
+                  - partner-set
+                  - partner-shoulder-round
+                  - partner-swing
+                  - partner-two-hand-turn
+                  - partners-cross
+                  - pass-through
+                  - petronella-turn
+                  - poussette
+                  - poussette-down
+                  - poussette-up
+                  - reel-of-three
+                  - reel-the-set
+                  - right-and-left-through
+                  - sashay-back
+                  - second-corners-cross
+                  - second-corners-round-neighbor
+                  - second-corners-set
+                  - second-corners-set-and-turn-single
+                  - second-corners-turn
+                  - set-on-the-left
+                  - set-on-the-right
+                  - side-left
+                  - side-right
+                  - six-singles-left
+                  - slip-down-and-back
+                  - star-left
+                  - star-left-half
+                  - star-left-three-quarters
+                  - star-right
+                  - star-right-half
+                  - star-right-three-quarters
+                  - three-changes
+                  - toss
+                  - trade-sides
+                  - turn-on-the-left
+                  - turn-on-the-right
+                  - turn-single-left
+                  - turn-single-right
+                  - turn-under
+                  - two-changes
+                  - twos-back-to-back
+                  - twos-cast-ones-lead
+                  - twos-cross
+                  - twos-figure-eight
+                  - twos-half-figure-eight
+                  - twos-left-hand-turn
+                  - twos-right-hand-turn
+                  - twos-turn-single
+                  - twos-two-hand-turn
+                  - up-a-double
+                  - wait
+                  - walk-and-return
+                  - walk-and-turn
+                  - waltz-on
+                  - waltz-round
+                  - women-allemande-left
+                  - women-allemande-right
+                  - women-around
+                  - women-do-si-do
+                  - women-half-figure-eight
+              - type: string
           motion:
             type: string
             description: The movement this figure dances.
+            anyOf:
+              - enum:
+                  - advance-and-retire
+                  - arch-and-under
+                  - back-to-back
+                  - balance
+                  - balance-in
+                  - branle-double
+                  - cast
+                  - cast-off-and-arch
+                  - chain
+                  - chain-and-turn
+                  - changes
+                  - circle
+                  - clap
+                  - corner-cross
+                  - corner-set
+                  - corner-turn
+                  - cross
+                  - cross-and-cast
+                  - dip-and-dive
+                  - double-and-back
+                  - down-and-back
+                  - fall-into-line
+                  - forward-and-back
+                  - half-figure-eight
+                  - half-poussette
+                  - hey-for-four
+                  - hey-on-the-sides
+                  - lead-up-and-cast
+                  - line-around
+                  - line-of-four-down
+                  - line-up-and-back
+                  - outside-and-back
+                  - pass-in-front
+                  - pass-through
+                  - promenade-turn
+                  - reel-of-three
+                  - reel-the-set
+                  - right-and-left-through
+                  - ring-circle
+                  - ring-forward-and-back
+                  - ring-turn
+                  - round-neighbor
+                  - sashay-the-set
+                  - set
+                  - siding
+                  - six-singles
+                  - star
+                  - swing
+                  - trade-sides
+                  - turn
+                  - turn-alone
+                  - turn-single
+                  - turn-under
+                  - wait
+                  - waltz-round
+              - type: string
           icon:
             type: string
             description: One of the library's icons, in place of its movement's.
+            anyOf:
+              - enum:
+                  - arch
+                  - back-to-back
+                  - cast
+                  - chain
+                  - clap
+                  - cross
+                  - figure-eight
+                  - forward-back
+                  - hey
+                  - lead
+                  - move
+                  - pass-through
+                  - poussette
+                  - promenade
+                  - ring-left
+                  - ring-right
+                  - set
+                  - sideways
+                  - siding
+                  - star
+                  - star-left
+                  - swing
+                  - turn
+                  - turn-single
+                  - wait
+              - type: string
           sequence:
             type: array
             minItems: 1
             maxItems: 256
+            items:
+              anyOf:
+                - enum:
+                    - advance-and-retire
+                    - all-circle-left
+                    - all-circle-right
+                    - arch-and-under
+                    - balance
+                    - balance-the-ring
+                    - cast-and-lead
+                    - cast-down-and-return
+                    - cast-off-and-arch
+                    - cast-up-and-lead
+                    - cast-up-and-return
+                    - chain-and-turn
+                    - change-by-the-left
+                    - change-by-the-right
+                    - circle-left
+                    - circle-left-three-quarters
+                    - circle-right
+                    - circle-right-three-quarters
+                    - clap-and-circle-left
+                    - clap-four
+                    - dip-and-dive
+                    - double-left
+                    - double-right
+                    - down-a-double
+                    - fall-into-line
+                    - first-corners-cross
+                    - first-corners-round-neighbor
+                    - first-corners-set
+                    - first-corners-set-and-turn-single
+                    - first-corners-turn
+                    - four-changes
+                    - half-circle-left
+                    - half-circle-right
+                    - half-hey-for-four
+                    - half-hey-on-the-sides
+                    - half-poussette
+                    - head-couple-cross
+                    - head-couple-sashay
+                    - hey-for-four
+                    - into-the-middle-and-back
+                    - ladies-chain
+                    - lead-down-and-back
+                    - lead-up-and-cast
+                    - line-of-four-down
+                    - line-up-and-back
+                    - long-lines-forward-and-back
+                    - men-allemande-left
+                    - men-allemande-right
+                    - men-around
+                    - men-do-si-do
+                    - men-half-figure-eight
+                    - mirror-hey
+                    - neighbor-allemande-left
+                    - neighbor-allemande-right
+                    - neighbor-back-to-back
+                    - neighbor-balance
+                    - neighbor-balance-and-swing
+                    - neighbor-do-si-do
+                    - neighbor-left-hand-turn
+                    - neighbor-right-hand-turn
+                    - neighbor-set
+                    - neighbor-shoulder-round
+                    - neighbor-swing
+                    - neighbor-two-hand-turn
+                    - neighbors-change-by-the-left
+                    - neighbors-change-by-the-right
+                    - neighbors-cross
+                    - ones-back-to-back
+                    - ones-cross
+                    - ones-cross-and-cast
+                    - ones-figure-eight
+                    - ones-half-figure-eight
+                    - ones-left-hand-turn
+                    - ones-outside-and-back
+                    - ones-right-hand-turn
+                    - ones-turn-single
+                    - ones-two-hand-turn
+                    - opposite-balance
+                    - opposite-change
+                    - partner-back-to-back
+                    - partner-balance
+                    - partner-balance-and-swing
+                    - partner-do-si-do
+                    - partner-left-elbow-swing
+                    - partner-left-hand-turn
+                    - partner-right-elbow-swing
+                    - partner-right-hand-turn
+                    - partner-set
+                    - partner-shoulder-round
+                    - partner-swing
+                    - partner-two-hand-turn
+                    - partners-cross
+                    - pass-through
+                    - petronella-turn
+                    - poussette
+                    - poussette-down
+                    - poussette-up
+                    - reel-of-three
+                    - reel-the-set
+                    - right-and-left-through
+                    - sashay-back
+                    - second-corners-cross
+                    - second-corners-round-neighbor
+                    - second-corners-set
+                    - second-corners-set-and-turn-single
+                    - second-corners-turn
+                    - set-on-the-left
+                    - set-on-the-right
+                    - side-left
+                    - side-right
+                    - six-singles-left
+                    - slip-down-and-back
+                    - star-left
+                    - star-left-half
+                    - star-left-three-quarters
+                    - star-right
+                    - star-right-half
+                    - star-right-three-quarters
+                    - three-changes
+                    - toss
+                    - trade-sides
+                    - turn-on-the-left
+                    - turn-on-the-right
+                    - turn-single-left
+                    - turn-single-right
+                    - turn-under
+                    - two-changes
+                    - twos-back-to-back
+                    - twos-cast-ones-lead
+                    - twos-cross
+                    - twos-figure-eight
+                    - twos-half-figure-eight
+                    - twos-left-hand-turn
+                    - twos-right-hand-turn
+                    - twos-turn-single
+                    - twos-two-hand-turn
+                    - up-a-double
+                    - wait
+                    - walk-and-return
+                    - walk-and-turn
+                    - waltz-on
+                    - waltz-round
+                    - women-allemande-left
+                    - women-allemande-right
+                    - women-around
+                    - women-do-si-do
+                    - women-half-figure-eight
+                - type: string
+                - type: object
+                  minProperties: 1
+                  maxProperties: 1
           defaults:
             type: object
           parameters:
@@ -48,12 +438,1102 @@ properties:
             minItems: 1
             uniqueItems: true
             items:
-              type: string
+              anyOf:
+                - enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - two-couple-improper
+                    - two-couple-proper
+                - type: string
             description: The formations this figure can be danced in.
           fewest:
             type: integer
             minimum: 1
             description: 'The fewest couples there must be to dance this figure: one unless given.'
+        allOf:
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: advance-and-retire
+            then:
+              $ref: '#/definitions/advance-and-retire'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: arch-and-under
+            then:
+              $ref: '#/definitions/arch-and-under'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: back-to-back
+            then:
+              $ref: '#/definitions/back-to-back'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: balance
+            then:
+              $ref: '#/definitions/balance'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: balance-in
+            then:
+              $ref: '#/definitions/balance-in'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: branle-double
+            then:
+              $ref: '#/definitions/branle-double'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: cast
+            then:
+              $ref: '#/definitions/cast'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: cast-off-and-arch
+            then:
+              $ref: '#/definitions/cast-off-and-arch'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: chain
+            then:
+              $ref: '#/definitions/chain'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: chain-and-turn
+            then:
+              $ref: '#/definitions/chain-and-turn'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: changes
+            then:
+              $ref: '#/definitions/changes'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: circle
+            then:
+              $ref: '#/definitions/circle'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: clap
+            then:
+              $ref: '#/definitions/clap'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: corner-cross
+            then:
+              $ref: '#/definitions/corner-cross'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: corner-set
+            then:
+              $ref: '#/definitions/corner-set'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: corner-turn
+            then:
+              $ref: '#/definitions/corner-turn'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: cross
+            then:
+              $ref: '#/definitions/cross'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: cross-and-cast
+            then:
+              $ref: '#/definitions/cross-and-cast'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: dip-and-dive
+            then:
+              $ref: '#/definitions/dip-and-dive'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: double-and-back
+            then:
+              $ref: '#/definitions/double-and-back'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: down-and-back
+            then:
+              $ref: '#/definitions/down-and-back'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: fall-into-line
+            then:
+              $ref: '#/definitions/fall-into-line'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: forward-and-back
+            then:
+              $ref: '#/definitions/forward-and-back'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: half-figure-eight
+            then:
+              $ref: '#/definitions/half-figure-eight'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: half-poussette
+            then:
+              $ref: '#/definitions/half-poussette'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: hey-for-four
+            then:
+              $ref: '#/definitions/hey-for-four'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: hey-on-the-sides
+            then:
+              $ref: '#/definitions/hey-on-the-sides'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: lead-up-and-cast
+            then:
+              $ref: '#/definitions/lead-up-and-cast'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: line-around
+            then:
+              $ref: '#/definitions/line-around'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: line-of-four-down
+            then:
+              $ref: '#/definitions/line-of-four-down'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: line-up-and-back
+            then:
+              $ref: '#/definitions/line-up-and-back'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: outside-and-back
+            then:
+              $ref: '#/definitions/outside-and-back'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: pass-in-front
+            then:
+              $ref: '#/definitions/pass-in-front'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: pass-through
+            then:
+              $ref: '#/definitions/pass-through'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: promenade-turn
+            then:
+              $ref: '#/definitions/promenade-turn'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: reel-of-three
+            then:
+              $ref: '#/definitions/reel-of-three'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: reel-the-set
+            then:
+              $ref: '#/definitions/reel-the-set'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: right-and-left-through
+            then:
+              $ref: '#/definitions/right-and-left-through'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: ring-circle
+            then:
+              $ref: '#/definitions/ring-circle'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: ring-forward-and-back
+            then:
+              $ref: '#/definitions/ring-forward-and-back'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: ring-turn
+            then:
+              $ref: '#/definitions/ring-turn'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: round-neighbor
+            then:
+              $ref: '#/definitions/round-neighbor'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: sashay-the-set
+            then:
+              $ref: '#/definitions/sashay-the-set'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: set
+            then:
+              $ref: '#/definitions/set'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: siding
+            then:
+              $ref: '#/definitions/siding'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: six-singles
+            then:
+              $ref: '#/definitions/six-singles'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: star
+            then:
+              $ref: '#/definitions/star'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: swing
+            then:
+              $ref: '#/definitions/swing'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: trade-sides
+            then:
+              $ref: '#/definitions/trade-sides'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: turn
+            then:
+              $ref: '#/definitions/turn'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: turn-alone
+            then:
+              $ref: '#/definitions/turn-alone'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: turn-single
+            then:
+              $ref: '#/definitions/turn-single'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: turn-under
+            then:
+              $ref: '#/definitions/turn-under'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: wait
+            then:
+              $ref: '#/definitions/wait'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: waltz-round
+            then:
+              $ref: '#/definitions/waltz-round'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - advance-and-retire
+                motion: false
+            then:
+              $ref: '#/definitions/advance-and-retire'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - arch-and-under
+                motion: false
+            then:
+              $ref: '#/definitions/arch-and-under'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - men-do-si-do
+                    - neighbor-back-to-back
+                    - neighbor-do-si-do
+                    - ones-back-to-back
+                    - partner-back-to-back
+                    - partner-do-si-do
+                    - twos-back-to-back
+                    - women-do-si-do
+                motion: false
+            then:
+              $ref: '#/definitions/back-to-back'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - balance
+                motion: false
+            then:
+              $ref: '#/definitions/balance'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - neighbor-balance
+                    - opposite-balance
+                    - partner-balance
+                motion: false
+            then:
+              $ref: '#/definitions/balance-in'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - double-left
+                    - double-right
+                motion: false
+            then:
+              $ref: '#/definitions/branle-double'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - cast-and-lead
+                    - cast-down-and-return
+                    - cast-up-and-lead
+                    - cast-up-and-return
+                    - twos-cast-ones-lead
+                motion: false
+            then:
+              $ref: '#/definitions/cast'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - cast-off-and-arch
+                motion: false
+            then:
+              $ref: '#/definitions/cast-off-and-arch'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - ladies-chain
+                motion: false
+            then:
+              $ref: '#/definitions/chain'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - chain-and-turn
+                motion: false
+            then:
+              $ref: '#/definitions/chain-and-turn'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - four-changes
+                    - three-changes
+                    - two-changes
+                motion: false
+            then:
+              $ref: '#/definitions/changes'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - circle-left
+                    - circle-left-three-quarters
+                    - circle-right
+                    - circle-right-three-quarters
+                    - clap-and-circle-left
+                    - half-circle-left
+                    - half-circle-right
+                motion: false
+            then:
+              $ref: '#/definitions/circle'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - clap-four
+                motion: false
+            then:
+              $ref: '#/definitions/clap'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - first-corners-cross
+                    - second-corners-cross
+                motion: false
+            then:
+              $ref: '#/definitions/corner-cross'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - first-corners-set
+                    - first-corners-set-and-turn-single
+                    - second-corners-set
+                    - second-corners-set-and-turn-single
+                motion: false
+            then:
+              $ref: '#/definitions/corner-set'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - first-corners-turn
+                    - second-corners-turn
+                motion: false
+            then:
+              $ref: '#/definitions/corner-turn'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - change-by-the-left
+                    - change-by-the-right
+                    - head-couple-cross
+                    - neighbors-change-by-the-left
+                    - neighbors-change-by-the-right
+                    - neighbors-cross
+                    - ones-cross
+                    - opposite-change
+                    - partners-cross
+                    - twos-cross
+                motion: false
+            then:
+              $ref: '#/definitions/cross'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - ones-cross-and-cast
+                motion: false
+            then:
+              $ref: '#/definitions/cross-and-cast'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - dip-and-dive
+                motion: false
+            then:
+              $ref: '#/definitions/dip-and-dive'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - down-a-double
+                    - up-a-double
+                motion: false
+            then:
+              $ref: '#/definitions/double-and-back'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - lead-down-and-back
+                    - slip-down-and-back
+                motion: false
+            then:
+              $ref: '#/definitions/down-and-back'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - fall-into-line
+                motion: false
+            then:
+              $ref: '#/definitions/fall-into-line'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - long-lines-forward-and-back
+                motion: false
+            then:
+              $ref: '#/definitions/forward-and-back'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - men-half-figure-eight
+                    - ones-half-figure-eight
+                    - twos-half-figure-eight
+                    - women-half-figure-eight
+                motion: false
+            then:
+              $ref: '#/definitions/half-figure-eight'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - half-poussette
+                motion: false
+            then:
+              $ref: '#/definitions/half-poussette'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - half-hey-for-four
+                    - hey-for-four
+                motion: false
+            then:
+              $ref: '#/definitions/hey-for-four'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - half-hey-on-the-sides
+                    - mirror-hey
+                motion: false
+            then:
+              $ref: '#/definitions/hey-on-the-sides'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - lead-up-and-cast
+                motion: false
+            then:
+              $ref: '#/definitions/lead-up-and-cast'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - men-around
+                    - women-around
+                motion: false
+            then:
+              $ref: '#/definitions/line-around'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - line-of-four-down
+                motion: false
+            then:
+              $ref: '#/definitions/line-of-four-down'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - line-up-and-back
+                motion: false
+            then:
+              $ref: '#/definitions/line-up-and-back'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - ones-outside-and-back
+                motion: false
+            then:
+              $ref: '#/definitions/outside-and-back'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - toss
+                motion: false
+            then:
+              $ref: '#/definitions/pass-in-front'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - pass-through
+                motion: false
+            then:
+              $ref: '#/definitions/pass-through'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - walk-and-return
+                    - walk-and-turn
+                motion: false
+            then:
+              $ref: '#/definitions/promenade-turn'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - reel-of-three
+                motion: false
+            then:
+              $ref: '#/definitions/reel-of-three'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - reel-the-set
+                motion: false
+            then:
+              $ref: '#/definitions/reel-the-set'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - right-and-left-through
+                motion: false
+            then:
+              $ref: '#/definitions/right-and-left-through'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - all-circle-left
+                    - all-circle-right
+                motion: false
+            then:
+              $ref: '#/definitions/ring-circle'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - balance-the-ring
+                    - into-the-middle-and-back
+                motion: false
+            then:
+              $ref: '#/definitions/ring-forward-and-back'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - petronella-turn
+                motion: false
+            then:
+              $ref: '#/definitions/ring-turn'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - first-corners-round-neighbor
+                    - second-corners-round-neighbor
+                motion: false
+            then:
+              $ref: '#/definitions/round-neighbor'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - head-couple-sashay
+                    - sashay-back
+                motion: false
+            then:
+              $ref: '#/definitions/sashay-the-set'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - neighbor-set
+                    - partner-set
+                    - set-on-the-left
+                    - set-on-the-right
+                motion: false
+            then:
+              $ref: '#/definitions/set'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - side-left
+                    - side-right
+                motion: false
+            then:
+              $ref: '#/definitions/siding'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - six-singles-left
+                motion: false
+            then:
+              $ref: '#/definitions/six-singles'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - star-left
+                    - star-left-half
+                    - star-left-three-quarters
+                    - star-right
+                    - star-right-half
+                    - star-right-three-quarters
+                motion: false
+            then:
+              $ref: '#/definitions/star'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - neighbor-swing
+                    - partner-swing
+                motion: false
+            then:
+              $ref: '#/definitions/swing'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - trade-sides
+                motion: false
+            then:
+              $ref: '#/definitions/trade-sides'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - men-allemande-left
+                    - men-allemande-right
+                    - neighbor-allemande-left
+                    - neighbor-allemande-right
+                    - neighbor-left-hand-turn
+                    - neighbor-right-hand-turn
+                    - neighbor-shoulder-round
+                    - neighbor-two-hand-turn
+                    - ones-left-hand-turn
+                    - ones-right-hand-turn
+                    - ones-two-hand-turn
+                    - partner-left-elbow-swing
+                    - partner-left-hand-turn
+                    - partner-right-elbow-swing
+                    - partner-right-hand-turn
+                    - partner-shoulder-round
+                    - partner-two-hand-turn
+                    - turn-on-the-left
+                    - turn-on-the-right
+                    - twos-left-hand-turn
+                    - twos-right-hand-turn
+                    - twos-two-hand-turn
+                    - women-allemande-left
+                    - women-allemande-right
+                motion: false
+            then:
+              $ref: '#/definitions/turn'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - turn-single-left
+                    - turn-single-right
+                motion: false
+            then:
+              $ref: '#/definitions/turn-alone'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - ones-turn-single
+                    - twos-turn-single
+                motion: false
+            then:
+              $ref: '#/definitions/turn-single'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - turn-under
+                motion: false
+            then:
+              $ref: '#/definitions/turn-under'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - wait
+                motion: false
+            then:
+              $ref: '#/definitions/wait'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - waltz-on
+                    - waltz-round
+                motion: false
+            then:
+              $ref: '#/definitions/waltz-round'
     additionalProperties: false
   formations:
     type: object
@@ -370,3 +1850,2280 @@ properties:
         pattern: ^[MLHVCSQTAZmlhvcsqtaz0-9 ,.-]+$
         maxLength: 600
     additionalProperties: false
+definitions:
+  advance-and-retire:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          distance:
+            type: number
+            minimum: 10
+            maximum: 40
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          distance: true
+        additionalProperties: false
+  arch-and-under:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  back-to-back:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          shoulder:
+            enum:
+              - right
+              - left
+          with:
+            enum:
+              - partner
+              - neighbor
+              - men
+              - women
+              - right-partner
+              - left-partner
+              - top
+              - bottom
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          shoulder: true
+          with: true
+        additionalProperties: false
+  balance:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  balance-in:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          with:
+            enum:
+              - partner
+              - neighbor
+              - men
+              - women
+              - right-partner
+              - left-partner
+              - top
+              - bottom
+          hand:
+            enum:
+              - right
+              - left
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          with: true
+          hand: true
+        additionalProperties: false
+  branle-double:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          direction:
+            enum:
+              - left
+              - right
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          direction: true
+        additionalProperties: false
+  cast:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          direction:
+            enum:
+              - down
+              - up
+          return:
+            type: boolean
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          direction: true
+          return: true
+        additionalProperties: false
+  cast-off-and-arch:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  chain:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  chain-and-turn:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  changes:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          changes:
+            type: integer
+            minimum: 1
+            maximum: 8
+          first-pass:
+            enum:
+              - left
+              - right
+          hands:
+            enum:
+              - alternating
+              - none
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          changes: true
+          first-pass: true
+          hands: true
+        additionalProperties: false
+  circle:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          turns:
+            type: number
+            enum:
+              - 0.25
+              - 0.5
+              - 0.75
+              - 1
+              - 1.25
+              - 1.5
+              - 2
+          direction:
+            enum:
+              - left
+              - right
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          turns: true
+          direction: true
+        additionalProperties: false
+  clap:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  corner-cross:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          corners:
+            enum:
+              - first
+              - second
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          corners: true
+        additionalProperties: false
+  corner-set:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          corners:
+            enum:
+              - first
+              - second
+          retire:
+            enum:
+              - fall-back
+              - turn-single
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          corners: true
+          retire: true
+        additionalProperties: false
+  corner-turn:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          corners:
+            enum:
+              - first
+              - second
+          turns:
+            enum:
+              - 1
+              - 2
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          corners: true
+          turns: true
+        additionalProperties: false
+  cross:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          shoulder:
+            enum:
+              - right
+              - left
+          hand:
+            enum:
+              - none
+              - right
+              - left
+          with:
+            enum:
+              - partner
+              - neighbor
+              - men
+              - women
+              - right-partner
+              - left-partner
+              - top
+              - bottom
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          shoulder: true
+          hand: true
+          with: true
+        additionalProperties: false
+  cross-and-cast:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          rows:
+            title: couples
+            enum:
+              - top
+              - bottom
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          rows: true
+        additionalProperties: false
+  dip-and-dive:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  double-and-back:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          direction:
+            enum:
+              - up
+              - down
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          direction: true
+        additionalProperties: false
+  down-and-back:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          style:
+            enum:
+              - lead
+              - slip
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          style: true
+        additionalProperties: false
+  fall-into-line:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  forward-and-back:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          distance:
+            type: number
+            minimum: 10
+            maximum: 40
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          distance: true
+        additionalProperties: false
+  half-figure-eight:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          who:
+            enum:
+              - top
+              - bottom
+              - men
+              - women
+          first:
+            enum:
+              - top
+              - bottom
+              - men
+              - women
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          who: true
+          first: true
+        additionalProperties: false
+  half-poussette:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          rows:
+            title: couples
+            enum:
+              - top
+              - bottom
+          top-man:
+            enum:
+              - forward
+              - back
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          rows: true
+          top-man: true
+        additionalProperties: false
+  hey-for-four:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          first:
+            enum:
+              - women
+              - men
+          half:
+            type: boolean
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          first: true
+          half: true
+        additionalProperties: false
+  hey-on-the-sides:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          mirror:
+            type: boolean
+          ends:
+            enum:
+              - in
+              - out
+          half:
+            type: boolean
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          mirror: true
+          ends: true
+          half: true
+        additionalProperties: false
+  lead-up-and-cast:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  line-around:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          line:
+            enum:
+              - women
+              - men
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          line: true
+        additionalProperties: false
+  line-of-four-down:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  line-up-and-back:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  outside-and-back:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  pass-in-front:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  pass-through:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  promenade-turn:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          direction:
+            enum:
+              - out
+              - back
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          direction: true
+        additionalProperties: false
+  reel-of-three:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          shoulder:
+            enum:
+              - left
+              - right
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          shoulder: true
+        additionalProperties: false
+  reel-the-set:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  right-and-left-through:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  ring-circle:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          direction:
+            enum:
+              - left
+              - right
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          direction: true
+        additionalProperties: false
+  ring-forward-and-back:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          distance:
+            type: number
+            minimum: 10
+            maximum: 40
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          distance: true
+        additionalProperties: false
+  ring-turn:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  round-neighbor:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          corners:
+            enum:
+              - first
+              - second
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          corners: true
+        additionalProperties: false
+  sashay-the-set:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          path:
+            enum:
+              - down-and-back
+              - up
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          path: true
+        additionalProperties: false
+  set:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          with:
+            enum:
+              - partner
+              - neighbor
+              - men
+              - women
+              - right-partner
+              - left-partner
+              - top
+              - bottom
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          with: true
+        additionalProperties: false
+  siding:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          shoulder:
+            enum:
+              - right
+              - left
+          with:
+            enum:
+              - partner
+              - neighbor
+              - men
+              - women
+              - right-partner
+              - left-partner
+              - top
+              - bottom
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          shoulder: true
+          with: true
+        additionalProperties: false
+  six-singles:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  star:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          hand:
+            enum:
+              - right
+              - left
+          turns:
+            type: number
+            enum:
+              - 0.5
+              - 0.75
+              - 1
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          hand: true
+          turns: true
+        additionalProperties: false
+  swing:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          with:
+            enum:
+              - partner
+              - neighbor
+              - men
+              - women
+              - right-partner
+              - left-partner
+              - top
+              - bottom
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          with: true
+        additionalProperties: false
+  trade-sides:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  turn:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          turns:
+            type: number
+            enum:
+              - 0.5
+              - 1
+              - 1.5
+              - 2
+          direction:
+            enum:
+              - left
+              - right
+          hands:
+            enum:
+              - both
+              - right
+              - left
+              - none
+              - right-elbow
+              - left-elbow
+          with:
+            enum:
+              - partner
+              - neighbor
+              - men
+              - women
+              - right-partner
+              - left-partner
+              - top
+              - bottom
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          turns: true
+          direction: true
+          hands: true
+          with: true
+        additionalProperties: false
+  turn-alone:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          direction:
+            enum:
+              - left
+              - right
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          direction: true
+        additionalProperties: false
+  turn-single:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          direction:
+            enum:
+              - left
+              - right
+          who:
+            enum:
+              - all
+              - top
+              - bottom
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          direction: true
+          who: true
+        additionalProperties: false
+  turn-under:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  wait:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+              - type: object
+                properties:
+                  fill:
+                    type: number
+                    minimum: 2
+                    maximum: 64
+                    multipleOf: 1
+                    description: The length of the phrase to fill, in counts.
+                required:
+                  - fill
+                additionalProperties: false
+            description: Whole dancing counts, so many for each couple in the set, or what is left of a phrase.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+  waltz-round:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          around:
+            type: number
+            enum:
+              - 0.5
+              - 1
+          turns:
+            type: number
+            enum:
+              - 1
+              - 1.5
+              - 2
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          around: true
+          turns: true
+        additionalProperties: false

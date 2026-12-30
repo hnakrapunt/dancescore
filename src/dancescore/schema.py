@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from .library import Library
+from .library import LIBRARY_SCHEMA, Library
 
 REPEATS = {"type": "integer", "minimum": 1, "maximum": 32}
 
@@ -72,7 +72,6 @@ def dance_schema(library: Library):
                     },
                 }
             ),
-            "use": {"const": "english-country/1", "default": "english-country/1"},
             "libraries": {"type": "array", "uniqueItems": True, "items": {"type": "string"}},
             "formation": {
                 "enum": list(library.formations),
@@ -156,3 +155,64 @@ def dance_schema(library: Library):
         }
     )
     return result
+
+
+def library_schema(library: Library):
+    """The schema for writing a library, with what is already there to choose from. The compiler
+    checks a library by `LIBRARY_SCHEMA` and then by what its figures come to; this says as much
+    of that as a schema can, so an editor completes and checks a figure as it is written."""
+    schema = deepcopy(LIBRARY_SCHEMA)
+
+    def known(names):
+        # A library can name things of its own as well.
+        return {"anyOf": [{"enum": sorted(names)}, {"type": "string"}]}
+
+    figure = schema["properties"]["figures"]["patternProperties"]
+    [pattern] = figure
+    properties = figure[pattern]["properties"]
+    properties["extends"].update(known(library.figures))
+    properties["motion"].update(known(library.movements))
+    properties["icon"].update(known(library.icons))
+    properties["formations"]["items"] = known(library.formations)
+    step = {
+        "anyOf": [
+            {"enum": sorted(library.figures)},
+            {"type": "string"},
+            {"type": "object", "minProperties": 1, "maxProperties": 1},
+        ]
+    }
+    properties["sequence"]["items"] = step
+    # What a figure sets are the parameters of the movement it dances, its own or its parent's.
+    danced = {
+        motion: sorted(
+            name for name, each in library.figures.items() if each.get("motion") == motion
+        )
+        for motion in sorted(library.movements)
+    }
+    schema["definitions"] = {
+        motion: {
+            "properties": {
+                "defaults": object_schema(library.contract(motion)),
+                "parameters": object_schema(dict.fromkeys(library.contract(motion), True)),
+            }
+        }
+        for motion in danced
+    }
+    figure[pattern]["allOf"] = [
+        {
+            "if": {"required": ["motion"], "properties": {"motion": {"const": motion}}},
+            "then": {"$ref": f"#/definitions/{motion}"},
+        }
+        for motion in danced
+    ] + [
+        {
+            "if": {
+                "required": ["extends"],
+                "properties": {"extends": {"enum": names}, "motion": False},
+            },
+            "then": {"$ref": f"#/definitions/{motion}"},
+        }
+        for motion, names in danced.items()
+        if names
+    ]
+    return schema

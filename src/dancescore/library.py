@@ -111,7 +111,17 @@ def say(template, params):
 
 
 # The libraries every dance has: the movements, and the figures that dance them.
-BUILTIN = ("movements", "formations", "english-country")
+FAMILIES = (
+    "partners",
+    "couples",
+    "corners",
+    "hands-four",
+    "whole-set",
+    "rings",
+    "threes",
+    "everyone",
+)
+BUILTIN = ("movements", "formations", *(f"english-country/{family}" for family in FAMILIES))
 # The icon of a figure whose library gives it none.
 PLAIN_ICON = "move"
 # A call may be timed to a quarter of a count.
@@ -422,11 +432,14 @@ class Library:
         self.settings = {}
         geometry = {"constants": {}, "functions": {}, "movements": {}}
         own = 0
+        added = []
         for path in [*BUILTIN, *paths]:
             data = builtin(path) if path in BUILTIN else loader(path)
             errors = [] if path in BUILTIN else list(checked_library().iter_errors(data))
             if errors:
                 raise DanceError(errors[0].message, within=path)
+            if path not in BUILTIN:
+                added.append(data)
             if data["id"] in self.ids:
                 raise DanceError(message("library.duplicate-id", name=data["id"]))
             self.ids.append(data["id"])
@@ -484,6 +497,8 @@ class Library:
         for name in self.raw:
             self._resolve(name, [])
         self._check_macros()
+        for name in chain.from_iterable(data.get("formations", {}) for data in added):
+            self._check_formation(name)
         for name in self.figures:
             if self.icon(name) not in self.icons:
                 raise DanceError(message("library.unknown-icon", name=name, icon=self.icon(name)))
@@ -564,8 +579,25 @@ class Library:
                     Draft7Validator(contract[param]).validate(defaults[param])
                 except Exception as exc:
                     raise DanceError(
-                        message("library.invalid-parameter", name=name, key=param, error=exc)
+                        message(
+                            "library.invalid-parameter",
+                            name=name,
+                            key=param,
+                            error=getattr(exc, "message", exc),
+                        )
                     ) from exc
+                # A choice the movement does not have could never be danced.
+                for value in spec.get("enum", []) if isinstance(spec, dict) else []:
+                    if not Draft7Validator(contract[param]).is_valid(value):
+                        raise DanceError(
+                            message(
+                                "library.unsupported-choice",
+                                name=name,
+                                key=param,
+                                value=value,
+                                movement=result["motion"],
+                            )
+                        )
             for param, spec in list(params.items()):
                 native = contract[param]
                 if spec != native and (
@@ -612,6 +644,18 @@ class Library:
             for member, role in enumerate(roles)
         ]
         return dancers, starting_places(spec["start"], self.context, units, roles)
+
+    def _check_formation(self, name):
+        """Work its formulas out once, so that a mistake in one is found as the library loads."""
+        spec = self.formations[name]
+        try:
+            _, poses = self.start(name, spec.get("couples", max(2, spec["fewest"])))
+            place = V(poses[0][:2])
+            own = {"here": place, "began": place, "goal": place, "waiting": False, "beside": None}
+            for code, _ in self.ends[name]:
+                work_out(code, {**self.formulas(), **own})
+        except (DanceError, ValueError, TypeError) as exc:
+            raise DanceError(exc, within=name) from exc
 
     def listing(self, formation, units):
         """How the library page lists a dance: its heading and where that comes among the

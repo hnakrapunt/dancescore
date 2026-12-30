@@ -1,0 +1,166 @@
+# yaml-language-server: $schema=../../../../schemas/library.schema.yaml
+# Couples round a circle, single or double.
+format: dancescore-library/0.1
+id: english-country-rings/1
+figures:
+  double-left:
+    motion: branle-double
+    formations:
+      - circle
+    defaults:
+      counts: 4
+      direction: left
+    parameters:
+      direction:
+        enum:
+          - left
+    description: Two side steps to the left with a close after each.
+    call: "Double left"
+    teaching: "Join hands facing in. Step left, close, step left, close."
+  double-right:
+    extends: double-left
+    defaults:
+      direction: right
+    parameters:
+      direction:
+        enum:
+          - right
+    description: Two side steps to the right with a close after each.
+    call: "Double right"
+    teaching: "Keep hands joined. Step right, close, step right, close."
+  six-singles-left:
+    motion: six-singles
+    formations:
+      - circle
+    defaults:
+      counts: 12
+    description: Six singles to the left, looking alternately at partner and corner.
+    call: "Six singles left"
+    teaching: "Step left and close six times. Look to partner, corner, then alternate."
+  toss:
+    motion: pass-in-front
+    formations:
+      - circle
+    defaults:
+      counts: 4
+    description: Women pass in front to the next partner.
+    call: "Toss across"
+    teaching: "Ladies cross in front to the man's left. Step across or hop by agreement."
+  walk-and-turn:
+    motion: promenade-turn
+    formations:
+      - double-circle
+    defaults:
+      counts: 8
+      direction: out
+    parameters:
+      direction:
+        enum:
+          - out
+    description: Walk four, turn toward partner, back up four in the same direction.
+    call: Forward, turn, back
+    teaching: Walk forward four steps. Turn toward your partner, change hands and back up four.
+  walk-and-return:
+    extends: walk-and-turn
+    defaults:
+      direction: back
+    parameters:
+      direction:
+        enum:
+          - back
+    description: Retrace the walk in the other direction.
+    call: And back again
+    teaching: Walk forward four the other way. Turn toward your partner, change hands and back up four.
+  balance:
+    motion: balance
+    formations:
+      - double-circle
+    defaults:
+      counts: 4
+    description: Balance toward your partner and away again.
+    call: "Balance"
+    teaching: "Keeping inside hands, balance together and apart."
+  trade-sides:
+    motion: trade-sides
+    formations:
+      - double-circle
+    defaults:
+      counts: 4
+    description: Partners trade inside and outside tracks.
+    call: "Switch sides"
+    teaching: "Lady turns left across in front. Man passes behind to the outside."
+  turn-under:
+    motion: turn-under
+    formations:
+      - double-circle
+    defaults:
+      counts: 4
+    description: Turn under joined hands to meet the next partner.
+    call: "Under to next"
+    teaching: "Lady turns right under the arch to the man behind. Man moves ahead and in."
+  all-circle-left:
+    motion: ring-circle
+    formations:
+      - circle
+    defaults:
+      counts: 8
+      direction: left
+    parameters:
+      direction:
+        enum:
+          - left
+    description: The whole ring joins hands and circles left.
+    call: Circle {direction}
+    teaching: All join hands and circle {direction}.
+  all-circle-right:
+    extends: all-circle-left
+    icon: ring-right
+    defaults:
+      direction: right
+    parameters:
+      direction:
+        enum:
+          - right
+    description: The whole ring joins hands and circles right.
+  chain-and-turn:
+    motion: chain-and-turn
+    formations:
+      - circle
+    fewest: 3
+    defaults:
+      counts: 16
+    description: >-
+      Partners turn halfway by the right hand, turn the next halfway by the left, and turn
+      the one after with both hands. That one is the new partner.
+    call: "Right, left, and turn"
+    teaching: "Right hand to your partner and change places, left hand to the next, and two-hand turn the next: your new partner."
+  into-the-middle-and-back:
+    motion: ring-forward-and-back
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+      - circle
+    defaults:
+      counts: 8
+      distance: 40
+    description: All join hands in a ring, go in toward the middle and fall back.
+    call: Into the middle and back
+    teaching: Join hands in a ring. Go in a double and fall back.
+  balance-the-ring:
+    motion: ring-forward-and-back
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+      - circle
+    defaults:
+      counts: 4
+      distance: 16
+    description: All join hands in a ring, step in and step back.
+    call: Balance the ring
+    teaching: Join hands in a ring and balance, a step in and a step back.

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../schemas/library.schema.yaml
+# yaml-language-server: $schema=../../schemas/library.schema.yaml
 format: dancescore-library/0.1
 id: local-practice/1
 figures:

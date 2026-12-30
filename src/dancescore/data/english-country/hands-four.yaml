@@ -1,0 +1,418 @@
+# yaml-language-server: $schema=../../../../schemas/library.schema.yaml
+# Two couples dancing as four: circles, stars, changes, heys and lines of four.
+format: dancescore-library/0.1
+id: english-country-hands-four/1
+figures:
+  half-circle-left:
+    extends: circle-left
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - couples-facing-couples
+      - threes-facing-threes
+    description: Circle halfway to the left.
+    defaults:
+      counts: 6
+      turns: 0.5
+    parameters:
+      turns:
+        enum:
+          - 0.5
+    call: Circle {direction} halfway
+    teaching: Join hands and circle {direction} halfway.
+  circle-left:
+    description: Circle left and finish facing the center.
+    motion: circle
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - couples-facing-couples
+      - threes-facing-threes
+    defaults:
+      counts: 8
+      turns: 1
+      direction: left
+    parameters:
+      turns:
+        type: number
+        enum:
+          - 1
+          - 1.25
+          - 1.5
+          - 2
+      direction:
+        enum:
+          - left
+    call: Circle {direction}
+    teaching: Join hands and circle {direction} {turns:times}.
+  circle-right:
+    extends: circle-left
+    icon: ring-right
+    description: Circle right and finish facing the center.
+    defaults:
+      direction: right
+    parameters:
+      direction:
+        enum:
+          - right
+  ladies-chain:
+    motion: chain
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+    description: The women cross by the right hand and are turned by the opposite man to face back in.
+    call: "Ladies chain"
+    teaching: "Ladies cross by the right hand. Give left to the opposite gent, who turns you to face in."
+  circle-left-three-quarters:
+    extends: circle-left
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    description: Circle three quarters to the left.
+    defaults:
+      turns: 0.75
+    parameters:
+      turns:
+        enum:
+          - 0.75
+    call: Circle {direction} three quarters
+    teaching: Join hands and circle {direction} three places.
+  four-changes:
+    description: A circular hey. Four changes round the set, starting across with partner, four counts each.
+    motion: changes
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 16
+      changes: 4
+      first-pass: right
+      hands: alternating
+    parameters:
+      changes:
+        enum:
+          - 4
+      first-pass:
+        enum:
+          - right
+          - left
+      hands:
+        enum:
+          - alternating
+          - none
+    call: "{changes} changes"
+    teaching: Start {first-pass}{hands:none= shoulder| hand} to your partner and make {changes} changes.
+  three-changes:
+    extends: four-changes
+    description: Three changes, starting right hand with partner, four counts per change.
+    defaults:
+      counts: 12
+      changes: 3
+    parameters:
+      changes:
+        enum:
+          - 3
+    call: "{changes} changes"
+  clap-four:
+    motion: clap
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+    defaults:
+      counts: 4
+    description: Face partner and clap four times.
+    call: "Four claps"
+    teaching: "Face your partner and clap your own hands four times."
+  two-changes:
+    extends: four-changes
+    description: Pass partner by the right hand and neighbor by the left.
+    defaults:
+      counts: 8
+      changes: 2
+    parameters:
+      changes:
+        enum:
+          - 2
+      first-pass:
+        enum:
+          - right
+      hands:
+        enum:
+          - alternating
+    call: "{changes} changes"
+    teaching: Right hand to your partner, left to your neighbor. You finish diagonally across from where you started.
+  star-right-half:
+    motion: star
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      counts: 4
+      hand: right
+      turns: 0.5
+    parameters:
+      hand:
+        enum:
+          - right
+      turns:
+        enum:
+          - 0.5
+    description: Four dancers star halfway by the right hand.
+    call: Star right halfway
+    teaching: Right hands across in the middle and star halfway.
+  star-left-half:
+    extends: star-right-half
+    icon: star-left
+    defaults:
+      hand: left
+    parameters:
+      hand:
+        enum:
+          - left
+    description: Four dancers star halfway by the left hand.
+    call: Star left halfway
+    teaching: Left hands across in the middle and star halfway.
+  star-right:
+    extends: star-right-half
+    defaults:
+      counts: 8
+      turns: 1
+    parameters:
+      turns:
+        enum:
+          - 1
+    description: Four dancers star once round by the right hand.
+    call: Star right
+    teaching: Right hands across in the middle and star once round.
+  star-left:
+    extends: star-left-half
+    defaults:
+      counts: 8
+      turns: 1
+    parameters:
+      turns:
+        enum:
+          - 1
+    description: Four dancers star once round by the left hand.
+    call: Star left
+    teaching: Left hands across in the middle and star back to place.
+  line-of-four-down:
+    motion: line-of-four-down
+    formations:
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+    description: Ones come down the middle between the twos and all four walk down in a line.
+    call: "Down the hall in fours"
+    teaching: "Ones come down the middle and take the twos in a line of four. Walk down the hall."
+  arch-and-under:
+    motion: arch-and-under
+    formations:
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+    description: From a line of four, the ones arch and back up while the twos come under to the top.
+    call: "Ones arch, twos under"
+    teaching: "Ones arch and back up. Twos turn in, come under the arch and lead up a place."
+  clap-and-circle-left:
+    extends: circle-left
+    description: All clap once, then circle left.
+    call: Clap, circle {direction}
+    teaching: Clap your own hands, then join hands and circle {direction} {turns:times}.
+  fall-into-line:
+    motion: fall-into-line
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+    description: >-
+      The couple below go back to back up the middle while the couple above fall back to the
+      ends, making a line of four that faces up.
+    call: "Into a line of four"
+    teaching: "Ones back to back and stay in the middle. Twos fall back to the ends of a line facing up."
+  line-up-and-back:
+    motion: line-up-and-back
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 16
+    description: >-
+      The line of four leads up and falls back. The ends hand the middles up to the top and
+      fall back below them.
+    call: "Lead up, fall back"
+    teaching: "Line of four lead up. Twos hand the ones up to the top and fall back to second place."
+  waltz-round:
+    motion: waltz-round
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 24
+      around: 1
+      turns: 1.5
+    parameters:
+      around:
+        enum:
+          - 1
+      turns:
+        enum:
+          - 1.5
+    description: >-
+      Each couple takes a ballroom hold and waltzes once round the other couple,
+      counterclockwise, finishing in their own place on each other's side.
+    call: "Waltz round"
+    teaching: "Take your partner in a ballroom hold and waltz once round the other couple."
+  waltz-on:
+    extends: waltz-round
+    formations:
+      - couples-facing-couples
+    defaults:
+      around: 0.5
+      turns: 1
+    parameters:
+      around:
+        enum:
+          - 0.5
+      turns:
+        enum:
+          - 1
+    description: >-
+      Each couple takes a ballroom hold and waltzes halfway round the other, on to meet the
+      next couple.
+    call: "Waltz on"
+    teaching: "Take your partner in a ballroom hold and waltz round the other couple to meet the next."
+  hey-for-four:
+    motion: hey-for-four
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+    defaults:
+      counts: 16
+      first: women
+      half: false
+    parameters:
+      first:
+        enum:
+          - women
+          - men
+      half:
+        enum:
+          - false
+    description: >-
+      All four weave across the set and back, passing in the middle and at the sides by
+      turns, until everyone is home. `first` says who starts by passing in the middle.
+    call: "{first:women=Ladies|Men} start a hey"
+    teaching: "{first:women=Ladies|Men} pass in the middle to begin a hey for four. Weave across the set and back to place."
+  half-hey-for-four:
+    extends: hey-for-four
+    defaults:
+      counts: 8
+      half: true
+    parameters:
+      half:
+        enum:
+          - true
+    description: >-
+      Half a hey for four, which leaves everyone across the set in the place diagonally
+      opposite. `first` says who starts by passing in the middle.
+    call: "{first:women=Ladies|Men} start a half hey"
+    teaching: "{first:women=Ladies|Men} pass in the middle to begin half a hey for four, and finish on the other side."
+  half-circle-right:
+    extends: half-circle-left
+    defaults:
+      direction: right
+    parameters:
+      direction:
+        enum:
+          - right
+    description: Circle halfway to the right.
+    call: "Circle {direction} halfway"
+  circle-right-three-quarters:
+    extends: circle-left-three-quarters
+    defaults:
+      direction: right
+    parameters:
+      direction:
+        enum:
+          - right
+    description: Circle three quarters to the right.
+    call: "Circle {direction} three quarters"
+  star-right-three-quarters:
+    extends: star-right
+    defaults:
+      counts: 6
+      turns: 0.75
+    parameters:
+      turns:
+        enum:
+          - 0.75
+    description: Four dancers star three quarters round by the right hand.
+    call: Star right three quarters
+    teaching: Right hands across in the middle and star three places.
+  star-left-three-quarters:
+    extends: star-left
+    defaults:
+      counts: 6
+      turns: 0.75
+    parameters:
+      turns:
+        enum:
+          - 0.75
+    description: Four dancers star three quarters round by the left hand.
+    call: Star left three quarters
+    teaching: Left hands across in the middle and star three places.
+  petronella-turn:
+    motion: ring-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      counts: 4
+    description: Each dancer turns single to the right into the next place round the ring.
+    call: Spin to the right
+    teaching: Turn over your right shoulder into the place of the dancer on your right.
+  right-and-left-through:
+    motion: right-and-left-through
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+    description: Pass through across the set by the right shoulder, then turn as a couple with your neighbor to face back in.
+    call: Right and left through
+    teaching: Pass through across the set, then the man takes the lady beside him and wheels her round to face in.

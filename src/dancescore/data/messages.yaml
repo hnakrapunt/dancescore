@@ -77,6 +77,7 @@ library:
   unknown-movement: "{name}: unknown movement {movement}"
   parameters-differ: "{name}: parameters/defaults must be exactly {parameters}"
   invalid-parameter: "{name}.{key}: invalid parameter schema/default: {error}"
+  unsupported-choice: "{name}.{key}: {movement} cannot take {value}"
   missing: "{name}: missing {key}"
   unknown-formation: "{name}: unknown formation {formation}"
   unknown-placeholder: "unknown placeholder {name}"

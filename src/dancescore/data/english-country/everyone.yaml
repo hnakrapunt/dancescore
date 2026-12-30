@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../../../schemas/library.schema.yaml
+# Each dancer on their own, in any formation.
+format: dancescore-library/0.1
+id: english-country-everyone/1
+figures:
+  turn-single-left:
+    motion: turn-alone
+    formations:
+      - duple-minor-improper
+      - duple-minor-proper
+      - longways-proper
+      - three-couple-proper
+      - longways-set
+      - three-couple-set
+      - two-couple-proper
+      - two-couple-improper
+      - circle
+      - couples-facing-couples
+      - double-circle
+      - threes-facing-threes
+    defaults:
+      counts: 4
+      direction: left
+    parameters:
+      direction:
+        enum:
+          - left
+    description: Dance a small individual loop to the left.
+    call: Turn single left
+    teaching: On your own, walk a small circle over your left shoulder.
+  turn-single-right:
+    extends: turn-single-left
+    defaults:
+      direction: right
+    parameters:
+      direction:
+        enum:
+          - right
+    description: Dance a small individual loop to the right.
+    call: Turn single right
+    teaching: On your own, walk a small circle over your right shoulder.
+  wait:
+    description: Remain in place, preserving facing.
+    motion: wait
+    formations:
+      - duple-minor-improper
+      - duple-minor-proper
+      - longways-proper
+      - three-couple-proper
+      - longways-set
+      - three-couple-set
+      - two-couple-proper
+      - two-couple-improper
+      - circle
+      - couples-facing-couples
+      - double-circle
+      - threes-facing-threes
+    defaults:
+      counts: 4
+    call: ""
+    teaching: "Wait {counts} counts."
