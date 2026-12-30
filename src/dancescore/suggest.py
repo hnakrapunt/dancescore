@@ -99,7 +99,7 @@ def choices(document, library, s, k):
         sound = len(rest)
     for name in part.figures:
         if rest and library.figures[name].get("changes-partners"):
-            result["refused"][name] = "Must end the round"
+            result["refused"][name] = "Changes partners, so it can only go last"
             continue
         try:
             trouble = part.trouble(part.dance(floor, name), rest)

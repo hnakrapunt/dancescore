@@ -18,6 +18,7 @@ from dancescore.compiler import (
     close,
     compile_document,
     compile_file,
+    next_partners,
 )
 from dancescore.geometry import angle_to, heading, unhurried
 from dancescore.library import DanceError, Library, load_yaml
@@ -166,6 +167,25 @@ def test_a_figure_faces_its_dancers_the_same_way_however_they_arrive(name):
                 if one["count"] >= 0.75 * params["counts"]:
                     off = abs((one["poses"][i][2] - other["poses"][i][2] + 180) % 360 - 180)
                     assert off < 5, f"{formation}: dancer {i} at count {one['count']}"
+
+
+def test_a_figure_says_so_if_it_changes_partners():
+    """Told from where the dancers finish, so what the library says cannot differ from the dance."""
+    library = Library()
+    change = {}
+    for formation, shape in library.formations.items():
+        if shape.get("rounds") != "next-partner":
+            continue
+        for name in round_in(formation).figures:
+            way = round_in(formation)
+            floor = way.start
+            for figure in [*lead_in(name, formation), name]:
+                floor = way.dance(floor, figure)
+            pairs = next_partners(way.start.poses, floor.poses)
+            change[formation, name] = pairs is not None and pairs[0] != [0, 1]
+    assert any(change.values())
+    said = {key: FIGURES[key[1]].get("changes-partners", False) for key in change}
+    assert change == said
 
 
 def test_library_decides_which_figures_end_a_round():

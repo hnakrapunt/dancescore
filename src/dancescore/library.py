@@ -125,7 +125,7 @@ RULES = {
     },
     "changes-partners": {
         "type": "boolean",
-        "description": "Dancers finish with a new partner, so this figure must end the round.",
+        "description": "Dancers finish with a new partner, so nothing can follow this figure in the round.",
     },
     "fewest": {
         "type": "integer",

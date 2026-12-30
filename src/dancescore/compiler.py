@@ -129,7 +129,7 @@ def check_place(formation, couples, name, definition, score):
     if couples < definition.get("fewest", 1):
         raise DanceError(f"{name} takes at least {definition['fewest']} couples")
     if score and score[-1][1].get("changes-partners"):
-        raise DanceError(f"{score[-1][0]} changes partners, so it must end the round")
+        raise DanceError(f"{score[-1][0]} changes partners, so nothing can follow it in the round")
 
 
 def next_partners(origin, poses):

@@ -286,7 +286,7 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
   };
   return box;
 }
-// A move that must end the round stays the last one, and nothing goes after it.
+// A round need not end with a change of partners, but nothing goes after a move that makes one.
 const endsRound=step=>Boolean(editing.allowed.figures[figureOf(step)]?.['ends-round']);
 const misplaced=sections=>sections.flatMap(({sequence})=>sequence).slice(0,-1).filter(endsRound).length;
 function ending(){
@@ -506,7 +506,7 @@ function lift(kind,from,handle,event){
 }
 function grip(kind,from,name){
   const end=ending(),stays=end?.s===from.s && (kind==='section'?end.s>0:end.k===from.k);
-  const why=kind==='section'?'Has the move that ends the round, so it stays last':'Must end the round, so it stays last';
+  const why=kind==='section'?'Ends with a change of partners, so no section can follow it':'Changes partners, so nothing can follow it';
   const handle=make('button',{className:'grip'+(stays?' stays':''),hint:stays?why:`Drag to reorder, or press ${ALT}↑ or ${ALT}↓`},icon(stays?'last':'grip'));
   handle.setAttribute('aria-label',`${name}: ${kind}. Enter opens it. ${stays?why:`${APPLE?'Option':'Alt'} with an arrow key moves it`}.`);
   handle.onpointerdown=event=>{
