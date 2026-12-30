@@ -19,6 +19,20 @@ function make(tag,props={},...children){
   return node;
 }
 // A figure in a sequence is its name alone, or its name with the parameters it changes.
+// The editor's own icons, all drawn in one square, so they line up with one another.
+const ICONS={remove:'M7 7l10 10M17 7L7 17',fold:'M6 15l6-6 6 6',more:'M6 9l6 6 6-6',add:'M12 5v14M5 12h14',
+  reset:'M5 5v5h5M5.5 10a7 7 0 1 1-.5 4',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01'};
+function drawn(path,className){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const line=document.createElementNS(svg.namespaceURI,'path');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  svg.classList.add(className);
+  line.setAttribute('d',path);
+  svg.append(line);
+  return svg;
+}
+const icon=name=>drawn(ICONS[name],'glyph');
 const figureOf=step=>typeof step==='string'?step:Object.keys(step)[0];
 const changesOf=step=>typeof step==='string'?{}:step[figureOf(step)]??{};
 const stepOf=(figure,changes)=>Object.keys(changes).length?{[figure]:changes}:figure;
@@ -118,7 +132,7 @@ function varying(how,shown,put){
     if(way==='couples')first.tell=()=>{first.value=setSize();};
     if(first.tell)first.classList.add('comes');
     if(label)first.ariaLabel=label;
-    box.replaceChildren(first,menu);
+    box.replaceChildren(first,make('span',{className:'picker'},menu,icon('more')));
     if(way==='per-couple'){
       const plus=number(how.ways['per-couple'].plus,value.plus??0,next=>take(perCouple(value['per-couple'],next)));
       plus.ariaLabel='Plus';
@@ -145,7 +159,7 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
   // A list that scrolls would be a stop of its own for Tab, and be gone once it was reached.
   const list=make('ul',{hidden:true,tabIndex:-1});
   // The picture lies inside the field, so pressing it opens the list as the words do.
-  const box=make('span',{className:'chooser'},...(picture?[picture(shown)]:[]),input,list);
+  const box=make('span',{className:'chooser'},...(picture?[picture(shown)]:[]),input,icon('more'),list);
   input.setAttribute('role','combobox');
   input.setAttribute('aria-autocomplete','list');
   input.setAttribute('aria-expanded','false');
@@ -219,7 +233,13 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
     // The list is put in its new order, unless it was closed or something in it is being chosen.
     if(!list.hidden)open(input.value===name(shown??'')?'':input.value);
   };
-  input.onpointerup=()=>{if(list.hidden)open('');};
+  // A press on the field opens its list, and another closes it, unless a search is being typed.
+  let pressed=false;
+  input.onpointerdown=()=>{pressed=!list.hidden && input.value===name(shown??'');};
+  input.onpointerup=()=>{
+    if(list.hidden)open('');
+    else if(pressed)close();
+  };
   input.oninput=()=>open(input.value);
   input.onblur=()=>{
     const url=!list.hidden && given(input.value);
@@ -450,7 +470,7 @@ function lift(kind,from,handle,event){
   step();
 }
 function grip(kind,from,name){
-  const handle=make('button',{className:'grip',textContent:'⠿',title:`Drag to reorder, or press ${ALT}↑ or ${ALT}↓`});
+  const handle=make('button',{className:'grip',title:`Drag to reorder, or press ${ALT}↑ or ${ALT}↓`},icon('grip'));
   handle.setAttribute('aria-label',`${name}: ${kind}. Enter opens it, and ${APPLE?'Option':'Alt'} with an arrow key moves it.`);
   handle.onpointerdown=event=>{
     if(event.button)return;
@@ -461,7 +481,7 @@ function grip(kind,from,name){
 }
 // A named control for a value that has a default, which a changed value can be set back to.
 function setting(label,how,value,set){
-  const reset=make('button',{className:'icon reset',textContent:'↺',title:`Reset to ${inWords(how.default)}`});
+  const reset=make('button',{className:'icon reset',title:`Reset to ${inWords(how.default)}`},icon('reset'));
   reset.setAttribute('aria-label',`Reset ${label} to ${inWords(how.default)}`);
   // The button keeps its place when there is nothing to reset, so nothing moves.
   const show=now=>{reset.style.visibility=now===undefined || same(now,how.default)?'hidden':'visible';};
@@ -475,16 +495,7 @@ function setting(label,how,value,set){
   return line;
 }
 // The library's icon for a figure, drawn as a line.
-function iconOf(figure){
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  const path=document.createElementNS(svg.namespaceURI,'path');
-  svg.setAttribute('viewBox','0 0 24 24');
-  svg.setAttribute('aria-hidden','true');
-  svg.classList.add('move-icon');
-  path.setAttribute('d',editing.allowed.figures[figure]?.icon??'');
-  svg.append(path);
-  return svg;
-}
+const iconOf=figure=>drawn(editing.allowed.figures[figure]?.icon??'','move-icon');
 // A named control. The name is the control's own, so a list of choices is no part of it.
 function row(label,field){
   (field.matches('input,textarea')?field:field.querySelector('input')).setAttribute('aria-label',label);
@@ -531,8 +542,14 @@ editor.addEventListener('keydown',event=>{
   fold();
 });
 editor.addEventListener('click',({target})=>{
-  if(editing && target.isConnected && !target.closest('.move,button'))fold();
+  if(editing && !dismissed && target.isConnected && !target.closest('.move,button'))fold();
 });
+// A press beside an open list closes the list and does no more.
+let dismissed=false;
+editor.addEventListener('pointerdown',({target})=>{
+  const list=editor.querySelector('.chooser ul:not([hidden])');
+  dismissed=Boolean(list && !list.parentNode.contains(target));
+},true);
 // What a move changes from its defaults, in a few words. Its counts are shown on their own.
 function inShort(figure,changes){
   const known=editing.allowed.figures[figure]?.parameters??{};
@@ -659,7 +676,7 @@ function about(){
     };
     return row(names[key]??key[0].toUpperCase()+words(key).slice(1),field);
   });
-  const section=make('details',{className:'about',open:Boolean(editing.about)},make('summary',{textContent:'About the dance'}),...rows);
+  const section=make('details',{className:'about',open:Boolean(editing.about)},make('summary',{},icon('more'),make('b',{textContent:'About the dance'})),...rows);
   section.ontoggle=()=>{editing.about=section.open;};
   return section;
 }
@@ -702,7 +719,7 @@ function drawEditor(){
   // Settled once, these fold to a line that says what they are.
   const gist=make('span',{className:'gist'});
   const settings=make('details',{className:'settings',open:editing.settings},
-    make('summary',{},make('b',{textContent:'Settings'}),gist),...general);
+    make('summary',{},icon('more'),make('b',{textContent:'Settings'}),gist),...general);
   const sumUp=()=>{
     const couples=setSize(),rounds=amountOf(dance.repeats??fields.repeats.default);
     gist.textContent=`${words(formationOf())}, ${couples} ${unitOf()}s, ${rounds} round${rounds===1?'':'s'}, tempo ${dance.tempo??fields.tempo.default}`;
@@ -722,7 +739,7 @@ function drawEditor(){
       changed();
     };
     const head=make('header',{},grip('section',{s},section.label),label,make('small',{}),
-      make('button',{className:'icon',textContent:'×',title:'Remove section',disabled:dance.sections.length===1,onclick:()=>removeLine({s})}));
+      make('button',{className:'icon',title:'Remove section',ariaLabel:'Remove section',disabled:dance.sections.length===1,onclick:()=>removeLine({s})},icon('remove')));
     const moves=steps.map((step,k)=>{
       const at=index++,figure=figureOf(step),changes=changesOf(step),known=allowed.figures[figure];
       const pick=chooser(names,figure,value=>{
@@ -734,14 +751,13 @@ function drawEditor(){
         return ask({edit:{do:'choices',document:dance,files:editing.files,place:[s,k]}},()=>turn!==choosing);
       }});
       pick.querySelector('input').setAttribute('aria-label','Move');
-      pick.title=known?.description??'';
       // At rest a move is one line: its name, whatever it changes, and its counts.
       const changesLine=make('span',{className:'changes'});
       const tell=()=>{changesLine.textContent=changesLine.title=inShort(figure,changesOf(steps[k]));};
       tell();
-      const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{},grip('move',{s,k},words(figure)),pick,changesLine,make('span',{className:'length',title:'Counts'}),
-        make('button',{className:'icon fold',textContent:'⌃',title:'Fold (Esc)',ariaLabel:'Fold move',onclick:()=>fold()}),
-        make('button',{className:'icon',textContent:'×',title:'Remove move',disabled:steps.length===1,onclick:()=>removeLine({s,k})})));
+      const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{title:known?.description??''},grip('move',{s,k},words(figure)),pick,changesLine,make('span',{className:'length',title:'Counts'}),
+        make('button',{className:'icon fold',title:'Fold (Esc)',ariaLabel:'Fold move',onclick:()=>fold()},icon('fold')),
+        make('button',{className:'icon',title:'Remove move',ariaLabel:'Remove move',disabled:steps.length===1,onclick:()=>removeLine({s,k})},icon('remove'))));
       const values=make('div',{className:'values'});
       move.append(values);
       for(const [key,how] of Object.entries(known?.parameters??{})){
@@ -771,7 +787,7 @@ function drawEditor(){
       move.addEventListener('click',({target})=>{
         if(target.closest('button'))return;
         // The line of an open move, away from its name, folds it again.
-        if(move.classList.contains('at') && move.firstChild.contains(target) && !target.closest('.chooser'))fold();
+        if(move.classList.contains('at') && !dismissed && move.firstChild.contains(target) && !target.closest('.chooser'))fold();
         else work();
         // A press on the line, away from its fields, leaves the keys with the list.
         if(!target.closest('input,select,textarea,.chooser'))move.querySelector('.grip').focus({preventScroll:true});
@@ -779,13 +795,13 @@ function drawEditor(){
       move.where={s,k};
       return move;
     });
-    const add=make('button',{className:'plain',textContent:'Add move',onclick:()=>addMove({s,k:steps.length})});
+    const add=make('button',{onclick:()=>addMove({s,k:steps.length})},icon('add'),'Add move');
     return Object.assign(make('div',{className:'section'},head,...moves,make('div',{className:'add'},add)),{where:{s}});
   });
-  const addSection=make('button',{className:'plain',textContent:'Add section',onclick:()=>{
+  const addSection=make('button',{onclick:()=>{
     dance.sections.push({label:'New section',sequence:[names.includes('wait')?'wait':names[0]]});
     changed({rebuild:true});
-  }});
+  }},icon('add'),'Add section');
   // What the compiler says stays in view at the foot of the editor, and moves nothing.
   const said=make('p',{id:'editor-error',role:'status'});
   editor.replaceChildren(top,title,tuneField(),settings,about(),

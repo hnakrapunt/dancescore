@@ -70,7 +70,14 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .bar small{font-size:11.5px;color:var(--muted)}
   #editor .bar button{white-space:nowrap}
   @media(min-width:761px){#editor .switch{display:none}}
-  #editor .row{display:grid;grid-template-columns:104px 1fr 22px;align-items:center;gap:8px;margin:5px 0}
+  #editor .bar+.row{margin-top:12px}
+  /* A label, the way back to its default, and the field, which ends where everything else does. */
+  #editor .row{display:grid;grid-template-columns:88px 22px 1fr;align-items:center;gap:6px 4px;margin:6px 0}
+  #editor .row>:is(input,textarea,.chooser,.varying){grid-column:3}
+  #editor .row>.reset{grid-area:1/2}
+  #editor .row:has(textarea){align-items:start}
+  #editor .row:has(textarea)>span{padding-top:7px}
+  #editor .row>span:first-child::first-letter{text-transform:uppercase}
   #editor .row>span:first-child{color:var(--muted);font-size:13px}
   #editor textarea{resize:vertical;field-sizing:content;min-height:52px;max-height:40dvh}
   #editor input,#editor textarea{min-width:0;width:100%;box-sizing:border-box;padding:6px 7px;border-radius:5px;
@@ -78,10 +85,14 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor input:disabled{opacity:.55}
   #editor button{padding:6px 10px;font-size:13px}
   #editor button.plain{background:transparent;color:var(--accent);border:1px solid var(--edge)}
-  #editor button.icon{flex:none;width:28px;height:28px;padding:0;background:transparent;color:var(--muted);font-size:15px;line-height:1}
+  #editor button.icon{flex:none;width:28px;height:28px;padding:0;background:transparent;color:var(--muted)}
+  #editor .glyph{display:block;flex:none;width:18px;height:18px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round}
+  #editor :is(input,textarea,select,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
   #editor button.icon:hover{color:var(--accent)}
   #editor button:disabled{opacity:.35;cursor:default}
-  #editor button.reset{width:22px;height:26px;font-size:14px}
+  #editor button.reset{width:22px;height:26px}
+  #editor .reset .glyph{width:15px;height:15px}
   /* The couple of the loading screen turn here too while the editor is on its way. */
   #editor .starting{display:grid;place-content:center;justify-items:center;gap:14px;box-sizing:border-box;height:100%;
     color:var(--accent)}
@@ -89,7 +100,8 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .starting p{margin:0;font-size:14px;color:var(--muted);opacity:1}
   /* A grip drags its move or section to a new place. The gap shows where it will land. */
   #editor button.grip{flex:none;width:22px;height:28px;padding:0;background:transparent;color:var(--muted);
-    font-size:16px;line-height:1;cursor:grab;touch-action:none}
+    cursor:grab;touch-action:none}
+  #editor .grip .glyph{stroke-width:3}
   #editor button.grip:hover,#editor button.grip:focus-visible{color:var(--accent)}
   #editor .lifted{box-sizing:border-box;position:fixed;z-index:5;margin:0;cursor:grabbing;box-shadow:0 8px 22px rgb(0 0 0/.3);border-color:var(--accent)}
   #editor .lifted .grip{cursor:grabbing}
@@ -115,21 +127,36 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
     stroke-linecap:round;stroke-linejoin:round}
   #editor .chooser>.move-icon{position:absolute;left:7px;top:50%;translate:0 -50%;pointer-events:none}
   #editor .chooser>.move-icon~input{padding-left:38px}
-  #editor .chooser input{cursor:pointer}
+  #editor .chooser input{cursor:pointer;text-overflow:ellipsis}
+  /* The mark of a list to open. */
+  #editor .picker{position:relative;min-width:0}
+  #editor :is(.chooser,.picker)>.glyph{position:absolute;right:6px;top:50%;translate:0 -50%;color:var(--muted);pointer-events:none}
+  #editor .chooser>input{padding-right:28px}
+  /* A press on a move at rest opens the move. Its list opens from there. */
+  #editor .move:not(.at) .chooser{pointer-events:none}
+  #editor .move:not(.at) .chooser>.glyph{display:none}
   /* A number and the menu of how it is set, with what more that way needs beneath. */
   #editor .varying{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:4px;min-width:0}
   #editor .varying>:is(.plus,small){grid-column:1/-1}
   #editor .varying .plus{display:grid;grid-template-columns:auto 64px 1fr;gap:6px;align-items:center;color:var(--muted);font-size:13px}
   #editor .varying small{color:var(--muted);line-height:1.35}
-  #editor select{min-width:0;width:100%;box-sizing:border-box;height:32px;padding:0 4px;border-radius:5px;background:var(--bg);
+  #editor select{appearance:none;min-width:0;width:100%;box-sizing:border-box;height:32px;padding:0 26px 0 7px;border-radius:5px;background:var(--bg);
     color:inherit;border:1px solid var(--edge);font:14px var(--text);cursor:pointer}
-  #editor .about{margin:12px 0 0}
-  #editor .about summary{cursor:pointer;font:700 12px var(--text);color:var(--muted)}
+  /* What folds away has a frame like a section's, so what is in it is seen to be. */
+  #editor details{margin:8px 0;padding:0 10px;border:1px solid var(--edge);border-radius:8px}
+  #editor details[open]{padding-bottom:6px}
+  #editor summary{display:grid;grid-template-columns:18px 1fr;gap:0 6px;align-items:center;margin:0 -10px;padding:8px 10px;
+    border-radius:7px;cursor:pointer;list-style:none}
+  #editor summary::-webkit-details-marker{display:none}
+  #editor summary b{font-size:14px}
+  #editor summary .glyph{color:var(--muted);rotate:-90deg}
+  #editor [open]>summary .glyph{rotate:none}
+  #editor :is(summary,.add button):hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
   #editor .chooser li:has(.move-icon){display:flex;align-items:center;gap:8px}
   #editor .chooser li .move-icon{width:20px;height:20px}
   /* The values of the move being worked on, two to a line, each under its name. */
   #editor .values{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:2px 4px 2px 26px}
-  #editor .move .row{grid-template-columns:1fr 22px;gap:0;margin:0;align-content:start}
+  #editor .move .row{grid-template-columns:auto 22px 1fr;gap:0 2px;margin:0;align-content:start}
   #editor .move .row>span:first-child{grid-area:1/1;align-self:center;font-size:12px}
   #editor .move .row>.reset{grid-area:1/2;height:22px}
   #editor .move .row>:is(input,.chooser,.varying){grid-column:1/-1}
@@ -149,18 +176,19 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .length{flex:none;margin-left:auto;min-width:18px;text-align:right;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
   /* A section's name looks like a heading until it is pointed at or written in. */
   #editor .section>header input:not(:hover,:focus){border-color:transparent;background:transparent}
-  #editor .section>.add{margin-top:2px}
-  #editor .section>.add button{border-color:transparent;padding:3px 8px 3px 26px}
-  #editor .section>.add button:hover{text-decoration:underline}
-  #editor .settings{margin:6px 0 0}
-  #editor .tune-said{display:block;margin:-1px 30px 6px 112px;font-size:12px;line-height:1.35;color:var(--muted)}
+  #editor .tune-said{display:block;margin:-2px 0 8px 118px;font-size:12px;line-height:1.35;color:var(--muted)}
   #editor .tune-said:empty{display:none}
   #editor .tune-said.off{color:var(--amber)}
-  #editor .settings summary{cursor:pointer;font-size:12px;line-height:1.4;color:var(--muted)}
-  #editor .settings .gist{margin-left:8px;font-size:13px;color:var(--ink)}
+  #editor .gist{grid-column:2;overflow:hidden;font-size:12px;line-height:1.35;color:var(--muted);text-overflow:ellipsis;white-space:nowrap}
   #editor .settings[open] .gist{display:none}
   #editor .move input{background:var(--bg)}
+  /* Adding is the last line of what it adds to: its mark is under the icons of the moves, or the grips. */
   #editor .add{display:flex;gap:6px;margin-top:8px}
+  #editor .add>button{flex:1;display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--edge);border-radius:8px;
+    background:transparent;color:var(--accent);font-weight:650;text-align:left}
+  #editor .add .glyph{margin:0}
+  #editor .section>.add{margin-top:2px}
+  #editor .section>.add>button{padding:5px 8px 5px 43px;border-color:transparent;border-radius:6px}
   /* A list of choices opens under its field, over what is below, and scrolls if it is long. */
   #editor .chooser{position:relative;display:block;min-width:0}
   #editor .chooser ul{position:absolute;z-index:3;left:0;width:max(100%,min(300px,72vw));box-sizing:border-box;top:calc(100% + 2px);margin:0;padding:4px;list-style:none;

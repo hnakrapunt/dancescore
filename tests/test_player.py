@@ -2894,11 +2894,31 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             for k, name in enumerate(["circle left", "wait", "circle right"]):
                 expect(named(k)).to_have_value(name)
             expect(moves.nth(1).locator(".grip")).to_be_focused()
-            # Pressing a move's icon opens its list, as pressing its name does.
-            icon = moves.nth(0).locator(".move-icon").first.bounding_box()
-            page.mouse.click(icon["x"] + icon["width"] / 2, icon["y"] + icon["height"] / 2)
-            expect(moves.nth(0).get_by_role("listbox")).to_be_visible()
-            page.keyboard.press("Escape")
+            # A press on a move at rest opens the move and not its list, so its values are in view.
+            # The next one opens the list, on its icon as on its name, and another closes it.
+            listed, icon = moves.nth(0).get_by_role("listbox"), moves.nth(0).locator(".move-icon")
+
+            def press_on_icon():
+                at = icon.first.bounding_box()
+                page.mouse.click(at["x"] + at["width"] / 2, at["y"] + at["height"] / 2)
+
+            expect(moves.nth(0)).not_to_have_class("move at")
+            for shown in (0, 1, 0, 1):
+                press_on_icon()
+                expect(moves.nth(0)).to_have_class("move at")
+                expect(listed).to_have_count(shown)
+            # A press beside an open list closes the list, and leaves the move open.
+            editor.get_by_role("heading", name="Sections").click()
+            expect(listed).to_have_count(0)
+            expect(moves.nth(0)).to_have_class("move at")
+            # The buttons of a line are in line with one another.
+            middles = moves.nth(0).evaluate(
+                """move => [...move.firstChild.querySelectorAll('.glyph')].map(glyph => {
+                  const box=glyph.getBoundingClientRect();
+                  return Math.round(box.top+box.height/2);
+                })"""
+            )
+            assert len(middles) == 4 and len(set(middles)) == 1
             # A move just lifted leaves one gap, its own place, and let go there nothing changes.
             grip = moves.nth(1).locator(".grip").bounding_box()
             x, y = grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2
