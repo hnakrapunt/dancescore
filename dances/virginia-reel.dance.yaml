@@ -13,7 +13,8 @@ source:
     The American descendant of Sir Roger de Coverley, in the version where every couple dances
     the opening figures. The head couple reels at four counts a turn and finishes at the foot,
     so the dance is as many rounds as there are couples. The reel and the march take longer
-    in a longer set, so the dance has no fixed length.
+    in a longer set, so the dance has no fixed length. After the march everyone waits for the
+    tune to finish before the next couple begins.
 sections:
   - label: Lines
     counts: 16
@@ -40,6 +41,9 @@ sections:
       - reel-the-set
       - sashay-back
   - label: March
-    counts: 4 * couples + 8
+    counts: 4 * couples + 8 + (-76 - 12 * couples) % 64
     sequence:
       - cast-off-and-arch
+      # The tune is 64 counts long. Everyone waits out what is left of it.
+      - wait:
+          counts: (-76 - 12 * couples) % 64

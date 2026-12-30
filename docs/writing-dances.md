@@ -74,7 +74,7 @@ sections:
 ```
 
 - A section’s `counts` is checked against its figures. Labels need not be A1, A2, B1, B2.
-- A figure’s `counts`, a section’s `counts` and `repeats` can each be a number or a formula of `couples`. A dance whose length depends on its size then states the size once. The Virginia Reel sets `repeats: couples`, and its reel and march take `8 * couples - 4` and `4 * couples + 8` counts by the library’s defaults.
+- A figure’s `counts`, a section’s `counts` and `repeats` can each be a number or a formula of `couples`. A dance whose length depends on its size then states the size once. The Virginia Reel sets `repeats: couples`, and its reel and march take `8 * couples - 4` and `4 * couples + 8` counts by the library’s defaults. It ends each round with a `wait` of `(-76 - 12 * couples) % 64` counts, whatever is left of its 64-count tune, so every round starts with the tune.
 - `tempo` is dancing counts per minute. `counts-per-bar` records the mapping to musical bars. A dance has one of each.
 - `music` gives the dance a tune: `file`, a MIDI file beside the dance, or `url`, the HTTPS address of one. `lead-in` is how many beats of the tune sound before count one. The player plays one beat of the tune to a count, and a listener can mute it. A `file` travels inside the compiled dance. A dance opened on its own in a browser, by link or from a file, plays without it, so give those a `url`.
 
