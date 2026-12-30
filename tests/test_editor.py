@@ -149,3 +149,41 @@ def test_a_library_draws_its_own_icons_and_a_figure_names_one(tmp_path):
     path.write_text(spec.replace("M12 12A2", "<script>M12 12A2"))
     with pytest.raises(DanceError):
         Library([path])
+
+
+def test_a_formula_comes_to_a_value_its_control_allows_or_says_why_not():
+    allowed = describe(Library())
+    counts = allowed["figures"]["wait"]["parameters"]["counts"]
+    rounds = allowed["fields"]["repeats"]
+
+    def said(text, how=counts, couples=4):
+        return edit({"do": "work-out", "text": text, "couples": couples, "how": how})
+
+    assert said("4 * couples + 8") == {"value": 24}
+    assert said("4 * couples + 8", couples=6) == {"value": 32}
+    assert said("couples", rounds) == {"value": 4}
+    # No counts leaves a move out. No rounds is no dance.
+    assert said("0 * couples") == {"value": 0}
+    assert "from 1 to 32" in said("0 * couples", rounds)["error"]
+    assert "not a whole number" in said("couples / 3")["error"]
+    assert said("coupls + 1")["error"] == "There is nothing called coupls"
+    for text in ("4 *", "(4", "couples / 0", "[1]", "max", "import os", "'a'"):
+        assert "error" in said(text), text
+    # A power could grow without end, so it is refused before it is worked out.
+    assert "error" in said("9 ** 9 ** 9")
+    # Every name suggested is one a formula can use.
+    for name in allowed["formula"]:
+        assert "value" in said(
+            f"{name}couples, 1)"
+            if name.startswith("m")
+            else f"{name}couples)"
+            if name.endswith("(")
+            else name
+        ), name
+
+
+def test_a_passage_of_several_lines_is_kept():
+    document = {"title": "Lines", "source": {"notes": "One line.\nAnother, after it."}}
+    written = edit({"do": "write", "document": document})["text"]
+    assert json.loads(json.dumps(parse_yaml(written, "lines"))) == document
+    assert "notes: |" in written

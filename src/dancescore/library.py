@@ -619,6 +619,9 @@ class Library:
         """A number as given, or worked out from a formula of the number of couples."""
         if not isinstance(value, str):
             return value
+        # Powers and text have no part in a count, and could grow without end.
+        if "**" in value or "'" in value or '"' in value:
+            raise DanceError(f"{where}: Only arithmetic on numbers and couples is allowed")
         env = {"__builtins__": {}, **FUNCTIONS, **self.context, "couples": couples}
         result = work_out(formula(value, where), env)
         if isinstance(result, float) and result.is_integer():

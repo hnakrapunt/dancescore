@@ -2791,11 +2791,11 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             ).to_be_hidden()
 
             # A dance that does not yet end where it began is still shown, with what it lacks.
-            title_at = editor.get_by_label("Title", exact=True).bounding_box()
+            title_at = editor.get_by_label("Title", exact=True).evaluate("e => e.offsetTop")
             choose(moves.nth(1).get_by_label("turns", exact=True), "0.5")
             expect(editor.locator("#editor-error")).to_contain_text("starting places")
             # What the compiler says is at the foot of the editor, and nothing is pushed down.
-            assert editor.get_by_label("Title", exact=True).bounding_box() == title_at
+            assert editor.get_by_label("Title", exact=True).evaluate("e => e.offsetTop") == title_at
             expect(page.locator("#notice")).to_be_empty()
             expect(player.locator("#meta")).to_contain_text("20 counts")
             choose(moves.nth(1).get_by_label("turns", exact=True), "1")
@@ -2808,6 +2808,30 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(moves).to_have_count(3)
             expect(length).to_have_text("24 counts")
 
+            # Rounds may be a formula of the set's size. Names are suggested as they are typed,
+            # and the compiler says what it comes to.
+            rounds = editor.get_by_label("Rounds", exact=True)
+            rounds.click()
+            page.keyboard.type("2 * cou")
+            field = editor.locator(".expression").first
+            expect(field.get_by_role("option")).to_have_count(1)
+            page.keyboard.press("Enter")
+            expect(rounds).to_have_value("2 * couples")
+            expect(field.get_by_text("Comes to 4 with 2 in the set")).to_be_visible()
+            # The colored text lies behind the field, which must not hide it.
+            expect(field.locator("code .name")).to_have_text("couples")
+            expect(rounds).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+            page.keyboard.press("Tab")
+            expect(player.locator("#meta")).to_contain_text("24 counts")
+            # One that does not hold says so and is not used.
+            rounds.fill("2 * coupl")
+            expect(field.get_by_text("There is nothing called coupl")).to_be_visible()
+            page.keyboard.press("Escape")
+            rounds.blur()
+            expect(editor.locator("#editor-error")).to_contain_text("2 * couples is used")
+            rounds.fill("2 * couples")
+            rounds.blur()
+
             # The arrow keys on a move's grip put it a place up or down, and the grip keeps focus.
             def named(k):
                 return moves.nth(k).get_by_label("Move", exact=True)
@@ -2817,23 +2841,82 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             for k, name in enumerate(["circle left", "wait", "circle right"]):
                 expect(named(k)).to_have_value(name)
             expect(moves.nth(1).locator(".grip")).to_be_focused()
-            # Dragging by the grip drops a move where the line shows: here, after the last.
+            # Pressing a move's icon opens its list, as pressing its name does.
+            icon = moves.nth(0).locator(".move-icon").first.bounding_box()
+            page.mouse.click(icon["x"] + icon["width"] / 2, icon["y"] + icon["height"] / 2)
+            expect(moves.nth(0).get_by_role("listbox")).to_be_visible()
+            page.keyboard.press("Escape")
+            # A move just lifted leaves one gap, its own place, and let go there nothing changes.
+            grip = moves.nth(1).locator(".grip").bounding_box()
+            x, y = grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2
+            for way in (12, -12):
+                page.mouse.move(x, y)
+                page.mouse.down()
+                page.mouse.move(x, y + way, steps=3)
+                expect(editor.locator(".gap")).to_have_count(1)
+                assert editor.evaluate(
+                    "e => e.querySelector('.gap').nextElementSibling.classList.contains('lifted')"
+                )
+                page.mouse.up()
+                expect(named(1)).to_have_value("wait")
+            # Dragging by the grip drops a move where the gap is: here, after the last. Escape
+            # puts it back.
             grip, last = moves.nth(0).locator(".grip").bounding_box(), moves.nth(2).bounding_box()
             page.mouse.move(grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2)
             page.mouse.down()
             page.mouse.move(grip["x"] + 40, last["y"] + last["height"] - 4, steps=8)
-            expect(editor.locator(".drop")).to_have_count(1)
+            expect(editor.locator(".gap")).to_have_count(1)
+            page.keyboard.press("Escape")
+            page.mouse.up()
+            expect(named(0)).to_have_value("circle left")
+            page.mouse.move(grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2)
+            page.mouse.down()
+            page.mouse.move(grip["x"] + 40, last["y"] + last["height"] - 4, steps=8)
             page.mouse.up()
             for k, name in enumerate(["wait", "circle right", "circle left"]):
                 expect(named(k)).to_have_value(name)
-            expect(editor.locator(".drop")).to_have_count(0)
+            expect(editor.locator(".gap")).to_have_count(0)
             expect(length).to_have_text("24 counts")
+
+            # Everything written about the dance is free text, kept when given.
+            editor.get_by_text("About the dance").click()
+            editor.get_by_label("Notes", exact=True).fill("Gently.\nThen again.")
+            editor.get_by_label("Aliases", exact=True).fill("The Gate\n\n The Garden ")
+            editor.get_by_label("Author", exact=True).fill("A. Nonymous")
+            editor.get_by_label("Tune", exact=True).fill("Latch")
+            editor.get_by_label("Tune", exact=True).fill("")
+            editor.get_by_label("Title", exact=True).focus()
+
+            # Sections fold to their headings to be dragged, and a move can cross between them.
+            editor.get_by_role("button", name="Add section").click()
+            sections = editor.locator(".section")
+            expect(sections).to_have_count(2)
+            sections.nth(1).scroll_into_view_if_needed()
+            grip = sections.nth(1).locator(".grip").first.bounding_box()
+            x, y = grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2
+            page.mouse.move(x, y)
+            page.mouse.down()
+            expect(moves.first).to_be_hidden()
+            page.mouse.move(x, y - 60, steps=8)
+            page.mouse.up()
+            expect(sections.nth(0).get_by_label("Section name")).to_have_value("New section")
+            sections.nth(1).locator(".move .grip").first.focus()
+            page.keyboard.press("ArrowUp")
+            expect(sections.nth(0).locator(".move")).to_have_count(2)
+            page.keyboard.press("ArrowDown")
+            expect(sections.nth(0).locator(".move")).to_have_count(1)
             with page.expect_download() as download:
                 editor.get_by_role("button", name="Save").click()
             assert download.value.suggested_filename == "garden-gate.dance.yaml"
             saved = parse_yaml(Path(download.value.path()).read_text(), "saved")
             assert saved["title"] == "Garden Gate" and saved["tempo"] == 240
-            assert saved["sections"][0]["sequence"] == [
+            assert saved["source"] == {
+                "notes": "Gently.\nThen again.",
+                "aliases": ["The Gate", "The Garden"],
+                "author": "A. Nonymous",
+            }
+            assert list(saved)[-1] == "sections" and saved["repeats"] == "2 * couples"
+            assert saved["sections"][1]["sequence"] == [
                 "wait",
                 {"circle-right": {"counts": 12}},
                 "circle-left",

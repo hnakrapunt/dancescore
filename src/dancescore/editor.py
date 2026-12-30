@@ -3,18 +3,32 @@ data, what its libraries allow, and the dance written out again."""
 
 import io
 import json
+import re
 from itertools import accumulate
 from pathlib import Path
 from textwrap import wrap
 
 from jsonschema import Draft7Validator
 from ruamel.yaml import YAML
-from ruamel.yaml.scalarstring import FoldedScalarString
+from ruamel.yaml.scalarstring import FoldedScalarString, LiteralScalarString
 
 from .library import DanceError, Library, parse_yaml
 from .preview import check_selection, open_selection
 from .schema import dance_schema
 
+# What a formula for counts or rounds can be written with, for an editor to suggest. Movement
+# formulas know more, but these are the ones that make one number from another.
+FORMULA = {
+    "couples": "the number in the set",
+    "max(": "the largest of several",
+    "min(": "the smallest of several",
+    "ceil(": "rounded up",
+    "floor(": "rounded down",
+    "round(": "to the nearest whole",
+    "abs(": "without its sign",
+}
+# The library of the dance last read, whose own functions its formulas may use.
+opened = {}
 # The parts of a dance an editor sets with a single control.
 FIELDS = ("title", "formation", "couples", "repeats", "tempo", "counts-per-bar")
 
@@ -82,12 +96,19 @@ def describe(library):
                 "moves": len(figure["sequence"]) if "sequence" in figure else 1,
                 "parameters": {
                     key: control(spec, figure.get("defaults", {}).get(key))
+                    | ({"optional": True} if key == "counts" else {})
                     for key, spec in figure.get("parameters", {}).items()
                 },
             }
             for name, figure in library.figures.items()
         },
         "fields": {key: control(schema[key], schema[key].get("default")) for key in FIELDS},
+        # What may be written about the dance: free text, or a list of it.
+        "formula": FORMULA,
+        "source": {
+            key: "list" if spec["type"] == "array" else "text"
+            for key, spec in schema["source"]["properties"].items()
+        },
     }
 
 
@@ -112,6 +133,7 @@ def read(selected, name):
     read_yaml = loader(selected)
     document = plain(read_yaml(Path(name)))
     library = Library([Path(file) for file in document.get("libraries", [])], loader=read_yaml)
+    opened["library"] = library
     # The comments that open the file are kept when it is written again.
     lines = selected[name].splitlines()
     head = [
@@ -129,7 +151,9 @@ def folded(value):
         return {key: folded(child) for key, child in value.items()}
     if isinstance(value, list):
         return [folded(child) for child in value]
-    if not isinstance(value, str) or len(value) <= 80 or " " not in value or "\n" in value:
+    if isinstance(value, str) and "\n" in value:
+        return LiteralScalarString(value)
+    if not isinstance(value, str) or len(value) <= 80 or " " not in value:
         return value
     passage = FoldedScalarString(value)
     lines = wrap(value, 92, break_long_words=False, break_on_hyphens=False)
@@ -148,6 +172,32 @@ def write(document, head=""):
     return {"text": (head + "\n" if head else "") + text.getvalue()}
 
 
+def plainly(message, text):
+    """What is wrong with a formula, without the names of errors or of where it was."""
+    message = message.removeprefix("formula: ").removesuffix(f" in formula {text!r}")
+    message = re.sub(r"^\w+Error: ", "", message)
+    message = re.sub(r"^name '(\w+)' is not defined$", r"There is nothing called \1", message)
+    message = message.replace("invalid syntax", "This is unfinished or mistyped")
+    return message[:1].upper() + message[1:]
+
+
+def work_out(text, couples, how):
+    """What a formula comes to for a set of this size, if that is a value its control allows. A
+    figure's counts may come to none, which leaves it out."""
+    limits = {"minimum": how["least"], "maximum": how["most"], "multipleOf": how["step"]}
+    schema = {"type": "number", **{key: value for key, value in limits.items() if value}}
+    library = opened.get("library") or Library()
+    value = library.number(text, couples, "formula", {})
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return {"error": "Does not come to a number"}
+    if value == 0 and how.get("optional"):
+        return {"value": 0}
+    if not Draft7Validator(schema).is_valid(value):
+        whole = "a whole number " if how["step"] == 1 else ""
+        return {"error": f"Comes to {value:g}, not {whole}from {how['least']} to {how['most']}"}
+    return {"value": value}
+
+
 def edit(request):
     try:
         if request.get("do") == "read":
@@ -156,6 +206,11 @@ def edit(request):
             # A dance that does not yet end where it must is still shown, as one round.
             whole = open_selection(request["files"])
             return whole if "dance" in whole else open_selection(request["files"], draft=True)
+        if request.get("do") == "work-out":
+            try:
+                return work_out(request["text"], request["couples"], request["how"])
+            except DanceError as exc:
+                return {"error": plainly(str(exc), request["text"])}
         if request.get("do") == "write":
             return write(request["document"], request.get("head", ""))
         raise DanceError("Expected a dance to read, preview or write.")

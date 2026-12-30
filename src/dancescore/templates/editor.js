@@ -27,16 +27,7 @@ const stepOf=(figure,changes)=>Object.keys(changes).length?{[figure]:changes}:fi
 function control(how,value,set){
   const shown=value??how.default;
   const put=next=>set(next===how.default?undefined:next);
-  if(typeof shown==='string' && how.formula && !how.choices?.includes(shown)){
-    // A formula of the set's size stays a formula. The compiler says whether it holds.
-    const input=make('input',{value:shown,spellcheck:false,title:'A number, or a formula of couples'});
-    input.onchange=()=>{
-      const text=input.value.trim(),number=Number(text);
-      if(!text)input.value=shown;
-      else put(text!=='' && !Number.isNaN(number)?number:text);
-    };
-    return input;
-  }
+  if(how.formula)return expression(how,shown,put);
   if(how.choices)return chooser(how.choices,shown,put);
   if(how.text){
     const input=make('input',{value:shown??''});
@@ -52,22 +43,152 @@ function control(how,value,set){
   input.step=how.step??'any';
   // Whatever is typed becomes the nearest value that is allowed.
   input.onchange=()=>{
-    let number=Number(input.value);
-    if(input.value===''||Number.isNaN(number))return void(input.value=shown??'');
-    if(how.step)number=Math.round(number/how.step)*how.step;
-    if(how.least!=null)number=Math.max(how.least,number);
-    if(how.most!=null)number=Math.min(how.most,number);
-    input.value=number;
-    put(number);
+    if(input.value===''||Number.isNaN(Number(input.value)))return void(input.value=shown??'');
+    input.value=nearest(how,Number(input.value));
+    put(Number(input.value));
   };
   return input;
+}
+function nearest(how,number){
+  if(how.step)number=Math.round(number/how.step)*how.step;
+  return Math.min(how.most??Infinity,Math.max(how.least??-Infinity,number));
+}
+// How many are in the set, which a formula calls `couples`.
+const setSize=()=>editing.allowed.formations[formationOf()].couples??editing.document.couples??4;
+// A number, or a formula of the set's size. As it is written its parts are colored, names are
+// suggested, and the compiler says what it comes to. One that does not hold is not used.
+function expression(how,shown,put){
+  const known=editing.allowed.formula;
+  const input=make('input',{value:shown??'',spellcheck:false,autocomplete:'off'});
+  const paint=make('code'),list=make('ul'),verdict=make('p');
+  const panel=make('div',{className:'panel',hidden:true},list,verdict);
+  const box=make('span',{className:'chooser expression'},paint,input,panel);
+  paint.setAttribute('aria-hidden','true');
+  input.setAttribute('role','combobox');
+  input.setAttribute('aria-autocomplete','list');
+  input.setAttribute('aria-expanded','false');
+  list.setAttribute('role','listbox');
+  verdict.setAttribute('role','status');
+  let held=String(shown??''),found=[],at=-1,judged={},asked=0;
+  const isNumber=text=>text!=='' && !Number.isNaN(Number(text));
+  const color=()=>{
+    const parts=input.value.match(/[A-Za-z_]\w*|\d*\.?\d+|\s+|./g)??[];
+    paint.replaceChildren(...parts.map((part,k)=>{
+      const call=parts.slice(k+1).find(next=>next.trim())==='(';
+      const kind=/^\d|^\./.test(part)?'number':/^\w/.test(part)?(known[part+(call?'(':'')]?(call?'call':'name'):'other'):'sign';
+      return make('span',{className:kind,textContent:part});
+    }));
+    paint.scrollLeft=input.scrollLeft;
+  };
+  // The word being written, and whether a value could go where the caret is.
+  const word=()=>input.value.slice(0,input.selectionStart).match(/[A-Za-z_]\w*$/)?.[0]??'';
+  const open=()=>input.selectionStart!==input.selectionEnd || /(^|[-+*/%(,])\s*$/.test(input.value.slice(0,input.selectionStart));
+  const mark=()=>[...list.children].forEach((item,k)=>{
+    item.classList.toggle('at',k===at);
+    item.setAttribute('aria-selected',String(k===at));
+  });
+  const suggest=()=>{
+    const begun=word();
+    found=Object.keys(known).filter(name=>begun?name.startsWith(begun) && name!==begun:name==='couples' && open());
+    list.replaceChildren(...found.map(name=>{
+      const item=make('li',{},make('b',{textContent:name.replace('(','(…)')}),
+        make('small',{textContent:name==='couples'?`${known[name]}, now ${setSize()}`:known[name]}));
+      item.setAttribute('role','option');
+      item.onpointerdown=event=>{event.preventDefault();take(name);};
+      return item;
+    }));
+    at=begun && found.length?0:-1;
+    mark();
+    panel.hidden=false;
+    input.setAttribute('aria-expanded',String(found.length>0));
+  };
+  const take=name=>{
+    const from=input.selectionStart===input.selectionEnd?input.selectionStart-word().length:input.selectionStart;
+    input.setRangeText(name,from,input.selectionEnd,'end');
+    input.focus();
+    input.oninput();
+  };
+  const tell=()=>{
+    const {error,value}=judged;
+    verdict.className=error?'wrong':'';
+    verdict.textContent=error??(value===undefined?'Working it out…'
+      :value===0?`Comes to 0 with ${setSize()} in the set, which leaves this move out`
+      :`Comes to ${value} with ${setSize()} in the set`);
+  };
+  async function judge(){
+    const text=input.value.trim(),id=++asked;
+    if(judged.text===text && judged.size===setSize() && !judged.waiting)return judged;
+    judged={text,size:setSize(),waiting:true};
+    if(isNumber(text) || !text){
+      judged={text,size:setSize(),value:Number(text)};
+      verdict.className='';
+      const range=`from ${how.least} to ${how.most}, or a formula of couples`;
+      verdict.textContent=`A number ${range}`;
+      return judged;
+    }
+    tell();
+    const said=await ask({edit:{do:'work-out',text,couples:setSize(),how}});
+    const mine={text,size:setSize(),...said};
+    if(id===asked){judged=mine;tell();}
+    return mine;
+  }
+  async function commit(){
+    const text=input.value.trim();
+    if(text===held)return void(input.value=held);
+    if(!text || isNumber(text)){
+      const value=text?nearest(how,Number(text)):null;
+      if(value!==null)held=String(value);
+      input.value=held;
+      box.classList.remove('wrong');
+      color();
+      if(value!==null)put(value);
+      return;
+    }
+    const said=judged.text===text && !judged.waiting?judged:await judge();
+    if(input.value.trim()!==text || !input.isConnected)return;
+    box.classList.toggle('wrong',Boolean(said.error));
+    input.setAttribute('aria-invalid',String(Boolean(said.error)));
+    if(said.error)return say({text:`${text}: ${said.error}. Until it holds, ${held} is used.`,wrong:true});
+    held=text;
+    put(text);
+  }
+  input.oninput=()=>{color();suggest();judge();};
+  input.onscroll=()=>{paint.scrollLeft=input.scrollLeft;};
+  input.onfocus=()=>{input.select();suggest();judge();};
+  input.onclick=suggest;
+  input.onkeyup=({key})=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(key))suggest();};
+  input.onblur=()=>{panel.hidden=true;input.setAttribute('aria-expanded','false');commit();};
+  input.onkeydown=event=>{
+    const {key}=event,way=key==='ArrowDown'?1:key==='ArrowUp'?-1:0;
+    if(way && isNumber(input.value.trim())){
+      // The arrows step a plain number, as in any number field.
+      event.preventDefault();
+      input.value=nearest(how,Number(input.value)+way*(how.step??1));
+      input.oninput();
+      commit();
+    }else if(way && found.length && !panel.hidden){
+      event.preventDefault();
+      at=Math.min(found.length-1,Math.max(0,at+way));
+      mark();
+    }else if((key==='Enter'||key==='Tab') && at>=0 && !panel.hidden){
+      event.preventDefault();
+      take(found[at]);
+    }else if(key==='Enter')commit();
+    else if(key==='Escape' && !panel.hidden){
+      event.preventDefault();
+      panel.hidden=true;
+    }
+  };
+  color();
+  return box;
 }
 // A choice among the values allowed: the one chosen, and on focus the list of them all, which
 // typing narrows. Nothing but a value from the list can be chosen.
 function chooser(choices,shown,pick,picture){
   const input=make('input',{value:words(shown??''),spellcheck:false,autocomplete:'off'});
   const list=make('ul',{hidden:true});
-  const box=make('span',{className:'chooser'},input,list);
+  // The picture lies inside the field, so pressing it opens the list as the words do.
+  const box=make('span',{className:'chooser'},...(picture?[picture(shown)]:[]),input,list);
   input.setAttribute('role','combobox');
   input.setAttribute('aria-autocomplete','list');
   input.setAttribute('aria-expanded','false');
@@ -130,73 +251,128 @@ function chooser(choices,shown,pick,picture){
   };
   return box;
 }
-// A move or a section is put in a new place by dragging its grip, or with the arrow keys on it.
-// `to` is the place it goes before, in the order as it stands.
+// Puts a move or a section where `to` says it ends up.
 function place(kind,from,to){
   const {sections}=editing.document;
+  if(to.s===from.s && to.k===from.k)return false;
   if(kind==='section'){
-    if(to.s===from.s || to.s===from.s+1)return false;
-    sections.splice(to.s-(to.s>from.s),0,...sections.splice(from.s,1));
+    sections.splice(to.s,0,...sections.splice(from.s,1));
     changed({rebuild:true});
-    return {s:to.s-(to.s>from.s)};
+    return to;
   }
-  const source=sections[from.s],target=sections[to.s],same=from.s===to.s;
+  const source=sections[from.s],target=sections[to.s];
   // A section keeps at least one move.
-  if(same?(to.k===from.k || to.k===from.k+1):source.sequence.length===1)return false;
-  const k=to.k-(same && to.k>from.k);
-  target.sequence.splice(k,0,...source.sequence.splice(from.k,1));
+  if(source!==target && source.sequence.length===1)return false;
+  target.sequence.splice(to.k,0,...source.sequence.splice(from.k,1));
   // Neither section is the length it was said to be.
   delete source.counts;
   delete target.counts;
-  const at=sections.slice(0,to.s).reduce((sum,section)=>sum+section.sequence.length,0)+k;
+  const at=sections.slice(0,to.s).reduce((sum,section)=>sum+section.sequence.length,0)+to.k;
   changed({rebuild:true,at});
-  return {s:to.s,k};
+  return to;
+}
+// A grip lifts its move or section to follow the pointer. One gap, the size of what was lifted,
+// shows where it will land, and is its own place until it has passed a neighbor.
+function lift(kind,from,handle,event){
+  document.activeElement?.blur(); // What was being typed is taken before anything moves.
+  const item=handle.closest('.'+kind),grabbed=event.clientY-item.getBoundingClientRect().top;
+  // Whole sections are sorted by their headings alone, which are quicker to pass.
+  if(kind==='section')editor.classList.add('sorting');
+  const {left,width,height}=item.getBoundingClientRect(),{margin}=getComputedStyle(item);
+  const gap=make('div',{className:'gap'}),room=make('div');
+  Object.assign(gap.style,{height:height+'px',margin});
+  item.before(gap);
+  item.classList.add('lifted');
+  Object.assign(item.style,{left:left+'px',width:width+'px'});
+  // Folding the sections moves them, so the gap is brought back under the pointer.
+  const astray=gap.getBoundingClientRect().top-(event.clientY-grabbed);
+  if(Math.abs(astray)>1){
+    room.style.height=editor.clientHeight+'px';
+    editor.append(room);
+    editor.scrollTop+=astray;
+    const short=event.clientY-grabbed-gap.getBoundingClientRect().top;
+    if(short>1)editor.style.paddingTop=parseFloat(getComputedStyle(editor).paddingTop)+short+'px';
+  }
+  // What it can pass: other sections, or other moves and the headings between them.
+  const alone=kind==='move' && editing.document.sections[from.s].sequence.length===1;
+  const others=alone?[]:[...editor.querySelectorAll(kind==='section'?'.section':'.section>header,.move')]
+    .filter(other=>other!==item).slice(kind==='section'?0:1);
+  const middle=other=>{const {top,height}=other.getBoundingClientRect();return top+height/2;};
+  const above=other=>Boolean(gap.compareDocumentPosition(other)&Node.DOCUMENT_POSITION_PRECEDING);
+  let pointer=event.clientY,frameId;
+  const step=()=>{
+    // Near the editor's top or bottom edge, the list scrolls under the pointer.
+    const view=editor.getBoundingClientRect();
+    if(pointer<view.top+56)editor.scrollTop-=8;
+    else if(pointer>view.bottom-40)editor.scrollTop+=8;
+    const top=pointer-grabbed;
+    item.style.top=top+'px';
+    for(let n=0;n<others.length;n++){
+      const before=others.filter(above).at(-1),after=others.find(other=>!above(other));
+      if(after && top+height>middle(after))after.after(gap);
+      else if(before && top<middle(before)){
+        // Up past a heading is the end of the section before it.
+        if(before.matches('header'))before.parentElement.previousElementSibling.querySelector('.add').before(gap);
+        else before.before(gap);
+      }else break;
+    }
+    frameId=requestAnimationFrame(step);
+  };
+  const drop=keep=>{
+    cancelAnimationFrame(frameId);
+    handle.onpointermove=handle.onpointerup=handle.onpointercancel=null;
+    removeEventListener('keydown',cancel,true);
+    const section=gap.closest('.section');
+    const s=kind==='section'?others.filter(above).length:section.where.s;
+    const to=kind==='section'?{s}:{s,k:[...section.querySelectorAll('.move')].filter(move=>move!==item && above(move)).length};
+    gap.remove();
+    item.classList.remove('lifted');
+    editor.classList.remove('sorting');
+    for(const name of ['left','width','top'])item.style[name]='';
+    editor.style.paddingTop='';
+    room.remove();
+    if(keep)place(kind,from,to);
+    if(kind==='section')editor.querySelectorAll('.section')[keep?s:from.s].scrollIntoView({block:'nearest'});
+  };
+  const cancel=event=>{
+    if(event.key!=='Escape')return;
+    event.preventDefault();
+    event.stopPropagation();
+    drop(false);
+  };
+  handle.setPointerCapture(event.pointerId);
+  handle.onpointermove=({clientY})=>{pointer=clientY;};
+  handle.onpointerup=({clientY})=>{
+    pointer=clientY;
+    cancelAnimationFrame(frameId);
+    step();
+    drop(true);
+  };
+  handle.onpointercancel=()=>drop(false);
+  addEventListener('keydown',cancel,true);
+  step();
 }
 function grip(kind,from){
   const handle=make('button',{className:'grip',textContent:'⠿',title:'Drag to reorder'});
   handle.setAttribute('aria-label',`Reorder ${kind}: drag, or use the up and down arrows`);
-  const all=()=>[...editor.querySelectorAll('.'+kind)];
-  // After a move by keyboard the grip keeps the focus, to move again.
-  const settle=put=>put && all().find(({where})=>where.s===put.s && where.k===put.k)?.querySelector('.grip').focus();
-  handle.onkeydown=({key})=>{
+  handle.onkeydown=event=>{
+    const {key}=event;
     if(key!=='ArrowUp' && key!=='ArrowDown')return;
+    event.preventDefault();
     const {sections}=editing.document,up=key==='ArrowUp',{s,k}=from;
-    if(kind==='section')return settle(place(kind,from,{s:up?Math.max(0,s-1):Math.min(sections.length,s+2)}));
-    const last=sections[s].sequence.length-1;
-    const to=up?(k?{s,k:k-1}:s?{s:s-1,k:sections[s-1].sequence.length}:null)
-      :(k<last?{s,k:k+2}:s<sections.length-1?{s:s+1,k:0}:null);
-    if(to)settle(place(kind,from,to));
+    const next=s+(up?-1:1),within=k+(up?-1:1);
+    const to=kind==='move' && sections[s].sequence[within]?{s,k:within}
+      :!sections[next]?null
+      :kind==='section'?{s:next}
+      :{s:next,k:up?sections[next].sequence.length:0};
+    // The grip keeps the focus, to move again.
+    if(to && place(kind,from,to))[...editor.querySelectorAll('.'+kind)]
+      .find(({where})=>where.s===to.s && where.k===to.k)?.querySelector('.grip').focus();
   };
   handle.onpointerdown=event=>{
     if(event.button)return;
     event.preventDefault();
-    handle.setPointerCapture(event.pointerId);
-    const item=handle.closest('.'+kind),line=make('div',{className:'drop'});
-    let to=null;
-    item.classList.add('dragging');
-    handle.onpointermove=({clientY})=>{
-      // The gaps a thing can go into: before each one, and after the last of each list.
-      const items=all().filter(other=>other!==line);
-      const gaps=items.flatMap(other=>{
-        const box=other.getBoundingClientRect(),{s,k}=other.where;
-        const ends=kind==='section'?s===items.length-1:k===editing.document.sections[s].sequence.length-1;
-        return [{other,y:box.top,to:other.where},
-          ...(ends?[{other,after:true,y:box.bottom,to:kind==='section'?{s:s+1}:{s,k:k+1}}]:[])];
-      });
-      const near=gaps.reduce((best,gap)=>Math.abs(gap.y-clientY)<Math.abs(best.y-clientY)?gap:best);
-      near.other[near.after?'after':'before'](line);
-      to=near.to;
-      // Near the editor's top or bottom edge, the list scrolls under the pointer.
-      const view=editor.getBoundingClientRect();
-      if(clientY<view.top+48)editor.scrollTop-=14;
-      else if(clientY>view.bottom-48)editor.scrollTop+=14;
-    };
-    handle.onpointerup=handle.onpointercancel=({type})=>{
-      handle.onpointermove=handle.onpointerup=handle.onpointercancel=null;
-      item.classList.remove('dragging');
-      line.remove();
-      if(type==='pointerup' && to)place(kind,from,to);
-    };
+    lift(kind,from,handle,event);
   };
   return handle;
 }
@@ -228,7 +404,7 @@ function iconOf(figure){
 }
 // A named control. The name is the control's own, so a list of choices is no part of it.
 function row(label,field){
-  (field.matches('input,select')?field:field.querySelector('input')).setAttribute('aria-label',label);
+  (field.matches('input,textarea')?field:field.querySelector('input')).setAttribute('aria-label',label);
   return make('div',{className:'row'},make('span',{textContent:label,ariaHidden:'true'}),field);
 }
 // The figures a formation can dance, by name.
@@ -247,7 +423,37 @@ function changed({rebuild=false,at}={}){
 }
 function setField(key,value){
   if(value===undefined)delete editing.document[key];
-  else editing.document[key]=value;
+  else setIn(editing.document,key,value);
+}
+// A setting the dance did not have goes before its sections, as dances are written.
+function setIn(document,key,value){
+  const {sections}=document,added=!(key in document);
+  document[key]=value;
+  if(!added)return;
+  delete document.sections;
+  document.sections=sections;
+}
+// What is written about the dance: free text, any of it left out when empty.
+function about(){
+  const names={url:'Link'},{document:dance,allowed}=editing;
+  const rows=Object.entries(allowed.source).map(([key,kind])=>{
+    const long=kind==='list' || key==='notes',held=dance.source?.[key];
+    const field=make(long?'textarea':'input',{value:kind==='list'?(held??[]).join('\n'):held??''});
+    if(long)field.rows=2;
+    if(kind==='list')field.placeholder='One on each line';
+    field.onchange=()=>{
+      const lines=field.value.split('\n').map(line=>line.trim()).filter(Boolean);
+      const value=kind==='list'?lines:field.value.trim(),source={...dance.source};
+      if(value.length)source[key]=value;
+      else delete source[key];
+      setField('source',Object.keys(source).length?source:undefined);
+      changed();
+    };
+    return row(names[key]??key[0].toUpperCase()+words(key).slice(1),field);
+  });
+  const section=make('details',{className:'about',open:Boolean(editing.about)},make('summary',{textContent:'About the dance'}),...rows);
+  section.ontoggle=()=>{editing.about=section.open;};
+  return section;
 }
 function drawEditor(){
   const {document:dance,allowed}=editing,formation=allowed.formations[formationOf()];
@@ -279,7 +485,7 @@ function drawEditor(){
     const steps=section.sequence;
     // A section's stated length was a check on what it held. Once that changes, it goes.
     const edited=(options={})=>{delete section.counts;changed(options);};
-    const label=make('input',{value:section.label,'aria-label':'Section name'});
+    const label=make('input',{value:section.label,ariaLabel:'Section name'});
     label.onchange=()=>{
       if(label.value.trim())section.label=label.value.trim();
       else label.value=section.label;
@@ -296,7 +502,7 @@ function drawEditor(){
       },iconOf);
       pick.querySelector('input').setAttribute('aria-label','Move');
       pick.title=known?.description??'';
-      const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{},grip('move',{s,k}),iconOf(figure),pick,
+      const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{},grip('move',{s,k}),pick,
         make('button',{className:'icon',textContent:'×',title:'Remove move',disabled:steps.length===1,onclick:()=>{steps.splice(k,1);edited({rebuild:true});}})));
       for(const [key,how] of Object.entries(known?.parameters??{})){
         // Nothing to choose where only one value is allowed.
@@ -332,7 +538,7 @@ function drawEditor(){
   }});
   // What the compiler says stays in view at the foot of the editor, and moves nothing.
   const said=make('p',{id:'editor-error',role:'status'});
-  editor.replaceChildren(top,...general,
+  editor.replaceChildren(top,...general,about(),
     make('h2',{textContent:'Sections'}),...sections,make('div',{className:'add'},addSection),said);
   say(editing.said);
   editor.scrollTop=scroll;
