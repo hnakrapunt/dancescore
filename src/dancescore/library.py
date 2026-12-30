@@ -13,7 +13,7 @@ from jsonschema import Draft7Validator
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
-from .errors import DanceError
+from .errors import DanceError, placed
 from .movement import (
     FUNCTIONS,
     SHAPES,
@@ -42,12 +42,33 @@ def parse_yaml(text, path):
     return data
 
 
-def sized(schema, description):
-    """A number, or a formula that gives one from the number of couples in the set."""
+def whole(least, most, description):
     return {
-        "anyOf": [schema, {"type": "string"}],
-        "description": f"{description} of couples, the number in the set.",
+        "type": "number",
+        "minimum": least,
+        "maximum": most,
+        "multipleOf": 1,
+        "description": description,
     }
+
+
+# A length that grows with the set.
+PER_COUPLE = {
+    "type": "object",
+    "properties": {
+        "per-couple": whole(1, 64, "Counts for each couple in the set."),
+        "plus": whole(-256, 256, "Counts added to that, or taken away."),
+    },
+    "required": ["per-couple"],
+    "additionalProperties": False,
+}
+# A length that is whatever the round has left of a phrase.
+FILL = {
+    "type": "object",
+    "properties": {"fill": whole(2, 64, "The length of the phrase to fill, in counts.")},
+    "required": ["fill"],
+    "additionalProperties": False,
+}
 
 
 IDENTIFIER = r"^[a-z][a-z0-9-]*$"
@@ -169,6 +190,10 @@ MOVEMENT_SCHEMA = {
         "in-place": {
             "type": "boolean",
             "description": "Dancers hardly leave their places, yet all who move are dancing.",
+        },
+        "fills": {
+            "type": "boolean",
+            "description": "Its figures may last for whatever is left of a phrase, as a wait can.",
         },
         "paths-ahead": {
             "type": ["number", "string"],
@@ -420,7 +445,14 @@ class Library:
         # Dancing is counted in whole counts.
         self.steps = {"type": "number", "minimum": 1, "multipleOf": 1, "maximum": 256}
         # A figure can take longer in a longer set, so its counts can depend on the set's size.
-        self.counts = sized(self.steps, "Whole dancing counts, or a formula")
+        self.counts = {
+            "anyOf": [self.steps, PER_COUPLE],
+            "description": "Whole dancing counts, or so many for each couple in the set.",
+        }
+        self.filling = {
+            "anyOf": [self.steps, PER_COUPLE, FILL],
+            "description": "Whole dancing counts, so many for each couple in the set, or what is left of a phrase.",
+        }
         for name in self.raw:
             self._resolve(name, [])
         for name, figure in self.figures.items():
@@ -430,6 +462,14 @@ class Library:
         for name in self.figures:
             if self.icon(name) not in self.icons:
                 raise DanceError(f"{name}.icon: unknown icon {self.icon(name)}")
+
+    def danced_in(self, name):
+        """The formations a figure is danced in: for one made of others, those they share."""
+        figure = self.figures[name]
+        if "sequence" not in figure:
+            return figure["formations"]
+        parts = [self.danced_in(self.step(step)[0]) for step in figure["sequence"]]
+        return [formation for formation in parts[0] if all(formation in part for part in parts)]
 
     def icon(self, name):
         """The name of a figure's icon: its own, or its movement's, or that of the first figure
@@ -475,15 +515,13 @@ class Library:
         else:
             if result["motion"] not in self.movements:
                 raise DanceError(f"{name}: unknown movement {result['motion']}")
-            contract = {"counts": self.counts, **self.movements[result["motion"]].parameters}
+            contract = self.contract(result["motion"])
             params = result.setdefault("parameters", {})
             for param, spec in contract.items():
                 params.setdefault(param, deepcopy(spec))
             defaults = result.get("defaults", {})
             if set(defaults) != set(contract) or set(params) != set(contract):
                 raise DanceError(f"{name}: parameters/defaults must be exactly {sorted(contract)}")
-            if isinstance(defaults.get("counts"), str):
-                formula(defaults["counts"], f"{name}.counts")
             for param, spec in params.items():
                 try:
                     Draft7Validator.check_schema(spec)
@@ -605,23 +643,39 @@ class Library:
             }
             errors = list(Draft7Validator(schema).iter_errors(overrides))
             if errors:
-                raise DanceError(f"{name}: {errors[0].message}")
+                raise DanceError(f"{name}: {errors[0].message}", list(errors[0].path)[:1])
             resolved = {**figure["defaults"], **overrides}
-            for key, spec in {
-                "counts": self.counts,
-                **self.movements[figure["motion"]].parameters,
-            }.items():
+            for key, spec in self.contract(figure["motion"]).items():
                 if not Draft7Validator(spec).is_valid(resolved[key]):
-                    raise DanceError(f"{name}.{key}: outside the movement's supported values")
+                    raise DanceError(
+                        f"{name}.{key}: outside the movement's supported values", [key]
+                    )
         return name, overrides
 
+    def contract(self, motion):
+        """The parameters every figure of a movement takes, its counts among them."""
+        movement = self.movements[motion]
+        return {"counts": self.filling if movement.fills else self.counts, **movement.parameters}
+
+    def amount(self, value, couples, where, schema, at=0):
+        """A number as given, or for a set of this size: one for each couple, so many for each
+        couple, or what is left of a phrase `at` counts into the round, which may be none."""
+        if value == "couples":
+            result = couples
+        elif not isinstance(value, dict):
+            return value
+        elif "fill" in value:
+            return -at % value["fill"]
+        else:
+            result = value["per-couple"] * couples + value.get("plus", 0)
+        if not Draft7Validator(schema).is_valid(result):
+            raise DanceError(f"{where}: comes to {result} for {couples} couples")
+        return result
+
     def number(self, value, couples, where, schema):
-        """A number as given, or worked out from a formula of the number of couples."""
+        """A movement's number as given, or worked out from its formula of `couples`."""
         if not isinstance(value, str):
             return value
-        # Powers and text have no part in a count, and could grow without end.
-        if "**" in value or "'" in value or '"' in value:
-            raise DanceError(f"{where}: Only arithmetic on numbers and couples is allowed")
         env = {"__builtins__": {}, **FUNCTIONS, **self.context, "couples": couples}
         result = work_out(formula(value, where), env)
         if isinstance(result, float) and result.is_integer():
@@ -630,29 +684,29 @@ class Library:
             raise DanceError(f"{where}: {value} gives {result} for {couples} couples")
         return result
 
-    def expand(self, sequence, couples):
+    def expand(self, sequence, couples, at=0):
         """Each figure to dance, with its parameters, the words that call it, and how many
         counts of a sequence that shows its paths whole are still to come after it. A
         sequence with a call of its own is called once, before its first figure, and the
-        rest of it is danced without a word."""
+        rest of it is danced without a word. The sequence begins `at` counts into the round."""
         for step in sequence:
             name, overrides = self.step(step)
             figure = self.figures[name]
             said = {key: figure.get(key, "") for key in SAID}
             if "sequence" not in figure:
                 params = {**figure["defaults"], **overrides}
-                # A formula that leaves a figure no counts in a set this size leaves it out.
-                if (
-                    isinstance(params["counts"], str)
-                    and self.number(params["counts"], couples, f"{name}.counts", {}) == 0
-                ):
+                with placed("counts"):
+                    params["counts"] = self.amount(
+                        params["counts"], couples, f"{name}.counts", self.steps, at
+                    )
+                # A phrase that is already full has nothing left to fill.
+                if not params["counts"]:
                     continue
-                params["counts"] = self.number(
-                    params["counts"], couples, f"{name}.counts", self.steps
-                )
+                at += params["counts"]
                 yield name, figure, params, {key: say(said[key], params) for key in SAID}, 0
                 continue
-            parts = list(self.expand(figure["sequence"], couples))
+            parts = list(self.expand(figure["sequence"], couples, at))
+            at += sum(params["counts"] for _, _, params, *_ in parts)
             if "call" in figure:
                 voices = chain([said], repeat(dict.fromkeys(SAID, "")))
                 leads = chain([overrides], repeat({}))

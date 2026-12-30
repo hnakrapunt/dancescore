@@ -59,8 +59,8 @@ properties:
       - type: integer
         minimum: 1
         maximum: 32
-      - type: string
-    description: The number of rounds, or a formula of couples, the number in the set.
+      - const: couples
+    description: The number of rounds, or `couples` for one to each couple in the set.
     default: 4
   counts-per-bar:
     type: number
@@ -90,13 +90,11 @@ properties:
           type: string
           minLength: 1
         counts:
-          anyOf:
-            - type: number
-              minimum: 1
-              multipleOf: 1
-              maximum: 4096
-            - type: string
-          description: The counts this section must come to, or a formula of couples, the number in the set.
+          type: number
+          minimum: 1
+          multipleOf: 1
+          maximum: 4096
+          description: The counts this section must come to. Left out where they vary with the set.
         sequence:
           type: array
           minItems: 1
@@ -206,8 +204,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 12
               lead:
                 type: number
@@ -248,8 +262,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 12
               lead:
                 type: number
@@ -290,8 +320,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               lead:
                 type: number
@@ -326,8 +372,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               lead:
                 type: number
@@ -362,8 +424,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               lead:
                 type: number
@@ -406,8 +484,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -453,8 +547,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               lead:
                 type: number
@@ -497,8 +607,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -544,8 +670,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -618,8 +760,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -692,8 +850,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -766,8 +940,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -837,8 +1027,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -908,8 +1114,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -982,8 +1204,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -1029,8 +1267,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -1076,8 +1330,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -1150,8 +1420,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -1224,8 +1510,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -1274,8 +1576,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -1324,8 +1642,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -1366,8 +1700,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -1408,8 +1758,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -1474,8 +1840,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -1521,8 +1903,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -1563,8 +1961,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -1596,8 +2010,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -1643,8 +2073,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 16
               lead:
                 type: number
@@ -1690,8 +2136,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 12
               lead:
                 type: number
@@ -1737,8 +2199,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 16
               lead:
                 type: number
@@ -1773,8 +2251,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               turns:
                 enum:
@@ -1814,8 +2308,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               turns:
                 enum:
@@ -1855,8 +2365,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 12
               turns:
                 allOf:
@@ -1899,8 +2425,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 12
               turns:
                 allOf:
@@ -1951,8 +2493,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -1995,8 +2553,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -2031,8 +2605,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 12
               lead:
                 type: number
@@ -2067,8 +2657,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               lead:
                 type: number
@@ -2095,8 +2701,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -2172,8 +2794,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -2220,8 +2858,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -2256,8 +2910,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -2308,8 +2978,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -2353,8 +3039,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -2398,8 +3100,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -2443,8 +3161,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -2488,8 +3222,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -2516,8 +3266,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 16
               lead:
                 type: number
@@ -2544,8 +3310,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -2572,8 +3354,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -2617,8 +3415,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -2662,8 +3476,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -2698,8 +3528,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 12
               lead:
                 type: number
@@ -2734,8 +3580,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 12
               lead:
                 type: number
@@ -2762,8 +3624,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               rows:
                 enum:
@@ -2800,8 +3678,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               rows:
                 enum:
@@ -2838,8 +3732,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               rows:
                 enum:
@@ -2876,8 +3786,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               rows:
                 enum:
@@ -2914,8 +3840,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               rows:
                 enum:
@@ -2976,8 +3918,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               rows:
                 enum:
@@ -3009,8 +3967,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 12
               lead:
                 type: number
@@ -3045,8 +4019,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 16
               lead:
                 type: number
@@ -3081,8 +4071,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -3112,9 +4118,27 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
-                default: 8 * couples - 4
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default:
+                  per-couple: 8
+                  plus: -4
               lead:
                 type: number
                 minimum: 1
@@ -3146,9 +4170,27 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
-                default: 4 * couples + 8
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default:
+                  per-couple: 4
+                  plus: 8
               lead:
                 type: number
                 minimum: 1
@@ -3185,8 +4227,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -3221,8 +4279,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -3249,8 +4323,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 12
               lead:
                 type: number
@@ -3277,8 +4367,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -3313,8 +4419,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -3349,8 +4471,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -3377,8 +4515,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -3405,8 +4559,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -3433,8 +4603,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -3475,8 +4661,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -3517,8 +4719,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -3592,8 +4810,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -3667,8 +4901,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -3700,8 +4950,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 16
               lead:
                 type: number
@@ -3733,8 +4999,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -3761,8 +5043,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -3835,8 +5133,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -3909,8 +5223,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -3956,8 +5286,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -4031,8 +5377,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -4106,8 +5468,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -4162,8 +5540,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -4219,8 +5613,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -4276,8 +5686,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -4332,8 +5758,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -4388,8 +5830,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -4438,8 +5896,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -4488,8 +5962,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -4534,8 +6024,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -4586,8 +6092,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -4640,8 +6162,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -4691,8 +6229,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -4740,8 +6294,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -4784,8 +6354,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -4828,8 +6414,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -4872,8 +6474,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -4900,8 +6518,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               rows:
                 enum:
@@ -4947,8 +6581,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               lead:
                 type: number
@@ -5022,8 +6672,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -5052,8 +6718,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -5084,8 +6766,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 16
               lead:
                 type: number
@@ -5135,8 +6833,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 24
               lead:
                 type: number
@@ -5175,8 +6889,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               lead:
                 type: number
@@ -5215,8 +6945,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               lead:
                 type: number
@@ -5259,8 +7005,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               lead:
                 type: number
@@ -5309,8 +7071,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -5365,8 +7143,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -5414,8 +7208,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 24
               lead:
                 type: number
@@ -5449,8 +7259,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -5482,8 +7308,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -5510,8 +7352,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 4
               lead:
                 type: number
@@ -5540,8 +7398,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 16
               lead:
                 type: number
@@ -5573,8 +7447,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 32
               lead:
                 type: number
@@ -5623,8 +7513,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -5670,8 +7576,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 8
               lead:
                 type: number
@@ -5720,8 +7642,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 16
               lead:
                 type: number
@@ -5767,8 +7705,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               lead:
                 type: number
@@ -5824,8 +7778,24 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
                 default: 2
               lead:
                 type: number
@@ -5852,8 +7822,35 @@ definitions:
                     minimum: 1
                     multipleOf: 1
                     maximum: 256
-                  - type: string
-                description: Whole dancing counts, or a formula of couples, the number in the set.
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                  - type: object
+                    properties:
+                      fill:
+                        type: number
+                        minimum: 2
+                        maximum: 64
+                        multipleOf: 1
+                        description: The length of the phrase to fill, in counts.
+                    required:
+                      - fill
+                    additionalProperties: false
+                description: Whole dancing counts, so many for each couple in the set, or what is left of a phrase.
                 default: 4
               lead:
                 type: number

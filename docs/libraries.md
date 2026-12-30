@@ -112,13 +112,14 @@ movements:
 | `require` | What must hold for the movement to be danced, with the message to give `else`. |
 | `relations` | Names further dancers by a relation the shape gives, as the ladies chain does to find the dancer of the other role across the set. |
 | `extends` | Takes everything but the parameters from another movement. Its `let` can fix a parameter of that movement, as `corner-turn` does with `turn`. |
+| `fills` | `true` lets its figures last for whatever is left of a phrase, as in `counts: {fill: 16}`. `wait` does. |
 | `paths-ahead` | The share of the movement each path is shown ahead of its dancer, for a movement whose whole paths would cross and recross, as in a dip and dive. A number, or a formula of `couples`. |
 | `in-place: true` | The dancers hardly leave their places, so all who move count as dancing. |
 | `settle: false` | Leaves out the easing into a new facing over the first count, for a movement that makes its own turn. |
 
 ### Formulas
 
-A formula is arithmetic: numbers, comparisons, `a if test else b`, and calls to the functions below and to the library’s own. It cannot reach anything else.
+A formula is arithmetic: numbers, comparisons, `a if test else b`, and calls to the functions below and to the library’s own. It cannot reach anything else. It has at most 2,000 characters.
 
 - A pair in brackets is a point, and points add, subtract and scale.
 - A parameter is written with underscores for hyphens, and with one more at the end if Python reserves the word, as in `with_` and `return_`.
@@ -199,6 +200,7 @@ The compiler turns a dance into one timeline that the player, the GIF export and
 | --- | --- |
 | `places` | Each dancer’s place in the set, by round. It drives the numbers on the dancers and position colors. |
 | `mixer-pairs` | In a mixer, the dancer indices paired in each round. |
+| `move` (per move) | Which of the moves written in the dance it is part of, counted from 0. |
 | `dancing` (per move) | The dancers who dance the move. The rest stand out or only step aside. |
 | `onward` (per move) | Dancers whose movement carries on past the move, each entry giving `dancers` and the count `until` which their path runs. A couple crossing over while waiting has one when the crossing outlasts the first figure. So do dancers who keep dancing through a `paths: whole` sequence. The player draws their whole path from the start. |
 | `paths` (per move) | Dancers who follow one another along a line: for each such `dancer`, the `leaders` they follow and `cut`, how far along their own track the path is drawn at each frame of the move, counted in frames. The rule is in [`src/dancescore/paths.py`](../src/dancescore/paths.py). |

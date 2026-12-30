@@ -65,6 +65,7 @@ FUNCTIONS = {
     "degrees": degrees,
     "dist": lambda a, b: dist(a[:2], b[:2]),
     "ease": ease,
+    "float": float,
     "floor": floor,
     "heading": heading,
     "hypot": hypot,
@@ -109,8 +110,19 @@ SYNTAX = (
 )
 
 
+# The most characters in one formula.
+LONGEST = 2000
+
+
 class Points(ast.NodeTransformer):
-    """Written as (x, y), a pair is a point."""
+    """Written as (x, y), a pair is a point. A power is of a decimal, which overflows with an
+    error where a whole number would grow without end."""
+
+    def visit_BinOp(self, node):
+        self.generic_visit(node)
+        if isinstance(node.op, ast.Pow):
+            node.left = ast.Call(ast.Name("float", ast.Load()), [node.left], [])
+        return node
 
     def visit_Tuple(self, node):
         self.generic_visit(node)
@@ -127,6 +139,8 @@ def formula(text, where):
         text = "None"
     if not isinstance(text, str):
         raise DanceError(f"{where}: expected a formula")
+    if len(text) > LONGEST:
+        raise DanceError(f"{where}: a formula has at most {LONGEST} characters")
     try:
         tree = ast.parse(f"({text.strip()}\n)", mode="eval")
     except SyntaxError as exc:
@@ -554,6 +568,7 @@ class Movement:
         self.parameters = spec.get("parameters", {})
         self.in_place = spec.get("in-place", False)
         self.icon = spec.get("icon")
+        self.fills = spec.get("fills", False)
         self.settle = spec.get("settle", True)
         self.paths_ahead = spec.get("paths-ahead")
         shape = spec.get("set", "group")

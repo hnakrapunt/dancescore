@@ -207,6 +207,9 @@ properties:
           in-place:
             type: boolean
             description: Dancers hardly leave their places, yet all who move are dancing.
+          fills:
+            type: boolean
+            description: Its figures may last for whatever is left of a phrase, as a wait can.
           paths-ahead:
             type:
               - number

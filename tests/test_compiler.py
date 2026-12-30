@@ -809,6 +809,9 @@ def test_a_library_describes_its_own_movements(tmp_path):
         ("home +", "in formula"),
         ("open('notes')", "name 'open' is not defined"),
         ("nobody", "name 'nobody' is not defined"),
+        # A power that would grow without end overflows at once, and a formula has a length.
+        ("home * 9 ** 9 ** 9", "OverflowError"),
+        ("home" + " + 0 * u" * 300, "at most 2000 characters"),
     ],
 )
 def test_a_formula_is_arithmetic_and_nothing_else(tmp_path, at, message):
@@ -885,45 +888,56 @@ def sized_dance(couples, **parts):
 
 @pytest.mark.parametrize("couples", [2, 3, 7])
 def test_counts_and_repeats_follow_the_number_of_couples(couples):
-    section = {
-        "label": "A",
-        "counts": "4 * couples + 4",
-        "sequence": [{"wait": {"counts": "4 * couples"}}, "wait"],
-    }
-    dance = sized_dance(couples, repeats="couples", sections=[section]).data
-    assert dance["cycle-counts"] == 4 * couples + 4
+    sequence = [{"wait": {"counts": {"per-couple": 4, "plus": -1}}}, "wait"]
+    dance = sized_dance(couples, repeats="couples", sequence=sequence).data
+    assert dance["cycle-counts"] == 4 * couples + 3
     assert {event["round"] for event in dance["events"]} == set(range(1, couples + 1))
 
 
 @pytest.mark.parametrize("couples, waits", [(3, 2), (4, 1), (5, 2), (8, 1)])
-def test_a_figure_whose_formula_gives_no_counts_is_left_out(couples, waits):
-    # The round is filled out to the next four counts. A set that already ends there adds nothing.
-    section = {
-        "label": "A",
-        "sequence": [{"wait": {"counts": "3 * couples"}}, {"wait": {"counts": "couples % 4"}}],
-    }
-    dance = sized_dance(couples, repeats=1, sections=[section]).data
-    assert len(dance["events"]) == waits
-    assert dance["cycle-counts"] == 3 * couples + couples % 4
+def test_a_wait_fills_what_the_round_has_left_of_a_phrase(couples, waits):
+    # Counted from the start of the round, not of the section, and nothing where it is full.
+    sections = [
+        {"label": "A", "sequence": [{"wait": {"counts": {"per-couple": 3}}}]},
+        {"label": "B", "sequence": [{"wait": {"counts": {"fill": 4}}}, "circle-left"]},
+    ]
+    dance = sized_dance(couples, repeats=1, sections=sections).data
+    assert len(dance["events"]) == waits + 1
+    assert dance["cycle-counts"] == -(-3 * couples // 4) * 4 + 8
+
+
+def test_only_a_movement_that_says_so_fills_a_phrase():
+    library = Library()
+    fill = {"fill": 16}
+    for name, figure in library.figures.items():
+        if "motion" in figure:
+            valid = Draft7Validator(figure["parameters"]["counts"]).is_valid(fill)
+            assert valid == library.movements[figure["motion"]].fills, name
 
 
 @pytest.mark.parametrize(
     "parts, message",
     [
-        ({"sequence": [{"wait": {"counts": "couples / 8"}}]}, "gives 0.375 for 3 couples"),
-        ({"sequence": [{"wait": {"counts": "couples +"}}]}, "invalid syntax"),
-        ({"sequence": [{"wait": {"counts": "dancers * 2"}}]}, "'dancers' is not defined"),
-        ({"repeats": "couples / 2", "sequence": ["wait"]}, "repeats: couples / 2 gives 1.5"),
-        ({"repeats": "couples * 20", "sequence": ["wait"]}, "gives 60 for 3 couples"),
         (
-            {"sections": [{"label": "A", "counts": "couples", "sequence": ["wait"]}]},
-            "Section A: expected 3 counts, got 4",
+            {"sequence": [{"wait": {"counts": {"per-couple": 1, "plus": -3}}}]},
+            "comes to 0 for 3 couples",
         ),
+        ({"sequence": [{"wait": {"counts": {"per-couple": 64, "plus": 200}}}]}, "comes to 392"),
+        ({"sequence": [{"wait": {"counts": {"per-couple": 1.5}}}]}, "wait"),
+        ({"sequence": [{"wait": {"counts": {"plus": 4}}}]}, "wait"),
+        # A length is never worked out from text.
+        ({"sequence": [{"wait": {"counts": "4 * couples"}}]}, "wait"),
     ],
 )
-def test_a_count_formula_must_give_a_count_that_is_allowed(parts, message):
+def test_a_length_must_come_to_counts_that_are_allowed(parts, message):
     with pytest.raises(DanceError, match=message):
         sized_dance(3, **parts)
+
+
+def test_rounds_are_a_number_or_one_to_each_couple():
+    schema = Draft7Validator(dance_schema(Library())["properties"]["repeats"])
+    assert schema.is_valid(4) and schema.is_valid("couples")
+    assert not schema.is_valid("couples * 2")
 
 
 @pytest.mark.parametrize("path", sorted(DANCES.glob("*.dance.yaml")), ids=lambda path: path.name)

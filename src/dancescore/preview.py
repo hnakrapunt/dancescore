@@ -15,10 +15,10 @@ def render(path, loader, read=None, draft=False):
         return {
             "dance": normalise_angles(result.data),
             "warnings": result.warnings,
-            **({"unfinished": result.unfinished[0]} if result.unfinished else {}),
+            **({"unfinished": result.unfinished[0], "at": ["end"]} if result.unfinished else {}),
         }
     except (DanceError, ValueError, TypeError, RecursionError) as exc:
-        return {"error": str(exc)}
+        return {"error": str(exc), "at": list(getattr(exc, "at", ()))}
 
 
 def check_selection(value):

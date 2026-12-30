@@ -26,8 +26,8 @@ const stepOf=(figure,changes)=>Object.keys(changes).length?{[figure]:changes}:fi
 // unset again, so the dance says only what it changes.
 function control(how,value,set){
   const shown=value??how.default;
-  const put=next=>set(next===how.default?undefined:next);
-  if(how.formula)return expression(how,shown,put);
+  const put=next=>set(same(next,how.default)?undefined:next);
+  if(how.ways)return varying(how,shown,put);
   if(how.choices)return chooser(how.choices,shown,put);
   if(how.text){
     const input=make('input',{value:shown??''});
@@ -53,138 +53,89 @@ function nearest(how,number){
   if(how.step)number=Math.round(number/how.step)*how.step;
   return Math.min(how.most??Infinity,Math.max(how.least??-Infinity,number));
 }
-// How many are in the set, which a formula calls `couples`.
+// How many are in the set, and what a value that depends on that comes to. What fills a phrase
+// depends on the moves before it, so only the compiler knows.
 const setSize=()=>editing.allowed.formations[formationOf()].couples??editing.document.couples??4;
-// A number, or a formula of the set's size. As it is written its parts are colored, names are
-// suggested, and the compiler says what it comes to. One that does not hold is not used.
-function expression(how,shown,put){
-  const known=editing.allowed.formula;
-  const input=make('input',{value:shown??'',spellcheck:false,autocomplete:'off'});
-  const paint=make('code'),list=make('ul'),verdict=make('p');
-  const panel=make('div',{className:'panel',hidden:true},list,verdict);
-  const box=make('span',{className:'chooser expression'},paint,input,panel);
-  paint.setAttribute('aria-hidden','true');
-  input.setAttribute('role','combobox');
-  input.setAttribute('aria-autocomplete','list');
-  input.setAttribute('aria-expanded','false');
-  list.setAttribute('role','listbox');
-  verdict.setAttribute('role','status');
-  let held=String(shown??''),found=[],at=-1,judged={},asked=0;
-  const isNumber=text=>text!=='' && !Number.isNaN(Number(text));
-  const color=()=>{
-    const parts=input.value.match(/[A-Za-z_]\w*|\d*\.?\d+|\s+|./g)??[];
-    paint.replaceChildren(...parts.map((part,k)=>{
-      const call=parts.slice(k+1).find(next=>next.trim())==='(';
-      const kind=/^\d|^\./.test(part)?'number':/^\w/.test(part)?(known[part+(call?'(':'')]?(call?'call':'name'):'other'):'sign';
-      return make('span',{className:kind,textContent:part});
-    }));
-    paint.scrollLeft=input.scrollLeft;
+const amountOf=value=>value==='couples'?setSize()
+  :typeof value!=='object'?value
+  :'fill' in value?null
+  :value['per-couple']*setSize()+(value.plus??0);
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const unitOf=()=>editing.allowed.formations[formationOf()].units==='threes'?'line':'couple';
+// A value in words, for a button's name.
+const inWords=value=>value==='couples'?`one per ${unitOf()}`
+  :value===null || typeof value!=='object'?words(value)
+  :'fill' in value?`fill ${value.fill}`
+  :`${value['per-couple']} per ${unitOf()}${value.plus?` ${value.plus<0?'−':'+'} ${Math.abs(value.plus)}`:''}`;
+// A number that can depend on the dance: a menu says how it is set, and a field takes each number
+// that way needs. Setting it another way keeps what it comes to.
+function varying(how,shown,put){
+  const box=make('span',{className:'varying'});
+  let value=shown;
+  const wayOf=()=>typeof value==='object'?Object.keys(how.ways).find(way=>way in value):value==='couples'?'couples':'fixed';
+  const names={fixed:how.ways.couples?'in all':'counts',couples:`one per ${unitOf()}`,'per-couple':`per ${unitOf()}`,fill:'to fill'};
+  const take=next=>{value=next;put(next);};
+  // What is taken away or added keeps the whole within what is allowed.
+  const perCouple=(each,plus)=>{
+    const most=how.ways['per-couple'];
+    each=nearest(most['per-couple'],each);
+    plus=Math.min(how.most-each*setSize(),Math.max(how.least-each*setSize(),nearest(most.plus,plus)));
+    return {'per-couple':each,...(plus?{plus}:{})};
   };
-  // The word being written, and whether a value could go where the caret is.
-  const word=()=>input.value.slice(0,input.selectionStart).match(/[A-Za-z_]\w*$/)?.[0]??'';
-  const open=()=>input.selectionStart!==input.selectionEnd || /(^|[-+*/%(,])\s*$/.test(input.value.slice(0,input.selectionStart));
-  const mark=()=>[...list.children].forEach((item,k)=>{
-    item.classList.toggle('at',k===at);
-    item.setAttribute('aria-selected',String(k===at));
+  const change=way=>{
+    const now=amountOf(value)??(typeof how.default==='number'?how.default:4);
+    if(way==='fixed')take(nearest(how,now));
+    if(way==='couples')take('couples');
+    if(way==='per-couple'){
+      const each=Math.max(1,Math.round(now/setSize()));
+      take(perCouple(each,now-each*setSize()));
+    }
+    // Eight bars make a phrase.
+    if(way==='fill')take({fill:nearest(how.ways.fill.fill,8*(editing.document['counts-per-bar']??2))});
+    draw();
+    box.querySelector('select').focus();
+  };
+  const number=(limits,held,set)=>control({...limits,default:undefined,ways:undefined},held,next=>{
+    set(next);
+    // Redrawn once the focus has moved on, and given back where it went.
+    const at=[...box.querySelectorAll('input,select')].indexOf(document.activeElement);
+    draw();
+    if(at>=0)box.querySelectorAll('input,select')[at]?.focus();
   });
-  const suggest=()=>{
-    const begun=word();
-    found=Object.keys(known).filter(name=>begun?name.startsWith(begun) && name!==begun:name==='couples' && open());
-    list.replaceChildren(...found.map(name=>{
-      const item=make('li',{},make('b',{textContent:name.replace('(','(…)')}),
-        make('small',{textContent:name==='couples'?`${known[name]}, now ${setSize()}`:known[name]}));
-      item.setAttribute('role','option');
-      item.onpointerdown=event=>{event.preventDefault();take(name);};
-      return item;
-    }));
-    at=begun && found.length?0:-1;
-    mark();
-    panel.hidden=false;
-    input.setAttribute('aria-expanded',String(found.length>0));
-  };
-  const take=name=>{
-    const from=input.selectionStart===input.selectionEnd?input.selectionStart-word().length:input.selectionStart;
-    input.setRangeText(name,from,input.selectionEnd,'end');
-    input.focus();
-    input.oninput();
-  };
-  const tell=()=>{
-    const {error,value}=judged;
-    verdict.className=error?'wrong':'';
-    verdict.textContent=error??(value===undefined?'Working it out…'
-      :value===0?`Comes to 0 with ${setSize()} in the set, which leaves this move out`
-      :`Comes to ${value} with ${setSize()} in the set`);
-  };
-  async function judge(){
-    const text=input.value.trim(),id=++asked;
-    if(judged.text===text && judged.size===setSize() && !judged.waiting)return judged;
-    judged={text,size:setSize(),waiting:true};
-    if(isNumber(text) || !text){
-      judged={text,size:setSize(),value:Number(text)};
-      verdict.className='';
-      const range=`from ${how.least} to ${how.most}, or a formula of couples`;
-      verdict.textContent=`A number ${range}`;
-      return judged;
+  const draw=()=>{
+    const label=box.querySelector('input')?.ariaLabel,way=wayOf();
+    const menu=make('select',{ariaLabel:'Set by',onchange:()=>change(menu.value)},
+      ...['fixed',...Object.keys(how.ways)].map(name=>make('option',{value:name,textContent:names[name],selected:name===way})));
+    const comes=make('small');
+    comes.tell=()=>{comes.textContent=`= ${amountOf(value)} with ${setSize()} ${unitOf()}s`;};
+    comes.className='comes';
+    const first=way==='couples'?make('input',{disabled:true,value:setSize()})
+      :way==='fixed'?number(how,value,take)
+      :way==='fill'?number(how.ways.fill.fill,value.fill,fill=>take({fill}))
+      :number(how.ways['per-couple']['per-couple'],value['per-couple'],each=>take(perCouple(each,value.plus??0)));
+    if(way==='couples')first.tell=()=>{first.value=setSize();};
+    if(first.tell)first.classList.add('comes');
+    if(label)first.ariaLabel=label;
+    box.replaceChildren(first,menu);
+    if(way==='per-couple'){
+      const plus=number(how.ways['per-couple'].plus,value.plus??0,next=>take(perCouple(value['per-couple'],next)));
+      plus.ariaLabel='Plus';
+      comes.tell();
+      box.append(make('span',{className:'plus'},make('span',{textContent:'plus',ariaHidden:'true'}),plus,comes));
     }
-    tell();
-    const said=await ask({edit:{do:'work-out',text,couples:setSize(),how}});
-    const mine={text,size:setSize(),...said};
-    if(id===asked){judged=mine;tell();}
-    return mine;
-  }
-  async function commit(){
-    const text=input.value.trim();
-    if(text===held)return void(input.value=held);
-    if(!text || isNumber(text)){
-      const value=text?nearest(how,Number(text)):null;
-      if(value!==null)held=String(value);
-      input.value=held;
-      box.classList.remove('wrong');
-      color();
-      if(value!==null)put(value);
-      return;
-    }
-    const said=judged.text===text && !judged.waiting?judged:await judge();
-    if(input.value.trim()!==text || !input.isConnected)return;
-    box.classList.toggle('wrong',Boolean(said.error));
-    input.setAttribute('aria-invalid',String(Boolean(said.error)));
-    if(said.error)return say({text:`${text}: ${said.error}. Until it holds, ${held} is used.`,wrong:true});
-    held=text;
-    put(text);
-  }
-  input.oninput=()=>{color();suggest();judge();};
-  input.onscroll=()=>{paint.scrollLeft=input.scrollLeft;};
-  input.onfocus=()=>{input.select();suggest();judge();};
-  input.onclick=suggest;
-  input.onkeyup=({key})=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(key))suggest();};
-  input.onblur=()=>{panel.hidden=true;input.setAttribute('aria-expanded','false');commit();};
-  input.onkeydown=event=>{
-    const {key}=event,way=key==='ArrowDown'?1:key==='ArrowUp'?-1:0;
-    if(way && isNumber(input.value.trim())){
-      // The arrows step a plain number, as in any number field.
-      event.preventDefault();
-      input.value=nearest(how,Number(input.value)+way*(how.step??1));
-      input.oninput();
-      commit();
-    }else if(way && found.length && !panel.hidden){
-      event.preventDefault();
-      at=Math.min(found.length-1,Math.max(0,at+way));
-      mark();
-    }else if((key==='Enter'||key==='Tab') && at>=0 && !panel.hidden){
-      event.preventDefault();
-      take(found[at]);
-    }else if(key==='Enter')commit();
-    else if(key==='Escape' && !panel.hidden){
-      event.preventDefault();
-      panel.hidden=true;
-    }
+    if(way==='fill')box.append(make('small',{textContent:`Lasts until the round reaches a multiple of ${value.fill} counts.`}));
   };
-  color();
+  draw();
   return box;
 }
+// What the compiler says, with figures and formations by the names the editor gives them.
+const readable=text=>text.replace(/[a-z0-9]+(-[a-z0-9]+)+/g,name=>
+  name in editing.allowed.figures || name in editing.allowed.formations?words(name):name)
+  .replace(/^./,letter=>letter.toUpperCase());
 // A choice among the values allowed: the one chosen, and on focus the list of them all, which
 // typing narrows. Nothing but a value from the list can be chosen.
-function chooser(choices,shown,pick,picture){
+// Where `refusals` gives reasons why some cannot be chosen here, those come last, each with its own.
+function chooser(choices,shown,pick,picture,refusals){
   const input=make('input',{value:words(shown??''),spellcheck:false,autocomplete:'off'});
   const list=make('ul',{hidden:true});
   // The picture lies inside the field, so pressing it opens the list as the words do.
@@ -193,7 +144,7 @@ function chooser(choices,shown,pick,picture){
   input.setAttribute('aria-autocomplete','list');
   input.setAttribute('aria-expanded','false');
   list.setAttribute('role','listbox');
-  let found=[],at=-1;
+  let found=[],at=-1,refused={};
   const mark=()=>[...list.children].forEach((item,k)=>{
     item.classList.toggle('at',k===at);
     if(k===at)item.scrollIntoView({block:'nearest'});
@@ -204,8 +155,12 @@ function chooser(choices,shown,pick,picture){
     const terms=text.toLowerCase().split(/\s+/).filter(Boolean);
     found=choices.filter(choice=>terms.every(term=>words(choice).toLowerCase().includes(term)));
     if(terms.length)found.sort((a,b)=>rank(words(a).toLowerCase(),terms.join(' '))-rank(words(b).toLowerCase(),terms.join(' ')));
+    found=[...found.filter(choice=>!refused[choice]),...found.filter(choice=>refused[choice])];
     list.replaceChildren(...found.map(choice=>{
-      const item=make('li',{},...(picture?[picture(choice)]:[]),words(choice));
+      const reason=refused[choice];
+      const item=make('li',{className:reason?'refused':''},...(picture?[picture(choice)]:[]),
+        make('span',{},words(choice),...(reason?[make('small',{textContent:readable(reason.replace(`${choice} `,''))})]:[])));
+      if(reason)item.setAttribute('aria-disabled','true');
       item.setAttribute('role','option');
       item.setAttribute('aria-selected',String(choice===shown));
       // The press chooses before the field can lose its focus.
@@ -225,12 +180,21 @@ function chooser(choices,shown,pick,picture){
     input.value=words(shown??'');
   };
   const choose=choice=>{
+    if(refused[choice])return;
     const changed=choice!==shown;
     shown=choice;
     close();
     if(changed)pick(choice);
   };
-  input.onfocus=()=>{input.select();open('');};
+  input.onfocus=async()=>{
+    input.select();
+    open('');
+    const reasons=await refusals?.().catch(()=>null);
+    if(!reasons || reasons.error)return;
+    refused=reasons;
+    // The list is put in its new order, unless it was closed or something in it is being chosen.
+    if(!list.hidden)open(input.value===words(shown??'')?'':input.value);
+  };
   input.onpointerup=()=>{if(list.hidden)open('');};
   input.oninput=()=>open(input.value);
   input.onblur=close;
@@ -276,23 +240,12 @@ function place(kind,from,to){
 function lift(kind,from,handle,event){
   document.activeElement?.blur(); // What was being typed is taken before anything moves.
   const item=handle.closest('.'+kind),grabbed=event.clientY-item.getBoundingClientRect().top;
-  // Whole sections are sorted by their headings alone, which are quicker to pass.
-  if(kind==='section')editor.classList.add('sorting');
   const {left,width,height}=item.getBoundingClientRect(),{margin}=getComputedStyle(item);
-  const gap=make('div',{className:'gap'}),room=make('div');
+  const gap=make('div',{className:'gap'});
   Object.assign(gap.style,{height:height+'px',margin});
   item.before(gap);
   item.classList.add('lifted');
   Object.assign(item.style,{left:left+'px',width:width+'px'});
-  // Folding the sections moves them, so the gap is brought back under the pointer.
-  const astray=gap.getBoundingClientRect().top-(event.clientY-grabbed);
-  if(Math.abs(astray)>1){
-    room.style.height=editor.clientHeight+'px';
-    editor.append(room);
-    editor.scrollTop+=astray;
-    const short=event.clientY-grabbed-gap.getBoundingClientRect().top;
-    if(short>1)editor.style.paddingTop=parseFloat(getComputedStyle(editor).paddingTop)+short+'px';
-  }
   // What it can pass: other sections, or other moves and the headings between them.
   const alone=kind==='move' && editing.document.sections[from.s].sequence.length===1;
   const others=alone?[]:[...editor.querySelectorAll(kind==='section'?'.section':'.section>header,.move')]
@@ -327,10 +280,7 @@ function lift(kind,from,handle,event){
     const to=kind==='section'?{s}:{s,k:[...section.querySelectorAll('.move')].filter(move=>move!==item && above(move)).length};
     gap.remove();
     item.classList.remove('lifted');
-    editor.classList.remove('sorting');
     for(const name of ['left','width','top'])item.style[name]='';
-    editor.style.paddingTop='';
-    room.remove();
     if(keep)place(kind,from,to);
     if(kind==='section')editor.querySelectorAll('.section')[keep?s:from.s].scrollIntoView({block:'nearest'});
   };
@@ -378,10 +328,10 @@ function grip(kind,from){
 }
 // A named control for a value that has a default, which a changed value can be set back to.
 function setting(label,how,value,set){
-  const reset=make('button',{className:'icon reset',textContent:'↺',title:`Reset to ${words(how.default)}`});
-  reset.setAttribute('aria-label',`Reset ${label} to ${words(how.default)}`);
+  const reset=make('button',{className:'icon reset',textContent:'↺',title:`Reset to ${inWords(how.default)}`});
+  reset.setAttribute('aria-label',`Reset ${label} to ${inWords(how.default)}`);
   // The button keeps its place when there is nothing to reset, so nothing moves.
-  const show=now=>{reset.style.visibility=now===undefined || now===how.default?'hidden':'visible';};
+  const show=now=>{reset.style.visibility=now===undefined || same(now,how.default)?'hidden':'visible';};
   const line=row(label,control(how,value,next=>{show(next);set(next);}));
   reset.onclick=()=>{
     set(undefined);
@@ -407,17 +357,28 @@ function row(label,field){
   (field.matches('input,textarea')?field:field.querySelector('input')).setAttribute('aria-label',label);
   return make('div',{className:'row'},make('span',{textContent:label,ariaHidden:'true'}),field);
 }
+// What a move changes from its defaults, in a few words. Its counts are shown on their own.
+function inShort(figure,changes){
+  return Object.entries(changes).filter(([key])=>key!=='counts')
+    .map(([key,value])=>value===true?words(key):value===false?`no ${words(key)}`
+      :`${words(key)} ${inWords(value)}`).join(', ');
+}
 // The figures a formation can dance, by name.
 function figuresFor(formation){
   return Object.entries(editing.allowed.figures)
-    .filter(([,{formations}])=>!formations || formations.includes(formation))
+    .filter(([,{formations}])=>formations.includes(formation))
     .map(([name])=>name).sort();
 }
 const formationOf=()=>editing.document.formation??editing.allowed.fields.formation.default;
 function changed({rebuild=false,at}={}){
   editing.dirty=true;
+  tellKept();
   if(at!==undefined)editing.at=at;
-  if(rebuild)drawEditor();
+  if(rebuild){
+    // What was said may be about something that has moved.
+    editing.said={};
+    drawEditor();
+  }
   clearTimeout(previewSoon);
   previewSoon=setTimeout(preview,250);
 }
@@ -458,27 +419,48 @@ function about(){
 function drawEditor(){
   const {document:dance,allowed}=editing,formation=allowed.formations[formationOf()];
   const scroll=editor.scrollTop;
-  const save=make('button',{textContent:'Save',onclick:saveDance});
-  const done=make('button',{className:'plain',textContent:'Done',onclick:stopEditing});
-  const top=make('div',{className:'bar'},make('b',{textContent:'Editing'}),save,done);
+  const top=make('div',{className:'bar'},
+    make('div',{className:'whose'},make('b',{textContent:editing.copy?'Editing a copy':'New dance'}),make('small',{id:'kept',role:'status'})),
+    make('button',{className:'plain switch',onclick:()=>watch(!editor.classList.contains('watching'))}),
+    make('button',{textContent:'Save file',onclick:saveDance}),
+    make('button',{className:'plain',textContent:'Close',onclick:closeEditor}));
   const fields=allowed.fields;
   const size=formation.units==='threes'?'Lines of three':'Couples';
+  const title=row('Title',control(fields.title,dance.title,value=>{if(value)dance.title=value;changed();}));
   const general=[
-    row('Title',control(fields.title,dance.title,value=>{if(value)dance.title=value;changed();})),
     setting('Formation',fields.formation,dance.formation,value=>{
       setField('formation',value);
       // A formation of one size has no size to choose.
-      if(allowed.formations[formationOf()].couples)delete dance.couples;
+      const {couples,fewest}=allowed.formations[formationOf()];
+      if(couples)delete dance.couples;
+      else if((dance.couples??4)<fewest)setField('couples',fewest);
       changed({rebuild:true});
     }),
     formation.couples
       ?row(size,make('input',{value:formation.couples,disabled:true}))
       :setting(size,{...fields.couples,default:4,least:Math.max(fields.couples.least,formation.fewest)},dance.couples,
-        value=>{setField('couples',value);changed();}),
+        value=>{
+          setField('couples',value);
+          // What depends on the size of the set says what it now comes to.
+          for(const node of editor.querySelectorAll('.comes'))node.tell();
+          changed();
+        }),
     setting('Rounds',fields.repeats,dance.repeats,value=>{setField('repeats',value);changed();}),
     setting('Tempo',fields.tempo,dance.tempo,value=>{setField('tempo',value);changed();}),
     setting('Counts per bar',fields['counts-per-bar'],dance['counts-per-bar'],value=>{setField('counts-per-bar',value);changed();}),
   ];
+  title.dataset.key='title';
+  ['formation','couples','repeats','tempo','counts-per-bar'].forEach((key,k)=>{general[k].dataset.key=key;});
+  // Settled once, these fold to a line that says what they are.
+  const gist=make('span',{className:'gist'});
+  const settings=make('details',{className:'settings',open:editing.settings},
+    make('summary',{},make('b',{textContent:'Settings'}),gist),...general);
+  const sumUp=()=>{
+    const couples=setSize(),rounds=amountOf(dance.repeats??fields.repeats.default);
+    gist.textContent=`${words(formationOf())}, ${couples} ${unitOf()}s, ${rounds} round${rounds===1?'':'s'}, tempo ${dance.tempo??fields.tempo.default}`;
+  };
+  settings.ontoggle=()=>{editing.settings=settings.open;sumUp();};
+  sumUp();
   const names=figuresFor(formationOf());
   let index=0;
   const sections=dance.sections.map((section,s)=>{
@@ -499,36 +481,54 @@ function drawEditor(){
         // A different figure starts from its own defaults.
         steps[k]=value;
         edited({rebuild:true,at});
-      },iconOf);
+      },iconOf,()=>ask({edit:{do:'refusals',document:dance,files:editing.files,place:[s,k]}}));
       pick.querySelector('input').setAttribute('aria-label','Move');
       pick.title=known?.description??'';
-      const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{},grip('move',{s,k}),pick,
+      // At rest a move is one line: its name, whatever it changes, and its counts.
+      const changesLine=make('span',{className:'changes'});
+      const tell=()=>{changesLine.textContent=changesLine.title=inShort(figure,changesOf(steps[k]));};
+      tell();
+      const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{},grip('move',{s,k}),pick,changesLine,make('span',{className:'length',title:'Counts'}),
         make('button',{className:'icon',textContent:'×',title:'Remove move',disabled:steps.length===1,onclick:()=>{steps.splice(k,1);edited({rebuild:true});}})));
+      const values=make('div',{className:'values'});
+      move.append(values);
       for(const [key,how] of Object.entries(known?.parameters??{})){
         // Nothing to choose where only one value is allowed.
         if(how.choices?.length===1)continue;
-        move.append(setting(words(key),how,changes[key],value=>{
+        const line=setting(words(key),how,changes[key],value=>{
           const next={...changesOf(steps[k])};
           if(value===undefined)delete next[key];
           else next[key]=value;
           steps[k]=stepOf(figure,next);
+          tell();
           edited({at});
-        }));
+        });
+        line.dataset.key=key;
+        values.append(line);
       }
+      // Every move the formation does not have says so, though the compiler stops at the first.
+      if(!names.includes(figure))complain(move,`Not danced in ${words(formationOf())}. Choose another move, or remove it.`,'lasting');
       // Working on a move shows it in the player.
-      move.addEventListener('focusin',()=>{
+      const work=()=>{
         if(editing.at===at)return;
         editing.at=at;
+        // The one that was open folds, and this one stays where it is as it opens.
+        const top=move.getBoundingClientRect().top;
         editor.querySelector('.move.at')?.classList.remove('at');
         move.classList.add('at');
+        editor.scrollTop+=move.getBoundingClientRect().top-top;
         showMove();
-      });
+      };
+      // Its buttons and its grip do their own work and leave it as it is.
+      for(const kind of ['focusin','click'])move.addEventListener(kind,({target})=>{if(!target.closest('button'))work();});
       move.where={s,k};
       return move;
     });
     const add=make('button',{className:'plain',textContent:'Add move',onclick:()=>{
       steps.push(names.includes('wait')?'wait':names[0]);
-      edited({rebuild:true,at:index});
+      edited({rebuild:true,at:dance.sections.slice(0,s+1).reduce((sum,{sequence})=>sum+sequence.length,0)-1});
+      // What to add is chosen at once.
+      editor.querySelector('.move.at .chooser input').focus();
     }});
     return Object.assign(make('div',{className:'section'},head,...moves,make('div',{className:'add'},add)),{where:{s}});
   });
@@ -538,40 +538,69 @@ function drawEditor(){
   }});
   // What the compiler says stays in view at the foot of the editor, and moves nothing.
   const said=make('p',{id:'editor-error',role:'status'});
-  editor.replaceChildren(top,...general,about(),
+  editor.replaceChildren(top,title,settings,about(),
     make('h2',{textContent:'Sections'}),...sections,make('div',{className:'add'},addSection),said);
   say(editing.said);
+  watch(editor.classList.contains('watching'));
+  tellKept();
   editor.scrollTop=scroll;
+  editor.onscroll=pointOut;
   showLengths();
 }
-// What the compiler said of the dance: why it cannot be danced, what it still lacks, or a
-// note on its calls. A move it names is marked.
-function say({text='',wrong=false,note=false}={}){
+// A problem is said where it is: under the value, the move or the setting it is about, or after
+// the last move where the round does not end as it must.
+function complain(node,text,kind=''){
+  node.classList.add('wrong');
+  node.append(make('p',{className:`problem ${kind}`,textContent:text}));
+}
+function placeOf([part,s,,k,key]=[]){
+  if(part==='end')return [...editor.querySelectorAll('.section>.add')].at(-1);
+  if(part!=='sections')return part?[...editor.querySelectorAll('.row')].find(({dataset,parentElement})=>dataset.key===part && !parentElement.matches('.values')):null;
+  const section=editor.querySelectorAll('.section')[s],move=section?.querySelectorAll('.move')[k];
+  return (key && move?.querySelector(`.row[data-key="${key}"]`))??move??section;
+}
+// What the compiler said of the dance: why it cannot be danced, what it still lacks, or a note
+// on its calls. What has no place of its own is said at the foot of the editor.
+function say({text='',at=[],wrong=false,note=false}={}){
   const line=$('editor-error');
   if(!line)return;
-  line.textContent=text;
+  for(const old of editor.querySelectorAll('.problem:not(.lasting)')){
+    old.parentElement.classList.remove('wrong');
+    old.remove();
+  }
+  const place=text && !note?placeOf(at):null;
+  // A move already marked as foreign to the formation needs no second reason.
+  if(place?.closest('details'))place.closest('details').open=true;
+  if(place && !place.querySelector(':scope>.lasting'))complain(place,text);
+  line.textContent=place?'':text;
   line.className=wrong?'wrong':note?'note':'';
-  editor.querySelector('.move.wrong')?.classList.remove('wrong');
-  const [,label,figure]=wrong&&text.match(/^Round \d+, (.+?), ([a-z0-9-]+): /)||[];
-  if(!figure)return;
-  const section=editing.document.sections.findIndex(section=>section.label===label);
-  const move=editing.document.sections[section]?.sequence.findIndex(step=>figureOf(step)===figure);
-  editor.querySelectorAll('.section')[section]?.querySelectorAll('.move')[move]?.classList.add('wrong');
+  pointOut();
 }
-// Each section's length, as the compiler last worked it out.
+// A problem out of sight has a button at the foot of the editor that goes to it.
+function pointOut(){
+  const line=$('editor-error'),problem=editor.querySelector('.problem');
+  if(!line || (line.textContent && !line.querySelector('button')))return;
+  const view=editor.getBoundingClientRect(),box=problem?.getBoundingClientRect();
+  const away=box && (box.bottom<view.top+48 || box.top>view.bottom-8);
+  if(Boolean(away)===Boolean(line.querySelector('button')))return;
+  line.replaceChildren(...(away?[make('button',{className:'plain',textContent:'Show what needs a change',
+    onclick:()=>problem.scrollIntoView({block:'center'})})]:[]));
+}
+// The length of each section and move, as the compiler last worked it out.
 function showLengths(){
   const lengths=editing.good?.sections??[];
   editor.querySelectorAll('.section>header small').forEach((small,s)=>{
     small.textContent=lengths[s]?`${lengths[s].counts} counts`:'';
   });
+  const first=editing.good?.events.filter(({round})=>round===1)??[];
+  editor.querySelectorAll('.move .length').forEach((length,at)=>{
+    length.textContent=editing.good?first.filter(({move})=>move===at).reduce((sum,{counts})=>sum+counts,0):'';
+  });
 }
 // The count at which the move being worked on begins in the first round.
 function countOfMove(){
-  const {document:dance,allowed,good,at}=editing;
-  if(!good || at==null)return null;
-  const before=dance.sections.flatMap(section=>section.sequence).slice(0,at)
-    .reduce((sum,step)=>sum+(allowed.figures[figureOf(step)]?.moves??1),0);
-  return good.events[before]?.start??null;
+  const {good,at}=editing;
+  return good?.events.find(({round,move})=>round===1 && move===at)?.start??null;
 }
 function showMove(){
   const count=countOfMove();
@@ -589,8 +618,11 @@ async function preview(){
   // A dance that cannot be danced says why, and the player keeps the last one that could.
   // One that only fails to end where it must is shown anyway, as a single round.
   // The compiler names the file and line, which an editor has no use for.
-  const said=(result.error??result.unfinished??'').replace(/^\S+?:\d+:\d+: /,'');
-  was.said={text:said||(result.warnings??[]).join('\n'),wrong:Boolean(result.error),note:!said};
+  // Nor for the name of the move it is about, which is where it is shown.
+  const said=readable((result.error??result.unfinished??'').replace(/^\S+?:\d+:\d+: /,'')
+    .replace(/^Round (\d+), .+?, [a-z0-9-]+: /,(_,round)=>round==='1'?'':`In round ${round}: `)
+    .replace(/^Round 1: progression failed\. /,'').replace(/^[a-z0-9-]+\.[a-z-]+: /,''));
+  was.said={text:said||(result.warnings??[]).join('\n'),at:said?result.at:[],wrong:Boolean(result.error),note:!said};
   say(was.said);
   if(result.error)return;
   const held=frame.hidden?null:frame.contentWindow.dancescore?.time;
@@ -601,14 +633,29 @@ async function preview(){
   const count=countOfMove()??held;
   if(count!=null)frame.contentWindow.dancescore?.seek(Math.max(0,Math.floor(count)));
 }
+// Whether what has been written is in a file yet.
+function tellKept(){
+  const {copy,dirty,saved}=editing;
+  $('kept')?.replaceChildren(dirty?'Not saved yet':saved?`Saved as ${saved}`:copy?'Original unchanged':'Not saved yet');
+}
+// Where there is no room for both, the list and the dance take turns on the screen.
+function watch(on){
+  editor.classList.toggle('watching',on);
+  const button=editor.querySelector('.switch');
+  if(button)button.textContent=on?'Back to moves':'Preview';
+  if(!on && button?.offsetParent)frame.contentDocument?.querySelector('#play[aria-label="Pause"]')?.click();
+}
 // A copy of a dance, from its files, opens in the editor. The original is not touched.
-async function startEditing(files,name){
+async function startEditing(files,name,copy=false){
+  // What closing the editor goes back to: the dance as it was, until a file is saved.
+  const before=copy?{dance:frame.dance,name:$('name').textContent,...opened}:null;
   startCompiler();
   $('notice').textContent='';
   // The editor's place shows at once that it is on its way: the compiler can take a while to start.
   editButton.hidden=true;
   editor.hidden=false;
-  editor.replaceChildren(make('p',{className:'starting',role:'status',textContent:'Opening the editor…'}));
+  editor.replaceChildren(make('div',{className:'starting'},loading.querySelector('.emblem').cloneNode(true),
+    make('p',{role:'status',textContent:'Opening the editor…'})));
   const read=await ask({edit:{do:'read',files,name}}).catch(()=>({error:'Could not open the editor in this browser.'}));
   if(read.error){
     editor.hidden=true;
@@ -622,42 +669,57 @@ async function startEditing(files,name){
     dance.sections=[{label:'A',sequence:dance.sequence}];
     delete dance.sequence;
   }
-  editing={document:dance,head:read.head,allowed:read.allowed,files,name,at:null,dirty:false,good:null,said:{}};
+  editing={document:dance,head:read.head,allowed:read.allowed,files,name,copy,before,saved:null,at:null,dirty:false,good:null,said:{},settings:name==='new-dance.dance.yaml'};
   editButton.hidden=true;
   editor.hidden=false;
   drawEditor();
   await preview();
 }
 function stopEditing(){
-  if(editing?.dirty && !confirm('Leave the editor? Changes you have not saved will be lost.'))return false;
+  if(editing?.dirty && !confirm('Close without saving? Your changes will be lost.'))return false;
   clearTimeout(previewSoon);
   editing=null;
+  editor.classList.remove('watching');
   editor.hidden=true;
   editor.replaceChildren();
   editButton.hidden=!opened;
   return true;
 }
+// Closing shows what was last saved or, with nothing saved, the dance that was copied. A new
+// dance never saved leaves nothing to show but the library.
+async function closeEditor(){
+  const {before,dirty}=editing;
+  if(!stopEditing())return;
+  if(!before)$('browse').click();
+  else if(dirty)await display({dance:before.dance,warnings:[]},before.name,before.files,before.file);
+}
 async function saveDance(){
-  const was=editing,text=await written(),name=slugOf(was.document.title)+'.dance.yaml';
+  const was=editing,text=await written(),slug=slugOf(was.document.title)+'.dance.yaml';
+  let name=slug;
   try{
     if(window.showSaveFilePicker){
       const handle=await showSaveFilePicker({suggestedName:name});
       const writable=await handle.createWritable();
       await writable.write(text);
       await writable.close();
+      name=handle.name;
     }else{
       const url=URL.createObjectURL(new File([text],name,{type:'application/yaml'}));
       make('a',{href:url,download:name}).click();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
     }
     was.dirty=false;
+    was.saved=name;
+    const files={...was.files,[was.name]:text};
+    was.before={dance:was.good,name,files:async()=>files,file:was.name};
+    if(editing===was)tellKept();
   }catch(error){
     if(error.name!=='AbortError')say({text:'Could not save the dance.',wrong:true});
   }
 }
 editButton.onclick=async()=>{
   const {files,file}=opened;
-  startEditing({...await files()},file);
+  startEditing({...await files()},file,true);
 };
 $('new').onclick=async()=>{
   const id=++generation;

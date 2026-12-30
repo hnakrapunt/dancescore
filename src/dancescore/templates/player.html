@@ -17,7 +17,14 @@ header{display:grid;grid-template-columns:98px 1fr 98px;align-items:center;gap:1
   padding:12px var(--gap);border-bottom:3px double var(--edge)}
 header .title,h1{grid-column:2}
 #file-tools{grid-column:1;grid-row:1;display:flex;gap:5px}
-#file-tools [hidden]{display:none}
+#file-tools [hidden]{display:none!important}
+/* The name of the edit button is written out where the header has room for it. */
+#edit span{display:none}
+@media(min-width:900px){
+  header:has(#edit:not([hidden])){grid-template-columns:190px 1fr 190px}
+  #edit{display:flex;gap:6px;width:auto;padding:0 12px 0 8px;border-radius:22px;font:650 13px var(--text);white-space:nowrap}
+  #edit span{display:inline}
+}
 #open.saved::after{content:"";position:absolute;top:6px;right:4px;width:7px;height:7px;
   background:var(--amber);border:2px solid var(--bg);border-radius:50%}
 header:has(#focus:not([hidden])):has(#info:not([hidden])){grid-template-columns:152px 1fr 152px}

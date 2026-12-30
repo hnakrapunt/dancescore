@@ -23,6 +23,7 @@ const ready = start();
 self.onmessage = async ({data}) => {
   try {
     const [compile, edit] = await ready;
+    self.postMessage({working:true});
     // A selection maps file names to text, so only a request to edit holds anything else.
     const answer = typeof data.edit === 'object' ? edit(JSON.stringify(data.edit)) : compile(JSON.stringify(data));
     self.postMessage(JSON.parse(answer));

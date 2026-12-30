@@ -39,14 +39,13 @@ sections:
     sequence:
       - head-couple-sashay
   - label: Reel
-    counts: 8 * couples + 4
     sequence:
       - reel-the-set
       - sashay-back
   - label: March
-    counts: 4 * couples + 8 + (-76 - 12 * couples) % 16
     sequence:
       - cast-off-and-arch
       # Everyone waits out what is left of the 16-count phrase the march ends in.
       - wait:
-          counts: (-76 - 12 * couples) % 16
+          counts:
+            fill: 16

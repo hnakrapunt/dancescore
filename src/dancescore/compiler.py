@@ -11,6 +11,7 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
+from .errors import placed
 from .geometry import angle_to, ease, rotate, swell, unhurried
 from .library import DanceError, Library, load_yaml, say
 from .movement import close, movement_frames
@@ -30,6 +31,9 @@ STEP_ASIDE = 48
 class ProgressionError(DanceError):
     """A round that was danced, but left the dancers in the wrong places for the next one."""
 
+    def __init__(self, message):
+        super().__init__(message, ["end"])
+
 
 @dataclass
 class Compiled:
@@ -37,6 +41,9 @@ class Compiled:
     warnings: list[str]
     # What a draft still lacks before it is a whole dance.
     unfinished: list[str] = field(default_factory=list)
+    # Where the last round left off: its figures, and the dancers, their places and their sets.
+    score: list = field(default_factory=list)
+    floor: tuple = ()
 
 
 def location(node, path):
@@ -115,14 +122,15 @@ def compile_source(path, loader, samples=8, read=None, draft=False):
         if trail and trail[0] in ("sequence", "sections"):
             try:
                 sections = document.get("sections", [{"sequence": document.get("sequence", [])}])
-                for section in sections:
-                    for step in section.get("sequence", []):
-                        library.step(step)
+                for s, section in enumerate(sections):
+                    for k, step in enumerate(section.get("sequence", [])):
+                        with placed(*step_path(document, s, k)):
+                            library.step(step)
             except (DanceError, AttributeError, TypeError) as exc:
                 line, col = location(document, trail)
-                raise DanceError(f"{path}:{line}:{col}: {exc}") from exc
+                raise DanceError(f"{path}:{line}:{col}: {exc}", getattr(exc, "at", trail)) from exc
         line, col = location(document, trail)
-        raise DanceError(f"{path}:{line}:{col}: {error.message}")
+        raise DanceError(f"{path}:{line}:{col}: {error.message}", trail)
     try:
         result = compile_document(document, library, samples, draft=draft)
         music = own_music(document, path, read)
@@ -132,8 +140,62 @@ def compile_source(path, loader, samples=8, read=None, draft=False):
             result.unfinished,
         )
     except DanceError as exc:
-        # Structural errors have exact schema locations; semantic errors carry the figure context.
-        raise DanceError(f"{path}:1:1: {exc}") from exc
+        line, col = location(document, exc.at)
+        raise DanceError(f"{path}:{line}:{col}: {exc}", exc.at) from exc
+
+
+def step_path(document, s, k):
+    """The path to a figure in a dance written in sections, or as one run of figures."""
+    return ("sections", s, "sequence", k) if "sections" in document else ("sequence", k)
+
+
+def check_place(library, formation, name, definition, score):
+    """The library says where, and when in the round, each figure may be danced."""
+    if formation not in definition["formations"]:
+        raise DanceError(
+            f"{name} is not danced in {formation}. "
+            f"Its formations: {', '.join(definition['formations'])}"
+        )
+    after = definition.get("after")
+    if after and not any(library.is_a(earlier, after) for earlier, *_ in score):
+        raise DanceError(f"{name} must come after {after} in the round")
+    if score and score[-1][1].get("changes-partners"):
+        raise DanceError(f"{score[-1][0]} changes partners, so it must end the round")
+
+
+def refusals(document, library, s, k):
+    """Why each figure of the formation that cannot be danced at this place in the round
+    cannot. Nothing is known of a place after a figure that cannot be danced itself."""
+    before = [dict(section) for section in document["sections"][: s + 1]]
+    before[s]["sequence"] = before[s]["sequence"][:k]
+    for section in before:
+        section.pop("counts", None)
+    try:
+        so_far = compile_document(
+            {**document, "sections": before}, library, samples=1, paths=False, draft=True
+        )
+    except DanceError:
+        return {}
+    formation, (dancers, places, groups) = so_far.data["formation"], so_far.floor
+    size = len(library.formations[formation]["unit"])
+    found = {}
+    for name in library.figures:
+        if formation not in library.danced_in(name):
+            continue
+        poses, score = deepcopy(places), list(so_far.score)
+        try:
+            for part, definition, params, *_ in library.expand(
+                [name], len(dancers) // size, so_far.data["cycle-counts"]
+            ):
+                check_place(library, formation, part, definition, score)
+                movement = library.movements[definition["motion"]]
+                poses = deepcopy(
+                    movement_frames(movement, params, poses, dancers, groups, 1)[-1]["poses"]
+                )
+                score.append((part, definition))
+        except DanceError as exc:
+            found[name] = str(exc)
+    return found
 
 
 def compile_document(document, library, samples=8, paths=True, draft=False):
@@ -155,10 +217,11 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
     fixed = shape.get("couples")
     couples = document.get("couples", fixed or 4)
     if fixed and couples != fixed:
-        raise DanceError(f"{formation} requires couples: {fixed}")
+        raise DanceError(f"{formation} requires couples: {fixed}", ["couples"])
     if couples < shape["fewest"]:
-        raise DanceError(f"{formation} requires at least {shape['fewest']} couples")
-    repeats = library.number(document.get("repeats", 4), couples, "repeats", REPEATS)
+        raise DanceError(f"{formation} requires at least {shape['fewest']} couples", ["couples"])
+    with placed("repeats"):
+        repeats = library.amount(document.get("repeats", 4), couples, "repeats", REPEATS)
     if draft:
         repeats = 1
     tempo = document.get("tempo", 112)
@@ -167,34 +230,26 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
     )
     score = []
     section_info = []
-    cycle = 0
-    for section in sections:
+    cycle = moves = 0
+    for s, section in enumerate(sections):
         start = cycle
-        for name, definition, params, said, ahead in library.expand(section["sequence"], couples):
-            # The library says where and when each figure may be danced.
-            if formation not in definition["formations"]:
-                raise DanceError(
-                    f"{name} is not danced in {formation}. "
-                    f"Its formations: {', '.join(definition['formations'])}"
-                )
-            after = definition.get("after")
-            if after and not any(library.is_a(earlier, after) for earlier, *_ in score):
-                raise DanceError(f"{name} must come after {after} in the round")
-            if score and score[-1][1].get("changes-partners"):
-                raise DanceError(f"{score[-1][0]} changes partners, so it must end the round")
-            if len(score) >= 1024:
-                raise DanceError("Expanded dance exceeds 1024 figures")
-            score.append((name, definition, params, section["label"], cycle, said, ahead))
-            cycle += params["counts"]
-        expected = library.number(
-            section.get("counts", cycle - start),
-            couples,
-            f"Section {section['label']}",
-            {"type": "number"},
-        )
+        for k, step in enumerate(section["sequence"]):
+            at = step_path(document, s, k)
+            with placed(*at):
+                for name, definition, params, said, ahead in library.expand([step], couples, cycle):
+                    check_place(library, formation, name, definition, score)
+                    if len(score) >= 1024:
+                        raise DanceError("Expanded dance exceeds 1024 figures")
+                    score.append(
+                        (name, definition, params, section["label"], cycle, said, ahead, at, moves)
+                    )
+                    cycle += params["counts"]
+            moves += 1
+        expected = section.get("counts", cycle - start)
         if abs(cycle - start - expected) > 1e-6:
             raise DanceError(
-                f"Section {section['label']}: expected {expected} counts, got {cycle - start}"
+                f"Section {section['label']}: expected {expected} counts, got {cycle - start}",
+                ["sections", s],
             )
         section_info.append({"label": section["label"], "start": start, "counts": cycle - start})
     if cycle > 4096 or len(score) > 1024:
@@ -249,7 +304,9 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
         places.append(positions)
         before = deepcopy(poses)
         waiting_progress = through = 0
-        for index, (name, definition, params, section, offset, said, ahead) in enumerate(score):
+        for index, (name, definition, params, section, offset, said, ahead, at, move) in enumerate(
+            score
+        ):
             start = repetition * cycle + offset
             movement = library.movements[definition["motion"]]
             try:
@@ -295,7 +352,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                 if waiting:
                     waiting_progress += params["counts"]
             except DanceError as exc:
-                raise DanceError(f"Round {repetition + 1}, {section}, {name}: {exc}") from exc
+                raise DanceError(f"Round {repetition + 1}, {section}, {name}: {exc}", at) from exc
             dancing = taking_part(movement.in_place, local)
             poses = deepcopy(local[-1]["poses"])
             for frame in local[1:]:
@@ -309,6 +366,8 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                 "dancing": dancing,
                 "start": start,
                 "counts": params["counts"],
+                # Which of the moves written in the dance this is part of.
+                "move": move,
                 "teaching": say(definition["teaching"], params),
                 "call": say(definition["call"], params),
             }
@@ -378,8 +437,8 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                             expected_x = before[i][0]
                             if not close(poses[i], [expected_x, target]):
                                 raise ProgressionError(
-                                    f"Round {repetition + 1}: progression failed for {dancers[i]['id']}; "
-                                    "the choreography must exchange the two rows and preserve sides"
+                                    f"Round {repetition + 1}: progression failed. {dancers[i]['id']} does not "
+                                    "end in the next place: ones and twos must change places and keep their sides"
                                 )
                 for out in waiting:
                     directions[out[0] // size] *= -1
@@ -475,6 +534,8 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
         },
         warnings,
         unfinished,
+        score,
+        (dancers, poses, groups),
     )
 
 

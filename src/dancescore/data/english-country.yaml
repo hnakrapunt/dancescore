@@ -890,7 +890,9 @@ figures:
       - three-couple-proper
       - longways-proper
     defaults:
-      counts: 8 * couples - 4
+      counts:
+        per-couple: 8
+        plus: -4
     description: >-
       Top couple reels to the foot, right elbow to partner and left elbow to each dancer down
       the lines. It takes four counts a turn, so 28 counts for four couples and 8 more for each
@@ -903,7 +905,9 @@ figures:
       - three-couple-proper
       - longways-proper
     defaults:
-      counts: 4 * couples + 8
+      counts:
+        per-couple: 4
+        plus: 8
     description: >-
       Top couple leads each line down the outside and arches at the foot. The others come up
       through the arch, each couple a place higher. A longer set takes longer at the same walk:

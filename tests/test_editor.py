@@ -37,10 +37,10 @@ def test_every_value_a_control_offers_is_one_the_library_allows():
             valid = Draft7Validator(spec).is_valid
             assert offered(how), (name, key)
             assert all(valid(value) for value in offered(how)), (name, key)
-            # What a figure does unless told otherwise is among them, or is a formula.
+            # What a figure does unless told otherwise is among them.
             default = how["default"]
             assert valid(default), (name, key)
-            assert default in how.get("choices", [default]) or how.get("formula"), (name, key)
+            assert default in how.get("choices", [default]), (name, key)
 
 
 def test_every_setting_of_a_dance_offers_only_what_the_schema_allows():
@@ -51,22 +51,28 @@ def test_every_setting_of_a_dance_offers_only_what_the_schema_allows():
         assert offered(how) and all(valid(value) for value in offered(how)), key
 
 
-def test_a_control_knows_choices_numbers_formulas_and_words():
-    counts = {"anyOf": [{"type": "number", "minimum": 0.5, "multipleOf": 0.5}, {"type": "string"}]}
-    assert control(counts, 8) == {
-        "default": 8,
-        "formula": True,
-        "least": 0.5,
-        "most": None,
-        "step": 0.5,
-    }
+def test_a_control_knows_choices_numbers_and_words():
+    counts = {"type": "number", "minimum": 0.5, "multipleOf": 0.5}
+    assert control(counts, 8) == {"default": 8, "least": 0.5, "most": None, "step": 0.5}
     narrowed = {"allOf": [{"enum": ["top", "bottom", "men"]}, {"enum": ["men", "top"]}]}
     assert control(narrowed, "top") == {"default": "top", "choices": ["top", "men"]}
-    assert control({"type": "string", "minLength": 1}) == {
-        "default": None,
-        "formula": False,
-        "text": True,
-    }
+    assert control({"type": "string", "minLength": 1}) == {"default": None, "text": True}
+
+
+def test_a_figure_made_of_others_is_danced_where_they_all_are():
+    library = Library()
+    for name, how in describe(library)["figures"].items():
+        parts = [library.step(step)[0] for step in library.figures[name].get("sequence", [name])]
+        shared = set.intersection(*(set(library.danced_in(part)) for part in parts))
+        assert set(how["formations"]) == shared and shared, name
+
+
+def test_a_number_that_can_depend_on_the_dance_says_how_it_can_be_set():
+    allowed = describe(Library())
+    assert allowed["fields"]["repeats"]["ways"] == {"couples": {}}
+    figures = allowed["figures"]
+    assert list(figures["wait"]["parameters"]["counts"]["ways"]) == ["per-couple", "fill"]
+    assert list(figures["circle-left"]["parameters"]["counts"]["ways"]) == ["per-couple"]
 
 
 @pytest.mark.parametrize("path", SPECS, ids=lambda path: path.name.split(".")[0])
@@ -151,39 +157,72 @@ def test_a_library_draws_its_own_icons_and_a_figure_names_one(tmp_path):
         Library([path])
 
 
-def test_a_formula_comes_to_a_value_its_control_allows_or_says_why_not():
-    allowed = describe(Library())
-    counts = allowed["figures"]["wait"]["parameters"]["counts"]
-    rounds = allowed["fields"]["repeats"]
-
-    def said(text, how=counts, couples=4):
-        return edit({"do": "work-out", "text": text, "couples": couples, "how": how})
-
-    assert said("4 * couples + 8") == {"value": 24}
-    assert said("4 * couples + 8", couples=6) == {"value": 32}
-    assert said("couples", rounds) == {"value": 4}
-    # No counts leaves a move out. No rounds is no dance.
-    assert said("0 * couples") == {"value": 0}
-    assert "from 1 to 32" in said("0 * couples", rounds)["error"]
-    assert "not a whole number" in said("couples / 3")["error"]
-    assert said("coupls + 1")["error"] == "There is nothing called coupls"
-    for text in ("4 *", "(4", "couples / 0", "[1]", "max", "import os", "'a'"):
-        assert "error" in said(text), text
-    # A power could grow without end, so it is refused before it is worked out.
-    assert "error" in said("9 ** 9 ** 9")
-    # Every name suggested is one a formula can use.
-    for name in allowed["formula"]:
-        assert "value" in said(
-            f"{name}couples, 1)"
-            if name.startswith("m")
-            else f"{name}couples)"
-            if name.endswith("(")
-            else name
-        ), name
-
-
 def test_a_passage_of_several_lines_is_kept():
     document = {"title": "Lines", "source": {"notes": "One line.\nAnother, after it."}}
     written = edit({"do": "write", "document": document})["text"]
     assert json.loads(json.dumps(parse_yaml(written, "lines"))) == document
     assert "notes: |" in written
+
+
+def broken(**changes):
+    document = {
+        "format": "dancescore/0.1",
+        "title": "Broken",
+        "formation": "two-couple-proper",
+        "sections": [
+            {"label": "A", "sequence": ["circle-left", "circle-right"]},
+            {"label": "A", "sequence": ["wait", "wait"]},
+        ],
+        **changes,
+    }
+    text = edit({"do": "write", "document": document})["text"]
+    return edit({"do": "preview", "files": {"broken.dance.yaml": text}})
+
+
+def section(*sequence):
+    return [
+        {"label": "A", "sequence": ["circle-left", "circle-right"]},
+        {"label": "A", "sequence": list(sequence)},
+    ]
+
+
+@pytest.mark.parametrize(
+    "changes, at",
+    [
+        ({"sections": section("wait", "line-up-and-back")}, ["sections", 1, "sequence", 1]),
+        ({"sections": section("wait", "reel-the-set")}, ["sections", 1, "sequence", 1]),
+        (
+            {"sections": section({"wait": {"counts": {"per-couple": 1, "plus": -9}}})},
+            ["sections", 1, "sequence", 0, "counts"],
+        ),
+        (
+            {"sections": section("wait", {"circle-left": {"turns": 99}})},
+            ["sections", 1, "sequence", 1, "turns"],
+        ),
+        ({"couples": 3}, ["couples"]),
+        ({"repeats": 99}, ["repeats"]),
+        ({"sections": section("half-turn")}, ["end"]),
+    ],
+)
+def test_what_is_wrong_says_where(changes, at):
+    result = broken(**changes)
+    assert result.get("error") or result.get("unfinished")
+    assert result["at"] == at
+
+
+@pytest.mark.parametrize("path", SPECS, ids=lambda path: path.name.split(".")[0])
+def test_a_move_is_refused_where_it_cannot_be_danced_and_only_there(path):
+    files = selection(path)
+    read = edit({"do": "read", "files": files, "name": path.name})
+    document = read["document"]
+    if "sections" not in document:
+        document["sections"] = [{"label": "A", "sequence": document.pop("sequence")}]
+    for s, part in enumerate(document["sections"]):
+        for k, step in enumerate(part["sequence"]):
+            refused = edit(
+                {"do": "refusals", "files": files, "document": document, "place": [s, k]}
+            )
+            assert "error" not in refused
+            # What a sound dance does at each place is never refused there.
+            assert (step if isinstance(step, str) else next(iter(step))) not in refused
+            assert all(isinstance(reason, str) and reason for reason in refused.values())

@@ -2303,7 +2303,7 @@ def test_hosted_library_url_and_local_selection(built):
             player.locator("#browse").click()
             page.locator("#address").fill(remote)
             page.get_by_role("button", name="Open URL").click()
-            expect(player.locator("h1")).to_have_text("Lantern Ring")
+            expect(player.locator("h1")).to_have_text("Lantern Ring", timeout=20000)
             expect(page).to_have_title("Lantern Ring")
             assert "/dancescore/compiler.gz" in fetched
             assert urlsplit(page.url).path == "/dancescore/"
@@ -2709,7 +2709,7 @@ def choose(field, words):
 def editing_page(browser, built, hosted):
     """The built app, on the website or as the offline file, saving by download."""
     base = "https://example.org/dancescore/"
-    page = browser.new_page(viewport={"width": 1200, "height": 800})
+    page = browser.new_page(viewport={"width": 1200, "height": 1200})
     page.add_init_script("delete window.showSaveFilePicker")
 
     def serve(route):
@@ -2735,7 +2735,7 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(player.locator("h1")).to_have_text("New dance", timeout=90000)
             moves = editor.locator(".move")
             expect(moves).to_have_count(2)
-            length = editor.locator(".section small")
+            length = editor.locator(".section>header small")
             expect(length).to_have_text("16 counts")
 
             # A move is one of the figures its formation can dance, and nothing else.
@@ -2746,16 +2746,27 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             assert drawn == [Library().icons["ring-left"], Library().icons["ring-right"]]
             move = moves.nth(1).get_by_label("Move", exact=True)
             move.focus()
-            names = moves.nth(1).get_by_role("option").all_text_contents()
+            names = moves.nth(1).locator("li[role=option]").all_text_contents()
             assert "circle right" in names and "reel the set" not in names
+            # One that cannot be danced from where the dancers stand says why, comes last, and
+            # cannot be chosen.
+            refused = moves.nth(1).locator("li.refused")
+            expect(refused.filter(has_text="line up and back")).to_contain_text(
+                "Must come after fall into line"
+            )
+            page.keyboard.type("line up and back")
+            page.keyboard.press("Enter")
+            page.keyboard.press("Escape")
+            expect(move).to_have_value("circle right")
+            page.keyboard.press("ControlOrMeta+a")
             # Typing narrows the list to the names with those words, and plays nothing.
             page.keyboard.type("two hand")
-            found = moves.nth(1).get_by_role("option").all_text_contents()
+            found = moves.nth(1).locator("li[role=option]").all_text_contents()
             assert found and all("two" in name and "hand" in name for name in found)
             expect(player.locator("#play")).to_have_accessible_name("Play")
             # Only a figure from the list can be chosen: anything else leaves the move as it was.
             page.keyboard.type(" zzz")
-            expect(moves.nth(1).get_by_role("option")).to_have_count(0)
+            expect(moves.nth(1).locator("li[role=option]")).to_have_count(0)
             page.keyboard.press("Enter")
             page.keyboard.press("Escape")
             expect(move).to_have_value("circle right")
@@ -2764,7 +2775,7 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             moves.nth(1).get_by_label("counts", exact=True).press("Tab")
             expect(length).to_have_text("20 counts")
             moves.nth(1).get_by_label("turns", exact=True).focus()
-            assert moves.nth(1).get_by_role("option").all_text_contents() == [
+            assert moves.nth(1).locator("li[role=option]").all_text_contents() == [
                 "0.25",
                 "0.5",
                 "0.75",
@@ -2780,6 +2791,14 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(tempo).to_have_value("240")
             expect(player.locator("#meta")).to_contain_text("240 counts/min")
 
+            # A move at rest is one line, which says what it changes. Working on one opens it.
+            expect(moves.nth(0).get_by_label("direction", exact=True)).to_be_hidden()
+            choose(moves.nth(1).get_by_label("turns", exact=True), "0.75")
+            moves.nth(0).locator(".length").click()
+            expect(moves.nth(1).locator(".changes")).to_have_text("turns 0.75")
+            expect(moves.nth(1).locator(".length")).to_have_text("12")
+            expect(moves.nth(1).get_by_label("turns", exact=True)).to_be_hidden()
+
             # A changed value can be set back to its default, and only a changed one offers to.
             reset = moves.nth(0).get_by_role("button", name="Reset direction to left")
             expect(reset).to_be_hidden()
@@ -2790,15 +2809,17 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
                 moves.nth(0).get_by_role("button", name="Reset direction to left")
             ).to_be_hidden()
 
-            # A dance that does not yet end where it began is still shown, with what it lacks.
+            # A dance that does not yet end where it began is still shown, with what it lacks
+            # said after its last move.
+            moves.nth(1).locator(".length").click()
             title_at = editor.get_by_label("Title", exact=True).evaluate("e => e.offsetTop")
             choose(moves.nth(1).get_by_label("turns", exact=True), "0.5")
-            expect(editor.locator("#editor-error")).to_contain_text("starting places")
-            # What the compiler says is at the foot of the editor, and nothing is pushed down.
+            expect(editor.locator(".section>.add .problem")).to_contain_text("starting places")
             assert editor.get_by_label("Title", exact=True).evaluate("e => e.offsetTop") == title_at
             expect(page.locator("#notice")).to_be_empty()
             expect(player.locator("#meta")).to_contain_text("20 counts")
             choose(moves.nth(1).get_by_label("turns", exact=True), "1")
+            expect(editor.locator(".problem")).to_have_count(0)
             expect(editor.locator("#editor-error")).to_be_empty()
 
             editor.get_by_label("Title", exact=True).fill("Garden Gate")
@@ -2808,29 +2829,29 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(moves).to_have_count(3)
             expect(length).to_have_text("24 counts")
 
-            # Rounds may be a formula of the set's size. Names are suggested as they are typed,
-            # and the compiler says what it comes to.
-            rounds = editor.get_by_label("Rounds", exact=True)
-            rounds.click()
-            page.keyboard.type("2 * cou")
-            field = editor.locator(".expression").first
-            expect(field.get_by_role("option")).to_have_count(1)
-            page.keyboard.press("Enter")
-            expect(rounds).to_have_value("2 * couples")
-            expect(field.get_by_text("Comes to 4 with 2 in the set")).to_be_visible()
-            # The colored text lies behind the field, which must not hide it.
-            expect(field.locator("code .name")).to_have_text("couples")
-            expect(rounds).to_have_css("background-color", "rgba(0, 0, 0, 0)")
-            page.keyboard.press("Tab")
-            expect(player.locator("#meta")).to_contain_text("24 counts")
-            # One that does not hold says so and is not used.
-            rounds.fill("2 * coupl")
-            expect(field.get_by_text("There is nothing called coupl")).to_be_visible()
-            page.keyboard.press("Escape")
-            rounds.blur()
-            expect(editor.locator("#editor-error")).to_contain_text("2 * couples is used")
-            rounds.fill("2 * couples")
-            rounds.blur()
+            # Rounds can be one to each couple, and a move so many counts to each. Set another way,
+            # a length stays what it was.
+            rounds = editor.locator(".row", has=page.get_by_label("Rounds", exact=True))
+            rounds.get_by_role("combobox").select_option("one per couple")
+            expect(rounds.get_by_label("Rounds", exact=True)).to_have_value("2")
+            wait = moves.nth(2)
+            expect(wait.get_by_label("counts", exact=True)).to_have_value("4")
+            wait.get_by_label("Set by").select_option("per couple")
+            expect(wait.get_by_label("counts", exact=True)).to_have_value("2")
+            expect(wait.get_by_text("= 4 with 2 couples")).to_be_visible()
+            # Whatever is typed, it comes to a length that is allowed.
+            wait.get_by_label("Plus").fill("-90")
+            wait.get_by_label("Plus").press("Tab")
+            expect(wait.get_by_label("Plus")).to_have_value("-3")
+            expect(length).to_have_text("21 counts")
+            # Only a wait can fill a phrase.
+            assert moves.nth(0).get_by_label("Set by").locator("option").count() == 2
+            wait.get_by_label("Set by").select_option("to fill")
+            expect(wait.get_by_label("counts", exact=True)).to_have_value("16")
+            expect(length).to_have_text("32 counts")
+            wait.get_by_role("button", name="Reset counts to 4").click()
+            expect(length).to_have_text("24 counts")
+            wait.get_by_label("Set by").select_option("per couple")
 
             # The arrow keys on a move's grip put it a place up or down, and the grip keeps focus.
             def named(k):
@@ -2887,7 +2908,7 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             editor.get_by_label("Tune", exact=True).fill("")
             editor.get_by_label("Title", exact=True).focus()
 
-            # Sections fold to their headings to be dragged, and a move can cross between them.
+            # A section is dragged whole, and a move can cross between them.
             editor.get_by_role("button", name="Add section").click()
             sections = editor.locator(".section")
             expect(sections).to_have_count(2)
@@ -2896,8 +2917,8 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             x, y = grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2
             page.mouse.move(x, y)
             page.mouse.down()
-            expect(moves.first).to_be_hidden()
-            page.mouse.move(x, y - 60, steps=8)
+            expect(moves.first).to_be_visible()
+            page.mouse.move(x, sections.nth(0).bounding_box()["y"] + 10, steps=8)
             page.mouse.up()
             expect(sections.nth(0).get_by_label("Section name")).to_have_value("New section")
             sections.nth(1).locator(".move .grip").first.focus()
@@ -2906,7 +2927,7 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             page.keyboard.press("ArrowDown")
             expect(sections.nth(0).locator(".move")).to_have_count(1)
             with page.expect_download() as download:
-                editor.get_by_role("button", name="Save").click()
+                editor.get_by_role("button", name="Save file").click()
             assert download.value.suggested_filename == "garden-gate.dance.yaml"
             saved = parse_yaml(Path(download.value.path()).read_text(), "saved")
             assert saved["title"] == "Garden Gate" and saved["tempo"] == 240
@@ -2915,9 +2936,9 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
                 "aliases": ["The Gate", "The Garden"],
                 "author": "A. Nonymous",
             }
-            assert list(saved)[-1] == "sections" and saved["repeats"] == "2 * couples"
+            assert list(saved)[-1] == "sections" and saved["repeats"] == "couples"
             assert saved["sections"][1]["sequence"] == [
-                "wait",
+                {"wait": {"counts": {"per-couple": 2}}},
                 {"circle-right": {"counts": 12}},
                 "circle-left",
             ]
@@ -2943,24 +2964,99 @@ def test_a_library_dance_is_edited_as_a_copy(built, hosted):
             editor = page.locator("#editor")
             # The editor's place says at once that it is on its way.
             expect(editor.get_by_text("Opening the editor…")).to_be_visible()
+            expect(editor.locator(".emblem")).to_be_visible()
             expect(editor.locator(".move")).to_have_count(4, timeout=90000)
             expect(editor.get_by_label("Title", exact=True)).to_have_value("Orchard Lane")
-            expect(editor.get_by_label("Couples", exact=True)).to_have_value("6")
+            expect(editor.locator(".settings summary")).to_contain_text("6 couples")
             # Working on a move shows it in the player.
             editor.locator(".move").nth(2).get_by_label("Move", exact=True).focus()
             expect(player.locator("#figure")).to_contain_text("changes", ignore_case=True)
+            editor.locator(".settings summary").click()
             editor.get_by_label("Couples", exact=True).fill("8")
             editor.get_by_label("Couples", exact=True).press("Tab")
             expect(player.locator("#meta")).to_contain_text("8 couples")
             with page.expect_download() as download:
-                editor.get_by_role("button", name="Save").click()
+                editor.get_by_role("button", name="Save file").click()
             saved = Path(download.value.path()).read_text()
             # The copy keeps what the original said and takes the change.
             original = parse_yaml((DANCES / "orchard-lane.dance.yaml").read_text(), "original")
             assert parse_yaml(saved, "saved") == {**original, "couples": 8}
-            # Leaving the editor leaves the dance as it was last shown.
-            editor.get_by_role("button", name="Done").click()
+            expect(editor.locator("#kept")).to_have_text("Saved as orchard-lane.dance.yaml")
+            # In another formation, each move it does not have says so on the move itself.
+            choose(editor.get_by_label("Formation", exact=True), "circle")
+            strange = editor.locator(".move>.problem")
+            expect(strange.first).to_contain_text("Not danced in circle")
+            choose(editor.get_by_label("Formation", exact=True), "duple minor improper")
+            # Closing without saving goes back to what was saved, or to the dance that was copied.
+            page.on("dialog", lambda dialog: dialog.accept())
+            editor.get_by_label("Title", exact=True).fill("Something else")
+            editor.get_by_label("Title", exact=True).press("Tab")
+            expect(player.locator("h1")).to_have_text("Something else")
+            expect(editor.locator("#kept")).to_have_text("Not saved yet")
+            editor.get_by_role("button", name="Close").click()
             expect(editor).to_be_hidden()
+            expect(player.locator("h1")).to_have_text("Orchard Lane")
             expect(player.locator("#meta")).to_contain_text("8 couples")
+
+            # On a phone the list and the dance take turns on the screen.
+            page.set_viewport_size({"width": 390, "height": 844})
+            player.get_by_role("button", name="Edit a copy").click()
+            expect(editor.locator("#kept")).to_have_text("Original unchanged")
+            expect(page.locator("#player")).to_be_hidden()
+            editor.get_by_role("button", name="Preview").click()
+            expect(player.locator("#play")).to_be_visible()
+            expect(editor.locator(".move").first).to_be_hidden()
+            editor.get_by_role("button", name="Back to moves").click()
+            expect(editor.locator(".move").first).to_be_visible()
+        finally:
+            browser.close()
+
+
+ENDLESS = """format: dancescore-library/0.1
+id: endless/1
+movements:
+  spin:
+    let:
+      twice(n): 0 if n == 0 else twice(n - 1) + twice(n - 1)
+    dancers:
+      - who: all
+        at: home + (twice(60), 0)
+        facing: 0
+figures:
+  spin:
+    motion: spin
+    formations:
+      - circle
+    defaults:
+      counts: 4
+    description: Never ends.
+    call: Spin
+    teaching: Spin.
+"""
+
+
+def test_a_library_that_never_finishes_is_stopped_and_the_next_dance_opens(built, tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+
+    (tmp_path / "endless.figures.yaml").write_text(ENDLESS)
+    (tmp_path / "endless.dance.yaml").write_text(
+        "format: dancescore/0.1\ntitle: Endless\nformation: circle\n"
+        "libraries:\n  - endless.figures.yaml\nsequence:\n  - spin\n"
+    )
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.goto((built / "DanceScore.html").as_uri())
+            page.evaluate("""() => {
+                // Minutes pass in moments, once the compiler is at work.
+                const wait=setTimeout;
+                window.setTimeout=(act,time,...rest)=>wait(act,time>=60000?1500:time,...rest);
+            }""")
+            page.set_input_files("#files", sorted(tmp_path.glob("endless.*.yaml")))
+            expect(page.locator("#notice")).to_contain_text("Stopped after", timeout=30000)
+            page.set_input_files("#files", DANCES / "practice.dance.yaml")
+            player = page.frame_locator("#player")
+            expect(player.locator("#cue")).to_have_text("Circle left", timeout=30000)
         finally:
             browser.close()
