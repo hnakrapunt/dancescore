@@ -1,3 +1,11 @@
+// The page that opened the dance is told which move is being danced, and when none is.
+let told=null;
+function tellDancing(){
+  const dancing=playing && time>=0?dance.events[activeIndex].move:null;
+  if(dancing===told)return;
+  told=dancing;
+  window.dispatchEvent(new CustomEvent('dancing',{detail:told}));
+}
 function tick(now){
   tickAhead();
   playAhead();
@@ -16,6 +24,7 @@ function tick(now){
     }
     draw();
   }
+  tellDancing();
   last=now;
   requestAnimationFrame(tick);
 }

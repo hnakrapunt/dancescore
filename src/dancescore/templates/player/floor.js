@@ -54,7 +54,7 @@ function floorBounds(focused){
 }
 function fitFloor(){
   focusButton.setAttribute('aria-pressed',focused);
-  focusButton.title=focused?`Show all ${unitName}`:'Focus on first set';
+  focusButton.dataset.hint=focused?`Show all ${unitName}`:'Focus on first set';
   bounds=floorBounds(focused);
   layoutFloor();
 }

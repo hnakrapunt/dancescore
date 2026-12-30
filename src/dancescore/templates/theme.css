@@ -35,3 +35,5 @@
   --dialog-shade:light-dark(#29182285,#0f0b11bd);
   font:15px/1.4 var(--text);color:var(--ink);background:var(--bg);
 }
+.control-hint{position:fixed;inset:auto;margin:0;max-width:min(260px,90vw);box-sizing:border-box;padding:4px 9px;border:0;border-radius:6px;
+  background:var(--ink);color:var(--bg);font:13px/1.35 var(--text);pointer-events:none}

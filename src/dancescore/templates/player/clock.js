@@ -29,7 +29,7 @@ let looping=prefs.get('loop')!=='0';
 const roundLabel=event=>looping && event.round>1?`Round ${event.round}`:'';
 function updateLoop(){
   $('loop').setAttribute('aria-pressed',looping);
-  $('loop').title=looping?'Stop after this form':'Loop dance';
+  $('loop').dataset.hint=looping?'Stop after this form':'Loop dance';
 }
 updateLoop();
 $('loop').onclick=()=>{

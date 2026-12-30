@@ -344,7 +344,7 @@ videoCodec(videoLongest,videoLongest*9/16).then(codec=>{exportMenu.querySelector
 function labelExport(){
   const label=exportController?`Cancel ${exportController.kind.name} export`:readyFile?`Share ${readyFile.kind.name}`:'Save a GIF, video or the dance spec';
   exportButton.setAttribute('aria-label',label);
-  exportButton.title=label;
+  exportButton.dataset.hint=label;
   exportButton.toggleAttribute('data-ready',Boolean(readyFile));
   exportButton.setAttribute('aria-expanded',exportMenu.matches(':popover-open'));
   exportButton.dataset.caption=readyFile?'Share':'Save';

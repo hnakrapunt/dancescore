@@ -88,7 +88,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor button.icon{flex:none;width:28px;height:28px;padding:0;background:transparent;color:var(--muted)}
   #editor .glyph{display:block;flex:none;width:18px;height:18px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;
     stroke-linecap:round;stroke-linejoin:round}
-  #editor :is(input,textarea,select,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+  #editor :is(input,textarea,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
   #editor button.icon:hover{color:var(--accent)}
   #editor button:disabled{opacity:.35;cursor:default}
   #editor button.reset{width:22px;height:26px}
@@ -122,6 +122,8 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .move>div:first-child .chooser{flex:1}
   #editor .move>div:first-child .chooser input{font-weight:650}
   #editor .move.wrong{border-color:var(--amber)}
+  /* The move being danced in the player. */
+  #editor .move.danced{box-shadow:inset 3px 0 var(--accent)}
   /* Each move wears the icon its library gives it. */
   #editor .move-icon{flex:none;width:24px;height:24px;fill:none;stroke:var(--accent);stroke-width:1.8;
     stroke-linecap:round;stroke-linejoin:round}
@@ -129,8 +131,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .chooser>.move-icon~input{padding-left:38px}
   #editor .chooser input{cursor:pointer;text-overflow:ellipsis}
   /* The mark of a list to open. */
-  #editor .picker{position:relative;min-width:0}
-  #editor :is(.chooser,.picker)>.glyph{position:absolute;right:6px;top:50%;translate:0 -50%;color:var(--muted);pointer-events:none}
+  #editor .chooser>.glyph{position:absolute;right:6px;top:50%;translate:0 -50%;color:var(--muted);pointer-events:none}
   #editor .chooser>input{padding-right:28px}
   /* A press on a move at rest opens the move. Its list opens from there. */
   #editor .move:not(.at) .chooser{pointer-events:none}
@@ -140,8 +141,6 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .varying>:is(.plus,small){grid-column:1/-1}
   #editor .varying .plus{display:grid;grid-template-columns:auto 64px 1fr;gap:6px;align-items:center;color:var(--muted);font-size:13px}
   #editor .varying small{color:var(--muted);line-height:1.35}
-  #editor select{appearance:none;min-width:0;width:100%;box-sizing:border-box;height:32px;padding:0 26px 0 7px;border-radius:5px;background:var(--bg);
-    color:inherit;border:1px solid var(--edge);font:14px var(--text);cursor:pointer}
   /* What folds away has a frame like a section's, so what is in it is seen to be. */
   #editor details{margin:8px 0;padding:0 10px;border:1px solid var(--edge);border-radius:8px}
   #editor details[open]{padding-bottom:6px}
@@ -165,12 +164,12 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .move:not(.at){cursor:pointer;margin-top:2px;padding:1px 6px}
   #editor .move:not(.at):hover{border-color:var(--edge)}
   #editor .move:not(.at) .row:not(.wrong){display:none}
-  /* What is changed has a small line of its own under the name. */
-  #editor .move:not(.at)>div:first-child .chooser{flex:none;max-width:75%}
+  /* What is changed follows the name, and goes under it only where the line is too short. */
+  #editor .named{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+  #editor .move:not(.at) .named{padding-left:38px}
+  #editor .move:not(.at) .named .chooser{flex:none;max-width:calc(100% + 38px);margin-left:-38px}
   #editor .move:not(.at) .chooser input{border-color:transparent;background:transparent;field-sizing:content;max-width:100%;padding-right:4px}
-  #editor .move:not(.at)>div:first-child{flex-wrap:wrap}
-  #editor .move .changes{order:1;flex:0 0 100%;box-sizing:border-box;margin-top:-7px;padding:0 0 5px 64px;font-size:12px;
-    line-height:1.3;color:var(--accent)}
+  #editor .move .changes{margin:-5px 0 5px;font-size:13px;line-height:1.3;color:var(--accent)}
   #editor .move .changes:empty{display:none}
   #editor .move.at .changes{display:none}
   #editor .length{flex:none;margin-left:auto;min-width:18px;text-align:right;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -196,7 +195,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
     box-shadow:0 6px 18px rgb(0 0 0/.22)}
   /* A list never reaches past the editor, which would slide sideways to show it. */
   #editor .row>.chooser ul{left:auto;right:0}
-  #editor .values .chooser ul{width:100%}
+  #editor :is(.values,.varying) .chooser ul{width:100%}
   #editor .chooser ul[hidden]{display:none}
   #editor .chooser li{padding:6px 8px;border-radius:4px;cursor:pointer}
   #editor .chooser li[aria-selected=true]{font-weight:700}
@@ -204,7 +203,14 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   /* A move that cannot be danced here says why, and cannot be chosen. */
   #editor .chooser li.refused{color:var(--muted);cursor:default;background:none}
   #editor .chooser li.refused .move-icon{opacity:.45}
-  #editor .chooser li.warned small{color:var(--amber)}
+  /* What is wrong with the choices under it, which stays in view while they pass. */
+  #editor .chooser li.reason{position:sticky;top:-4px;margin:4px -4px 0;padding:8px 12px 4px;border-top:1px solid var(--edge);border-radius:0;
+    background:var(--card);color:var(--muted);font-size:12px;line-height:1.35;cursor:default}
+  #editor .chooser li.reason:first-child{margin-top:-4px;border-top:0}
+  #editor .chooser li.reason.warned{color:var(--amber)}
+  #editor .chooser li:is(.warned,.refused){scroll-margin-top:48px}
+  #editor .what{margin:4px 4px 2px 26px;font-size:12.5px;line-height:1.35;color:var(--muted);opacity:1;text-align:left}
+  #editor .move:not(.at) .what{display:none}
   #editor .fold{display:none!important}
   #editor .move.at .fold{display:block!important}
   /* Moves that would finish the round, under what says it does not. */
@@ -219,7 +225,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .chooser li small{display:block;font-weight:400;font-size:12px;line-height:1.3}
   /* A problem is said right under what it is about. */
   #editor .problem{grid-column:1/-1;flex-basis:100%;margin:4px 0 2px;color:var(--amber);opacity:1;font-size:13px;line-height:1.35;text-align:left;text-wrap:wrap}
-  #editor .row.wrong :is(input,select){border-color:var(--amber)}
+  #editor .row.wrong input{border-color:var(--amber)}
   #editor .add:has(.problem){flex-wrap:wrap}
   #editor .chooser li.none{color:var(--muted);cursor:default;background:none}
   /* What the compiler says sits at the foot of the editor, over the form, and moves nothing. */
@@ -313,9 +319,9 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
 <header hidden>
   <span id="name"></span>
   <div id="file-tools">
-  <button id="browse" hidden title="Dance library" aria-label="Dance library"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg></button>
-  <button id="edit" hidden title="Edit a copy" aria-label="Edit a copy"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span>Edit a copy</span></button>
-  <button id="reconnect" hidden title="Read original" aria-label="Read original"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 15-2l1 2V4m0 6h-6M20 14a8 8 0 0 1-15 2l-1-2v6m0-6h6"/></svg></button>
+  <button id="browse" hidden data-hint="Dance library" aria-label="Dance library"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg></button>
+  <button id="edit" hidden data-hint="Edit a copy" aria-label="Edit a copy"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span>Edit a copy</span></button>
+  <button id="reconnect" hidden data-hint="Read original" aria-label="Read original"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 15-2l1 2V4m0 6h-6M20 14a8 8 0 0 1-15 2l-1-2v6m0-6h6"/></svg></button>
   </div>
 </header>
 <input type="file" id="files" multiple hidden>
@@ -823,11 +829,11 @@ async function setupLibrary(){
       // The dance's own file is the plain download; a figure library it brings along is named.
       if(name===slug+'.dance.yaml'){
         source.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
-        source.title='Download dance spec';
+        source.dataset.hint='Download dance spec';
       }else{
         source.textContent='Figures';
         source.className='figures';
-        source.title='Download figure library';
+        source.dataset.hint='Download figure library';
       }
       source.setAttribute('aria-label','Download '+name);
       row.append(source);
@@ -1010,6 +1016,8 @@ frame.onload=()=>{
     fold();
   },true);
   frame.contentWindow.addEventListener('scrubbed',showScrubbed);
+  frame.contentWindow.addEventListener('dancing',({detail})=>markDanced(detail));
+  markDanced(null);
   fileTools.querySelector('#browse').hidden=false;
   // Move the same controls and their file access handlers into the player's header.
   doc.querySelector('header')?.prepend(fileTools);
@@ -1018,6 +1026,7 @@ frame.onload=()=>{
 };
 /* include tune.js */
 /* include editor.js */
+/* include hints.js */
 setupLibrary();
 </script>
 </html>

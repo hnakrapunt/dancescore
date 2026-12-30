@@ -1826,11 +1826,11 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
                     [data, name, lead],
                 )
                 expect(music).to_have_attribute("aria-pressed", "true")
-                expect(music).to_have_attribute("title", f"Music: {name}")
+                expect(music).to_have_attribute("data-hint", f"Music: {name}")
 
             # A dance without a tune has nothing to mute.
             expect(music).to_be_disabled()
-            expect(music).to_have_attribute("title", "This dance has no music")
+            expect(music).to_have_attribute("data-hint", "This dance has no music")
             page.keyboard.press("u")
             expect(music).to_have_attribute("aria-pressed", "false")
             # A tune shorter than the dance goes round again: here after its one bar of four.
@@ -1868,7 +1868,7 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             page.keyboard.press("u")
             expect(music).to_have_attribute("aria-pressed", "false")
             assert page.evaluate("[dancescore.first, dancescore.time]") == [lead_in, lead_in]
-            expect(music).to_have_attribute("title", "Music, muted: short.mid")
+            expect(music).to_have_attribute("data-hint", "Music, muted: short.mid")
             page.keyboard.press("u")
             expect(music).to_have_attribute("aria-pressed", "true")
             assert page.evaluate("dancescore.first") == -6
@@ -2600,7 +2600,7 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
             page.goto((tmp_path / "index.html").as_uri())
             music = page.locator("#music")
             expect(music).to_have_attribute("aria-pressed", "true")
-            expect(music).to_have_attribute("title", "Music: Practice")
+            expect(music).to_have_attribute("data-hint", "Music: Practice")
             # Its two lead-in beats sound before count one.
             assert page.evaluate("[lead, dancescore.first, dancescore.tune.notes.length]") == [
                 2,
@@ -2614,7 +2614,7 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
             page.keyboard.press("u")
             expect(music).to_have_attribute("aria-pressed", "false")
             page.reload()
-            expect(music).to_have_attribute("title", "Music, muted: Practice")
+            expect(music).to_have_attribute("data-hint", "Music, muted: Practice")
             assert page.evaluate("dancescore.first") == -2
             page.keyboard.press("u")
             expect(music).to_have_attribute("aria-pressed", "true")
@@ -2631,7 +2631,7 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
             context.route("https://tunes.example/**", serve)
             write_player(fetched, tmp_path)
             page.goto((tmp_path / "index.html").as_uri())
-            expect(music).to_have_attribute("title", "Music: reel.mid")
+            expect(music).to_have_attribute("data-hint", "Music: reel.mid")
             assert page.evaluate("[lead, dancescore.tune.notes.length]") == [2, 4]
             assert asked == ["https://tunes.example/reel.mid"]
             page.reload()
@@ -2749,9 +2749,11 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             # One that cannot be danced from where the dancers stand says why, comes last, and
             # cannot be chosen.
             refused = moves.nth(1).locator("li.refused")
-            expect(refused.filter(has_text="line up and back")).to_contain_text(
-                "Must come after fall into line"
-            )
+            expect(refused.filter(has_text="line up and back")).to_have_count(1)
+            why = moves.nth(1).locator("li.reason.refused")
+            expect(why.filter(has_text="Needs a line of four across the set")).to_have_count(1)
+            # A reason is said once, however many moves it is true of.
+            assert len(set(why.all_text_contents())) == why.count()
             page.keyboard.type("line up and back")
             page.keyboard.press("Enter")
             page.keyboard.press("Escape")
@@ -2773,7 +2775,7 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             moves.nth(1).get_by_label("counts", exact=True).press("Tab")
             expect(length).to_have_text("20 counts")
             moves.nth(1).get_by_label("turns", exact=True).focus()
-            assert moves.nth(1).locator("li[role=option]").all_text_contents() == [
+            assert moves.nth(1).locator("li[role=option]:visible").all_text_contents() == [
                 "1",
                 "1.25",
                 "1.5",
@@ -2839,13 +2841,16 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             ways.first.click()
             expect(moves).to_have_count(3)
             expect(editor.locator(".problem")).to_have_count(0)
-            moves.nth(2).get_by_title("Remove move").click()
+            moves.nth(2).get_by_role("button", name="Remove move").click()
             expect(editor.locator(".section>.add .problem")).to_contain_text("starting places")
             choose(moves.nth(1).get_by_label("turns", exact=True), "1")
             # A move that would break the round says so in the list, and can still be chosen.
             move.focus()
             crossing = moves.nth(1).locator("li.warned").filter(has_text="partners cross").first
-            expect(crossing).to_contain_text("Leaves the round unfinished")
+            expect(crossing).to_be_visible()
+            expect(moves.nth(1).locator("li.reason.warned")).to_contain_text(
+                ["Leaves the round unfinished"]
+            )
             page.keyboard.press("Escape")
             expect(editor.locator(".problem")).to_have_count(0)
             expect(editor.locator("#editor-error")).to_be_empty()
@@ -2860,11 +2865,11 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             # Rounds can be one to each couple, and a move so many counts to each. Set another way,
             # a length stays what it was.
             rounds = editor.locator(".row", has=page.get_by_label("Rounds", exact=True))
-            rounds.get_by_role("combobox").select_option("one per couple")
+            choose(rounds.get_by_label("Set by"), "one per couple")
             expect(rounds.get_by_label("Rounds", exact=True)).to_have_value("2")
             wait = moves.nth(2)
             expect(wait.get_by_label("counts", exact=True)).to_have_value("4")
-            wait.get_by_label("Set by").select_option("per couple")
+            choose(wait.get_by_label("Set by"), "per couple")
             expect(wait.get_by_label("counts", exact=True)).to_have_value("2")
             expect(wait.get_by_text("= 4 with 2 couples")).to_be_visible()
             # Whatever is typed, it comes to a length that is allowed.
@@ -2873,17 +2878,27 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(wait.get_by_label("Plus")).to_have_value("-3")
             expect(length).to_have_text("21 counts")
             # Only a wait can fill a phrase.
-            assert moves.nth(0).get_by_label("Set by").locator("option").count() == 2
+            moves.nth(0).locator(".length").click()
+            moves.nth(0).get_by_label("Set by").click()
+            expect(moves.nth(0).locator("li[role=option]")).to_have_text(["counts", "per couple"])
+            page.keyboard.press("Escape")
+            wait.locator(".length").click()
+            # What is chosen from a list is said there, and the list stays closed.
+            choose(wait.get_by_label("Set by"), "counts")
+            expect(wait.get_by_label("Set by")).to_be_focused()
+            expect(wait.get_by_role("listbox")).to_have_count(0)
+            # Every menu is the editor's own.
+            expect(editor.locator("select")).to_have_count(0)
             # Lengths are added up at once, before the compiler has been asked.
             page.evaluate("() => { window.asked = ask; ask = () => new Promise(() => {}); }")
-            wait.get_by_label("Set by").select_option("to fill")
+            choose(wait.get_by_label("Set by"), "to fill")
             expect(wait.locator(".length")).to_have_text("12")
             page.evaluate("() => { ask = window.asked; }")
             expect(wait.get_by_label("counts", exact=True)).to_have_value("16")
             expect(length).to_have_text("32 counts")
             wait.get_by_role("button", name="Reset counts to 4").click()
             expect(length).to_have_text("24 counts")
-            wait.get_by_label("Set by").select_option("per couple")
+            choose(wait.get_by_label("Set by"), "per couple")
 
             # Alt with an arrow key puts a move a place up or down, and its line keeps the focus.
             def named(k):
@@ -3059,16 +3074,16 @@ def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
                 [
                     "No tune",
                     "Orchard Air32 counts",
-                    "The Long Way40 counts, round is 32",
+                    "The Long Way",
                 ]
             )
-            expect(editor.locator(".tune li.warned")).to_have_count(1)
+            expect(editor.locator(".tune li.reason")).to_have_text("40 counts, round is 32")
             # One that does not fit can still be chosen, and the warning stays in view.
             options.last.click()
             expect(tune).to_have_value("The Long Way")
             expect(said).to_contain_text("40 counts, round is 32")
             expect(said).to_have_class("tune-said off")
-            expect(player.locator("#music")).to_have_attribute("title", "Music: The Long Way")
+            expect(player.locator("#music")).to_have_attribute("data-hint", "Music: The Long Way")
             # It goes with the length of the dance as that changes.
             editor.locator(".move .length").first.click()
             counts = editor.locator(".move.at").get_by_label("counts", exact=True)
@@ -3076,6 +3091,21 @@ def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
             counts.press("Tab")
             expect(said).to_have_text("40 counts")
             expect(said).to_have_class("tune-said")
+            # Its bars must go with the dance's too.
+            editor.locator(".settings summary").click()
+            choose(editor.get_by_label("Counts per bar", exact=True), "3")
+            expect(said).to_contain_text("40 counts in 4, dance is in 3")
+            expect(said).to_have_class("tune-said off")
+            editor.get_by_role("button", name="Reset Counts per bar to 2").click()
+            expect(said).to_have_text("40 counts")
+            # What a control does shows in the page's own type, after a moment, and not over a press.
+            expect(page.locator("#editor [title]")).to_have_count(0)
+            shown = page.locator(".control-hint")
+            save = editor.get_by_role("button", name="Save file")
+            save.hover()
+            expect(shown).to_be_visible()
+            page.mouse.move(600, 500)
+            expect(shown).to_be_hidden()
 
             # An address is checked before it is taken, and a bad one leaves the tune as it was.
             for wrong, why in (
@@ -3084,12 +3114,12 @@ def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
                 ("https://tunes.example/page.mid", "not a MIDI file"),
             ):
                 tune.fill(wrong)
-                expect(editor.locator(".tune li.refused")).to_contain_text(why)
+                expect(editor.locator(".tune li.reason")).to_contain_text(why)
                 tune.press("Enter")
                 expect(said).to_contain_text(why)
                 assert page.evaluate("() => editing.document.tune").endswith("the-long-way.mid")
             tune.fill("https://tunes.example/reel.mid")
-            expect(editor.locator(".tune li.warned")).to_contain_text("68 counts, round is 40")
+            expect(editor.locator(".tune li.reason")).to_contain_text("68 counts, round is 40")
             tune.press("Tab")
             expect(said).to_contain_text("68 counts")
             # A tune from elsewhere can have its lead-in given beside it.
@@ -3097,7 +3127,7 @@ def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
             beats.fill("2")
             beats.press("Tab")
             expect(said).to_contain_text("64 counts")
-            expect(player.locator("#music")).to_have_attribute("title", "Music: reel.mid")
+            expect(player.locator("#music")).to_have_attribute("data-hint", "Music: reel.mid")
             with page.expect_download() as download:
                 editor.get_by_role("button", name="Save file").click()
             saved = parse_yaml(Path(download.value.path()).read_text(), "saved")
@@ -3162,6 +3192,23 @@ def test_a_dance_is_edited_from_the_keyboard(built):
             on(2)
             assert count() == began
             assert page.evaluate("() => editing.at") is None
+            # While the dance plays, the move being danced is marked in the list, which is
+            # otherwise left as it was.
+            danced = editor.locator(".move.danced")
+            expect(danced).to_have_count(0)
+            press_play = "() => frame.contentDocument.getElementById('play').click()"
+            page.evaluate(press_play)
+            expect(moves.first).to_have_class("move danced")
+            expect(danced).to_have_count(1)
+            on(2)
+            assert page.evaluate("() => editing.at") is None
+            page.evaluate("() => frame.contentWindow.dancescore.seek(9)")
+            expect(
+                moves.nth(page.evaluate("() => frame.contentWindow.dancescore.move"))
+            ).to_have_class("move danced")
+            page.evaluate(press_play)
+            expect(danced).to_have_count(0)
+            page.evaluate("began => frame.contentWindow.dancescore.seek(began)", began)
             # E gives the arrows to the dance, which leaves the list where it is, and back.
             press("e")
             expect(moves.nth(2).locator(".grip")).not_to_be_focused()

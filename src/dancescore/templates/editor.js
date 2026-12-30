@@ -13,8 +13,9 @@ sections:
 `;
 const words=name=>String(name).replaceAll('-',' ');
 const slugOf=title=>title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'dance';
-function make(tag,props={},...children){
+function make(tag,{hint,...props}={},...children){
   const node=Object.assign(document.createElement(tag),props);
+  if(hint)node.dataset.hint=hint;
   node.append(...children);
   return node;
 }
@@ -107,21 +108,22 @@ function varying(how,shown,put){
     // Eight bars make a phrase.
     if(way==='fill')take({fill:nearest(how.ways.fill.fill,8*(editing.document['counts-per-bar']??2))});
     draw();
-    box.querySelector('select').focus();
+    // What was chosen is said, and its list stays closed.
+    box.querySelector('.chooser').rest();
   };
   const number=(limits,held,set)=>control({...limits,default:undefined,ways:undefined},held,next=>{
     set(next);
     // Redrawn once the focus has moved on, and given back where it went.
     setTimeout(()=>{
-      const at=[...box.querySelectorAll('input,select')].indexOf(document.activeElement);
+      const at=[...box.querySelectorAll('input')].indexOf(document.activeElement);
       draw();
-      if(at>=0)box.querySelectorAll('input,select')[at]?.focus();
+      if(at>=0)box.querySelectorAll('input')[at]?.focus();
     });
   });
   const draw=()=>{
     const label=box.querySelector('input')?.ariaLabel,way=wayOf();
-    const menu=make('select',{ariaLabel:'Set by',onchange:()=>change(menu.value)},
-      ...['fixed',...Object.keys(how.ways)].map(name=>make('option',{value:name,textContent:names[name],selected:name===way})));
+    const menu=chooser(['fixed',...Object.keys(how.ways)],way,change,{name:way=>names[way]??''});
+    menu.querySelector('input').ariaLabel='Set by';
     const comes=make('small');
     comes.tell=()=>{comes.textContent=`= ${amountOf(value)} with ${setSize()} ${unitOf()}s`;};
     comes.className='comes';
@@ -132,7 +134,7 @@ function varying(how,shown,put){
     if(way==='couples')first.tell=()=>{first.value=setSize();};
     if(first.tell)first.classList.add('comes');
     if(label)first.ariaLabel=label;
-    box.replaceChildren(first,make('span',{className:'picker'},menu,icon('more')));
+    box.replaceChildren(first,menu);
     if(way==='per-couple'){
       const plus=number(how.ways['per-couple'].plus,value.plus??0,next=>take(perCouple(value['per-couple'],next)));
       plus.ariaLabel='Plus';
@@ -161,13 +163,15 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
   // The picture lies inside the field, so pressing it opens the list as the words do.
   const box=make('span',{className:'chooser'},...(picture?[picture(shown)]:[]),input,icon('more'),list);
   input.setAttribute('role','combobox');
+  // A short list needs no search, so a phone keeps its keyboard away.
+  if(choices.length<9 && !address)input.inputMode='none';
   input.setAttribute('aria-autocomplete','list');
   input.setAttribute('aria-expanded','false');
   list.setAttribute('role','listbox');
   let found=[],at=-1,refused={},warned={},noted={},soon;
   const checked={},given=text=>address && /^[a-z]+:\/\/./i.test(text.trim())?text.trim():null;
   const check=url=>checked[url]?.done??(checked[url]={refused:'Checking this address…',done:address(url).then(said=>(checked[url]={...said,done:Promise.resolve(said)}))}).done;
-  const mark=()=>[...list.children].forEach((item,k)=>{
+  const mark=()=>list.querySelectorAll('[role=option]').forEach((item,k)=>{
     item.classList.toggle('at',k===at);
     if(k===at)item.scrollIntoView({block:'nearest'});
   });
@@ -182,17 +186,23 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
     // An address is checked once it has stopped changing.
     if(url && !checked[url])soon=setTimeout(()=>check(url).then(()=>{if(!list.hidden && given(input.value)===url)open(url);}),400);
     const standing=choice=>of(choice).refused?2:of(choice).warned?1:0;
-    found=[0,1,2].flatMap(kind=>found.filter(choice=>standing(choice)===kind));
-    list.replaceChildren(...found.map(choice=>{
-      const {refused:no,warned:but,noted:also}=of(choice),reason=no??but??also;
-      const item=make('li',{className:['','warned','refused'][standing(choice)]},...(picture?[picture(choice)]:[]),
-        make('span',{},name(choice),...(reason?[make('small',{textContent:readable(reason.replace(`${choice} `,''))})]:[])));
+    // What is wrong with a choice is said once, over all the choices it is true of.
+    const wrong=choice=>readable((of(choice).refused??of(choice).warned??'').replace(`${choice} `,(_,at)=>at?'it ':''));
+    found=[0,1,2].flatMap(kind=>{
+      const alike=found.filter(choice=>standing(choice)===kind);
+      return [...new Set(alike.map(wrong))].flatMap(reason=>alike.filter(choice=>wrong(choice)===reason));
+    });
+    list.replaceChildren(...found.flatMap((choice,k)=>{
+      const {refused:no,noted:also}=of(choice),reason=wrong(choice),kind=['','warned','refused'][standing(choice)];
+      const item=make('li',{className:kind},...(picture?[picture(choice)]:[]),
+        make('span',{},name(choice),...(also && !reason?[make('small',{textContent:also})]:[])));
       if(no)item.setAttribute('aria-disabled','true');
+      if(reason)item.setAttribute('aria-description',reason);
       item.setAttribute('role','option');
       item.setAttribute('aria-selected',String(choice===shown));
       // The press chooses before the field can lose its focus.
       item.onpointerdown=event=>{event.preventDefault();choose(choice);};
-      return item;
+      return reason && (!k || wrong(found[k-1])!==reason)?[make('li',{className:`reason ${kind}`,role:'presentation',textContent:reason}),item]:[item];
     }));
     if(!found.length)list.append(make('li',{className:'none',textContent:'Nothing by that name'}));
     if(address && !url)list.append(make('li',{className:'none',textContent:'Or paste the https address of a MIDI file'}));
@@ -224,8 +234,16 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
     close();
     if(changed)pick(choice);
   };
+  // The focus can be put here without opening the list.
+  let resting=false;
+  box.rest=()=>{
+    resting=true;
+    input.focus();
+    resting=false;
+  };
   input.onfocus=async()=>{
     input.select();
+    if(resting)return;
     open('');
     const said=await limits?.().catch(()=>null);
     if(!said || said.error)return;
@@ -236,9 +254,13 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
   // A press on the field opens its list, and another closes it, unless a search is being typed.
   let pressed=false;
   input.onpointerdown=()=>{pressed=!list.hidden && input.value===name(shown??'');};
-  input.onpointerup=()=>{
-    if(list.hidden)open('');
-    else if(pressed)close();
+  // A press on text that is selected would drop the selection after the click, so it is dropped before.
+  input.onmousedown=()=>{if(list.hidden)input.setSelectionRange(0,0);};
+  input.onclick=()=>{
+    if(list.hidden){
+      input.select();
+      open('');
+    }else if(pressed)close();
   };
   input.oninput=()=>open(input.value);
   input.onblur=()=>{
@@ -385,7 +407,7 @@ function wholeDanceKeys(event){
   if(key!=='s')return undo(back?'past':'future');
   // What was being typed is taken, and saved with the rest.
   const field=document.activeElement;
-  if(editor.contains(field) && field.matches('input,textarea,select')){
+  if(editor.contains(field) && field.matches('input,textarea')){
     field.blur();
     (field.closest('.move')?.querySelector('.grip')??field).focus();
   }
@@ -470,7 +492,7 @@ function lift(kind,from,handle,event){
   step();
 }
 function grip(kind,from,name){
-  const handle=make('button',{className:'grip',title:`Drag to reorder, or press ${ALT}↑ or ${ALT}↓`},icon('grip'));
+  const handle=make('button',{className:'grip',hint:`Drag to reorder, or press ${ALT}↑ or ${ALT}↓`},icon('grip'));
   handle.setAttribute('aria-label',`${name}: ${kind}. Enter opens it, and ${APPLE?'Option':'Alt'} with an arrow key moves it.`);
   handle.onpointerdown=event=>{
     if(event.button)return;
@@ -481,7 +503,7 @@ function grip(kind,from,name){
 }
 // A named control for a value that has a default, which a changed value can be set back to.
 function setting(label,how,value,set){
-  const reset=make('button',{className:'icon reset',title:`Reset to ${inWords(how.default)}`},icon('reset'));
+  const reset=make('button',{className:'icon reset',hint:`Reset to ${inWords(how.default)}`},icon('reset'));
   reset.setAttribute('aria-label',`Reset ${label} to ${inWords(how.default)}`);
   // The button keeps its place when there is nothing to reset, so nothing moves.
   const show=now=>{reset.style.visibility=now===undefined || same(now,how.default)?'hidden':'visible';};
@@ -603,6 +625,10 @@ async function measure(url,given){
   const tune=readTune(await bytesOf(url),dance.tempo??allowed.fields.tempo.default),lead=given??tune.lead,lasts=periodOf(tune,lead);
   const goes=(long,short)=>{const times=long/short;return times>.99 && Math.abs(times-Math.round(times))<.01?Math.round(times):0;};
   const counts=`${+lasts.toFixed(2)} counts`,rounds=goes(lasts,round),laps=goes(round,lasts);
+  // Bars go together when one is so many of the other: two in one of four, but never two and three.
+  const bar=+tune.bar.toFixed(2),beat=dance['counts-per-bar']??allowed.fields['counts-per-bar'].default;
+  if(!goes(bar,beat) && !goes(beat,bar))
+    return {marked:tune.lead,lead,warned:`${counts} in ${bar}, ${rounds||laps?'dance is':`round is ${round}`} in ${beat}`};
   return {marked:tune.lead,lead,...rounds===1?{noted:counts}
     :rounds?{noted:`${counts}, ${rounds} rounds`}
     :laps?{noted:`${counts}, ${laps}× per round`}
@@ -687,7 +713,7 @@ function drawEditor(){
   const top=make('div',{className:'bar'},
     make('div',{className:'whose'},make('b',{textContent:editing.copy?'Editing a copy':'New dance'}),make('small',{id:'kept',role:'status'})),
     make('button',{className:'plain switch',onclick:()=>watch(!editor.classList.contains('watching'))}),
-    make('button',{textContent:'Save file',title:withKey('S'),onclick:saveDance}),
+    make('button',{textContent:'Save file',hint:withKey('S'),onclick:saveDance}),
     make('button',{className:'plain',textContent:'Close',onclick:closeEditor}));
   const fields=allowed.fields;
   const size=formation.units==='threes'?'Lines of three':'Couples';
@@ -739,7 +765,7 @@ function drawEditor(){
       changed();
     };
     const head=make('header',{},grip('section',{s},section.label),label,make('small',{}),
-      make('button',{className:'icon',title:'Remove section',ariaLabel:'Remove section',disabled:dance.sections.length===1,onclick:()=>removeLine({s})},icon('remove')));
+      make('button',{className:'icon',hint:'Remove section',ariaLabel:'Remove section',disabled:dance.sections.length===1,onclick:()=>removeLine({s})},icon('remove')));
     const moves=steps.map((step,k)=>{
       const at=index++,figure=figureOf(step),changes=changesOf(step),known=allowed.figures[figure];
       const pick=chooser(names,figure,value=>{
@@ -753,12 +779,14 @@ function drawEditor(){
       pick.querySelector('input').setAttribute('aria-label','Move');
       // At rest a move is one line: its name, whatever it changes, and its counts.
       const changesLine=make('span',{className:'changes'});
-      const tell=()=>{changesLine.textContent=changesLine.title=inShort(figure,changesOf(steps[k]));};
+      const tell=()=>{changesLine.textContent=inShort(figure,changesOf(steps[k]));};
       tell();
-      const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{title:known?.description??''},grip('move',{s,k},words(figure)),pick,changesLine,make('span',{className:'length',title:'Counts'}),
-        make('button',{className:'icon fold',title:'Fold (Esc)',ariaLabel:'Fold move',onclick:()=>fold()},icon('fold')),
-        make('button',{className:'icon',title:'Remove move',ariaLabel:'Remove move',disabled:steps.length===1,onclick:()=>removeLine({s,k})},icon('remove'))));
+      const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{},grip('move',{s,k},words(figure)),make('div',{className:'named'},pick,changesLine),make('span',{className:'length'}),
+        make('button',{className:'icon fold',hint:'Fold (Esc)',ariaLabel:'Fold move',onclick:()=>fold()},icon('fold')),
+        make('button',{className:'icon',hint:'Remove move',ariaLabel:'Remove move',disabled:steps.length===1,onclick:()=>removeLine({s,k})},icon('remove'))));
       const values=make('div',{className:'values'});
+      // What the move is, for as long as it is being worked on.
+      if(known?.description)move.append(make('p',{className:'what',textContent:known.description}));
       move.append(values);
       for(const [key,how] of Object.entries(known?.parameters??{})){
         // Nothing to choose where only one value is allowed.
@@ -790,7 +818,7 @@ function drawEditor(){
         if(move.classList.contains('at') && !dismissed && move.firstChild.contains(target) && !target.closest('.chooser'))fold();
         else work();
         // A press on the line, away from its fields, leaves the keys with the list.
-        if(!target.closest('input,select,textarea,.chooser'))move.querySelector('.grip').focus({preventScroll:true});
+        if(!target.closest('input,textarea,.chooser'))move.querySelector('.grip').focus({preventScroll:true});
       });
       move.where={s,k};
       return move;
@@ -809,6 +837,7 @@ function drawEditor(){
   say(editing.said);
   watch(editor.classList.contains('watching'));
   tellKept();
+  markDanced(editing.danced);
   editor.scrollTop=scroll;
   editor.onscroll=pointOut;
   // The focus stays on the line it was in, and otherwise at the settings.
@@ -832,7 +861,7 @@ async function offerWays(id){
   if(id!==previewing || editing!==was || !problem)return;
   problem.append(make('span',{className:'ways'},
     make('b',{textContent:ways.length?'Ways to finish':'No one or two moves finish it from here.'}),
-    ...ways.map(({moves,counts})=>make('button',{className:'plain',title:`Add ${moves.map(step=>words(figureOf(step))).join(', then ')}`,onclick:()=>{
+    ...ways.map(({moves,counts})=>make('button',{className:'plain',onclick:()=>{
       const section=dance.sections.at(-1);
       section.sequence.push(...moves);
       delete section.counts;
@@ -895,6 +924,14 @@ function showLengths(){
   editor.querySelector('.tune').tell();
 }
 // The count at which the move being worked on begins in the first round.
+// While the dance plays, the move being danced has a mark at the edge of its line. Nothing else
+// about the list changes, so it can be worked on meanwhile.
+function markDanced(danced){
+  if(!editing)return;
+  editing.danced=danced;
+  const moves=editor.querySelectorAll('.move'),same=editing.good && editing.shown===moves.length;
+  moves.forEach((move,k)=>move.classList.toggle('danced',same && k===danced));
+}
 function countOfMove(){
   const {good,at}=editing;
   return good?.events.find(({round,move})=>round===1 && move===at)?.start??null;
@@ -919,7 +956,7 @@ async function preview(){
   const said=readable((result.error??result.unfinished??'').replace(/^\S+?:\d+:\d+: /,'')
     .replace(/^Round (\d+), .+?, [a-z0-9-]+: /,(_,round)=>round==='1'?'':`In round ${round}: `)
     .replace(/^Round 1: progression failed\. /,'').replace(/^[a-z0-9-]+\.[a-z-]+: /,''));
-  was.said={text:said||(result.warnings??[]).join('\n'),at:said?result.at:[],wrong:Boolean(result.error),note:!said};
+  was.said={text:said||(result.warnings??[]).map(readable).join('\n'),at:said?result.at:[],wrong:Boolean(result.error),note:!said};
   say(was.said);
   if(result.error)return;
   if(was.said.at?.[0]==='end')offerWays(id);
