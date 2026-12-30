@@ -19,7 +19,11 @@ DANCESCORE_BROWSER_TESTS=1 mise exec -- uv run pytest
 - To build from another folder of dances, run `tools/build_app.py --dances <folder> --out <folder>`.
 - After changing a figure library, run `mise exec -- uv run python tools/write_schemas.py` to regenerate `schemas/`. A test fails while they are out of date.
 
-### Publish
+### Pages
+
+`src/dancescore/templates` holds the app (`app.html`) and the player (`player.html`). A line `/* include player/reel.js */` puts that file in its place when the page is built. The player’s parts, in `templates/player`, make one script: they share their names and run in the order `player.html` lists them, so a part can use at once only what comes before it.
+
+## Publish
 
 To publish a new dance, add a `*.dance.yaml` file and any sibling figure libraries to `dances/`.
 

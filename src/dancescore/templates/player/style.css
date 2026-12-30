@@ -1,0 +1,367 @@
+:root{--gap:clamp(14px,3vw,54px)}
+*{box-sizing:border-box;min-width:0;overscroll-behavior:none}
+body,h1,h2,p{margin:0}
+html,body{overflow:hidden;touch-action:pan-x pan-y}
+html{-webkit-tap-highlight-color:transparent}
+button,.controls{user-select:none;-webkit-user-select:none}
+main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.tools{display:flex;align-items:center;gap:10px;flex-shrink:0}
+header{display:grid;grid-template-columns:98px 1fr 98px;align-items:center;gap:10px;text-align:center;
+  padding:12px var(--gap);border-bottom:3px double var(--edge)}
+header .title,h1{grid-column:2}
+#file-tools{grid-column:1;grid-row:1;display:flex;gap:5px}
+#file-tools [hidden]{display:none!important}
+/* The name of the edit button is written out where the header has room for it. */
+#edit span{display:none}
+@media(min-width:900px){
+  header:has(#edit:not([hidden])){grid-template-columns:190px 1fr 190px}
+  #edit{display:flex;gap:6px;width:auto;padding:0 12px 0 8px;border-radius:22px;font:650 13px var(--text);white-space:nowrap}
+  #edit span{display:inline}
+}
+#open.saved::after{content:"";position:absolute;top:6px;right:4px;width:7px;height:7px;
+  background:var(--amber);border:2px solid var(--bg);border-radius:50%}
+header:has(#focus:not([hidden])):has(#info:not([hidden])){grid-template-columns:152px 1fr 152px}
+.tools{grid-column:3;grid-row:1;justify-self:end}
+h1{font:740 clamp(21px,2.65vw,41px)/1.04 var(--display);letter-spacing:-.02em;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#meta,.meta,.source,.explain{color:var(--muted);font-size:13px}
+#meta{margin-top:4px}
+button{font:inherit;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underline;text-underline-offset:.18em}
+.floor{min-height:0;display:grid;overflow:hidden;position:relative;
+  grid-template-columns:1fr minmax(230px,30%);
+  grid-template-rows:minmax(0,1fr);grid-template-areas:"stage instructions";
+  padding:0 var(--gap)}
+.stage{grid-area:stage;position:relative;min-height:0;container-type:size;overflow:clip}
+.stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* The bandstand: a plain platform on the edge that dancers call up. */
+/* It grows with the stage, from 20px on a phone to 32px on a large screen. */
+.band,#floor{--band:clamp(20px,4.8cqmin,32px)}
+.band{position:absolute;top:2px;left:50%;height:var(--band);translate:-50% 0;pointer-events:none;overflow:visible;
+  fill:none;stroke:var(--muted);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.band-left .band{top:50%;left:var(--band-x);translate:-50% -50%;rotate:-90deg}
+.band .dais{stroke:var(--edge)}
+.band .lip{stroke:var(--edge);stroke-width:2.2}
+.band text{stroke:none;fill:var(--muted);font:700 10.5px var(--text);letter-spacing:.03em}
+.band .name{fill:var(--ink);font:800 14px var(--display);letter-spacing:0}
+.band .up{fill:var(--accent);stroke:none}
+/* The metronome: the band's platform lights on each count and dies away before the next. */
+.band .dais{fill:color-mix(in srgb,var(--accent) calc(var(--pulse,0)*55%),var(--card))}
+#floor{position:absolute;inset:0;margin:auto auto 0;width:100%;height:calc(100% - var(--band) - 4px);overflow:visible}
+.band-left #floor{width:calc(100% - 2*var(--band) - 4px);height:calc(100% - 6px)}
+.band-left .dancer-label{transform:rotate(90deg)}
+.dancer-label{font:750 16px system-ui;text-anchor:middle;fill:#fff9ed;paint-order:stroke;stroke:#281e28bc;stroke-width:1.8;stroke-linejoin:round}
+.dancer-label.dark{fill:#2a1f2a;stroke:#fff9ed80}
+.dancer-body,#hands,#raised{stroke:light-dark(#352633,#eadbc9);stroke-width:1.7}
+#tracks{opacity:.9}
+/* Where a dancer will finish: their own outline in their color, left empty so that it reads
+   as a place and not as a person standing still. */
+#ghosts .rim{opacity:.9;fill:none;stroke:currentColor;stroke-width:2.2}
+#ghosts .cover{fill:var(--bg);stroke:none}
+h2{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.instructions{grid-area:instructions;align-self:center;position:relative;
+  --label:clamp(11px,1.6vmin,14px);
+  font-size:clamp(21px,4vmin,37px)}
+/* The move names are a reel in dance order: the move before, the current one and the next.
+   A second page joins it while a move changes. */
+.instructions,.instructions *{touch-action:none;user-select:none;-webkit-user-select:none}
+.pages{position:relative}
+/* The script makes a page as tall as the dance's tallest one, so the names keep their places
+   from move to move and the floor has the rest of the height. */
+.page{display:flex;flex-direction:column;height:var(--reel);padding:6px 16px 14px}
+.page.ghost{position:absolute;inset:0;pointer-events:none}
+.page.sizing{position:absolute;inset:0 0 auto;height:auto;visibility:hidden;pointer-events:none}
+/* A line changes size about the top of its name as it moves from one place on the reel to the next. */
+.line{flex:none;transform-origin:var(--line-origin,left) var(--name-top,0)}
+.turning .line{will-change:translate,scale,opacity}
+/* The three names share one face and weight, so a name keeps its shape as it changes place. */
+.page .instruction{display:block;width:100%;height:auto;min-height:0;background:none;border:0;border-radius:0;
+  padding:0;text-align:inherit;font-family:var(--display);font-weight:700;letter-spacing:-.013em;
+  line-height:1.1;overflow-wrap:anywhere;text-wrap:balance;color:var(--ink)}
+.page .instruction:disabled{cursor:default}
+/* The move before trails off above, on one faint line. */
+.page .earlier{height:1.7em;font-size:.6em;line-height:1.7;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;color:var(--muted);mask-image:linear-gradient(#0004,#000)}
+.movement{position:relative;display:flex;flex-direction:column}
+.teaching{font-size:clamp(13px,1.9vmin,17px);line-height:1.3;margin-top:6px;overflow-wrap:anywhere}
+/* The next move is smaller and quieter until its call begins. The room above it is for the call's label. */
+.cue{--signal:var(--accent);display:flex;flex-direction:column;font-size:.76em;
+  padding-top:calc(var(--label)*1.2 + 9px)}
+/* Before the first move the page is that move alone, in the current move's place, with its instruction. */
+.lead-in .earlier{visibility:hidden}
+.lead-in .movement{display:none}
+.lead-in .cue{font-size:1em;padding-top:0}
+.cue[data-phase="lead"]{--signal:color-mix(in srgb,var(--accent),var(--amber) var(--warmth,0%))}
+.cue[data-phase="ready"]{--signal:color-mix(in srgb,var(--amber),var(--coral) var(--warmth,0%))}
+.cue[data-phase="set"]{--signal:var(--coral)}
+/* As a call begins, a fine frame is drawn round the upcoming move: its name, and under it the
+   words to say when the call uses others. The frame hugs the text and takes no room of its own. */
+.cue-frame{position:relative;isolation:isolate;align-self:var(--cue-align,flex-start);max-width:100%;
+  --reach:max(.7em,calc(var(--label) + 3px))}
+.cue-frame::before{content:"";position:absolute;z-index:-1;inset:-.12em calc(-1*var(--reach)) -.2em;border-radius:.34em}
+.cue[data-calling-preview] .cue-frame::before{background:color-mix(in srgb,var(--accent) 11%,#0000);
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 62%,#0000)}
+.page .call{display:flex;flex-direction:column;align-items:var(--cue-align,flex-start);gap:4px;width:auto;
+  color:var(--muted);cursor:pointer}
+.cue[data-calling-preview] .call{color:var(--ink)}
+/* A tap may land a little outside the words. */
+.call::after{content:"";position:absolute;inset:-8px -16px}
+.spoken-call{font:750 .92em/1.14 var(--text);letter-spacing:0;color:var(--signal)}
+.spoken-call::before{content:open-quote}
+.spoken-call::after{content:close-quote}
+.cue:has(.cue-text:empty){visibility:hidden}
+/* Two things ride on the frame: a label when there are words to say, and the counts left
+   until the move begins. */
+.cue-label{position:absolute;bottom:calc(100% + .12em + 3px);inset-inline:0;display:flex;
+  justify-content:var(--cue-align,flex-start);font:800 var(--label)/1.2 var(--text);letter-spacing:.01em;
+  text-transform:none;white-space:nowrap;color:var(--signal);visibility:hidden}
+.cue[data-called] .cue-label{visibility:visible}
+.count{position:absolute;left:calc(100% + var(--reach));top:50%;translate:-50% -50%;display:grid;place-items:center;
+  min-width:1.7em;height:1.7em;border-radius:1em;background:var(--signal);color:var(--bg);
+  box-shadow:0 0 0 2px var(--bg);font:800 calc(var(--label) + 1px)/1 var(--text);
+  font-variant-numeric:tabular-nums;pointer-events:none}
+.count[hidden]{display:none}
+#move-meter{position:absolute;inset:0 1px;pointer-events:none}
+#move-cells{display:flex;height:100%;gap:1px}
+.move-cell{--fill:clamp(0%,calc(100% * (var(--elapsed) - var(--start)) / var(--counts)),100%);
+  flex:var(--counts) 1 0;min-width:0;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent) var(--fill),color-mix(in srgb,var(--accent) 24%,var(--edge)) 0)}
+.move-cell.group-start{margin-inline-start:2px}
+.move-cell.current{box-shadow:inset 0 0 0 1px var(--accent)}
+#call-mark{position:absolute;left:var(--entry);top:calc(100% + 2px);width:0;height:0;z-index:2;
+  transform:translateX(-50%);border-inline:4px solid transparent;border-bottom:5px solid var(--amber)}
+#call-mark.due{border-bottom-color:var(--coral)}
+.source{padding:0 20px 20px;overflow-wrap:anywhere;line-height:1.6}
+.source a{color:var(--accent);font-weight:650;text-decoration:none}
+.source a:hover{text-decoration:underline}
+/* Play sits between the other controls, banked on either side of it. Where the bar is wide
+   enough they share the timeline's row, at the right, in reach of a right thumb. */
+.controls{position:relative;padding:4px var(--gap) 10px;display:grid;align-items:center;
+  grid-template:"scrub before play after" auto/minmax(0,1fr) auto auto auto;
+  gap:4px clamp(6px,1vw,16px);--key:44px}
+#timeline{margin-inline-end:clamp(8px,2vw,28px)}
+.bank{display:flex;align-items:center;gap:clamp(2px,.6vw,8px)}
+.bank.before{grid-area:before;justify-content:flex-end}
+.bank.after{grid-area:after}
+/* A wider gap sets Loop and the view settings apart from the keys that move through the dance. */
+#loop,#next{margin-inline-end:clamp(0px,2vw - 8px,24px)}
+#position{display:none;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;
+  padding-inline-start:8px;border-inline-start:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+#timeline.show-count #position:not([hidden]){display:block}
+#timeline.show-count #hint :is(#before,#after){display:none}
+#timeline.show-count #hint{max-width:min(255px,100%)}
+#timeline.show-count #preview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#current-count{display:inline-block;text-align:right}
+#total-count{font-weight:550}
+#timeline{grid-area:scrub;position:relative;height:38px;--thumb:14px;--bar:8px}
+#strip{position:absolute;inset:auto calc(var(--thumb)/2) 9px;display:flex;height:var(--bar);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 68%,var(--edge)) var(--played,0%),var(--edge) 0);
+  border-radius:5px}
+#timeline:has(#scrub:focus-visible) #strip{outline:2px solid var(--accent);outline-offset:3px}
+#scrub:focus-visible{outline:none}
+.section{display:flex;position:relative;container-type:inline-size}
+.caption{position:absolute;bottom:calc(100% + 3px);inset-inline:3px;overflow:hidden;
+  text-align:center;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:650;color:var(--muted)}
+.section.active .caption{color:var(--accent);font-weight:800}
+.part{position:relative;box-shadow:inset 1px 0 var(--bg),inset -1px 0 var(--bg);border-radius:2px}
+.part.active{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.part.preview{background:var(--amber)}
+.section:not(.round)::before{content:"";position:absolute;inset:-2px auto -2px -1px;
+  width:1px;background:var(--muted);box-shadow:0 0 0 1px var(--bg);z-index:1}
+.section.round:not(:first-child)::before{content:"";position:absolute;top:-4px;bottom:-4px;
+  left:-2px;width:2px;background:var(--muted);box-shadow:0 0 0 2px var(--bg);z-index:1}
+@container (max-width:34px){.caption{inset-inline:1px;font-size:10px}}
+@container (max-width:17px){.caption{display:none}}
+#hint{position:absolute;bottom:calc(100% + 4px);left:var(--hint-x,0px);width:max-content;max-width:100%;
+  pointer-events:none;z-index:2;background:var(--ink);color:var(--bg);border-radius:9px;
+  padding:7px 12px;font-size:13px;font-weight:600;text-align:center;overflow-wrap:anywhere;
+  box-shadow:0 4px 18px #0002}
+#hint:not([hidden]){display:flex;align-items:center;gap:14px}
+#hint>span{font-weight:450;opacity:.75}
+#hint>span:empty{display:none}
+#before:not(:empty)::after{content:"›";margin-left:10px}
+#after:not(:empty)::before{content:"›";margin-right:10px}
+@media(max-width:760px){#hint>span{display:none}}
+#scrub{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;appearance:none;
+  background:transparent;padding:12px 0 0;z-index:1;touch-action:none}
+#scrub::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--bg)}
+#scrub::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--accent)}
+button{display:grid;place-items:center;position:relative;background:transparent;color:var(--muted);
+  width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;cursor:pointer}
+button svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+button:hover{color:var(--ink);background:var(--wash)}
+button:not(.instruction):active{scale:.94}
+#play{grid-area:play;width:60px;height:60px;background:var(--accent);color:var(--bg);outline-offset:4px;
+  box-shadow:0 0 0 4px var(--control-surface,var(--bg)),0 0 0 5px color-mix(in srgb,var(--accent) 45%,transparent)}
+#play svg{width:28px;height:28px;fill:currentColor;stroke:none}
+#play[aria-label="Play"] .pause,#play[aria-label="Pause"] .play{display:none}
+button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
+/* Every control but Play is a key: a glyph over its name. A switch that is on takes the accent,
+   and one that is off is struck through. */
+.bank>button{flex:none;display:flex;flex-direction:column;justify-content:center;gap:1px;width:var(--key);
+  border-radius:10px;font:650 10px/1.15 var(--text);letter-spacing:.01em}
+.bank>button::after{content:attr(data-caption)}
+.bank>button svg{width:21px;height:21px}
+.bank>button:disabled{opacity:.3;cursor:default;background:none;color:var(--muted)}
+.bank>button[aria-pressed="true"]{background:none}
+.bank>button:not(:disabled):hover{background:var(--wash)}
+/* Where the strip is too narrow for every key at a thumb's width, the settings fold into the
+   More key's sheet: the switches in a row, then the speeds and the kinds of file to save, each
+   laid out in a row of its own with nothing to open over the sheet. While a file is being
+   made or waits to be shared, the Save key takes the place of the kinds, and More is lit. */
+#more{display:none}
+#more[aria-expanded="true"]{background:var(--wash)}
+#more[aria-expanded="true"],#more[data-busy]{color:var(--accent)}
+#more::after{white-space:nowrap}
+#more-menu{position:fixed;inset:auto 0;margin:0 auto;width:min(344px,calc(100vw - 16px));padding:8px;gap:6px 0;
+  flex-wrap:wrap;justify-content:space-around;border:1px solid var(--edge);border-radius:14px;background:var(--card);
+  color:var(--ink);box-shadow:0 6px 18px var(--dialog-shade);--key:56px}
+#more-menu:not(:popover-open),#more-menu>#speed,#more-menu>#export:not(.busy),#export.busy+.row{display:none}
+#more-menu>#export{width:100%;height:56px;padding-top:6px;border-top:1px solid var(--edge);border-radius:0}
+/* In the sheet a file being made says so in words, with the way to stop it. */
+#more-menu>#export[data-exporting]{flex-direction:row;align-items:center;gap:10px;padding:6px 8px 0;font-size:13px}
+#more-menu>#export[data-exporting] #export-percent::before{content:"Making "}
+#more-menu>#export[data-exporting]::after{content:"Cancel";margin-left:auto;color:var(--muted)}
+#more-menu>button{height:48px}
+.choice-menu.row{position:static;flex:none;display:flex;align-items:center;gap:2px;width:100%;max-height:none!important;
+  padding:6px 0 0;border:0;border-top:1px solid var(--edge);border-radius:0;box-shadow:none;background:none;overflow:visible}
+.choice-menu.row::before{content:attr(data-caption);flex:none;width:44px;color:var(--muted);font:650 10px/1.15 var(--text)}
+.choice-menu.row button{flex:1 1 0;width:auto;min-width:0;height:44px;justify-content:center;gap:6px;padding:0}
+.choice-menu.row button[aria-checked="true"]::after{content:none}
+.off{display:none}
+button[aria-pressed="false"] .off{display:inline}
+.off.cut{stroke:var(--control-surface,var(--bg));stroke-width:5.5}
+#speed span{height:21px;font:750 15px/21px var(--text);font-variant-numeric:tabular-nums}
+#speed[data-changed]{color:var(--accent)}
+#export :is(.ring,.stop,.share),#export[data-share] .save,#export-percent:empty{display:none}
+#export[data-share] .share{display:inline}
+#export-percent{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* While a file renders, a ring fills clockwise round a stop mark and the caption counts up. */
+#export[data-exporting]{color:var(--accent)}
+#export[data-exporting] :is(.save,.share){display:none}
+#export[data-exporting] :is(.ring,.stop){display:inline}
+#export[data-exporting]::after{content:none}
+.ring{rotate:-90deg;transform-origin:center;stroke-dasharray:var(--progress,0) 1}
+.ring.track{stroke-dasharray:none;opacity:.25}
+.stop{fill:currentColor;stroke:none}
+/* A finished file waiting to be shared. */
+#export[data-ready]{color:var(--bg);background:var(--accent)}
+#export-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#export-status.error{width:max-content;max-width:calc(100vw - 24px);height:auto;clip-path:none;
+  bottom:100%;right:12px;z-index:3;padding:6px 10px;border-radius:6px;
+  background:var(--card);color:var(--ink);border:1px solid var(--edge)}
+/* A menu's right edge meets its key's, unless that would push its left edge off the screen. */
+.choice-menu{--wide:170px;--width:min(var(--wide),calc(100vw - 16px));position:fixed;inset:auto;margin:0;
+  right:min(var(--key-right,8px),calc(100vw - var(--width) - 8px));width:var(--width);
+  padding:4px;overflow:auto;border:1px solid var(--edge);border-radius:8px;background:var(--card);color:var(--ink);
+  box-shadow:0 6px 18px var(--dialog-shade)}
+.choice-menu:popover-open{display:grid}
+.choice-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;
+  padding:0 11px;border-radius:4px;color:var(--ink)}
+.choice-menu button[aria-checked="true"]{color:var(--accent);background:var(--wash)}
+.choice-menu button[aria-checked="true"]::after{content:"";width:5px;height:9px;
+  border-bottom:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
+#speed-menu{--wide:330px}
+#speed-menu:popover-open{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+#speed-menu button{justify-content:center;gap:5px;padding:0}
+#export-menu{--wide:150px}
+#export-menu [hidden]{display:none}
+#export-menu small{color:var(--muted);font:500 12px var(--text)}
+@media(prefers-reduced-motion:no-preference){
+  button:not(.instruction){transition:scale .12s,background-color .15s,color .15s}
+}
+dialog{background:var(--card);border:1px solid var(--edge);border-radius:8px;color:var(--ink);padding:0;width:min(440px,95vw);max-height:88dvh}
+dialog::backdrop{background:var(--dialog-shade)}
+dialog h2{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 20px}
+#keys dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:0;padding:4px 20px 20px}
+#keys dt{font-weight:700;white-space:nowrap}
+#keys dd{margin:0}
+button[hidden]{display:none}
+@media(max-width:960px), (max-height:540px){
+  header{grid-template-columns:81px 1fr 81px;gap:4px}
+  .floor{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage" "instructions"}
+  header,.controls{padding:8px 12px}
+  button{width:38px;height:38px}
+  .instructions{width:min(100%,440px);text-align:center;font-size:clamp(17px,5vw,22px);
+    --cue-align:center;--line-origin:center}
+  /* Below the floor, a turning page fades at the panel's edges instead of crossing the dancers. */
+  .pages{overflow:clip}
+  .turning .pages{mask-image:linear-gradient(#0000,#000 8px,#000 calc(100% - 12px),#0000)}
+  .teaching{font-size:12px;margin-top:3px;line-height:1.25}
+  .tools{gap:5px}
+  .bank>button svg{width:19px;height:19px}
+  #speed span{height:19px;font-size:14px;line-height:19px}
+  header:has(#focus:not([hidden])):has(#info:not([hidden])){grid-template-columns:96px 1fr 96px}
+  .tools:has(#focus:not([hidden])):has(#info:not([hidden])){gap:0}
+  .tools:has(#focus:not([hidden])):has(#info:not([hidden]))>button{width:32px}
+  #play{width:48px;height:48px;margin:0 6px}
+  /* A narrower bar gives the timeline a row of its own, with play in the middle below it. */
+  .controls{gap:2px 6px;padding-top:0;--key:40px;
+    grid-template:"scrub scrub scrub" auto "before play after" auto/minmax(0,1fr) auto minmax(0,1fr)}
+  #timeline{margin-inline-end:0}
+}
+@media(max-width:760px) and (orientation:portrait), (max-width:560px){
+  header .title{display:contents}
+  h1{white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:20px}
+  #meta{font-size:11px;grid-column:1/-1;grid-row:2}
+  .controls{gap:2px 0;padding:0 10px 10px;--key:44px}
+  .bank{gap:0}
+  .bank.before{justify-content:space-between}
+  #loop,#next,#play{margin:0}
+}
+@media(max-width:350px){
+  h1{font-size:15px;-webkit-line-clamp:3}
+  .controls{padding:0 6px 8px}
+}
+@media(max-height:620px) and (orientation:portrait){
+  #meta{display:none}
+  .instructions{font-size:16px}
+}
+@media(orientation:portrait) and (max-width:960px), (min-height:541px) and (max-width:960px){
+  .instructions{margin:0 auto 2px}
+  .teaching{font-size:13px;max-width:48ch;margin:3px auto 0;text-wrap:balance}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #meta{display:none}
+  h1{font-size:16px}
+  header,.controls{padding:2px 8px}
+  .controls{gap:2px 6px;padding-bottom:6px;--key:38px}
+  .bank{gap:2px}
+  .bank.before{justify-content:flex-end}
+  #timeline{height:22px;--bar:6px}
+  .caption{display:none}
+  #scrub{padding:0}
+  #strip{bottom:8px}
+  #play{width:40px;height:40px}
+  /* A short, wide screen puts the moves beside the floor, as a desktop does. */
+  .floor{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+    grid-template-areas:"stage instructions"}
+  .instructions{width:auto;margin:0;text-align:left;font-size:clamp(15px,2.2vw,20px);
+    --cue-align:flex-start;--line-origin:left}
+  .pages{overflow:visible}
+  .turning .pages{mask-image:none}
+  .teaching{font-size:12px;line-height:1.2}
+}
+@media(max-width:760px) and (orientation:portrait), (orientation:landscape) and (max-height:540px){
+  .floor{padding-inline:0}
+}
+@media(orientation:portrait) and (max-width:760px){
+  #timeline{height:26px}
+  #scrub{padding:0}
+  #strip{bottom:9px}
+}
+@media(orientation:landscape) and (max-height:300px){
+  .teaching{margin-top:2px;line-height:1.15}
+}
+/* Too narrow for every key at a thumb's width, whichever way the screen is turned: the strip
+   keeps the keys that move through the dance, and the settings keys fold into More. */
+@media(max-width:520px){
+  .controls{--key:min(52px,calc((100vw - 68px)/5.5))}
+  .controls>.bank{gap:6px}
+  .bank.before{justify-content:flex-end}
+  #more{display:flex}
+  #play{margin:0 8px}
+}

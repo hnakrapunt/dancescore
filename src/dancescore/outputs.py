@@ -30,8 +30,14 @@ def theme_css():
 
 
 def styled_template(name):
+    """A page with its styles, and with the files its `include` lines name in their places."""
     templates = files("dancescore").joinpath("templates")
-    template = templates.joinpath(name).read_text().replace("/* __THEME__ */", theme_css(), 1)
+    template = re.sub(
+        r"^/\* include (\S+) \*/\n",
+        lambda match: templates.joinpath(match[1]).read_text(),
+        templates.joinpath(name).read_text(),
+        flags=re.MULTILINE,
+    ).replace("/* __THEME__ */", theme_css(), 1)
     if "<!-- emblem -->" in template:
         template = template.replace(
             "<!-- emblem -->", templates.joinpath("emblem.svg").read_text().strip(), 1
@@ -51,19 +57,7 @@ def embedded_json(value):
 
 @cache
 def _player():
-    templates = files("dancescore").joinpath("templates")
-    replacements = {
-        "__PALETTE__": json.dumps(PALETTE),
-        "__GIFENC__": templates.joinpath("gifenc.js").read_text(),
-        "__EXPORT__": templates.joinpath("export.js").read_text(),
-        "__TUNE__": templates.joinpath("tune.js").read_text(),
-        "__MUSIC__": templates.joinpath("music.js").read_text(),
-    }
-    return re.sub(
-        "|".join(replacements),
-        lambda match: replacements[match.group()],
-        styled_template("player.html"),
-    )
+    return styled_template("player.html").replace("__PALETTE__", json.dumps(PALETTE), 1)
 
 
 def player_page(dance=None):
