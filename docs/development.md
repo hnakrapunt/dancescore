@@ -4,7 +4,7 @@
 mise exec -- uv sync
 mise exec -- uv run pytest
 mise exec -- uv run ruff check .
-mise exec -- tsc
+mise exec -- tsc --build
 mise exec -- uv run playwright install chromium
 mise exec -- uv run python tools/build_app.py
 DANCESCORE_BROWSER_TESTS=1 mise exec -- uv run pytest
@@ -22,9 +22,9 @@ DANCESCORE_BROWSER_TESTS=1 mise exec -- uv run pytest
 
 ### Pages
 
-`src/dancescore/templates` holds the app (`app.html`) and the player (`player.html`). A line `/* include player/reel.js */` puts that file in its place when the page is built. The player’s parts, in `templates/player`, make one script: they share their names and run in the order `player.html` lists them, so a part can use at once only what comes before it.
+`src/dancescore/templates` holds the app (`app.html`, with its scripts `app.js` and `editor.js`) and the player (`player.html`). A line `/* include player/reel.js */` puts that file in its place when the page is built. The player’s parts, in `templates/player`, make one script: they share their names and run in the order `player.html` lists them, so a part can use at once only what comes before it.
 
-`tsc` checks the types in the player’s scripts as they are written, and compiles nothing. `types.d.ts` declares what it cannot work out for itself. The tests run it too.
+`tsc --build` checks the types in both pages’ scripts as they are written, and compiles nothing. What it cannot work out for itself is declared in `types.d.ts`, and in `app.d.ts` for the app alone. The tests run it too.
 
 ## Publish
 

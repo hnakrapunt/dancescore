@@ -1,7 +1,9 @@
 // The editor: a dance is changed as data, through controls that offer only what its libraries
 // allow, and every change is compiled and shown in the player beside it.
-let editing=null,previewing=0,choosing=0,previewSoon;
-const editor=$('editor');
+/** @type {Editing|null} */
+let editing=null;
+let previewing=0,choosing=0,previewSoon;
+const editor=/** @type {HTMLElement} */($('editor'));
 const STARTER=`format: dancescore/0.1
 title: New dance
 formation: two-couple-proper
@@ -13,6 +15,11 @@ sections:
 `;
 const words=name=>String(name).replaceAll('-',' ');
 const slugOf=title=>title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'dance';
+/** @template {keyof HTMLElementTagNameMap} K
+    @param {K} tag
+    @param {{hint?:string,[name:string]:any}} props
+    @param {(Node|string)[]} children
+    @returns {HTMLElementTagNameMap[K]} */
 function make(tag,{hint,...props}={},...children){
   const node=Object.assign(document.createElement(tag),props);
   if(hint)node.dataset.hint=hint;
@@ -59,7 +66,7 @@ function control(how,value,set){
   // Whatever is typed becomes the nearest value that is allowed.
   input.onchange=()=>{
     if(input.value===''||Number.isNaN(Number(input.value)))return void(input.value=shown??'');
-    input.value=nearest(how,Number(input.value));
+    input.value=String(nearest(how,Number(input.value)));
     put(Number(input.value));
   };
   return input;
@@ -115,7 +122,7 @@ function varying(how,shown,put){
     set(next);
     // Redrawn once the focus has moved on, and given back where it went.
     setTimeout(()=>{
-      const at=[...box.querySelectorAll('input')].indexOf(document.activeElement);
+      const at=[...box.querySelectorAll('input')].indexOf(/** @type {Found} */(document.activeElement));
       draw();
       if(at>=0)box.querySelectorAll('input')[at]?.focus();
     });
@@ -131,7 +138,7 @@ function varying(how,shown,put){
       :way==='fixed'?number(how,value,take)
       :way==='fill'?number(how.ways.fill.fill,value.fill,fill=>take({fill}))
       :number(how.ways['per-couple']['per-couple'],value['per-couple'],each=>take(perCouple(each,value.plus??0)));
-    if(way==='couples')first.tell=()=>{first.value=setSize();};
+    if(first instanceof HTMLInputElement && way==='couples')first.tell=()=>{first.value=String(setSize());};
     if(first.tell)first.classList.add('comes');
     if(label)first.ariaLabel=label;
     box.replaceChildren(first,menu);
@@ -156,6 +163,11 @@ const readable=text=>text.replace(/[a-z0-9]+(-[a-z0-9]+)+/g,name=>
 // last, each with its reason, and one that is refused cannot be chosen. Others may be `noted`.
 // With `address`, any https address can be given too: it says the same of one, once it is checked,
 // and `turnedDown` hears why one that was typed and left cannot be used.
+/** @param {string[]} choices
+    @param {string} shown
+    @param {(choice:string)=>void} pick
+    @param {{picture?:(choice:string)=>Node,limits?:()=>Promise<any>,name?:(choice:string)=>string,
+    address?:(url:string)=>Promise<any>,turnedDown?:(why:string)=>void}} how */
 function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDown}={}){
   const input=make('input',{value:name(shown??''),spellcheck:false,autocomplete:'off'});
   // A list that scrolls would be a stop of its own for Tab, and be gone once it was reached.
@@ -320,12 +332,13 @@ function place(kind,from,to){
 const indexOf=({s,k})=>editing.document.sections.slice(0,s).reduce((sum,{sequence})=>sum+sequence.length,k);
 // The list is worked from the keyboard by its lines, a section's heading or a move. The grip of
 // a line holds the focus for it.
+/** @param {Place} place */
 function focusLine({s,k}){
   const line=[...editor.querySelectorAll('.section,.move')].find(({where})=>where.s===s && where.k===k);
   // Where it is gone, its section or the last one stands for it.
   if(!line)return k===undefined?focusLine({s:editing.document.sections.length-1}):focusLine({s});
   line.querySelector('.grip').focus({preventScroll:true});
-  (k===undefined?line.firstChild:line).scrollIntoView({block:'nearest'});
+  (k===undefined?line.firstElementChild:line).scrollIntoView({block:'nearest'});
 }
 // To the list from elsewhere: the move being worked on, or the first.
 function focusList(){
@@ -337,6 +350,7 @@ function switchSides(){
   if(editor.contains(document.activeElement))frame.contentWindow.focus();
   else focusList();
 }
+/** @param {Place} place */
 function addMove({s,k}){
   const end=ending(),to=end && indexOf({s,k})>indexOf(end)?end:{s,k};
   const names=figuresFor(formationOf()),section=editing.document.sections[to.s];
@@ -347,6 +361,7 @@ function addMove({s,k}){
   editor.querySelector('.move.at .chooser input').focus();
 }
 // A dance keeps at least one section, and a section one move.
+/** @param {Place} place */
 function removeLine({s,k}){
   const {sections}=editing.document,from=k===undefined?sections:sections[s].sequence;
   if(from.length===1)return;
@@ -359,6 +374,7 @@ function removeLine({s,k}){
   focusLine(k===undefined?{s:Math.min(s,from.length-1)}:{s,k:Math.min(k,from.length-1)});
 }
 // One place up or down. A move goes on into the next section.
+/** @param {Place} place */
 function shift({s,k},way){
   const {sections}=editing.document,next=sections[s+way];
   const to=k!==undefined && sections[s].sequence[k+way]?{s,k:k+way}
@@ -408,7 +424,7 @@ function offerEditing(){
 // browser would go on to undo what was typed in other fields.
 let typing=false,untyped='';
 editor.addEventListener('input',({target})=>{typing=target.value!==untyped;});
-for(const kind of ['change','focusin','focusout'])editor.addEventListener(kind,({target})=>{typing=false;untyped=target.value;});
+for(const kind of /** @type {const} */(['change','focusin','focusout']))editor.addEventListener(kind,({target})=>{typing=false;untyped=target.value;});
 // Saving and undoing work wherever the focus is.
 function wholeDanceKeys(event){
   const key=event.key.toLowerCase();
@@ -418,7 +434,7 @@ function wholeDanceKeys(event){
   event.preventDefault();
   if(key!=='s')return undo(back?'past':'future');
   // What was being typed is taken, and saved with the rest.
-  const field=document.activeElement;
+  const field=/** @type {HTMLElement} */(document.activeElement);
   if(editor.contains(field) && field.matches('input,textarea')){
     field.blur();
     (field.closest('.move')?.querySelector('.grip')??field).focus();
@@ -438,7 +454,7 @@ function undo(from){
 // A grip lifts its move or section to follow the pointer. One gap, the size of what was lifted,
 // shows where it will land, and is its own place until it has passed a neighbor.
 function lift(kind,from,handle,event){
-  document.activeElement?.blur(); // What was being typed is taken before anything moves.
+  /** @type {HTMLElement} */(document.activeElement)?.blur(); // What was being typed is taken before anything moves.
   const item=handle.closest('.'+kind),grabbed=event.clientY-item.getBoundingClientRect().top;
   const {left,width,height}=item.getBoundingClientRect(),{margin}=getComputedStyle(item);
   const gap=make('div',{className:'gap'});
@@ -561,7 +577,7 @@ function fold(){
   const move=editor.querySelector('.move.at');
   if(!move || !editing)return;
   const inside=move.contains(document.activeElement);
-  if(inside)document.activeElement.blur();
+  if(inside)/** @type {HTMLElement} */(document.activeElement).blur();
   move.classList.remove('at');
   editing.at=null;
   if(inside)move.querySelector('.grip').focus({preventScroll:true});
@@ -604,6 +620,7 @@ function figuresFor(formation){
     .map(([name])=>name).sort();
 }
 const formationOf=()=>editing.document.formation??editing.allowed.fields.formation.default;
+/** @param {{rebuild?:boolean,at?:number|null}} how */
 function changed({rebuild=false,at}={}){
   const now=JSON.stringify(editing.document);
   if(now!==editing.written){
@@ -641,6 +658,8 @@ function setIn(document,key,value){
 }
 // How a tune goes with the dance. It fits when it lasts a whole number of rounds, or a round a
 // whole number of times through it. Any other comes apart from the dance as the two go round.
+/** What a tune comes to beside the dance.
+    @returns {Promise<Measured>} */
 async function measure(url,given){
   const {document:dance,allowed,round}=editing;
   const tune=readTune(await bytesOf(url),dance.tempo??allowed.fields.tempo.default),lead=given??tune.lead,lasts=periodOf(tune,lead);
@@ -672,7 +691,7 @@ function tuneField(){
     beats.replaceChildren();
     if(marked===undefined || tunes[dance.tune])return;
     beats.append(setting('Lead-in beats',{...allowed.fields['lead-in'],default:marked},dance['lead-in'],value=>{setField('lead-in',value);changed();}));
-    beats.firstChild.dataset.key='lead-in';
+    /** @type {HTMLElement} */(beats.firstElementChild).dataset.key='lead-in';
   };
   const name=url=>url?tunes[url]?.title??url:'No tune';
   const known=Object.keys(tunes).sort((a,b)=>name(a).localeCompare(name(b)));
@@ -694,7 +713,7 @@ function tuneField(){
   let telling=0;
   box.tell=async()=>{
     const turn=++telling,tune=dance.tune;
-    const {refused,warned,noted,lead,marked}=tune?await measure(tune,dance['lead-in']).catch(error=>({refused:whyNot(error)})):{};
+    const {refused,warned,noted,lead,marked}=tune?await measure(tune,dance['lead-in']).catch(error=>/** @type {Measured} */({refused:whyNot(error)})):{};
     if(turn!==telling)return;
     said.className='tune-said'+(refused||warned?' off':'');
     said.textContent=[refused??warned??noted??'',lead && tunes[tune]?`${lead}-beat lead-in`:''].filter(Boolean).join(', ');
@@ -710,8 +729,7 @@ function about(){
   const names={url:'Link'},{document:dance,allowed}=editing;
   const rows=Object.entries(allowed.source).map(([key,kind])=>{
     const long=kind==='list' || key==='notes',held=dance.source?.[key];
-    const field=make(long?'textarea':'input',{value:kind==='list'?(held??[]).join('\n'):held??''});
-    if(long)field.rows=2;
+    const field=make(long?'textarea':'input',{...long && {rows:2},value:kind==='list'?(held??[]).join('\n'):held??''});
     if(kind==='list')field.placeholder='One on each line';
     field.onchange=()=>{
       const lines=field.value.split('\n').map(line=>line.trim()).filter(Boolean);
@@ -850,7 +868,9 @@ function drawEditor(){
     return Object.assign(make('div',{className:'section'},head,...moves,make('div',{className:'add'},add),...kept),{where:{s}});
   });
   const addSection=make('button',{onclick:()=>{
-    const end=ending(),last=dance.sections.at(-1),section={label:'New section',sequence:[names.includes('wait')?'wait':names[0]]};
+    const end=ending(),last=dance.sections.at(-1);
+    /** @type {Written['sections'][number]} */
+    const section={label:'New section',sequence:[names.includes('wait')?'wait':names[0]]};
     // The move that ends the round goes along into the new last section, unless it is all of its own.
     if(end && end.k>0){
       section.sequence.push(last.sequence.pop());
@@ -885,7 +905,7 @@ function complain(node,text,kind=''){
 // Moves that would finish the round, each a press away.
 async function offerWays(id){
   const was=editing,{document:dance,files}=was;
-  const {ways=[]}=await ask({edit:{do:'finishes',document:dance,files}},()=>id!==previewing).catch(()=>({}));
+  const {ways=[]}=await ask({edit:{do:'finishes',document:dance,files}},()=>id!==previewing).catch(()=>/** @type {Answer} */({}));
   const problem=placeOf(['end'])?.querySelector('.problem');
   if(id!==previewing || editing!==was || !problem)return;
   problem.append(make('span',{className:'ways'},
@@ -899,6 +919,7 @@ async function offerWays(id){
       [words(figureOf(step)),inShort(figureOf(step),changesOf(step))].filter(Boolean).join(', '))),make('small',{textContent:counts})))));
   pointOut();
 }
+/** @param {any[]} at */
 function placeOf([part,s,,k,key]=[]){
   if(part==='end')return [...editor.querySelectorAll('.section>.add')].at(-1);
   if(part!=='sections')return part?[...editor.querySelectorAll('.row')].find(({dataset,parentElement})=>dataset.key===part && !parentElement.matches('.values')):null;
@@ -907,6 +928,7 @@ function placeOf([part,s,,k,key]=[]){
 }
 // What the compiler said of the dance: why it cannot be danced, what it still lacks, or a note
 // on its calls. What has no place of its own is said at the foot of the editor.
+/** @param {Said} said */
 function say({text='',at=[],wrong=false,note=false}={}){
   const line=$('editor-error');
   if(!line)return;
@@ -945,7 +967,7 @@ function showLengths(){
         // What fills a phrase is what the round has left of it.
         count+=amountOf(counts)??(counts.fill-count%counts.fill)%counts.fill;
       }
-      lines[at++].textContent=count-began;
+      lines[at++].textContent=String(count-began);
     }
     sections[s].textContent=`${count-start} counts`;
   });
@@ -1022,7 +1044,7 @@ async function startEditing(files,name,copy=false){
   editor.hidden=false;
   editor.replaceChildren(make('div',{className:'starting'},loading.querySelector('.emblem').cloneNode(true),
     make('p',{role:'status',textContent:'Opening the editor…'})));
-  const read=await ask({edit:{do:'read',files,name}}).catch(()=>({error:'Could not open the editor in this browser.'}));
+  const read=await ask({edit:{do:'read',files,name}}).catch(()=>/** @type {Answer} */({error:'Could not open the editor in this browser.'}));
   if(read.error){
     editor.hidden=true;
     editor.replaceChildren();

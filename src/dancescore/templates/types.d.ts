@@ -4,6 +4,13 @@
 type Found = HTMLButtonElement & HTMLInputElement & HTMLDialogElement & {viewBox: SVGAnimatedRect};
 interface Document {
   getElementById(id: string): Found | null;
+  // What an event in the page comes from is one of its elements.
+  addEventListener<K extends keyof DocumentEventMap>(type: K,
+    listener: (event: DocumentEventMap[K] & {target: Found}) => void, options?: boolean | AddEventListenerOptions): void;
+}
+interface WindowEventMap {
+  // The player says which move is being danced, or none.
+  dancing: CustomEvent<number | null>;
 }
 interface ParentNode {
   querySelector(selectors: string): Found | null;
@@ -24,8 +31,25 @@ interface HTMLElement {
   showPopover(options?: {source?: HTMLElement}): void;
 }
 interface Window {
-  dancescore: object;
+  dancescore: Player;
   webkitAudioContext?: typeof AudioContext;
+}
+// What the player offers the page that opened it.
+interface Player {
+  dance: Dance;
+  readonly time: number;
+  readonly move: number | undefined;
+  readonly ticked: number;
+  readonly tune: any;
+  readonly sung: any;
+  readonly first: any;
+  readonly voices: number;
+  seek(count: number): void;
+  outdate(): void;
+  // Whether a key was one of the player's.
+  pressed(event: KeyboardEvent): boolean;
+  offerKeys(keys: object[]): void;
+  offerSpec(read: () => Promise<{name: string, text: string}>): void;
 }
 // Filled in as the page is built.
 declare const __PALETTE__: string[];
