@@ -78,44 +78,36 @@ def named(step):
 
 def choices(document, library, s, k, options=None):
     """What stands against each step that could be danced at a place in the round, by its key in
-    `options`, or by name for all the figures there are: `refused`, with why it cannot be there,
-    or `warned`, with what it would break that is sound now. A figure that would leave a
-    finished round unfinished is refused as the last one, since others can be added before it. Nothing is known of a
-    place after a move that cannot be danced itself."""
+    `options`, or by name for all the figures there are: `warned`, with what would be wrong with
+    the round, or `refused`, where no round of this size has it. It is judged by the round it
+    makes and never by the one there is now, so the same round is as good however it is come by.
+    Nothing is known of a place after a move that cannot be danced itself."""
     steps = [step for section in document["sections"] for step in section["sequence"]]
     place = sum(len(section["sequence"]) for section in document["sections"][:s]) + k
     rest = steps[place + 1 :]
-    result = {"refused": {}, "warned": {}}
+    unfinished, breaks, wrong, refused = {}, {}, {}, {}
     try:
         part = Round(document, library)
         floor = part.start
         for step in steps[:place]:
             floor = part.dance(floor, step)
     except DanceError:
-        return result
-    try:
-        now = part.trouble(part.dance(floor, steps[place]), rest)
-        # How far the round is sound now. Its end counts as one more move.
-        sound = len(rest) + 1 if now is None else now[0]
-    except DanceError:
-        # With this move broken the end is not known, but the moves to come should be danced.
-        sound = len(rest)
+        return {"refused": {}, "warned": {}}
     for key, step in (options or {name: name for name in part.figures}).items():
         try:
             trouble = part.trouble(part.dance(floor, step), rest)
         except DanceError as exc:
-            result["refused"][key] = str(exc)
+            small = library.fewest_for([named(step)]) > part.couples
+            (refused if small else wrong)[key] = str(exc)
             continue
-        if trouble and trouble[0] < sound:
+        if trouble:
             index, reason = trouble
             if index == len(rest):
-                result["warned" if rest or options else "refused"][key] = (
-                    "Leaves the round unfinished"
-                )
+                unfinished[key] = "Leaves the round unfinished"
             else:
-                broken = named(rest[index])
-                result["warned"][key] = f"Breaks {broken}: {reason[0].lower()}{reason[1:]}"
-    return result
+                breaks[key] = f"Breaks {named(rest[index])}: {reason[0].lower()}{reason[1:]}"
+    # The least trouble comes first.
+    return {"refused": refused, "warned": {**unfinished, **breaks, **wrong}}
 
 
 def variants(library, name):

@@ -202,7 +202,9 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
     const wrong=choice=>readable((of(choice).refused??of(choice).warned??'').replace(`${choice} `,(_,at)=>at?'it ':''));
     found=[0,1,2].flatMap(kind=>{
       const alike=found.filter(choice=>standing(choice)===kind);
-      return [...new Set(alike.map(wrong))].flatMap(reason=>alike.filter(choice=>wrong(choice)===reason));
+      // The reasons come in the order they were given.
+      const reasons=new Set([...Object.keys(warned).filter(choice=>alike.includes(choice)),...alike].map(wrong));
+      return [...reasons].flatMap(reason=>alike.filter(choice=>wrong(choice)===reason));
     });
     list.replaceChildren(...found.flatMap((choice,k)=>{
       const {refused:no,noted:also}=of(choice),reason=wrong(choice),kind=['','warned','refused'][standing(choice)];
@@ -999,6 +1001,7 @@ async function preview(){
     .replace(/^[a-z0-9-]+\.[a-z-]+: /,''));
   was.said={text:said||(result.warnings??[]).map(readable).join('\n'),at:said?result.at:[],wrong:Boolean(result.error),note:!said};
   say(was.said);
+  tellKept();
   if(result.error)return frame.contentWindow.dancescore?.outdate();
   if(was.said.at?.[0]==='end')offerWays(id);
   const held=frame.hidden?null:frame.contentWindow.dancescore?.time;
@@ -1012,7 +1015,8 @@ async function preview(){
 // Whether what has been written is in a file yet.
 function tellKept(){
   const {copy,dirty,saved}=editing;
-  $('kept')?.replaceChildren(dirty?'Not saved yet':saved?`Saved as ${saved}`:copy?'Original unchanged':'Not saved yet');
+  const lacks=editing.said.at?.length?', not finished':'';
+  $('kept')?.replaceChildren(dirty?'Not saved yet':saved?`Saved as ${saved}${lacks}`:copy?'Original unchanged':'Not saved yet');
 }
 // Where there is no room for both, the list and the dance take turns on the screen.
 function watch(on){

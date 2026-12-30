@@ -2746,19 +2746,13 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             move.focus()
             names = moves.nth(1).locator("li[role=option]").all_text_contents()
             assert "circle right" in names and "reel the set" not in names
-            # One that cannot be danced from where the dancers stand says why, comes last, and
-            # cannot be chosen.
-            refused = moves.nth(1).locator("li.refused")
-            expect(refused.filter(has_text="line up and back")).to_have_count(1)
-            why = moves.nth(1).locator("li.reason.refused")
+            # One that cannot be danced from where the dancers stand says why, and comes last.
+            warned = moves.nth(1).locator("li.warned")
+            expect(warned.filter(has_text="line up and back")).to_have_count(1)
+            why = moves.nth(1).locator("li.reason.warned")
             expect(why.filter(has_text="Needs a line of four across the set")).to_have_count(1)
             # A reason is said once, however many moves it is true of.
             assert len(set(why.all_text_contents())) == why.count()
-            page.keyboard.type("line up and back")
-            page.keyboard.press("Enter")
-            page.keyboard.press("Escape")
-            expect(move).to_have_value("circle right")
-            page.keyboard.press("ControlOrMeta+a")
             # Typing narrows the list to the names with those words, and plays nothing.
             page.keyboard.type("two hand")
             found = moves.nth(1).locator("li[role=option]").all_text_contents()
@@ -2844,11 +2838,11 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             moves.nth(2).get_by_role("button", name="Remove move").click()
             expect(editor.locator(".section>.add .problem")).to_contain_text("where they began")
             choose(moves.nth(1).get_by_label("turns", exact=True), "1")
-            # The last move of a whole round gives way only to one that finishes it too.
+            # A move that would leave the round unfinished says so in the list, and can still be chosen.
             move.focus()
-            crossing = moves.nth(1).locator("li.refused").filter(has_text="partners cross").first
-            expect(crossing).to_have_attribute("aria-disabled", "true")
-            expect(moves.nth(1).locator("li.reason.refused")).to_contain_text(
+            crossing = moves.nth(1).locator("li.warned").filter(has_text="partners cross").first
+            expect(crossing).to_be_visible()
+            expect(moves.nth(1).locator("li.reason.warned")).to_contain_text(
                 ["Leaves the round unfinished"]
             )
             page.keyboard.press("Escape")
@@ -3329,10 +3323,10 @@ def test_a_setting_offers_only_what_the_dance_can_take(built):
             moves = editor.locator(".move")
             expect(moves).to_have_count(6, timeout=90000)
             page.wait_for_function("() => editing.shown")
-            # The last move of a whole round can only be another that finishes it.
+            # One that leaves the round unfinished can be chosen, and the list says so first.
             moves.last.get_by_label("Move", exact=True).focus()
             option = moves.last.get_by_role("option", name="balance", exact=True)
-            expect(option).to_have_attribute("aria-disabled", "true", timeout=20000)
+            expect(option).to_have_class("warned", timeout=20000)
             page.keyboard.press("Escape")
             # A formation says which of the moves it does not have.
             editor.locator(".settings summary").click()

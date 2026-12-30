@@ -260,39 +260,47 @@ def test_what_a_sound_dance_does_is_never_refused_or_warned_of(path):
             assert step not in limits["refused"] and step not in limits["warned"]
 
 
-def test_a_choice_warns_of_what_it_would_newly_break():
-    def limits(*sequence, k):
-        document = {"title": "Try", "sections": [{"label": "A", "sequence": list(sequence)}]}
-        return edit({"do": "choices", "document": document, "files": {}, "place": [0, k]})
-
-    sound = limits("circle-left", "fall-into-line", "line-up-and-back", k=1)
-    assert "line-up-and-back" in sound["warned"]["circle-left"]
-    whole = limits("circle-left", "circle-right", k=0)
-    assert "unfinished" in whole["warned"]["partners-cross"]
-    assert "circle-right" not in whole["warned"]
-    # A round that does not end where it must as it is has nothing there to break.
-    assert not limits("circle-left", "partners-cross", k=0)["warned"]
+def judged(sequence, k, **more):
+    document = {"title": "Try", "sections": [{"label": "A", "sequence": list(sequence)}], **more}
+    return edit({"do": "choices", "document": document, "files": {}, "place": [0, k]})
 
 
-def test_the_last_move_of_a_whole_round_must_finish_it():
-    def limits(*sequence, k, dance=(), **more):
-        document = {"title": "Try", "sections": [{"label": "A", "sequence": list(sequence)}]}
-        document.update(dance)
-        return edit({"do": "choices", "document": document, "files": {}, "place": [0, k], **more})
+def test_a_choice_warns_of_what_it_would_break():
+    sound = judged(["circle-left", "fall-into-line", "line-up-and-back"], 1)["warned"]
+    assert "line-up-and-back" in sound["circle-left"]
+    whole = judged(["circle-left", "circle-right"], 0)["warned"]
+    assert "unfinished" in whole["partners-cross"] and "circle-right" not in whole
+    # The size of the set is the one thing no other move can put right.
+    small = judged(["partner-set"], 0, formation="circle", couples=2)["refused"]
+    assert set(small) == {"chain-and-turn"}
 
-    whole = limits("circle-left", "circle-right", k=1)
-    assert "unfinished" in whole["refused"]["partners-cross"]
-    # While it is unfinished anyway, whatever can be danced can go there.
-    assert "partners-cross" not in limits("circle-left", "partners-cross", k=1)["refused"]
-    # A move's own values can be a step on the way, so they are only warned of.
+
+@pytest.mark.parametrize(
+    "formation, sequence",
+    [
+        ("double-circle", ["trade-sides", "turn-under", "trade-sides", "turn-under"]),
+        ("two-couple-proper", ["circle-left", "fall-into-line", "line-up-and-back"]),
+    ],
+)
+def test_a_round_is_judged_alike_however_it_is_come_by(formation, sequence):
+    """What is said of a choice depends on the round it makes, and on nothing it replaces."""
+    for k, chosen in enumerate(sequence):
+        verdicts = []
+        for there in ("wait", "partner-two-hand-turn", *sequence):
+            limits = judged([*sequence[:k], there, *sequence[k + 1 :]], k, formation=formation)
+            verdicts.append((limits["refused"].get(chosen), limits["warned"].get(chosen)))
+        assert len(set(verdicts)) == 1, chosen
+        # Nor does building it from the start, one move after another, stop anywhere.
+        assert chosen not in judged([*sequence[:k], "wait"], k, formation=formation)["refused"]
+
+
+def test_the_values_of_a_move_are_judged_as_moves_are():
     turn = "partner-two-hand-turn"
     options = [{turn: {"turns": turns}} for turns in (0.5, 1, 1.5)]
-    values = limits("circle-left", turn, k=1, options=options)
-    assert set(values["warned"]) == {0, 2} and not values["refused"]
-    assert set(limits(turn, "circle-left", k=0, options=options)["warned"]) == {0, 2}
-    ring = {"formation": "double-circle", "couples": 6}
-    last = limits("trade-sides", "turn-under", k=1, dance=ring)
-    assert "turn-under" not in last["refused"] and "balance" in last["refused"]
+    for sequence, k in [(["circle-left", turn], 1), ([turn, "circle-left"], 0)]:
+        document = {"title": "Try", "sections": [{"label": "A", "sequence": sequence}]}
+        request = {"document": document, "files": {}, "place": [0, k], "options": options}
+        assert set(edit({"do": "choices", **request})["warned"]) == {0, 2}
 
 
 @pytest.mark.parametrize("path", SPECS, ids=lambda path: path.name.split(".")[0])
