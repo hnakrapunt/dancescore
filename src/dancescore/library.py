@@ -6,7 +6,7 @@ import re
 import string
 from copy import deepcopy
 from importlib.resources import files
-from itertools import accumulate, chain, repeat
+from itertools import accumulate, chain, product, repeat
 from pathlib import Path
 
 from jsonschema import Draft7Validator
@@ -17,6 +17,7 @@ from .errors import DanceError, placed
 from .messages import message
 from .movement import (
     FUNCTIONS,
+    SETS,
     SHAPES,
     V,
     compile_movements,
@@ -274,7 +275,7 @@ MOVEMENT_SCHEMA = {
 # A formation is how a set stands at the start and how each round is made up of it.
 FORMATION_SCHEMA = {
     "type": "object",
-    "required": ["description", "group", "start", "ends"],
+    "required": ["description", "group", "start", "sets", "ends"],
     "additionalProperties": False,
     "properties": {
         "description": {"type": "string"},
@@ -307,6 +308,12 @@ FORMATION_SCHEMA = {
             "pass on, waiting a round at each end. to-the-bottom: one set, the top couple going "
             "to the bottom. next-partner: couples round a circle, each man coming beside a woman, "
             "the same or a new one.",
+        },
+        "sets": {
+            "type": "array",
+            "uniqueItems": True,
+            "items": {"enum": list(SETS)},
+            "description": "The sets and pairs its dancers can form, at the start or on the way.",
         },
         "ends": {
             "type": "array",
@@ -612,6 +619,11 @@ class Library:
                     raise DanceError(
                         message("library.unknown-formation", name=name, formation=formation)
                     )
+                for formed in self.sets_formed(result):
+                    if formed not in ("group", *self.formations[formation]["sets"]):
+                        raise DanceError(
+                            message("library.no-set", name=name, formation=formation, set=formed)
+                        )
             for key in ("call", "teaching"):
                 try:
                     for _, field, _, _ in string.Formatter().parse(result[key]):
@@ -622,6 +634,20 @@ class Library:
                     raise DanceError(exc, within=f"{name}.{key}") from exc
         self.figures[name] = result
         return result
+
+    def sets_formed(self, figure):
+        """Every set a figure can be danced in, whichever of its choices are made."""
+        movement = self.movements[figure["motion"]]
+        deciding = movement.chooses_pair()
+        choices = [
+            [
+                value
+                for value in movement.parameters[key]["enum"]
+                if Draft7Validator(figure["parameters"][key]).is_valid(value)
+            ]
+            for key in deciding
+        ]
+        return {movement.set_formed(dict(zip(deciding, chosen))) for chosen in product(*choices)}
 
     def formulas(self):
         """What any formula can use."""

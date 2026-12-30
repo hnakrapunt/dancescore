@@ -189,15 +189,89 @@ def library_schema(library: Library):
         )
         for motion in sorted(library.movements)
     }
-    schema["definitions"] = {
-        motion: {
-            "properties": {
-                "defaults": object_schema(library.contract(motion)),
-                "parameters": object_schema(dict.fromkeys(library.contract(motion), True)),
-            }
+
+    def only_where(formed):
+        """Only the formations that have this set. Any a library adds is for the compiler."""
+        lacking = [
+            name
+            for name, formation in sorted(library.formations.items())
+            if formed not in ("group", *formation["sets"])
+        ]
+        return {"formations": {"items": {"not": {"enum": lacking}}}} if lacking else {}
+
+    def chosen(key, value):
+        """A figure that sets this as its default, or lets a dance choose it."""
+        offered = {"required": ["enum"], "properties": {"enum": {"contains": {"const": value}}}}
+        return {
+            "anyOf": [
+                {"required": [part], "properties": {part: {"required": [key], "properties": found}}}
+                for part, found in [
+                    ("defaults", {key: {"const": value}}),
+                    ("parameters", {key: offered}),
+                ]
+            ]
         }
-        for motion in danced
-    }
+
+    def rules(motion):
+        movement, contract = library.movements[motion], library.contract(motion)
+        deciding = movement.chooses_pair()
+        always = {} if deciding else only_where(movement.set_formed({}))
+        by_choice = [
+            {
+                "if": chosen(key, value),
+                "then": {"properties": only_where(movement.set_formed({key: value}))},
+            }
+            for key in deciding
+            for value in movement.parameters[key]["enum"]
+        ]
+        return {
+            "properties": {
+                "defaults": object_schema(contract),
+                "parameters": object_schema(dict.fromkeys(contract, True)),
+                **always,
+            },
+            **({"allOf": by_choice} if by_choice else {}),
+        }
+
+    def inherited(motion, key):
+        """What an alias keeps from its parent holds as well: a pair it chooses must be in the
+        formations it keeps, and the formations it lists must have the pair it keeps."""
+        movement = library.movements[motion]
+        kept, danceable = {}, {}
+        for name in danced[motion]:
+            each = library.figures[name]
+            kept.setdefault(each["defaults"][key], []).append(name)
+            fits = [
+                value
+                for value in movement.parameters[key]["enum"]
+                if all(
+                    movement.set_formed({key: value}) in library.formations[formation]["sets"]
+                    for formation in each["formations"]
+                )
+            ]
+            danceable.setdefault(tuple(fits), []).append(name)
+
+        def alias(names, own, without):
+            return {
+                "required": ["extends", *own],
+                "properties": {"extends": {"enum": names}, "motion": False, **without},
+            }
+
+        return [
+            {
+                "if": alias(names, ["defaults"], {"formations": False}),
+                "then": {"properties": {"defaults": {"properties": {key: {"enum": list(fits)}}}}},
+            }
+            for fits, names in danceable.items()
+        ] + [
+            {
+                "if": alias(names, ["formations"], {"defaults": {"properties": {key: False}}}),
+                "then": {"properties": only_where(movement.set_formed({key: value}))},
+            }
+            for value, names in kept.items()
+        ]
+
+    schema["definitions"] = {motion: rules(motion) for motion in danced}
     figure[pattern]["allOf"] = [
         {
             "if": {"required": ["motion"], "properties": {"motion": {"const": motion}}},
@@ -215,4 +289,7 @@ def library_schema(library: Library):
         for motion, names in danced.items()
         if names
     ]
+    for motion in danced:
+        for key in library.movements[motion].chooses_pair():
+            figure[pattern]["allOf"] += inherited(motion, key)
     return schema

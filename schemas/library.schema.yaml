@@ -1534,6 +1534,1119 @@ properties:
                 motion: false
             then:
               $ref: '#/definitions/waltz-round'
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - men-do-si-do
+                    - ones-back-to-back
+                    - twos-back-to-back
+                    - women-do-si-do
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - neighbor
+                        - men
+                        - women
+                        - top
+                        - bottom
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - neighbor-back-to-back
+                    - neighbor-do-si-do
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - neighbor
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - partner-back-to-back
+                    - partner-do-si-do
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - men-do-si-do
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - neighbor-back-to-back
+                    - neighbor-do-si-do
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - ones-back-to-back
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - partner-back-to-back
+                    - partner-do-si-do
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - twos-back-to-back
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - women-do-si-do
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - neighbor-balance
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - neighbor
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - opposite-balance
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - neighbor
+                        - men
+                        - women
+                        - top
+                        - bottom
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - partner-balance
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - neighbor-balance
+                    - opposite-balance
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - partner-balance
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - first-corners-turn
+                    - second-corners-turn
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    corners:
+                      enum:
+                        - first
+                        - second
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - first-corners-turn
+                motion: false
+                defaults:
+                  properties:
+                    corners: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - second-corners-turn
+                motion: false
+                defaults:
+                  properties:
+                    corners: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - change-by-the-left
+                    - change-by-the-right
+                    - partners-cross
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - head-couple-cross
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - top
+                        - bottom
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - neighbors-change-by-the-left
+                    - neighbors-change-by-the-right
+                    - neighbors-cross
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - neighbor
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - ones-cross
+                    - opposite-change
+                    - twos-cross
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - neighbor
+                        - men
+                        - women
+                        - top
+                        - bottom
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - change-by-the-left
+                    - change-by-the-right
+                    - partners-cross
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - head-couple-cross
+                    - ones-cross
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - neighbors-change-by-the-left
+                    - neighbors-change-by-the-right
+                    - neighbors-cross
+                    - opposite-change
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - twos-cross
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - neighbor-set
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - neighbor
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - partner-set
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - set-on-the-left
+                    - set-on-the-right
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - right-partner
+                        - left-partner
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - neighbor-set
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - partner-set
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - set-on-the-left
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - couples-facing-couples
+                        - double-circle
+                        - duple-minor-improper
+                        - duple-minor-proper
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - two-couple-improper
+                        - two-couple-proper
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - set-on-the-right
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - couples-facing-couples
+                        - double-circle
+                        - duple-minor-improper
+                        - duple-minor-proper
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - two-couple-improper
+                        - two-couple-proper
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - side-left
+                    - side-right
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - side-left
+                    - side-right
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - neighbor-swing
+                    - partner-swing
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - neighbor
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - neighbor-swing
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - partner-swing
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - men-allemande-left
+                    - men-allemande-right
+                    - ones-left-hand-turn
+                    - ones-right-hand-turn
+                    - ones-two-hand-turn
+                    - twos-left-hand-turn
+                    - twos-right-hand-turn
+                    - twos-two-hand-turn
+                    - women-allemande-left
+                    - women-allemande-right
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - neighbor
+                        - men
+                        - women
+                        - top
+                        - bottom
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - neighbor-allemande-left
+                    - neighbor-allemande-right
+                    - neighbor-left-hand-turn
+                    - neighbor-right-hand-turn
+                    - neighbor-shoulder-round
+                    - neighbor-two-hand-turn
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - neighbor
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - partner-left-elbow-swing
+                    - partner-left-hand-turn
+                    - partner-right-elbow-swing
+                    - partner-right-hand-turn
+                    - partner-shoulder-round
+                    - partner-two-hand-turn
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - turn-on-the-left
+                    - turn-on-the-right
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - right-partner
+                        - left-partner
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - men-allemande-left
+                    - men-allemande-right
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - neighbor-allemande-left
+                    - neighbor-allemande-right
+                    - neighbor-left-hand-turn
+                    - neighbor-right-hand-turn
+                    - neighbor-shoulder-round
+                    - neighbor-two-hand-turn
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - ones-left-hand-turn
+                    - ones-right-hand-turn
+                    - ones-two-hand-turn
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - partner-left-elbow-swing
+                    - partner-left-hand-turn
+                    - partner-right-elbow-swing
+                    - partner-right-hand-turn
+                    - partner-shoulder-round
+                    - partner-two-hand-turn
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - turn-on-the-left
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - couples-facing-couples
+                        - double-circle
+                        - duple-minor-improper
+                        - duple-minor-proper
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - two-couple-improper
+                        - two-couple-proper
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - turn-on-the-right
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - couples-facing-couples
+                        - double-circle
+                        - duple-minor-improper
+                        - duple-minor-proper
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - two-couple-improper
+                        - two-couple-proper
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - twos-left-hand-turn
+                    - twos-right-hand-turn
+                    - twos-two-hand-turn
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - women-allemande-left
+                    - women-allemande-right
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - double-circle
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
     additionalProperties: false
   formations:
     type: object
@@ -1544,6 +2657,7 @@ properties:
           - description
           - group
           - start
+          - sets
           - ends
         additionalProperties: false
         properties:
@@ -1599,6 +2713,30 @@ properties:
               neighboring units facing each other dance together and pass on, waiting a round at each end. to-the-bottom:
               one set, the top couple going to the bottom. next-partner: couples round a circle, each man coming beside a
               woman, the same or a new one.'
+          sets:
+            type: array
+            uniqueItems: true
+            items:
+              enum:
+                - couples-ring
+                - line-of-four
+                - longways
+                - ring
+                - rows
+                - sidelines
+                - square
+                - threes
+                - partner
+                - neighbor
+                - men
+                - women
+                - first
+                - second
+                - top
+                - bottom
+                - right-partner
+                - left-partner
+            description: The sets and pairs its dancers can form, at the start or on the way.
           ends:
             type: array
             minItems: 1
@@ -1891,6 +3029,21 @@ definitions:
           counts: true
           distance: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - two-couple-improper
+              - two-couple-proper
   arch-and-under:
     properties:
       defaults:
@@ -1926,6 +3079,18 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
   back-to-back:
     properties:
       defaults:
@@ -1977,6 +3142,308 @@ definitions:
           shoulder: true
           with: true
         additionalProperties: false
+    allOf:
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: neighbor
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: neighbor
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: men
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: men
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: women
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: women
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: right-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: right-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: left-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: left-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: top
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: top
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: bottom
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: bottom
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
   balance:
     properties:
       defaults:
@@ -2012,6 +3479,20 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - couples-facing-couples
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   balance-in:
     properties:
       defaults:
@@ -2063,6 +3544,308 @@ definitions:
           with: true
           hand: true
         additionalProperties: false
+    allOf:
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: neighbor
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: neighbor
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: men
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: men
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: women
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: women
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: right-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: right-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: left-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: left-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: top
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: top
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: bottom
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: bottom
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
   branle-double:
     properties:
       defaults:
@@ -2103,6 +3886,20 @@ definitions:
           counts: true
           direction: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - couples-facing-couples
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   cast:
     properties:
       defaults:
@@ -2146,6 +3943,15 @@ definitions:
           direction: true
           return: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   cast-off-and-arch:
     properties:
       defaults:
@@ -2181,6 +3987,18 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   chain:
     properties:
       defaults:
@@ -2216,6 +4034,15 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   chain-and-turn:
     properties:
       defaults:
@@ -2251,6 +4078,20 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - couples-facing-couples
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   changes:
     properties:
       defaults:
@@ -2301,6 +4142,15 @@ definitions:
           first-pass: true
           hands: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   circle:
     properties:
       defaults:
@@ -2387,6 +4237,11 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - threes-facing-threes
   corner-cross:
     properties:
       defaults:
@@ -2427,6 +4282,15 @@ definitions:
           counts: true
           corners: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   corner-set:
     properties:
       defaults:
@@ -2472,6 +4336,15 @@ definitions:
           corners: true
           retire: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   corner-turn:
     properties:
       defaults:
@@ -2517,6 +4390,83 @@ definitions:
           corners: true
           turns: true
         additionalProperties: false
+    allOf:
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - corners
+                  properties:
+                    corners:
+                      const: first
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - corners
+                  properties:
+                    corners:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: first
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - corners
+                  properties:
+                    corners:
+                      const: second
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - corners
+                  properties:
+                    corners:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: second
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
   cross:
     properties:
       defaults:
@@ -2574,6 +4524,308 @@ definitions:
           hand: true
           with: true
         additionalProperties: false
+    allOf:
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: neighbor
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: neighbor
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: men
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: men
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: women
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: women
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: right-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: right-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: left-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: left-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: top
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: top
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: bottom
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: bottom
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
   cross-and-cast:
     properties:
       defaults:
@@ -2615,6 +4867,15 @@ definitions:
           counts: true
           rows: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   dip-and-dive:
     properties:
       defaults:
@@ -2650,6 +4911,18 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   double-and-back:
     properties:
       defaults:
@@ -2690,6 +4963,11 @@ definitions:
           counts: true
           direction: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - threes-facing-threes
   down-and-back:
     properties:
       defaults:
@@ -2730,6 +5008,15 @@ definitions:
           counts: true
           style: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   fall-into-line:
     properties:
       defaults:
@@ -2765,6 +5052,15 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   forward-and-back:
     properties:
       defaults:
@@ -2805,6 +5101,14 @@ definitions:
           counts: true
           distance: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - threes-facing-threes
   half-figure-eight:
     properties:
       defaults:
@@ -2854,6 +5158,15 @@ definitions:
           who: true
           first: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   half-poussette:
     properties:
       defaults:
@@ -2900,6 +5213,15 @@ definitions:
           rows: true
           top-man: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   hey-for-four:
     properties:
       defaults:
@@ -2943,6 +5265,15 @@ definitions:
           first: true
           half: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   hey-on-the-sides:
     properties:
       defaults:
@@ -2989,6 +5320,20 @@ definitions:
           ends: true
           half: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   lead-up-and-cast:
     properties:
       defaults:
@@ -3024,6 +5369,20 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   line-around:
     properties:
       defaults:
@@ -3064,6 +5423,20 @@ definitions:
           counts: true
           line: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   line-of-four-down:
     properties:
       defaults:
@@ -3099,6 +5472,15 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   line-up-and-back:
     properties:
       defaults:
@@ -3134,6 +5516,18 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
   outside-and-back:
     properties:
       defaults:
@@ -3169,6 +5563,15 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   pass-in-front:
     properties:
       defaults:
@@ -3204,6 +5607,20 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - couples-facing-couples
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   pass-through:
     properties:
       defaults:
@@ -3239,6 +5656,21 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - two-couple-improper
+              - two-couple-proper
   promenade-turn:
     properties:
       defaults:
@@ -3279,6 +5711,20 @@ definitions:
           counts: true
           direction: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - couples-facing-couples
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   reel-of-three:
     properties:
       defaults:
@@ -3319,6 +5765,21 @@ definitions:
           counts: true
           shoulder: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - two-couple-improper
+              - two-couple-proper
   reel-the-set:
     properties:
       defaults:
@@ -3354,6 +5815,18 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   right-and-left-through:
     properties:
       defaults:
@@ -3389,6 +5862,15 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   ring-circle:
     properties:
       defaults:
@@ -3429,6 +5911,20 @@ definitions:
           counts: true
           direction: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - couples-facing-couples
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   ring-forward-and-back:
     properties:
       defaults:
@@ -3504,6 +6000,15 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   round-neighbor:
     properties:
       defaults:
@@ -3544,6 +6049,15 @@ definitions:
           counts: true
           corners: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   sashay-the-set:
     properties:
       defaults:
@@ -3584,6 +6098,18 @@ definitions:
           counts: true
           path: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   set:
     properties:
       defaults:
@@ -3630,6 +6156,308 @@ definitions:
           counts: true
           with: true
         additionalProperties: false
+    allOf:
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: neighbor
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: neighbor
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: men
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: men
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: women
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: women
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: right-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: right-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: left-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: left-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: top
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: top
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: bottom
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: bottom
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
   siding:
     properties:
       defaults:
@@ -3681,6 +6509,308 @@ definitions:
           shoulder: true
           with: true
         additionalProperties: false
+    allOf:
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: neighbor
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: neighbor
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: men
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: men
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: women
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: women
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: right-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: right-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: left-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: left-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: top
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: top
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: bottom
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: bottom
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
   six-singles:
     properties:
       defaults:
@@ -3716,6 +6846,20 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - couples-facing-couples
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   star:
     properties:
       defaults:
@@ -3763,6 +6907,15 @@ definitions:
           hand: true
           turns: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   swing:
     properties:
       defaults:
@@ -3809,6 +6962,308 @@ definitions:
           counts: true
           with: true
         additionalProperties: false
+    allOf:
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: neighbor
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: neighbor
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: men
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: men
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: women
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: women
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: right-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: right-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: left-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: left-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: top
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: top
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: bottom
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: bottom
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
   trade-sides:
     properties:
       defaults:
@@ -3844,6 +7299,20 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - couples-facing-couples
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   turn:
     properties:
       defaults:
@@ -3912,6 +7381,308 @@ definitions:
           hands: true
           with: true
         additionalProperties: false
+    allOf:
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: neighbor
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: neighbor
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: men
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: men
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: women
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: women
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: right-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: right-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: left-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: left-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - two-couple-improper
+                    - two-couple-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: top
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: top
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: bottom
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: bottom
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - threes-facing-threes
   turn-alone:
     properties:
       defaults:
@@ -3998,6 +7769,15 @@ definitions:
           direction: true
           who: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes
   turn-under:
     properties:
       defaults:
@@ -4033,6 +7813,20 @@ definitions:
         properties:
           counts: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - couples-facing-couples
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
   wait:
     properties:
       defaults:
@@ -4127,3 +7921,12 @@ definitions:
           around: true
           turns: true
         additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - threes-facing-threes

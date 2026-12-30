@@ -6,6 +6,7 @@ from functools import cache
 from itertools import accumulate, combinations, pairwise
 from math import cos, dist, radians, sin
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from jsonschema import Draft7Validator
@@ -21,7 +22,7 @@ from dancescore.compiler import (
 )
 from dancescore.geometry import angle_to, heading, unhurried
 from dancescore.library import BUILTIN, DanceError, Library, load_yaml
-from dancescore.movement import movement_frames
+from dancescore.movement import PAIRS, SHAPES, movement_frames
 from dancescore.outputs import player_page
 from dancescore.paths import cut_points, stubs
 from dancescore.preview import open_selection
@@ -205,24 +206,102 @@ def test_the_end_of_a_round_says_what_is_wrong_with_it():
     assert "side they began on" in ending("duple-minor-improper", "half-circle-left")
 
 
+def having(library, name):
+    """The formations with every set a figure can be danced in."""
+    formed = library.sets_formed(library.figures[name]) - {"group"}
+    return [each for each in FORMATIONS if formed <= set(library.formations[each]["sets"])]
+
+
 def test_a_figure_claimed_for_the_wrong_formation_is_refused_not_broken(tmp_path):
     path = tmp_path / "anywhere.yaml"
+    known = Library()
     anywhere = {
-        f"any-{name}": {"extends": name, "formations": list(FORMATIONS)} for name in FIGURES
+        f"any-{name}": {"extends": name, "formations": having(known, name)} for name in FIGURES
     }
     path.write_text(
         json.dumps({"format": "dancescore-library/0.1", "id": "anywhere/1", "figures": anywhere})
     )
     library = Library([path])
     for name in anywhere:
+        for formation in library.danced_in(name):
+            before = [f"any-{step}" for step in lead_in(name)]
+            if any(formation not in library.danced_in(step) for step in before):
+                continue
+            # Only the places the dancers stand in can rule a figure out here.
+            with suppress(DanceError):
+                dance_figures(library, formation, [*before, name])
+
+
+def test_the_schema_and_the_compiler_agree_on_where_a_figure_can_be_danced():
+    library = Library()
+    schema = Draft7Validator(library_schema(library))
+    for name in FIGURES:
+        fits = having(library, name)
+        assert set(library.figures[name]["formations"]) <= set(fits)
         for formation in FORMATIONS:
-            try:
-                dance_figures(
-                    library, formation, [*(f"any-{step}" for step in lead_in(name)), name]
-                )
-            except DanceError as refusal:
-                # Only the places the dancers stand in can rule a figure out here.
-                assert "Not danced in" not in str(refusal)
+            alias = {"extends": name, "formations": [formation]}
+            written = {"format": "dancescore-library/0.1", "id": "own/1", "figures": {"a": alias}}
+            assert schema.is_valid(written) == (formation in fits), (name, formation)
+
+
+RIGHT = {
+    "defaults": {"with": "right-partner"},
+    "parameters": {"with": {"enum": ["right-partner"]}},
+}
+
+
+@pytest.mark.parametrize(
+    "figure",
+    [
+        # In the formations it lists, in those it takes from its parent, by the pair it takes from
+        # its parent, and as a figure of its own.
+        {"extends": "partner-two-hand-turn", "formations": ["circle"], **RIGHT},
+        {"extends": "partner-swing", **RIGHT},
+        {"extends": "turn-on-the-right", "formations": ["circle"], "defaults": {"counts": 4}},
+        {
+            "motion": "swing",
+            "formations": ["circle", "threes-facing-threes"],
+            "call": "Swing",
+            "teaching": "Swing.",
+            "parameters": RIGHT["parameters"],
+            "defaults": {"counts": 8, **RIGHT["defaults"]},
+        },
+    ],
+)
+def test_a_pair_a_formation_does_not_have_is_found_in_the_editor_and_on_loading(figure):
+    library = {"format": "dancescore-library/0.1", "id": "own/1", "figures": {"a": figure}}
+    assert not Draft7Validator(library_schema(Library())).is_valid(library)
+    with pytest.raises(DanceError, match="a: there is no right-partner in"):
+        Library(["own.yaml"], loader=lambda _: library)
+
+
+@pytest.mark.parametrize("formation", FORMATIONS)
+def test_a_formation_has_just_the_sets_its_dancers_can_form(formation):
+    """Tried from its own starting places, but for a line of four, which is come to on the way."""
+    part = Round({"title": "Try", "formation": formation, "sections": []}, Library())
+    said = set(part.shape["sets"]) - {"line-of-four"}
+
+    def forms(name):
+        poses, groups, _ = part.start
+        everyone = [i for group in groups for i in group]
+        movement = next(iter(part.library.movements.values()))
+        scene = SimpleNamespace(
+            initial=poses,
+            groups=groups,
+            dancers=part.dancers,
+            everyone=everyone,
+            constants=movement.constants,
+        )
+        try:
+            shapes = (
+                SHAPES["pairs"](scene, {"of": name}) if name in PAIRS else SHAPES[name](scene, {})
+            )
+        except (DanceError, ValueError, IndexError, KeyError):
+            return False
+        return bool(shapes)
+
+    assert {name for name in PAIRS if forms(name)} == said & set(PAIRS)
+    assert all(forms(name) for name in said if name not in ("rows", "square"))
 
 
 @pytest.mark.parametrize("name", Library().figures)
@@ -975,6 +1054,8 @@ formations:
     description: Two couples, each side by side facing the other.
     group: Set dances
     couples: 2
+    sets:
+      - ring
     start:
       at: (-80 if (member == 0) == (unit == 0) else 80, 160 * unit)
       facing: 180 if unit == 0 else 0

@@ -2,7 +2,8 @@
 format: dancescore-library/0.1
 id: formations/1
 # Formations: how a set stands at the start, how each round is made up of it, and how the
-# library page lists its dances. `ends` is what must hold of every dancer when a round is over, and
+# library page lists its dances. `sets` names the sets and pairs its dancers can form, and a figure
+# can only be for the formations that have the ones it needs. `ends` is what must hold of every dancer when a round is over, and
 # what is said when it does not. Up is toward the band, at the top. See docs/libraries.md.
 functions:
   # In a single circle, neighbors stand 100 apart, or further in a small ring so that every
@@ -16,6 +17,19 @@ formations:
     rounds: minor-sets
     waiting: cross-over
     lengthwise: true
+    sets: &hands-four
+      - square
+      - line-of-four
+      - sidelines
+      - ring
+      - partner
+      - neighbor
+      - men
+      - women
+      - first
+      - second
+      - top
+      - bottom
     start: &improper
       at: ((-80 if member == 0 else 80) * (-1 if unit % 2 == 0 else 1), 160 * unit)
       facing: 90 if here[0] < 0 else 270
@@ -31,6 +45,7 @@ formations:
     group: Longways, proper
     rounds: minor-sets
     lengthwise: true
+    sets: *hands-four
     start: &proper
       at: (-80 if member == 0 else 80, 160 * unit)
       facing: 90 if here[0] < 0 else 270
@@ -41,6 +56,11 @@ formations:
     label: Whole set
     rounds: to-the-bottom
     lengthwise: true
+    sets: &longways
+      - longways
+      - sidelines
+      - ring
+      - partner
     start: *proper
     ends: &to-the-bottom
       - that: dist(here, goal) < 0.01
@@ -51,6 +71,15 @@ formations:
     couples: 3
     rounds: to-the-bottom
     lengthwise: true
+    sets: &three-couples
+      - longways
+      - sidelines
+      - ring
+      - partner
+      - rows
+      - square
+      - top
+      - bottom
     start: *proper
     ends: *to-the-bottom
   longways-set:
@@ -59,6 +88,7 @@ formations:
     label: Whole set
     fewest: 3
     lengthwise: true
+    sets: *longways
     start: *proper
     ends: &home
       - that: dist(here, began) < 0.01
@@ -68,12 +98,14 @@ formations:
     group: Set dances
     couples: 3
     lengthwise: true
+    sets: *three-couples
     start: *proper
     ends: *home
   two-couple-proper:
     description: Two couples, men on the left as viewed from the band.
     group: Set dances
     couples: 2
+    sets: *hands-four
     start: *proper
     ends: *home
   two-couple-improper:
@@ -81,6 +113,7 @@ formations:
     group: Set dances
     label: Improper
     couples: 2
+    sets: *hands-four
     start: *improper
     ends: *home
   circle:
@@ -90,6 +123,11 @@ formations:
     group: Circles and mixers
     label: Circle
     rounds: next-partner
+    sets:
+      - couples-ring
+      - ring
+      - partner
+      - neighbor
     start:
       at: polar(circle_ring(units), -pi / 2 - (i - 0.5) * pi / units)
       facing: angle_to(here, (0, 0))
@@ -107,6 +145,17 @@ formations:
     rounds: minor-sets
     waiting: cross-over
     lengthwise: true
+    sets:
+      - square
+      - ring
+      - partner
+      - neighbor
+      - men
+      - women
+      - first
+      - second
+      - top
+      - bottom
     start:
       at: ((-80 if member == 0 else 80) * (-1 if unit % 2 == 0 else 1), 160 * unit)
       facing: 180 if unit % 2 == 0 else 0
@@ -118,6 +167,10 @@ formations:
     group: Circles and mixers
     label: Double circle
     rounds: next-partner
+    sets:
+      - couples-ring
+      - ring
+      - partner
     start:
       # A large ring is nearly straight, so its couples stand further apart to change places.
       at: >-
@@ -138,6 +191,11 @@ formations:
     units: threes
     rounds: minor-sets
     lengthwise: true
+    sets:
+      - threes
+      - ring
+      - right-partner
+      - left-partner
     start:
       at: ((0, -THREE, THREE)[member], 160 * unit)
       facing: 180 if unit % 2 == 0 else 0

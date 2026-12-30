@@ -594,6 +594,23 @@ SHAPES = {
 }
 
 
+# The two dancers `pairs` can bring together, by the names `of` gives them.
+PAIRS = (
+    "partner",
+    "neighbor",
+    "men",
+    "women",
+    "first",
+    "second",
+    "top",
+    "bottom",
+    "right-partner",
+    "left-partner",
+)
+# What a formation may have besides the group itself, which every formation has.
+SETS = (*(shape for shape in SHAPES if shape not in ("group", "pairs")), *PAIRS)
+
+
 class Movement:
     """A movement compiled from its description."""
 
@@ -651,6 +668,20 @@ class Movement:
                     else None,
                 }
             )
+
+    def chooses_pair(self):
+        """The parameters that decide which two dancers are paired, if any do."""
+        of = dict(self.options).get("of") if self.shape == "pairs" else None
+        return [name for name in self.parameters if of and name_of(name) in of.co_names]
+
+    def set_formed(self, params):
+        """The set this movement is danced in, given the parameters that decide it: the name of
+        its shape, or of the two dancers it pairs."""
+        if self.shape != "pairs":
+            return self.shape
+        of = dict(self.options).get("of")
+        env = {"__builtins__": {}, **{name_of(key): value for key, value in params.items()}}
+        return work_out(of, env) if of else "partner"
 
 
 def who_of(rule):

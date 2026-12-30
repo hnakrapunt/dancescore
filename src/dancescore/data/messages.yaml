@@ -79,6 +79,7 @@ library:
   invalid-parameter: "{name}.{key}: invalid parameter schema/default: {error}"
   unsupported-choice: "{name}.{key}: {movement} cannot take {value}"
   missing: "{name}: missing {key}"
+  no-set: "{name}: there is no {set} in {formation}"
   unknown-formation: "{name}: unknown formation {formation}"
   unknown-placeholder: "unknown placeholder {name}"
   cyclic-sequence: "Cyclic or excessively deep figure sequence: {names}"

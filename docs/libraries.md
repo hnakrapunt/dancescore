@@ -58,7 +58,7 @@ Aliases inherit both and can override them. What a figure can follow is not list
 The published dance schema lists only the built-in figures, so an editor using it flags figures from your own library. The app itself validates against both.
 
 - `schemas/custom.schema.yaml` is a dance schema that includes `docs/custom-library/local.figures.yaml`. In a checkout, add your library to `tools/write_schemas.py` to generate one the same way.
-- `schemas/library.schema.yaml` is the schema for writing a library. It knows what each movement takes, so an editor completes and checks a figure’s `defaults` and `parameters`, and offers the figures, movements, formations and icons there are.
+- `schemas/library.schema.yaml` is the schema for writing a library. It knows what each movement takes, so an editor completes and checks a figure’s `defaults` and `parameters`, and offers the figures, movements, formations and icons there are. It also refuses a formation without the set or pair a figure needs. What a figure takes from another of your own, a schema cannot follow, so that is checked when the library loads.
 - Examples: `docs/custom-library/custom.dance.yaml` and `docs/custom-library/local.figures.yaml`.
 
 ### Icons
@@ -179,6 +179,7 @@ formations:
 | `unit`, `units` | `unit` lists the roles of the dancers who stand together, a man and a woman unless given. `units` is what to call them, as `threes-facing-threes` does. |
 | `fewest` | The fewest units a set of any number can have. |
 | `rounds` | How each round is made up and where it takes everyone. See below. |
+| `sets` | The sets and pairs its dancers can form, such as `square`, `neighbor` or `right-partner`. A figure can only list formations that have every one it could be danced in. |
 | `ends` | What must hold of every dancer when a round ends: a list of rules, each a formula in `that` and what to say when it does not hold in `else`. |
 | `waiting` | What a couple waiting out at an end does: `face-in`, or `cross-over` to change sides as well. |
 | `lengthwise: true` | Marks a long set down the room, which the player can show the first part of. |
