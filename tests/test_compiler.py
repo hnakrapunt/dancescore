@@ -10,8 +10,15 @@ import pytest
 from jsonschema import Draft7Validator
 
 from dancescore.checks import crowded, facing_out, problems, room
-from dancescore.compiler import ProgressionError, close, compile_document, compile_file
-from dancescore.geometry import angle_to, heading
+from dancescore.compiler import (
+    BESIDE,
+    TURN,
+    ProgressionError,
+    close,
+    compile_document,
+    compile_file,
+)
+from dancescore.geometry import angle_to, heading, unhurried
 from dancescore.library import DanceError, Library, load_yaml
 from dancescore.outputs import player_page
 from dancescore.paths import cut_points, stubs
@@ -974,6 +981,80 @@ def test_a_dancer_who_has_stopped_keeps_the_heading_they_arrived_with():
     assert heading(track, 0.5) == pytest.approx(90)
     assert heading(track, 0.95) == pytest.approx(90)
     assert heading(track, 0.05) == pytest.approx(90)
+
+
+def test_nobody_turns_in_an_instant_and_each_stands_as_written_once_turned():
+    # Facing right, then at once the other way and on round, as a figure may end.
+    written = [90] * 12 + [270, 265, 260, 255]
+    calm = unhurried(written, set(), 30)
+    turns = [(b - a + 180) % 360 - 180 for a, b in pairwise(calm)]
+    assert max(map(abs, turns)) <= 30 + 1e-6
+    # The turn is begun early, goes the way the dancer turns next, and is made in time.
+    assert calm[12:] == written[12:] and calm[:6] == written[:6]
+    assert all(turn <= 0 for turn in turns)
+    # On a figure's first step the turn is finished late, so the figure begins as written.
+    late = unhurried(written, {12}, 30)
+    assert late[:12] == written[:12] and late[12:] == [60, 30, 0, 330]
+    # Beside someone, a dancer turns only as written.
+    assert unhurried(written, set(), 30, set(range(16))) == written
+
+
+@pytest.mark.parametrize("path", sorted(DANCES.glob("*.dance.yaml")), ids=lambda path: path.name)
+def test_no_dancer_standing_clear_of_the_others_turns_faster_than_dancers_do(path):
+    frames = compile_file(path).data["frames"]
+    for a, b in pairwise(frames):
+        for i, (was, now) in enumerate(zip(a["poses"], b["poses"])):
+            others = [pose for j, pose in enumerate(a["poses"]) if j != i]
+            others += [pose for j, pose in enumerate(b["poses"]) if j != i]
+            if all(dist(pose[:2], here[:2]) >= BESIDE for pose in others for here in (was, now)):
+                turn = abs((now[2] - was[2] + 180) % 360 - 180)
+                assert turn <= TURN / 8 + 1e-3, (b["count"], i)
+
+
+def test_a_couple_waiting_out_a_round_turns_to_face_across_the_set():
+    dance = {
+        "format": "dancescore/0.1",
+        "title": "Stars",
+        "formation": "duple-minor-proper",
+        "couples": 4,
+        "sequence": [
+            {"neighbor-two-hand-turn": {"turns": 1.5}},
+            {"partner-two-hand-turn": {"turns": 1}},
+            "star-right",
+            "star-left",
+        ],
+    }
+    data = compile_document(dance, Library()).data
+    cycle = data["cycle-counts"]
+    frames = {frame["count"]: frame["poses"] for frame in data["frames"]}
+    # The star leaves everyone facing round it. In the second round the end couples wait.
+    out = [i for i in range(8) if frames[cycle][i][:2] == frames[2 * cycle - 1][i][:2]]
+    assert len(out) == 4
+    assert all(frames[cycle][i][2] % 180 != 90 for i in out)
+    for i in out:
+        x, _, facing = frames[cycle + 4][i]
+        assert facing == pytest.approx(90 if x < 0 else 270)
+        assert frames[2 * cycle - 1][i][2] == pytest.approx(facing)
+
+
+def test_one_who_passes_the_end_of_a_path_going_another_way_is_not_followed():
+    # Round a square, half go one way and half the other. One who goes round the other way
+    # passes the path's end without being walked after.
+    dance = {
+        "format": "dancescore/0.1",
+        "title": "Changes",
+        "formation": "two-couple-proper",
+        "sequence": [{"three-changes": {"hands": "none"}}, "wait", "three-changes", "wait"],
+    }
+    data = compile_document(dance, Library()).data
+    changes = data["events"][0]
+    start = data["frames"][0]["poses"]
+    assert len(changes["paths"]) == 4
+    for following in changes["paths"]:
+        # Whoever begins in the opposite corner goes round the same way, two places on.
+        (leader,) = following["leaders"]
+        x, y = start[following["dancer"]][:2]
+        assert start[leader][:2] == [-x, 160 - y]
 
 
 def test_dancers_round_a_ring_follow_the_one_in_front():

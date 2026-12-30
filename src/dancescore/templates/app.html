@@ -32,13 +32,50 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   button {font:inherit;font-weight:700;border:0;padding:9px 13px;border-radius:5px;cursor:pointer;
     background:var(--accent);color:var(--bg)}
   button:hover{filter:brightness(1.12)}
-  #browse,#reconnect{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+  #browse,#reconnect,#edit{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
     padding:0;color:var(--accent);background:transparent}
   header button:hover{background:color-mix(in srgb,var(--accent) 13%,transparent)!important}
   header button[hidden]{display:none!important}
   header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
   @media(max-width:440px){header{gap:4px}button{font-size:13px;padding:9px}}
-  iframe {flex:1;min-height:0;width:100%;border:0}
+  iframe {flex:1;min-height:0;min-width:0;width:100%;border:0}
+  /* A dance being edited has its editor beside the player, or above it where there is no room beside. */
+  #work{flex:1;min-height:0;display:flex}
+  #work:not(:has(iframe:not([hidden]))){display:none}
+  #editor{flex:none;width:min(380px,42vw);box-sizing:border-box;overflow:auto;padding:10px 12px 24px;
+    background:var(--card);border-right:1px solid var(--edge);font:14px/1.35 var(--text)}
+  #editor[hidden]{display:none}
+  @media(max-width:760px){
+    #work{flex-direction:column}
+    #editor{width:auto;height:46dvh;border-right:0;border-bottom:1px solid var(--edge)}
+  }
+  #editor h2{font:700 12px var(--text);letter-spacing:.02em;color:var(--muted);margin:16px 0 6px}
+  #editor .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:-10px;z-index:1;margin:-10px -12px 0;
+    padding:8px 12px;background:var(--card);border-bottom:1px solid var(--edge)}
+  #editor .bar b{flex:1;font:700 15px var(--text)}
+  #editor label{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:8px;margin:5px 0}
+  #editor label>span{color:var(--muted);font-size:13px}
+  #editor input,#editor select{min-width:0;width:100%;box-sizing:border-box;padding:6px 7px;border-radius:5px;
+    background:var(--bg);color:inherit;border:1px solid var(--edge);font:14px var(--text)}
+  #editor input:disabled{opacity:.55}
+  #editor button{padding:6px 10px;font-size:13px}
+  #editor button.plain{background:transparent;color:var(--accent);border:1px solid var(--edge)}
+  #editor button.icon{flex:none;width:28px;height:28px;padding:0;background:transparent;color:var(--muted);font-size:15px;line-height:1}
+  #editor button.icon:hover{color:var(--accent)}
+  #editor button:disabled{opacity:.35;cursor:default}
+  #editor .section{margin:10px 0;padding:8px;border:1px solid var(--edge);border-radius:8px;background:var(--bg)}
+  #editor .section>header{display:flex;gap:4px;align-items:center;padding:0;border:0;background:none}
+  #editor .section>header input{flex:1;font-weight:700;background:var(--card)}
+  #editor .section>header small{flex:none;color:var(--muted);white-space:nowrap}
+  #editor .move{margin:6px 0 0;padding:6px;border-radius:6px;background:var(--card);border:1px solid transparent}
+  #editor .move.at{border-color:var(--accent)}
+  #editor .move>div{display:flex;gap:4px;align-items:center}
+  #editor .move>div select{flex:1;font-weight:650}
+  #editor .move label{grid-template-columns:88px 1fr;margin:4px 0 0}
+  #editor .move input,#editor .move select{background:var(--bg)}
+  #editor .add{display:flex;gap:6px;margin-top:8px}
+  #editor-error{flex-basis:100%;margin:0;color:var(--amber);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+  #editor-error:empty{display:none}
   /* The library is one page that scrolls, in a column narrow enough to read down. */
   main {flex:1;min-height:0;overflow:auto;text-align:center;padding:20px 20px 32px;box-sizing:border-box;
     --column:min(520px,100%)}
@@ -124,6 +161,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   <span id="name"></span>
   <div id="file-tools">
   <button id="browse" hidden title="Dance library" aria-label="Dance library"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg></button>
+  <button id="edit" hidden title="Edit a copy" aria-label="Edit a copy"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button>
   <button id="reconnect" hidden title="Read original" aria-label="Read original"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 15-2l1 2V4m0 6h-6M20 14a8 8 0 0 1-15 2l-1-2v6m0-6h6"/></svg></button>
   </div>
 </header>
@@ -139,6 +177,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
     <input type="url" required id="address" placeholder="https://… link to a dance spec" aria-label="Link to a dance spec" autocomplete="off">
     <button>Open URL</button>
     <button type="button" id="choose">Open file</button>
+    <button type="button" id="new">New dance</button>
   </form>
   <section id="library">
     <div id="search"><input id="filter" type="search" placeholder="Search dances, tunes or formations" aria-label="Search dances" autocomplete="off"></div>
@@ -151,7 +190,10 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   <h2 id="loading-name"></h2>
   <p id="loading-title">Loading dance…</p>
 </dialog>
-<iframe id="player" title="Dance player" hidden></iframe>
+<div id="work">
+  <aside id="editor" hidden aria-label="Dance editor"></aside>
+  <iframe id="player" title="Dance player" hidden></iframe>
+</div>
 <!-- offline -->
 <script>
 const $ = id => document.getElementById(id);
@@ -160,7 +202,8 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('wheel',e=>{
   if(e.ctrlKey || e.metaKey)e.preventDefault();
 },{passive:false});
-const fileTools=$('file-tools'), reconnect=$('reconnect');
+// These buttons move into the player's header with the dance, so they are held here by name.
+const fileTools=$('file-tools'), reconnect=$('reconnect'), editButton=$('edit');
 let generation = 0;
 // The offline file embeds the library, the player and the compiler. The website serves its
 // library dances already compiled, and fetches the compiler only for a visitor's own file or link.
@@ -265,11 +308,15 @@ function startCompiler() {
 }
 async function compile(files,name) {
   $('loading-name').textContent=previewTitle(files[name]) || name;
+  return ask(files);
+}
+// One request at a time: a selection of files to compile, or a dance to read or write for editing.
+async function ask(message) {
   const worker = await startCompiler();
-  pending = pending.then(()=>new Promise((resolve,reject)=>{
+  pending = pending.catch(()=>{}).then(()=>new Promise((resolve,reject)=>{
     worker.onmessage = e=>resolve(e.data);
     worker.onerror = reject;
-    worker.postMessage(files);
+    worker.postMessage(message);
   }));
   return pending;
 }
@@ -334,8 +381,10 @@ async function revealFloor() {
   // A new dance may take over the loading screen before the reveal ends.
   await Promise.all(revealing.map(animation=>animation.finished)).catch(()=>{});
 }
-// `spec` gives the text of the dance's own file, for the player to offer as a download.
-async function display(result, name, spec) {
+// `files` gives the dance's own files by name, `file` among them being its spec: for the player
+// to offer as a download, and for the editor to start a copy from.
+let opened=null;
+async function display(result, name, files, file=name) {
   if (result.error) {
     $('notice').textContent = result.error;
     return;
@@ -355,7 +404,9 @@ async function display(result, name, spec) {
   frame.dance = result.dance;
   frame.srcdoc = page;
   await loaded;
-  if(spec)frame.contentWindow.dancescore.offerSpec(spec);
+  opened=files && {files,file};
+  if(files)frame.contentWindow.dancescore.offerSpec(async()=>({name:file,text:(await files())[file]}));
+  editButton.hidden=!files || Boolean(editing);
   await revealFloor();
 }
 // Local filenames are opaque browser keys, separate from catalog IDs and remote URLs.
@@ -398,6 +449,21 @@ async function linkDance(name, selection, id) {
   } catch {
     if(id===generation)$('notice').textContent+=' This browser could not save a bookmark for this dance.';
   }
+}
+// A library dance's own files as the website serves them: its spec and figure libraries as
+// text, and its tune as base64, which is how a selection of files carries one.
+async function libraryFiles(slug){
+  catalog??=await (await fetch('dances/index.json',{signal:AbortSignal.timeout(10000)})).json();
+  const {files,music}=catalog[slug];
+  const read=async name=>{
+    const response=await fetch('dances/'+encodeURIComponent(name),{signal:AbortSignal.timeout(15000)});
+    if(!response.ok)throw Error(`Could not load ${name} (HTTP ${response.status}).`);
+    return response;
+  };
+  const texts=await Promise.all(files.map(async name=>[name,await (await read(name)).text()]));
+  const tune=music?[[music,new Uint8Array(await (await read(music)).arrayBuffer()).toBase64?.()
+    ??btoa(String.fromCharCode(...new Uint8Array(await (await read(music)).arrayBuffer())))]]:[];
+  return Object.fromEntries([...texts,...tune]);
 }
 async function fetchYaml(url){
   const response=await fetch(url,{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',
@@ -457,8 +523,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
     }
     if(id!==generation)return;
     if(!result.error)setSource(key,value);
-    await display(result,name,async()=>({name,text:sources?.[name]
-      ??await (await fetch('dances/'+encodeURIComponent(name),{signal:AbortSignal.timeout(15000)})).text()}));
+    await display(result,name,async()=>sources??=await libraryFiles(value));
   }catch(error){
     if(id===generation)$('notice').textContent=error instanceof TypeError
       ?'Unable to load the dance. Check the connection and that the server allows cross-origin requests (CORS).'
@@ -634,7 +699,7 @@ async function restoreDance(name) {
     if(saved?.sources) {
       const result=await compile(saved.sources,name);
       if(generation!==id)return;
-      await display(result,'Saved copy · '+name,async()=>({name,text:saved.sources[name]}));
+      await display(result,'Saved copy · '+name,async()=>saved.sources,name);
       if(saved.handles){
         reconnect.hidden=false;
         reconnect.onclick=async ()=>{
@@ -661,6 +726,8 @@ async function restoreDance(name) {
 }
 async function openFiles(files, handles) {
   if (!files.length) return;
+  // A dance opened over the editor takes its place.
+  if(!stopEditing())return;
   const id = ++generation;
   const name=files.find(f=>/\.dance\.ya?ml$/.test(f.name))?.name || files[0].name;
   startLoading();
@@ -672,7 +739,7 @@ async function openFiles(files, handles) {
     const result=await compile(sources,name);
     if(generation!==id)return;
     if(!result.error)await linkDance(name,{handles,sources},id);
-    if(generation===id)await display(result,name,async()=>({name,text:sources[name]}));
+    if(generation===id)await display(result,name,async()=>sources);
   } catch {
     if (generation === id) $('notice').textContent = 'Could not open the dance in this browser.';
   } finally {
@@ -715,6 +782,7 @@ frame.onload=()=>{
   acceptDrop(doc);
   document.title=doc.title;
 };
+/* __EDITOR__ */
 setupLibrary();
 </script>
 </html>

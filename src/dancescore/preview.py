@@ -9,10 +9,14 @@ from .compiler import compile_source, normalise_angles
 from .library import DanceError, parse_yaml
 
 
-def render(path, loader, read=None):
+def render(path, loader, read=None, draft=False):
     try:
-        result = compile_source(path, loader, read=read)
-        return {"dance": normalise_angles(result.data), "warnings": result.warnings}
+        result = compile_source(path, loader, read=read, draft=draft)
+        return {
+            "dance": normalise_angles(result.data),
+            "warnings": result.warnings,
+            **({"unfinished": result.unfinished[0]} if result.unfinished else {}),
+        }
     except (DanceError, ValueError, TypeError, RecursionError) as exc:
         return {"error": str(exc)}
 
@@ -29,7 +33,7 @@ def check_selection(value):
             check_selection(child)
 
 
-def open_selection(selected):
+def open_selection(selected, draft=False):
     try:
         if not isinstance(selected, dict) or not all(isinstance(v, str) for v in selected.values()):
             raise DanceError("Expected a selection of dance files.")
@@ -53,7 +57,7 @@ def open_selection(selected):
             except binascii.Error:
                 return None
 
-        return render(Path(dances[0]), isolated, music)
+        return render(Path(dances[0]), isolated, music, draft)
     except FileNotFoundError as exc:
         return {
             "missing": str(exc),

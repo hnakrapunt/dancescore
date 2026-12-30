@@ -15,13 +15,17 @@ async function start() {
     packages:['ruamel-yaml','jsonschema']
   });
   py.unpackArchive(bytes(app),'zip');
-  return py.runPython('from dancescore.preview import open_json\nopen_json');
+  // One function compiles a selection of files. The other reads and writes a dance for editing.
+  return ['preview import open_json\nopen_json','editor import edit_json\nedit_json']
+    .map(line=>py.runPython('from dancescore.'+line));
 }
 const ready = start();
 self.onmessage = async ({data}) => {
   try {
-    const compile = await ready;
-    self.postMessage(JSON.parse(compile(JSON.stringify(data))));
+    const [compile, edit] = await ready;
+    // A selection maps file names to text, so only a request to edit holds anything else.
+    const answer = typeof data.edit === 'object' ? edit(JSON.stringify(data.edit)) : compile(JSON.stringify(data));
+    self.postMessage(JSON.parse(answer));
   } catch (error) {
     self.postMessage({error:String(error)});
   }

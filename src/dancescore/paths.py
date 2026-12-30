@@ -78,8 +78,20 @@ def leaders_of(frames, i, others):
                 break
 
     # One who is ahead on the line as the move begins and walks off its end is followed too.
+    # One who comes by its end going some other way, as round a ring the other way, is not.
+    finish = next((k for k in range(last - 1, -1, -1) if dist(track[k], track[last]) > 1), 0)
+    ex, ey = track[last][0] - track[finish][0], track[last][1] - track[finish][1]
+
     def off_end(o):
-        return any(dist(frame[o], track[last]) < 1.5 * LANE for frame in frames[1:])
+        def leaving(t):
+            (ax, ay), (bx, by) = frames[t][o], frames[min(t + 1, last)][o]
+            vx, vy = bx - ax, by - ay
+            # Standing there counts; moving counts when it is along the line.
+            return vx * ex + vy * ey >= 0.5 * dist((0, 0), (vx, vy)) * dist((0, 0), (ex, ey))
+
+        return any(
+            dist(frames[t][o], track[last]) < 1.5 * LANE and leaving(t) for t in range(1, last + 1)
+        )
 
     def followed(o):
         along, against, early = (tally[o][key] for key in ("along", "against", "early"))

@@ -16,6 +16,7 @@ import pytest
 
 from dancescore.compiler import compile_file, normalise_angles
 from dancescore.errors import DanceError
+from dancescore.library import parse_yaml
 from dancescore.outputs import player_page
 from dancescore.preview import open_selection
 
@@ -2456,6 +2457,8 @@ def test_an_open_dance_offers_its_own_spec_to_save(built, hosted):
 
             page.route(base + "**", serve)
             page.goto(base if hosted else (built / "DanceScore.html").as_uri())
+            # The search works once the library has its list.
+            expect(page.locator("#scores div").first).to_be_visible(timeout=20000)
             page.keyboard.type("orchard")
             page.keyboard.press("Enter")
             player = page.frame_locator("#player")
@@ -2692,5 +2695,126 @@ def test_hands_held_up_are_drawn_over_the_dancers(tmp_path):
             )
             page.evaluate("dancescore.seek(2)")
             assert page.locator("#raised line").count() == 0
+        finally:
+            browser.close()
+
+
+def editing_page(browser, built, hosted):
+    """The built app, on the website or as the offline file, saving by download."""
+    base = "https://example.org/dancescore/"
+    page = browser.new_page(viewport={"width": 1200, "height": 800})
+    page.add_init_script("delete window.showSaveFilePicker")
+
+    def serve(route):
+        name = urlsplit(route.request.url).path.removeprefix("/dancescore/") or "index.html"
+        target = built / "site" / name
+        route.fulfill(path=target if target.is_file() else target.with_suffix(".html"))
+
+    page.route(base + "**", serve)
+    page.goto(base if hosted else (built / "DanceScore.html").as_uri())
+    return page
+
+
+@pytest.mark.parametrize("hosted", [True, False], ids=["website", "offline app"])
+def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built, hosted):
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted)
+            page.get_by_role("button", name="New dance").click()
+            editor, player = page.locator("#editor"), page.frame_locator("#player")
+            expect(player.locator("h1")).to_have_text("New dance", timeout=90000)
+            moves = editor.locator(".move")
+            expect(moves).to_have_count(2)
+            length = editor.locator(".section small")
+            expect(length).to_have_text("16 counts")
+
+            # A move is one of the figures its formation can dance, and nothing else.
+            names = moves.nth(1).get_by_label("Move").locator("option").all_text_contents()
+            assert "circle right" in names and "reel the set" not in names
+            # Its parameters offer the library's values, and the preview follows each change.
+            moves.nth(1).get_by_label("counts").fill("12")
+            moves.nth(1).get_by_label("counts").press("Tab")
+            expect(length).to_have_text("20 counts")
+            assert moves.nth(1).get_by_label("turns").locator("option").all_text_contents() == [
+                "0.25",
+                "0.5",
+                "0.75",
+                "1",
+                "1.25",
+                "1.5",
+                "2",
+            ]
+            # A number out of range becomes the nearest one allowed.
+            tempo = editor.get_by_label("Tempo")
+            tempo.fill("999")
+            tempo.press("Tab")
+            expect(tempo).to_have_value("240")
+            expect(player.locator("#meta")).to_contain_text("240 counts/min")
+
+            # A dance that does not yet end where it began is still shown, with what it lacks.
+            moves.nth(1).get_by_label("turns").select_option(label="0.5")
+            expect(editor.locator("#editor-error")).to_contain_text("starting places")
+            expect(player.locator("#meta")).to_contain_text("20 counts")
+            moves.nth(1).get_by_label("turns").select_option(label="1")
+            expect(editor.locator("#editor-error")).to_be_empty()
+
+            editor.get_by_label("Title").fill("Garden Gate")
+            editor.get_by_label("Title").press("Tab")
+            expect(player.locator("h1")).to_have_text("Garden Gate")
+            editor.get_by_role("button", name="Add move").click()
+            expect(moves).to_have_count(3)
+            expect(length).to_have_text("24 counts")
+            with page.expect_download() as download:
+                editor.get_by_role("button", name="Save").click()
+            assert download.value.suggested_filename == "garden-gate.dance.yaml"
+            saved = parse_yaml(Path(download.value.path()).read_text(), "saved")
+            assert saved["title"] == "Garden Gate" and saved["tempo"] == 240
+            assert saved["sections"][0]["sequence"] == [
+                "circle-left",
+                {"circle-right": {"counts": 12}},
+                "wait",
+            ]
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("hosted", [True, False], ids=["website", "offline app"])
+def test_a_library_dance_is_edited_as_a_copy(built, hosted):
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted)
+            # The search works once the library has its list.
+            expect(page.locator("#scores div").first).to_be_visible(timeout=20000)
+            page.keyboard.type("orchard")
+            page.keyboard.press("Enter")
+            player = page.frame_locator("#player")
+            expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
+            player.get_by_role("button", name="Edit a copy").click()
+            editor = page.locator("#editor")
+            expect(editor.locator(".move")).to_have_count(4, timeout=90000)
+            expect(editor.get_by_label("Title")).to_have_value("Orchard Lane")
+            expect(editor.get_by_label("Couples", exact=True)).to_have_value("6")
+            # Working on a move shows it in the player.
+            editor.locator(".move").nth(2).get_by_label("Move").focus()
+            expect(player.locator("#figure")).to_contain_text("changes", ignore_case=True)
+            editor.get_by_label("Couples", exact=True).fill("8")
+            editor.get_by_label("Couples", exact=True).press("Tab")
+            expect(player.locator("#meta")).to_contain_text("8 couples")
+            with page.expect_download() as download:
+                editor.get_by_role("button", name="Save").click()
+            saved = Path(download.value.path()).read_text()
+            # The copy keeps what the original said and takes the change.
+            original = parse_yaml((DANCES / "orchard-lane.dance.yaml").read_text(), "original")
+            assert parse_yaml(saved, "saved") == {**original, "couples": 8}
+            # Leaving the editor leaves the dance as it was last shown.
+            editor.get_by_role("button", name="Done").click()
+            expect(editor).to_be_hidden()
+            expect(player.locator("#meta")).to_contain_text("8 couples")
         finally:
             browser.close()

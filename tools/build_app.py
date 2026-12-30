@@ -211,7 +211,9 @@ def publish(worker, library, out, base="", browser=None):
         if browser:
             preview_image(browser, site, slug, compiled_dances[slug], count)
 
-    shell = styled_template("app.html")
+    shell = styled_template("app.html").replace(
+        "/* __EDITOR__ */", (TEMPLATES / "editor.js").read_text(), 1
+    )
     player = player_page()
     # One id for everything a visitor runs. The site publishes it so open pages can tell they are old.
     version = hashlib.sha256(worker + shell.encode() + player.encode()).hexdigest()[:16]
@@ -297,6 +299,7 @@ def build(library, out):
         for name in (
             "__init__.py",
             "preview.py",
+            "editor.py",
             "compiler.py",
             "errors.py",
             "geometry.py",
