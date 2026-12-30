@@ -66,6 +66,17 @@ def control(schema, default=None):
     return {**result, "text": True}
 
 
+def parameter(library, key, spec, default):
+    """How a parameter of a figure is chosen, what it is called, and its choices in words."""
+    how = control(spec, default)
+    titles = [part["title"] for part in parts(spec) if "title" in part]
+    return {
+        **how,
+        "title": titles[-1] if titles else key,
+        "says": [library.worded(key, value) for value in how.get("choices", [])],
+    }
+
+
 def lengths(library, name, overrides=None):
     """The counts of each figure danced for this one, as written: one alone, or several in turn."""
     figure = library.figures[name]
@@ -98,7 +109,7 @@ def describe(library):
                 "icon": library.icons[library.icon(name)],
                 "lengths": lengths(library, name),
                 "parameters": {
-                    key: control(spec, figure.get("defaults", {}).get(key))
+                    key: parameter(library, key, spec, figure.get("defaults", {}).get(key))
                     for key, spec in figure.get("parameters", {}).items()
                 },
             }

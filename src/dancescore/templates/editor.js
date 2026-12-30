@@ -251,6 +251,11 @@ function focusList(){
   if(editor.classList.contains('watching'))watch(false);
   focusLine(editor.querySelector('.move.at')?.where??{s:0,k:0});
 }
+// The arrows work the side that has the focus, the list or the dance, and never both.
+function switchSides(){
+  if(editor.contains(document.activeElement))frame.contentWindow.focus();
+  else focusList();
+}
 function addMove(to){
   const names=figuresFor(formationOf()),section=editing.document.sections[to.s];
   section.sequence.splice(to.k,0,names.includes('wait')?'wait':names[0]);
@@ -287,10 +292,7 @@ function lineKeys(event){
   const way={ArrowUp:-1,ArrowDown:1}[key];
   const step=()=>{
     const lines=[...editor.querySelectorAll('.section,.move')],to=lines[lines.indexOf(line)+way]?.where;
-    if(!to)return;
-    focusLine(to);
-    // The player follows along the moves.
-    if(to.k!==undefined)showMove(indexOf(to));
+    if(to)focusLine(to);
   };
   const run=way?(altKey?()=>shift(where,way):step)
     :altKey?null
@@ -305,7 +307,7 @@ const APPLE=/Mac|iPhone|iPad/.test(navigator.platform),withKey=key=>APPLE?`⌘${
 const ALT=APPLE?'⌥':'Alt+';
 const EDIT_KEYS=[{keys:['e'],shown:'E',does:'Edit a copy',run:()=>editButton.click()}];
 const LIST_KEYS=[
-  {keys:['e'],shown:'E',does:'Go to the list of moves',run:()=>focusList()},
+  {keys:['e'],shown:'E',does:'Switch between the list and the dance',run:switchSides},
   {shown:'↑ ↓ in the list',does:'Go along the moves'},
   {shown:'Enter in the list',does:'Open a move, or rename a section'},
   {shown:'A in the list',does:'Add a move below'},
@@ -488,6 +490,11 @@ function fold(){
 // Escape folds it, once any open list has closed, and so does a press anywhere else in the editor.
 editor.addEventListener('keydown',event=>{
   if(!editing || event.defaultPrevented)return;
+  // A press beside the lines leaves the focus on the list as a whole.
+  if(event.target===editor && /^Arrow/.test(event.key)){
+    event.preventDefault();
+    return focusList();
+  }
   if(event.key!=='Escape')return lineKeys(event);
   // From the name of a section, back to its line.
   if(event.target.matches('.section>header input'))focusLine(event.target.closest('.section').where);
@@ -498,9 +505,12 @@ editor.addEventListener('click',({target})=>{
 });
 // What a move changes from its defaults, in a few words. Its counts are shown on their own.
 function inShort(figure,changes){
+  const known=editing.allowed.figures[figure]?.parameters??{};
+  // The library has words for most settings. Any other goes by its name and value.
+  const said=(key,value)=>known[key]?.says[known[key].choices?.indexOf(value)];
   return Object.entries(changes).filter(([key])=>key!=='counts')
-    .map(([key,value])=>value===true?words(key):value===false?`no ${words(key)}`
-      :`${words(key)} ${inWords(value)}`).join(', ');
+    .map(([key,value])=>said(key,value)??(value===true?words(key):value===false?`no ${words(key)}`
+      :`${words(known[key]?.title??key)} ${inWords(value)}`)).join(', ');
 }
 // The figures a formation can dance, by name.
 function figuresFor(formation){
@@ -563,7 +573,7 @@ function about(){
 }
 function drawEditor(){
   const {document:dance,allowed}=editing,formation=allowed.formations[formationOf()];
-  const scroll=editor.scrollTop,focused=editor.contains(document.activeElement)?document.activeElement:null;
+  const scroll=editor.scrollTop,focused=editor.contains(document.activeElement) && document.activeElement!==editor?document.activeElement:null;
   const line=focused?.closest('.move,.section')?.where;
   const top=make('div',{className:'bar'},
     make('div',{className:'whose'},make('b',{textContent:editing.copy?'Editing a copy':'New dance'}),make('small',{id:'kept',role:'status'})),
@@ -642,7 +652,7 @@ function drawEditor(){
       for(const [key,how] of Object.entries(known?.parameters??{})){
         // Nothing to choose where only one value is allowed.
         if(how.choices?.length===1)continue;
-        const line=setting(words(key),how,changes[key],value=>{
+        const line=setting(words(how.title),how,changes[key],value=>{
           const next={...changesOf(steps[k])};
           if(value===undefined)delete next[key];
           else next[key]=value;
@@ -668,6 +678,8 @@ function drawEditor(){
         // The line of an open move, away from its name, folds it again.
         if(move.classList.contains('at') && move.firstChild.contains(target) && !target.closest('.chooser'))fold();
         else work();
+        // A press on the line, away from its fields, leaves the keys with the list.
+        if(!target.closest('input,select,textarea,.chooser'))move.querySelector('.grip').focus({preventScroll:true});
       });
       move.where={s,k};
       return move;
@@ -768,12 +780,12 @@ function showLengths(){
   });
 }
 // The count at which the move being worked on begins in the first round.
-function countOfMove(at=editing.at){
-  const {good}=editing;
+function countOfMove(){
+  const {good,at}=editing;
   return good?.events.find(({round,move})=>round===1 && move===at)?.start??null;
 }
-function showMove(at){
-  const count=countOfMove(at);
+function showMove(){
+  const count=countOfMove();
   if(count!==null)frame.contentWindow.dancescore?.seek(count);
 }
 async function written(){

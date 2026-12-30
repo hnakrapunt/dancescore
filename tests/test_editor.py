@@ -125,6 +125,34 @@ def test_every_figure_has_an_icon_from_its_library():
     assert {library.icon(name) for name in library.figures} | {"move"} == set(library.icons)
 
 
+def test_what_a_move_changes_is_said_in_words():
+    figures = describe(Library())["figures"]
+    for name, figure in figures.items():
+        for key, how in figure["parameters"].items():
+            assert len(how["says"]) == len(how.get("choices", [])), (name, key)
+            # Whatever there is to choose has words for all of its values.
+            if len(how["says"]) > 1:
+                assert all(how["says"]), (name, key)
+                assert len(set(how["says"])) == len(how["says"]), (name, key)
+
+
+def test_a_library_words_its_own_settings(tmp_path):
+    path = tmp_path / "own.yaml"
+
+    def words(template):
+        path.write_text(
+            f'format: dancescore-library/0.1\nid: own/1\nsettings:\n  height: "{template}"\n'
+        )
+        return Library([path])
+
+    library = words("{height:high=up high|low=down low}")
+    assert library.worded("height", "high") == "up high"
+    assert library.worded("height", "middling") is None
+    assert library.worded("width", "wide") is None
+    with pytest.raises(DanceError, match="must refer to {height} alone"):
+        words("{width} wide")
+
+
 def test_a_library_draws_its_own_icons_and_a_figure_names_one(tmp_path):
     path = tmp_path / "own.figures.yaml"
     spec = dedent("""\

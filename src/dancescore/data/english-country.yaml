@@ -1174,6 +1174,7 @@ figures:
       with: top
     parameters:
       with: &couple
+        title: from the
         enum:
           - top
           - bottom
@@ -1729,6 +1730,7 @@ figures:
       with: top
     parameters:
       with:
+        title: from the
         enum:
           - top
           - bottom

@@ -65,6 +65,8 @@ The published dance schema lists only the built-in figures, so an editor using i
 
 ### Icons
 
+A move is listed in the editor with whatever it changes from its defaults, in words. A library's `settings` gives the words for a parameter, as a template like those of a `call`: `turns: "{turns:times}"` lists a turn of 0.5 as “halfway”. A parameter without one is listed by its name and value. Where the name itself would mislead, give the parameter a `title`, which the editor shows in its place.
+
 Every figure has an icon, which the editor shows beside it. A library's `icons` names each drawing: the path of an SVG 24 units square, drawn as a line. A movement names the icon for the figures that dance it, and a figure can name another, as `circle-right` does:
 
 ```yaml

@@ -62,6 +62,21 @@ functions:
     (heading(lambda v: cast_out(v, path, side, sense, turned, turning), u)
     - side * sense * cast_bend(cast_behind(path, side, sense, turned, turning))
     * (1 - ease(u / turning))) % 360
+# Settings: how a move's settings are put in words where they are listed beside it. One that is
+# not here, or has no words for a value, is given by its name and value. See docs/libraries.md.
+settings:
+  turns: "{turns:times}"
+  with: "{with:top=from the top|bottom=from the bottom}"
+  who: "{who:top=from the top|bottom=from the bottom}"
+  rows: "{rows} two couples"
+  shoulder: "{shoulder} shoulders"
+  hand: "{hand:right=right hand|left=left hand}"
+  hands: "{hands:none=without hands|alternating=alternate hands|both=both hands|right=right hand|left=left hand}"
+  direction: "{direction:left=to the left|right=to the right}"
+  first: "{first} first"
+  first-pass: "{first-pass} shoulder first"
+  top-man: "top man {top-man:forward=forward|back=backward}"
+  ends: "ends go {ends}"
 # Icons: a small drawing for each kind of move, as the path of an SVG 24 units square, drawn
 # as a line. A movement names its icon, and a figure can name another. See docs/libraries.md.
 icons:
@@ -325,6 +340,7 @@ movements:
     icon: poussette
     parameters:
       rows: &rows
+        title: couples
         enum:
           - top
           - bottom

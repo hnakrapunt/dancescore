@@ -337,6 +337,14 @@ properties:
                       minItems: 2
                       maxItems: 2
     additionalProperties: false
+  settings:
+    type: object
+    description: 'The words for a setting of a move, where a move is listed with what was set: a template that refers to it
+      in braces, as a call does.'
+    patternProperties:
+      ^[a-z][a-z0-9-]*$:
+        type: string
+    additionalProperties: false
   icons:
     type: object
     description: 'Named drawings for moves: the path of an SVG 24 units square, drawn as a line.'

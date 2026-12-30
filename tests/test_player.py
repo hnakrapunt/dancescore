@@ -2795,7 +2795,7 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(moves.nth(0).get_by_label("turns", exact=True)).to_be_hidden()
             choose(moves.nth(1).get_by_label("turns", exact=True), "1.25")
             moves.nth(0).locator(".length").click()
-            expect(moves.nth(1).locator(".changes")).to_have_text("turns 1.25")
+            expect(moves.nth(1).locator(".changes")).to_have_text("once and a quarter")
             expect(moves.nth(1).locator(".length")).to_have_text("12")
             expect(moves.nth(1).get_by_label("turns", exact=True)).to_be_hidden()
 
@@ -3008,7 +3008,11 @@ def test_a_dance_is_edited_from_the_keyboard(built):
                     field.input_value() for field in moves.get_by_label("Move", exact=True).all()
                 ]
 
-            # The arrows go along the lines, headings too, and the player follows.
+            # The arrows go along the lines, headings too, and leave the dance where it is.
+            def count():
+                return page.evaluate("() => frame.contentWindow.dancescore.time")
+
+            began = count()
             on(0)
             press("ArrowDown")
             on(1)
@@ -3016,9 +3020,33 @@ def test_a_dance_is_edited_from_the_keyboard(built):
             expect(editor.locator(".section>header .grip").nth(1)).to_be_focused()
             press("ArrowDown")
             on(2)
-            expect(player.locator("#figure")).to_contain_text("changes", ignore_case=True)
+            for key in ["ArrowRight", "ArrowLeft", "ArrowRight", "Home"]:
+                press(key)
+            on(2)
+            assert count() == began
             assert page.evaluate("() => editing.at") is None
-            # Keys the list has no use for work the player.
+            # E gives the arrows to the dance, which leaves the list where it is, and back.
+            press("e")
+            expect(moves.nth(2).locator(".grip")).not_to_be_focused()
+            press("ArrowRight")
+            press("ArrowRight")
+            assert count() == began + 2
+            press("ArrowDown")
+            assert count() > began + 2
+            expect(editor.locator(".move.at")).to_have_count(0)
+            press("e")
+            on(0)
+            # A press on a line gives them to the list too.
+            player.locator("#meta").click()
+            moves.nth(2).locator(".length").click()
+            on(2)
+            opened = count()
+            press("ArrowUp")
+            press("ArrowDown")
+            on(2)
+            assert count() == opened
+            press("Escape")
+            # The player's letters work from either side.
             press("k")
             expect(player.get_by_role("button", name="Pause")).to_be_visible()
             press("k")

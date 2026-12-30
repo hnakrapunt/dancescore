@@ -3300,6 +3300,7 @@ definitions:
                 description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               rows:
+                title: couples
                 enum:
                   - top
                   - bottom
@@ -3411,6 +3412,7 @@ definitions:
                 description: Whole dancing counts, or so many for each couple in the set.
                 default: 6
               rows:
+                title: couples
                 enum:
                   - top
                   - bottom
@@ -4826,7 +4828,8 @@ definitions:
                       - left-partner
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: top
@@ -4914,7 +4917,8 @@ definitions:
                       - left-partner
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: bottom
@@ -5059,7 +5063,8 @@ definitions:
                       - left-partner
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: top
@@ -5132,7 +5137,8 @@ definitions:
                       - left-partner
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: bottom
@@ -5407,7 +5413,8 @@ definitions:
                       - all
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: top
@@ -5464,7 +5471,8 @@ definitions:
                       - bottom
                       - men
                       - women
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: top
@@ -5534,7 +5542,8 @@ definitions:
                       - bottom
                       - men
                       - women
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: bottom
@@ -6012,7 +6021,8 @@ definitions:
                       - left-partner
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: top
@@ -7251,7 +7261,8 @@ definitions:
                       - left-partner
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: top
@@ -7424,7 +7435,8 @@ definitions:
                       - left-partner
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: top
@@ -7511,7 +7523,8 @@ definitions:
                       - left-partner
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: bottom
@@ -7598,7 +7611,8 @@ definitions:
                       - left-partner
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: bottom
@@ -8306,7 +8320,8 @@ definitions:
                       - left-partner
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: top
@@ -8370,7 +8385,8 @@ definitions:
                       - left-partner
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: bottom
@@ -8968,7 +8984,8 @@ definitions:
                       - all
                       - top
                       - bottom
-                  - enum:
+                  - title: from the
+                    enum:
                       - top
                       - bottom
                 default: bottom

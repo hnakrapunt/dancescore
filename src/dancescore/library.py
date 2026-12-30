@@ -352,6 +352,13 @@ LIBRARY_SCHEMA = {
             "patternProperties": {IDENTIFIER: MOVEMENT_SCHEMA},
             "additionalProperties": False,
         },
+        "settings": {
+            "type": "object",
+            "description": "The words for a setting of a move, where a move is listed with what "
+            "was set: a template that refers to it in braces, as a call does.",
+            "patternProperties": {IDENTIFIER: {"type": "string"}},
+            "additionalProperties": False,
+        },
         "icons": {
             "type": "object",
             "description": "Named drawings for moves: the path of an SVG 24 units square, drawn as a line.",
@@ -401,6 +408,7 @@ class Library:
         self.ids = []
         self.formations = {}
         self.icons = {}
+        self.settings = {}
         geometry = {"constants": {}, "functions": {}, "movements": {}}
         own = 0
         for path in [*BUILTIN, *paths]:
@@ -429,6 +437,12 @@ class Library:
                     "lengthwise": False,
                     **deepcopy(definition),
                 }
+            for name, words in data.get("settings", {}).items():
+                if name in self.settings:
+                    raise DanceError(f"Duplicate setting: {name}")
+                if {field for _, field, _, _ in Said().parse(words) if field is not None} != {name}:
+                    raise DanceError(f"settings.{name}: the words must refer to {{{name}}} alone")
+                self.settings[name] = words
             for name, drawing in data.get("icons", {}).items():
                 if name in self.icons:
                     raise DanceError(f"Duplicate icon: {name}")
@@ -461,6 +475,14 @@ class Library:
         for name in self.figures:
             if self.icon(name) not in self.icons:
                 raise DanceError(f"{name}.icon: unknown icon {self.icon(name)}")
+
+    def worded(self, key, value):
+        """A setting of a move in words, or None where the library has none for that value."""
+        try:
+            words = say(self.settings.get(key, ""), {key: value})
+        except ValueError:
+            return None
+        return words.strip() or None
 
     def danced_in(self, name):
         """The formations a figure is danced in: for one made of others, those they share."""
