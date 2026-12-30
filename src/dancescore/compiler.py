@@ -119,8 +119,8 @@ def step_path(document, s, k):
     return ("sections", s, "sequence", k) if "sections" in document else ("sequence", k)
 
 
-def check_place(formation, couples, name, definition, score):
-    """The library says where, and when in the round, each figure may be danced."""
+def check_place(formation, couples, name, definition):
+    """The library says where each figure may be danced."""
     if formation not in definition["formations"]:
         raise DanceError(
             f"{name} is not danced in {formation}. "
@@ -128,8 +128,6 @@ def check_place(formation, couples, name, definition, score):
         )
     if couples < definition.get("fewest", 1):
         raise DanceError(f"{name} takes at least {definition['fewest']} couples")
-    if score and score[-1][1].get("changes-partners"):
-        raise DanceError(f"{score[-1][0]} changes partners, so nothing can follow it in the round")
 
 
 def next_partners(origin, poses):
@@ -147,7 +145,15 @@ def next_partners(origin, poses):
     return None
 
 
-def check_end(shape, dancers, groups, waiting, order, before, origin, repetition, poses):
+def groups_after(shape, origin, poses, groups):
+    """Who dances with whom after a figure. In a mixer a man's partner is the woman he has come
+    to stand beside, and until everyone is beside someone they keep the partners they had."""
+    if shape["rounds"] != "next-partner":
+        return groups
+    return next_partners(origin, poses) or groups
+
+
+def check_end(shape, groups, waiting, order, before, origin, poses):
     """A round must leave everyone where the next one begins."""
     size = len(shape["unit"])
 
@@ -158,12 +164,10 @@ def check_end(shape, dancers, groups, waiting, order, before, origin, repetition
         for group in groups:
             a, b = group[0] // size, group[size] // size
             for c, target in [(a, before[size * b][1]), (b, before[size * a][1])]:
-                for i in members(c):
-                    if not close(poses[i], [before[i][0], target]):
-                        raise ProgressionError(
-                            f"Round {repetition + 1}: progression failed. {dancers[i]['id']} does not "
-                            "end in the next place: ones and twos must change places and keep their sides"
-                        )
+                if any(abs(poses[i][1] - target) > 0.01 for i in members(c)):
+                    raise ProgressionError("Ones and twos must finish in each other's places")
+                if not all(close(poses[i], [before[i][0], target]) for i in members(c)):
+                    raise ProgressionError("Everyone must finish on the side they began on")
         if any(abs(poses[i][1] - before[i][1]) > 0.01 for out in waiting for i in out):
             raise ProgressionError("Dancers waiting out must remain at their end of the set")
     elif shape["rounds"] == "to-the-bottom":
@@ -172,16 +176,17 @@ def check_end(shape, dancers, groups, waiting, order, before, origin, repetition
                 poses[2 * c + 1], [80, 160 * row]
             ):
                 raise ProgressionError(
-                    "The top couple must finish at the bottom and the others one place up, "
-                    "on proper sides"
+                    "The top couple must finish at the bottom, and the rest one place up"
                 )
     elif shape["rounds"] == "next-partner":
         if next_partners(origin, poses) is None:
-            raise ProgressionError("Everyone must finish beside a partner, the same or a new one")
+            # As they stand, but with each woman where a man should be, and each man where a woman.
+            turned = [poses[i ^ 1] for i in range(len(poses))]
+            if next_partners(origin, turned) is None:
+                raise ProgressionError("Everyone must finish beside a partner")
+            raise ProgressionError("Women must finish on the right of their partners")
     elif any(not close(a, b) for a, b in zip(poses, before)):
-        raise ProgressionError(
-            "Fixed-set sequence does not return dancers to their starting places"
-        )
+        raise ProgressionError("Everyone must finish where they began")
 
 
 def compile_document(document, library, samples=8, paths=True, draft=False):
@@ -222,7 +227,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
             at = step_path(document, s, k)
             with placed(*at):
                 for name, definition, params, said, ahead in library.expand([step], couples, cycle):
-                    check_place(formation, couples, name, definition, score)
+                    check_place(formation, couples, name, definition)
                     if len(score) >= 1024:
                         raise DanceError("Expanded dance exceeds 1024 figures")
                     score.append(
@@ -339,6 +344,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                 raise DanceError(f"Round {repetition + 1}, {section}, {name}: {exc}", at) from exc
             dancing = taking_part(movement.in_place, local)
             poses = deepcopy(local[-1]["poses"])
+            groups = groups_after(shape, origin, poses, groups)
             for frame in local[1:]:
                 frame["count"] = round(frame["count"] + start, 6)
                 frames.append(frame)
@@ -408,9 +414,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                     warnings.append(f"The call for {name} begins before the last one ends")
                 cues.append(cue)
         # A dance still being written is shown as far as it goes, and says what it lacks.
-        ends = partial(
-            check_end, shape, dancers, groups, waiting, order, before, origin, repetition
-        )
+        ends = partial(check_end, shape, groups, waiting, order, before, origin)
         try:
             ends(poses)
         except ProgressionError as exc:

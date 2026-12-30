@@ -46,13 +46,12 @@ figures:
 
 ### Where a figure is valid
 
-The library says where and when each figure is valid, and the compiler enforces it.
+The library says where each figure is valid, and the compiler enforces it.
 
 - `formations` lists the formations it can be danced in. A figure of your own that names a `motion` must list them.
-- `changes-partners` means the dancers finish with someone new, so nothing can follow it in the round. A round need not end with one.
 - `fewest` is the fewest couples it takes.
 
-Aliases inherit all three and can override them. What a figure can follow is not listed: each movement checks that the dancers stand where it needs them, however they came there.
+Aliases inherit both and can override them. What a figure can follow is not listed: each movement checks that the dancers stand where it needs them, however they came there.
 
 ### Editor support for your own library
 

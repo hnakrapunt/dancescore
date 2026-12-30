@@ -111,7 +111,7 @@ Figure and section lengths are whole counts. A call's `lead` may be timed to a q
 | --- | --- |
 | Duple minor | Couples trade places with their neighbors. An unpaired couple at an end waits out a round and comes back in the other role. In an improper set that couple crosses over during the first eight counts of waiting. |
 | `three-couple-proper`, `longways-proper` | The whole set dances together. The top couple finishes at the bottom and every other couple one place up: 2, 3, 1 for three couples. |
-| `circle`, `double-circle` | Everyone finishes beside a partner. That is the same one, or a new one after an exchange, which ends the round: `toss` or `turn-under` passes to the next and `chain-and-turn` to the second along. Numbers and couple colors stay with the original dancers. |
+| `circle`, `double-circle` | Everyone finishes beside a partner. That is the same one, or a new one after an exchange: `toss` or `turn-under` passes to the next and `chain-and-turn` to the second along. A round can have more than one, and what follows each is danced with the new partner. Numbers and couple colors stay with the original dancers. |
 | `couples-facing-couples` | Couples face couples down the room, each woman on her partner’s right. A couple passes on to meet the next, as with `waltz-on`, and at either end turns about and waits a round. |
 | `three-couple-set`, `longways-set` | The whole set dances together and everyone finishes where they began. |
 | `threes-facing-threes` | `couples` counts lines of three, a man between two women, each facing another down the room. A line passes through the one it faces, and at either end turns about and waits a round. The middle dancer’s right and left partners are whoever stands on that side as the line faces. |

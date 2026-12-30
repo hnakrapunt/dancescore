@@ -62,7 +62,7 @@ interface Allowed {
     formations: string[],
     icon: string,
     lengths: any[],
-    'ends-round': boolean,
+    fewest: number,
     parameters: Record<string, Control>,
   }>;
   fields: Record<string, Control>;
@@ -84,6 +84,7 @@ interface Answer {
   ways?: any[];
   refused?: Record<string, string>;
   warned?: Record<string, string>;
+  noted?: Record<string, string>;
 }
 // What a tune comes to beside the dance: why it cannot be used, where the two differ, or its length.
 interface Measured {

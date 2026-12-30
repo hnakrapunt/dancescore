@@ -3,7 +3,7 @@
 from copy import deepcopy
 from typing import NamedTuple
 
-from .compiler import ProgressionError, check_place, compile_document
+from .compiler import ProgressionError, check_place, compile_document, groups_after
 from .errors import DanceError
 from .movement import movement_frames
 
@@ -12,10 +12,10 @@ WAYS = 8
 
 
 class Floor(NamedTuple):
-    """The floor between two moves: where everyone is, the figures danced, and the count."""
+    """The floor between two moves: where everyone is, who dances with whom, and the count."""
 
     poses: list
-    score: tuple = ()
+    groups: list
     at: int = 0
 
 
@@ -28,8 +28,9 @@ class Round:
         self.library = library
         self.formation = start.data["formation"]
         self.couples = len(start.data["dancers"]) // len(library.formations[self.formation]["unit"])
-        self.dancers, poses, self.groups, self.check_end = start.floor
-        self.start = Floor(poses)
+        self.dancers, poses, groups, self.check_end = start.floor
+        self.start = Floor(poses, groups)
+        self.shape = library.formations[self.formation]
         self.figures = [
             name for name in library.figures if self.formation in library.danced_in(name)
         ]
@@ -37,22 +38,22 @@ class Round:
 
     def dance(self, floor, step):
         """The floor after one more move. A move that cannot be danced here is an error."""
-        poses, score, at = floor
+        poses, groups, at = floor
         for name, definition, params, *_ in self.library.expand([step], self.couples, at):
-            check_place(self.formation, self.couples, name, definition, score)
+            check_place(self.formation, self.couples, name, definition)
             movement = self.library.movements[definition["motion"]]
-            frames = movement_frames(movement, params, poses, self.dancers, self.groups, 1)
+            frames = movement_frames(movement, params, poses, self.dancers, groups, 1)
             poses = deepcopy(frames[-1]["poses"])
-            score = (*score, (name, definition))
+            groups = groups_after(self.shape, self.start.poses, poses, groups)
             at += params["counts"]
-        return Floor(poses, score, at)
+        return Floor(poses, groups, at)
 
     def state(self, floor):
         """What of the floor decides how the round can go on."""
         return (
             tuple(round(value, 2) for pose in floor.poses for value in pose),
             floor.at,
-            bool(floor.score and floor.score[-1][1].get("changes-partners")),
+            str(floor.groups),
         )
 
     def trouble(self, floor, rest, index=0):
@@ -75,10 +76,12 @@ def named(step):
     return step if isinstance(step, str) else next(iter(step))
 
 
-def choices(document, library, s, k):
-    """Each figure that is not free to be chosen at a place in the round: `refused`, with why it
-    cannot be danced there, or `warned`, with what it would break that is sound now. Nothing is
-    known of a place after a move that cannot be danced itself."""
+def choices(document, library, s, k, options=None):
+    """What stands against each step that could be danced at a place in the round, by its key in
+    `options`, or by name for all the figures there are: `refused`, with why it cannot be there,
+    or `warned`, with what it would break that is sound now. A figure that would leave a
+    finished round unfinished is refused as the last one, since others can be added before it. Nothing is known of a
+    place after a move that cannot be danced itself."""
     steps = [step for section in document["sections"] for step in section["sequence"]]
     place = sum(len(section["sequence"]) for section in document["sections"][:s]) + k
     rest = steps[place + 1 :]
@@ -97,22 +100,21 @@ def choices(document, library, s, k):
     except DanceError:
         # With this move broken the end is not known, but the moves to come should be danced.
         sound = len(rest)
-    for name in part.figures:
-        if rest and library.figures[name].get("changes-partners"):
-            result["refused"][name] = "Changes partners, so it can only go last"
-            continue
+    for key, step in (options or {name: name for name in part.figures}).items():
         try:
-            trouble = part.trouble(part.dance(floor, name), rest)
+            trouble = part.trouble(part.dance(floor, step), rest)
         except DanceError as exc:
-            result["refused"][name] = str(exc)
+            result["refused"][key] = str(exc)
             continue
         if trouble and trouble[0] < sound:
             index, reason = trouble
             if index == len(rest):
-                result["warned"][name] = "Leaves the round unfinished"
+                result["warned" if rest or options else "refused"][key] = (
+                    "Leaves the round unfinished"
+                )
             else:
                 broken = named(rest[index])
-                result["warned"][name] = f"Breaks {broken}: {reason[0].lower()}{reason[1:]}"
+                result["warned"][key] = f"Breaks {broken}: {reason[0].lower()}{reason[1:]}"
     return result
 
 

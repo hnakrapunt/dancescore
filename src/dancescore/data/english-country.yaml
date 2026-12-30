@@ -955,7 +955,6 @@ figures:
     motion: pass-in-front
     formations:
       - circle
-    changes-partners: true
     defaults:
       counts: 4
     description: Women pass in front to the next partner.
@@ -1008,7 +1007,6 @@ figures:
     motion: turn-under
     formations:
       - double-circle
-    changes-partners: true
     defaults:
       counts: 4
     description: Turn under joined hands to meet the next partner.
@@ -1583,7 +1581,6 @@ figures:
     formations:
       - circle
     fewest: 3
-    changes-partners: true
     defaults:
       counts: 16
     description: >-

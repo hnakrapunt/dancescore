@@ -2831,7 +2831,7 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             moves.nth(1).locator(".length").click()
             title_at = editor.get_by_label("Title", exact=True).evaluate("e => e.offsetTop")
             choose(moves.nth(1).get_by_label("turns", exact=True), "1.5")
-            expect(editor.locator(".section>.add .problem")).to_contain_text("starting places")
+            expect(editor.locator(".section>.add .problem")).to_contain_text("where they began")
             assert editor.get_by_label("Title", exact=True).evaluate("e => e.offsetTop") == title_at
             expect(page.locator("#notice")).to_be_empty()
             expect(player.locator("#meta")).to_contain_text("20 counts")
@@ -2842,13 +2842,13 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(moves).to_have_count(3)
             expect(editor.locator(".problem")).to_have_count(0)
             moves.nth(2).get_by_role("button", name="Remove move").click()
-            expect(editor.locator(".section>.add .problem")).to_contain_text("starting places")
+            expect(editor.locator(".section>.add .problem")).to_contain_text("where they began")
             choose(moves.nth(1).get_by_label("turns", exact=True), "1")
-            # A move that would break the round says so in the list, and can still be chosen.
+            # The last move of a whole round gives way only to one that finishes it too.
             move.focus()
-            crossing = moves.nth(1).locator("li.warned").filter(has_text="partners cross").first
-            expect(crossing).to_be_visible()
-            expect(moves.nth(1).locator("li.reason.warned")).to_contain_text(
+            crossing = moves.nth(1).locator("li.refused").filter(has_text="partners cross").first
+            expect(crossing).to_have_attribute("aria-disabled", "true")
+            expect(moves.nth(1).locator("li.reason.refused")).to_contain_text(
                 ["Leaves the round unfinished"]
             )
             page.keyboard.press("Escape")
@@ -3317,7 +3317,7 @@ def test_a_dance_is_edited_from_the_keyboard(built):
             browser.close()
 
 
-def test_a_move_that_must_end_the_round_stays_last(built):
+def test_a_setting_offers_only_what_the_dance_can_take(built):
     from playwright.sync_api import expect, sync_playwright
 
     with sync_playwright() as playwright:
@@ -3329,48 +3329,29 @@ def test_a_move_that_must_end_the_round_stays_last(built):
             moves = editor.locator(".move")
             expect(moves).to_have_count(6, timeout=90000)
             page.wait_for_function("() => editing.shown")
-
-            def order():
-                return page.evaluate(
-                    "() => editing.document.sections.map(({sequence}) => sequence.map(figureOf))"
-                )
-
-            def drag(line, to):
-                start = moves.nth(line).locator(".grip").bounding_box()
-                end = moves.nth(to).bounding_box()
-                page.mouse.move(start["x"] + 8, start["y"] + 8)
-                page.mouse.down()
-                page.mouse.move(start["x"] + 8, end["y"] + end["height"] + 40, steps=8)
-                page.wait_for_timeout(200)
-                page.mouse.up()
-
-            first, second = order()
-            # Neither by keys nor by the pointer, itself or by what would go after it.
-            moves.last.locator(".grip").focus()
-            page.keyboard.press("Alt+ArrowUp")
-            assert order() == [first, second]
-            drag(5, 0)
-            assert order() == [first, second]
-            moves.nth(4).locator(".grip").focus()
-            page.keyboard.press("Alt+ArrowDown")
-            assert order() == [first, second]
-            editor.locator(".section>header .grip").first.focus()
-            page.keyboard.press("Alt+ArrowDown")
-            assert order() == [first, second]
-            # As far down as another goes is above it.
-            drag(2, 5)
-            assert order() == [first, [*second[1:-1], second[0], second[-1]]]
-            page.keyboard.press("ControlOrMeta+z")
-            assert order() == [first, second]
-            # One is added above it, where nothing else that ends the round may be chosen.
-            editor.get_by_role("button", name="Add move").last.click()
-            assert order() == [first, [*second[:-1], "wait", second[-1]]]
-            option = editor.get_by_role("option", name="turn under")
+            # The last move of a whole round can only be another that finishes it.
+            moves.last.get_by_label("Move", exact=True).focus()
+            option = moves.last.get_by_role("option", name="balance", exact=True)
             expect(option).to_have_attribute("aria-disabled", "true", timeout=20000)
             page.keyboard.press("Escape")
-            # A section added at the end has it, as the end is there now.
-            editor.get_by_role("button", name="Add section").click()
-            assert order() == [first, [*second[:-1], "wait"], ["wait", second[-1]]]
+            # A formation says which of the moves it does not have.
+            editor.locator(".settings summary").click()
+            formation = editor.locator("[data-key=formation]")
+            formation.get_by_role("combobox").click()
+            expect(formation.locator("li.reason").first).to_contain_text("Without")
+            page.keyboard.press("Escape")
+            # No fewer couples can be chosen than the moves need.
+            page.evaluate(
+                """() => {
+                    editing.document.formation = 'circle';
+                    editing.document.sections = [{label: 'A', sequence: ['chain-and-turn']}];
+                    changed({rebuild: true});
+                }"""
+            )
+            couples = editor.locator("[data-key=couples] input")
+            couples.fill("2")
+            couples.press("Tab")
+            expect(couples).to_have_value("3")
         finally:
             browser.close()
 

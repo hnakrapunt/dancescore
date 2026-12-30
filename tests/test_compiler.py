@@ -18,7 +18,6 @@ from dancescore.compiler import (
     close,
     compile_document,
     compile_file,
-    next_partners,
 )
 from dancescore.geometry import angle_to, heading, unhurried
 from dancescore.library import DanceError, Library, load_yaml
@@ -155,7 +154,7 @@ def test_a_figure_faces_its_dancers_the_same_way_however_they_arrive(name):
                 params,
                 [[x, y, (facing + turn) % 360] for x, y, facing in floor.poses],
                 way.dancers,
-                way.groups,
+                floor.groups,
             )
             for turn in (0, 90)
         )
@@ -169,32 +168,41 @@ def test_a_figure_faces_its_dancers_the_same_way_however_they_arrive(name):
                     assert off < 5, f"{formation}: dancer {i} at count {one['count']}"
 
 
-def test_a_figure_says_so_if_it_changes_partners():
-    """Told from where the dancers finish, so what the library says cannot differ from the dance."""
-    library = Library()
-    change = {}
-    for formation, shape in library.formations.items():
-        if shape.get("rounds") != "next-partner":
-            continue
-        for name in round_in(formation).figures:
-            way = round_in(formation)
-            floor = way.start
-            for figure in [*lead_in(name, formation), name]:
-                floor = way.dance(floor, figure)
-            pairs = next_partners(way.start.poses, floor.poses)
-            change[formation, name] = pairs is not None and pairs[0] != [0, 1]
-    assert any(change.values())
-    said = {key: FIGURES[key[1]].get("changes-partners", False) for key in change}
-    assert change == said
+def test_partners_can_change_more_than_once_in_a_round():
+    """A move is danced with whoever the dancers have come to stand beside."""
+    turn = "partner-two-hand-turn"
+    for formation, change in [
+        ("double-circle", ["trade-sides", "turn-under"]),
+        ("circle", ["toss"]),
+        ("circle", ["chain-and-turn"]),
+    ]:
+        document = {"title": "Try", "formation": formation, "couples": 6, "repeats": 2}
+        document["sequence"] = [turn, *change, turn, *change, turn]
+        data = compile_document(document, Library()).data
+        partners = []
+        for event in data["events"]:
+            if event["figure"] == turn:
+                middle = event["start"] + event["counts"] / 2
+                hands = next(f["hands"] for f in data["frames"] if f["count"] >= middle)
+                partners.append(next(b if a == 0 else a for a, b, *_ in hands if 0 in (a, b)))
+        first, second, third, again, *_ = partners
+        assert len({first, second, third}) == 3
+        # The next round goes on from there.
+        assert again == third
+        for frame in data["frames"]:
+            assert all(dist(a[:2], b[:2]) >= 44 for a, b in combinations(frame["poses"], 2))
 
 
-def test_library_decides_which_figures_end_a_round():
-    library = Library()
-    for name, figure in FIGURES.items():
-        if figure.get("changes-partners"):
-            for formation in figure["formations"]:
-                with pytest.raises(DanceError, match=f"{name} changes partners"):
-                    dance_figures(library, formation, [*lead_in(name, formation), name, name])
+def test_the_end_of_a_round_says_what_is_wrong_with_it():
+    def ending(formation, *sequence):
+        document = {"title": "Try", "formation": formation, "couples": 6}
+        with pytest.raises(ProgressionError) as caught:
+            compile_document({**document, "sequence": list(sequence)}, Library())
+        return str(caught.value)
+
+    assert "on the right" in ending("double-circle", "trade-sides")
+    assert "each other's places" in ending("duple-minor-improper", "circle-left")
+    assert "side they began on" in ending("duple-minor-improper", "half-circle-left")
 
 
 def test_a_figure_claimed_for_the_wrong_formation_is_refused_not_broken(tmp_path):
@@ -319,7 +327,7 @@ def test_mixers_progress_without_reset(name, couples):
         # Without the exchange everyone keeps the same partner, which is a round too.
         assert len({str(p) for p in compile_document(doc, Library()).data["mixer-pairs"]}) == 1
     else:
-        with pytest.raises(ProgressionError, match="beside a partner"):
+        with pytest.raises(ProgressionError, match="on the right of their partners"):
             compile_document(doc, Library())
 
 
@@ -488,7 +496,7 @@ def test_a_figure_everyone_dances_alike_brings_nobody_together():
     for path in sorted(DANCES.glob("*.dance.yaml")):
         data = compile_file(path).data
         for event in data["events"]:
-            if FIGURES.get(event["figure"], {}).get("changes-partners"):
+            if event["figure"] in ("toss", "turn-under", "chain-and-turn"):
                 assert meetings(data, event)
             if FIGURES.get(event["figure"], {}).get("motion") == "wait":
                 assert not meetings(data, event)
@@ -652,7 +660,7 @@ def test_invalid_progression_is_not_repaired_by_teleporting():
         "formation": "duple-minor-proper",
         "sequence": ["circle-left"],
     }
-    with pytest.raises(DanceError, match="progression failed"):
+    with pytest.raises(DanceError, match="must finish in each other's places"):
         compile_document(document, Library())
 
 

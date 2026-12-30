@@ -100,7 +100,7 @@ def test_a_dance_that_does_not_end_where_it_must_is_previewed_as_one_round():
               turns: 1.5
         """)
     result = edit({"do": "preview", "files": {"half.dance.yaml": spec}})
-    assert "return dancers to their starting places" in result["unfinished"]
+    assert "where they began" in result["unfinished"]
     dance = result["dance"]
     assert dance["duration-counts"] == dance["cycle-counts"] == 8
     # One that cannot be danced at all is still refused.
@@ -272,6 +272,27 @@ def test_a_choice_warns_of_what_it_would_newly_break():
     assert "circle-right" not in whole["warned"]
     # A round that does not end where it must as it is has nothing there to break.
     assert not limits("circle-left", "partners-cross", k=0)["warned"]
+
+
+def test_the_last_move_of_a_whole_round_must_finish_it():
+    def limits(*sequence, k, dance=(), **more):
+        document = {"title": "Try", "sections": [{"label": "A", "sequence": list(sequence)}]}
+        document.update(dance)
+        return edit({"do": "choices", "document": document, "files": {}, "place": [0, k], **more})
+
+    whole = limits("circle-left", "circle-right", k=1)
+    assert "unfinished" in whole["refused"]["partners-cross"]
+    # While it is unfinished anyway, whatever can be danced can go there.
+    assert "partners-cross" not in limits("circle-left", "partners-cross", k=1)["refused"]
+    # A move's own values can be a step on the way, so they are only warned of.
+    turn = "partner-two-hand-turn"
+    options = [{turn: {"turns": turns}} for turns in (0.5, 1, 1.5)]
+    values = limits("circle-left", turn, k=1, options=options)
+    assert set(values["warned"]) == {0, 2} and not values["refused"]
+    assert set(limits(turn, "circle-left", k=0, options=options)["warned"]) == {0, 2}
+    ring = {"formation": "double-circle", "couples": 6}
+    last = limits("trade-sides", "turn-under", k=1, dance=ring)
+    assert "turn-under" not in last["refused"] and "balance" in last["refused"]
 
 
 @pytest.mark.parametrize("path", SPECS, ids=lambda path: path.name.split(".")[0])

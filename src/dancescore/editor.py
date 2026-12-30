@@ -108,7 +108,7 @@ def describe(library):
                 "formations": library.danced_in(name),
                 "icon": library.icons[library.icon(name)],
                 "lengths": lengths(library, name),
-                "ends-round": figure.get("changes-partners", False),
+                "fewest": library.fewest_for([name]),
                 "parameters": {
                     key: parameter(library, key, spec, figure.get("defaults", {}).get(key))
                     for key, spec in figure.get("parameters", {}).items()
@@ -202,7 +202,8 @@ def edit(request):
             library = Library(libraries, loader=loader(request["files"]))
             if request["do"] == "finishes":
                 return {"ways": finishes(document, library)}
-            return choices(document, library, *request["place"])
+            options = dict(enumerate(request["options"])) if "options" in request else None
+            return choices(document, library, *request["place"], options)
         if request.get("do") == "write":
             return write(request["document"], request.get("head", ""))
         raise DanceError("Expected a dance to read, preview or write.")

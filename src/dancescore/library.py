@@ -123,10 +123,6 @@ RULES = {
         "items": {"type": "string"},
         "description": "The formations this figure can be danced in.",
     },
-    "changes-partners": {
-        "type": "boolean",
-        "description": "Dancers finish with a new partner, so nothing can follow this figure in the round.",
-    },
     "fewest": {
         "type": "integer",
         "minimum": 1,
@@ -697,7 +693,10 @@ class Library:
         formation = self.formations[document.get("formation", "two-couple-proper")]
         sections = document.get("sections", [document])
         steps = [step for section in sections for step in section["sequence"]]
-        names = [self.step(step)[0] for step in steps]
+        return max(formation["fewest"], self.fewest_for([self.step(step)[0] for step in steps]))
+
+    def fewest_for(self, names):
+        """The fewest couples these figures, and those they are made of, can be danced by."""
         while any("sequence" in self.figures[name] for name in names):
             names = [
                 part
@@ -707,7 +706,7 @@ class Library:
                     or [name]
                 )
             ]
-        return max(formation["fewest"], *(self.figures[n].get("fewest", 1) for n in names))
+        return max((self.figures[name].get("fewest", 1) for name in names), default=1)
 
     def expand(self, sequence, couples, at=0):
         """Each figure to dance, with its parameters, the words that call it, and how many
