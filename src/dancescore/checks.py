@@ -102,6 +102,8 @@ def problems(path):
     formation = library.formations[document.get("formation", "two-couple-proper")]
     if "couples" not in formation:
         for couples in (size for size in SIZES if size >= formation["fewest"]):
-            sized = compile_document({**document, "couples": couples, "repeats": 2}, library)
+            sized = compile_document(
+                {**document, "couples": couples, "repeats": 2}, library, paths=False
+            )
             found += [f"with {couples} couples, {problem}" for problem in crowded(sized.data)]
     return found

@@ -126,7 +126,7 @@ def compile_source(path, loader, samples=8, read=None):
         raise DanceError(f"{path}:1:1: {exc}") from exc
 
 
-def compile_document(document, library, samples=8):
+def compile_document(document, library, samples=8, paths=True):
     formation = document.get("formation", "two-couple-proper")
     shape = library.formations[formation]
     size = len(shape["unit"])
@@ -400,7 +400,9 @@ def compile_document(document, library, samples=8):
             f"{motion}.paths-ahead",
             {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1},
         )
-        if following := followers({"frames": frames, "dancers": dancers}, event, ahead):
+        # Working out where each path ends is most of the work, and a caller who only wants
+        # to know where the dancers are can go without.
+        if paths and (following := followers({"frames": frames, "dancers": dancers}, event, ahead)):
             event["paths"] = following
     return Compiled(
         {
