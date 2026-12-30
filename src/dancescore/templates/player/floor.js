@@ -31,8 +31,8 @@ let visibleSet;
 const included=i=>!visibleSet || visibleSet.has(i);
 const stage=svg.parentElement,bandstand=stage.querySelector('.band');
 const windowPath=el('path',{},el('clipPath',{id:'floor-window'}));
-const orientation=el('g',{},el('g',{'clip-path':'url(#floor-window)'}));
-const scene=el('g',{},orientation);
+const turning=el('g',{},el('g',{'clip-path':'url(#floor-window)'}));
+const scene=el('g',{},turning);
 let bounds;
 // Use one scale for an entire play-through. Never crop a cast or a waiting crossover.
 function floorBounds(focused){
@@ -80,9 +80,9 @@ function layoutFloor(bandLeft=false){
   stage.classList.toggle('band-left',left);
   svg.setAttribute('aria-label','Dancers viewed from above, band at the '+(left?'left':'top'));
   if(left){
-    orientation.setAttribute('transform',`rotate(-90 ${cx} ${cy})`);
+    turning.setAttribute('transform',`rotate(-90 ${cx} ${cy})`);
     [w,h]=[h,w];
-  }else orientation.removeAttribute('transform');
+  }else turning.removeAttribute('transform');
   svg.setAttribute('viewBox',`${cx-w} ${cy-h} ${2*w} ${2*h}`);
   bounds.left=left;
   bounds.scale=scale;

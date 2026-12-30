@@ -139,6 +139,7 @@ function exportFloor(signal){
     }};
 }
 let rendering=false;
+/** @param {{fps?:number,width?:number,onProgress?:(done:number)=>void,signal?:AbortSignal}} options */
 async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
   if(rendering)throw Error('An export is already being rendered.');
   fps=Math.max(1,Math.min(30,fps));
@@ -213,9 +214,10 @@ async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
 // encoder compresses them, as H.264 where it has that and as VP9 otherwise.
 const videoRate=30,videoLongest=1280,videoBitsPerPixel=.08,videoKeyEvery=60;
 const videoCodecs=['avc1.640028','avc1.4d0028','avc1.42001f','vp09.00.31.08'];
+/** @returns {VideoEncoderConfig} */
 const videoConfig=(codec,width,height,rate=videoRate)=>({codec,width,height,framerate:rate,
   bitrate:Math.round(width*height*rate*videoBitsPerPixel),
-  ...(codec.startsWith('avc1') && {avc:{format:'avc'}})});
+  ...(codec.startsWith('avc1') && {avc:/** @type {const} */({format:'avc'})})});
 async function videoCodec(width,height,codecs=videoCodecs){
   if(typeof VideoEncoder==='undefined')return null;
   for(const codec of codecs){
@@ -274,6 +276,7 @@ function mp4File({codec,description,fullRange,width,height,rate,samples}){
   return new Blob([...head(before),new Uint8Array([...be32(bytes+8),...letters('mdat')]),
     ...samples.map(({data})=>data)],{type:'video/mp4'});
 }
+/** @param {{codecs?:string[],longest?:number,rate?:number,onProgress?:(done:number)=>void,signal?:AbortSignal}} options */
 async function renderVideo({codecs=videoCodecs,longest=videoLongest,rate=videoRate,onProgress=()=>{},signal}={}){
   if(rendering)throw Error('An export is already being rendered.');
   const floor=exportFloor(signal),{canvas,start,counts,seconds}=floor;
@@ -438,7 +441,7 @@ exportMenu.addEventListener('toggle',event=>{
   if(event.newState==='open')exportItems()[0].focus();
 });
 exportMenu.addEventListener('click',event=>{
-  const item=event.target.closest('button');
+  const item=/** @type {Element} */(event.target).closest('button');
   if(!item)return;
   // Laid out in the More sheet, the kinds are not a menu to close.
   if(exportMenu.matches(':popover-open')){
@@ -448,7 +451,7 @@ exportMenu.addEventListener('click',event=>{
   save(kinds[item.value]);
 });
 exportMenu.addEventListener('keydown',event=>{
-  const items=exportItems(),index=items.indexOf(document.activeElement);
+  const items=exportItems(),index=items.indexOf(/** @type {Found} */(document.activeElement));
   const forward=(index+1)%items.length,back=(index+items.length-1)%items.length;
   const jump={ArrowDown:forward,ArrowUp:back,ArrowRight:forward,ArrowLeft:back,Home:0,End:items.length-1};
   if(!Object.hasOwn(jump,event.key))return;

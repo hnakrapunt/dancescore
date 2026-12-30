@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id);
 // The app hands the player its compiled dance. A page that stands alone carries the dance itself.
+/** @type {Dance} */
 const dance=frameElement?.dance?structuredClone(frameElement.dance):JSON.parse($('dance').textContent);
 // Everything from the dance reaches the page as text, never as markup.
 document.title=dance.title;
@@ -39,7 +40,7 @@ function choiceMenu(id,initial,change,{above=false}={}){
     if(event.newState==='open')selected.focus();
   });
   menu.addEventListener('click',event=>{
-    const item=event.target.closest('button');
+    const item=/** @type {Element} */(event.target).closest('button');
     if(!item)return;
     mark(item);
     change(item.value);
@@ -54,7 +55,7 @@ function choiceMenu(id,initial,change,{above=false}={}){
     menu.showPopover({source:trigger});
   });
   menu.addEventListener('keydown',event=>{
-    const index=items.indexOf(document.activeElement);
+    const index=items.indexOf(/** @type {Found} */(document.activeElement));
     const forward=(index+1)%items.length,back=(index+items.length-1)%items.length;
     const jump={ArrowDown:forward,ArrowUp:back,ArrowRight:forward,ArrowLeft:back,Home:0,End:items.length-1};
     if(!Object.hasOwn(jump,event.key))return;
@@ -62,7 +63,7 @@ function choiceMenu(id,initial,change,{above=false}={}){
     items[jump[event.key]].focus();
   });
   menu.addEventListener('focusout',event=>{
-    if(event.relatedTarget && !menu.contains(event.relatedTarget) && menu.matches(':popover-open'))menu.hidePopover();
+    if(event.relatedTarget && !menu.contains(/** @type {Node} */(event.relatedTarget)) && menu.matches(':popover-open'))menu.hidePopover();
   });
   window.addEventListener('resize',()=>{
     if(menu.matches(':popover-open'))positionMenu();

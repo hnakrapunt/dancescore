@@ -23,8 +23,10 @@ function poseAt(t){
     const poses=frameAt(when).poses;
     return i=>poses[i];
   };
+  /** @type {[(i:number)=>number[],number][]} */
   const taps=easeTaps.map(([at,weight])=>[reading(t+at),weight]);
   return {...frame,poses:frame.poses.map((own,i)=>{
+    /** @type {[number[],number][]} */
     const read=taps.map(([pose,weight])=>[pose(i),weight]);
     return own.map((value,k)=>read.reduce((sum,[pose,weight])=>sum+(k===2?near(pose[2],value):pose[k])*weight,0));
   })};
@@ -130,9 +132,9 @@ function draw(){
   const elapsed=time-(event.round-1)*cycle;
   const current=Math.min(roundCounts,1+Math.floor(elapsed));
   $('position').hidden=time<0;
-  currentCount.textContent=current;
+  currentCount.textContent=String(current);
   const formTime=stoppingAt!==null && time===stoppingAt?cycle:Math.max(0,time-roundStart());
-  slider.value=Math.floor(formTime);
+  slider.value=String(Math.floor(formTime));
   const sliderText=time<0?'Lead-in':
     [roundLabel(event),nameOf(event),`count ${current} of ${roundCounts}`,moveTiming].filter(Boolean).join(', ');
   if(slider.getAttribute('aria-valuetext')!==sliderText)slider.setAttribute('aria-valuetext',sliderText);

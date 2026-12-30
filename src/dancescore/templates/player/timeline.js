@@ -17,7 +17,7 @@ const parts=formEvents.map(e=>{
   if(section){
     const group=document.createElement('div');
     group.className='section'+(section.start===0?' round':'');
-    group.style.flex=section.counts;
+    group.style.flex=String(section.counts);
     const label=document.createElement('span');
     label.className='caption';
     label.textContent=section.label==='Dance'?'':section.label;
@@ -26,7 +26,7 @@ const parts=formEvents.map(e=>{
   }
   const part=document.createElement('i');
   part.className='part';
-  part.style.flex=e.counts;
+  part.style.flex=String(e.counts);
   strip.lastElementChild.append(part);
   return part;
 });

@@ -5,6 +5,7 @@ const about={...(music?{tune:music.title}:{}),...dance.source};
 $('info').hidden=!Object.keys(about).length;
 // Only a web address becomes a link.
 notes.querySelector('.source').replaceChildren(...Object.entries(about).flatMap(([key,value],i)=>{
+  /** @type {string|HTMLAnchorElement} */
   let part=key[0].toUpperCase()+key.slice(1)+' · '+value;
   if(key==='notes')part=value;
   else if(key==='aliases')part='Also called '+value.join(', ');

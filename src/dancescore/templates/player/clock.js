@@ -39,7 +39,7 @@ $('loop').onclick=()=>{
   draw();
 };
 const slider=$('scrub');
-slider.min=0;slider.max=Math.ceil(cycle);
+slider.min='0';slider.max=String(Math.ceil(cycle));
 const roundCounts=Math.ceil(cycle);
 const currentCount=$('current-count'),totalCount=$('total-count');
 currentCount.style.minWidth=String(roundCounts).length+'ch';
@@ -48,7 +48,7 @@ let linkedState;
 function syncLink(){
   // The link carries only the settings that differ from their defaults.
   const state=[['speed',speed,1],['loop',Number(looping),1],['paths',Number(pathsVisible),1],['focus',Number(focused),0]]
-    .filter(([,value,usual])=>value!==usual).map(([name,value])=>[name,value]);
+    .filter(([,value,usual])=>value!==usual).map(([name,value])=>[String(name),String(value)]);
   const key=JSON.stringify(state);
   if(key===linkedState)return;
   linkedState=key;

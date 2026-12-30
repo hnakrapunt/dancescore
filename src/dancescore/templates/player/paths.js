@@ -76,9 +76,9 @@ function showPaths(event){
   // shown where: their path runs to their partner, as in any turn, and not to where they
   // finish. Any other path shows where it ends by itself.
   const starts=pathFrames[0].poses,ends=pathFrames.at(-1).poses;
-  landings=new Map(remainingPaths.map(track=>[track.i,track]).filter(([i,{wound}])=>
+  landings=new Map(remainingPaths.filter(({i,wound})=>
     wound && (Math.hypot(ends[i][0]-starts[i][0],ends[i][1]-starts[i][1])>20
-    || Math.abs(((ends[i][2]-starts[i][2])%360+540)%360-180)>60)));
+    || Math.abs(((ends[i][2]-starts[i][2])%360+540)%360-180)>60)).map(track=>[track.i,track]));
   ghostNodes.forEach((ghost,i)=>{
     const [x,y,angle]=ends[i];
     ghost.setAttribute('display',landings.has(i)?'inline':'none');

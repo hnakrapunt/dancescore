@@ -72,6 +72,7 @@ const muteMusic=()=>{
 musicKey.onclick=muteMusic;
 // The app gives the player a tune from the library, and any other is fetched from its address.
 // It plays unless the listener has muted the music.
+/** @param {NonNullable<Dance['music']>} tune */
 async function ownTune({title,data,url,'lead-in':beats}){
   try{
     const bytes=typeof data==='string'?Uint8Array.from(atob(data),letter=>letter.charCodeAt(0)):data??await fetchTune(url);

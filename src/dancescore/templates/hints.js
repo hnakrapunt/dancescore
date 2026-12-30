@@ -22,7 +22,7 @@
     hint.style.top=(below?at.bottom+gap:at.top-gap-height)+'px';
   };
   document.addEventListener('pointerover',({target,pointerType})=>{
-    const next=pointerType==='mouse'?target.closest?.('[data-hint]')??null:null;
+    const next=pointerType==='mouse'?/** @type {HTMLElement} */(target).closest?.('[data-hint]')??null:null;
     if(next===on)return;
     hide();
     on=next;

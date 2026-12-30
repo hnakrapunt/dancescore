@@ -1,0 +1,89 @@
+// What the type checker cannot tell from the player's scripts alone. The page does not use this file.
+
+// An element of the page found by its id or a selector: a control, a dialog or a part of a drawing.
+type Found = HTMLButtonElement & HTMLInputElement & HTMLDialogElement & {viewBox: SVGAnimatedRect};
+interface Document {
+  getElementById(id: string): Found | null;
+}
+interface ParentNode {
+  querySelector(selectors: string): Found | null;
+  querySelectorAll(selectors: string): NodeListOf<Found>;
+}
+interface Element {
+  // The browser writes out whatever it is given.
+  setAttribute(name: string, value: string | number | boolean): void;
+  cloneNode(subtree?: boolean): this;
+  closest(selectors: string): Found | null;
+  // The app leaves the compiled dance on the player's frame.
+  dance?: Dance;
+}
+interface CSSStyleDeclaration {
+  setProperty(property: string, value: string | number): void;
+}
+interface HTMLElement {
+  showPopover(options?: {source?: HTMLElement}): void;
+}
+interface Window {
+  dancescore: object;
+  webkitAudioContext?: typeof AudioContext;
+}
+// Filled in as the page is built.
+declare const __PALETTE__: string[];
+
+// A dance as the compiler hands it over. A dancer is known by their place in `dancers`.
+interface Dance {
+  title: string;
+  formation: string;
+  units: string;
+  lengthwise: boolean;
+  tempo: number;
+  tune?: string;
+  'lead-in'?: number;
+  // The tune itself, where the app has read it already.
+  music?: {title: string, url?: string, data?: ArrayBuffer | Uint8Array, 'lead-in'?: number};
+  source: Record<string, any>;
+  appearance: Record<string, any>;
+  'counts-per-bar': number;
+  'cycle-counts': number;
+  'duration-counts': number;
+  'preroll-counts': number;
+  'longways-groups': number[][][];
+  dancers: {id: string, couple: number, role: string, partner: number}[];
+  places: number[][];
+  sections: {label: string, start: number, counts: number}[];
+  events: Move[];
+  cues: Cue[];
+  frames: Frame[];
+}
+interface Move {
+  figure: string;
+  parameters: Record<string, any>;
+  section: string;
+  round: number;
+  move: number;
+  dancing: number[];
+  start: number;
+  counts: number;
+  teaching: string;
+  call: string;
+  paths?: {dancer: number, leaders: number[], cut: number[]}[];
+  onward?: {dancers: number[], until: number}[];
+}
+interface Cue {
+  start: number;
+  end: number;
+  deadline: number;
+  'action-start': number;
+  text: string;
+  figure?: string;
+  round: number;
+  // The player's own, for a move that is danced without a call.
+  silent?: boolean;
+}
+interface Frame {
+  count: number;
+  // Across, down and the way each dancer faces.
+  poses: number[][];
+  // Two dancers, the hand each gives, and any who pass under.
+  hands: any[][];
+}

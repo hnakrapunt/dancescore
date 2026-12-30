@@ -1,0 +1,18 @@
+{
+  // Checks the player's JavaScript as it is written. Nothing is compiled.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "esnext",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "types": []
+  },
+  "files": [
+    "src/dancescore/templates/types.d.ts",
+    "src/dancescore/templates/gifenc.js",
+    "src/dancescore/templates/tune.js",
+    "src/dancescore/templates/hints.js"
+  ],
+  "include": ["src/dancescore/templates/player/*.js"]
+}
