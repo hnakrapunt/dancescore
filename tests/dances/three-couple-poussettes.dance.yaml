@@ -30,8 +30,8 @@ sections:
   - label: C1
     counts: 12
     sequence:
-      - cross-and-cast
-      - cross-and-cast:
+      - ones-cross-and-cast
+      - ones-cross-and-cast:
           rows: bottom
   - label: C2
     counts: 12

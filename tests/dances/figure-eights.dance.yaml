@@ -19,9 +19,10 @@ sections:
   - label: B1
     counts: 16
     sequence:
-      - balance-by-the-right
+      - partner-balance
       - change-by-the-right
-      - balance-by-the-left
+      - partner-balance:
+          hand: left
       - change-by-the-left
   - label: B2
     counts: 16

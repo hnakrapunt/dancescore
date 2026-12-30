@@ -39,7 +39,7 @@ class Round:
         """The floor after one more move. A move that cannot be danced here is an error."""
         poses, score, at = floor
         for name, definition, params, *_ in self.library.expand([step], self.couples, at):
-            check_place(self.library, self.formation, name, definition, score)
+            check_place(self.library, self.formation, self.couples, name, definition, score)
             movement = self.library.movements[definition["motion"]]
             frames = movement_frames(movement, params, poses, self.dancers, self.groups, 1)
             poses = deepcopy(frames[-1]["poses"])

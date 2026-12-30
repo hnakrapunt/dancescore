@@ -76,7 +76,7 @@ def test_dancers_touch_but_never_overlap_at_full_size(path):
         for name, score in SCORES.items()
         if "couples" not in FORMATIONS[score.get("formation", "two-couple-proper")]
         for couples in (2, 3, 6, 16)
-        if couples >= FORMATIONS[score["formation"]]["fewest"]
+        if couples >= Library().fewest(score)
     ],
 )
 def test_other_set_sizes_leave_the_same_room(name, couples):
@@ -90,7 +90,11 @@ def test_library_decides_where_each_figure_is_danced(name):
     for formation in FORMATIONS:
         if formation in FIGURES[name]["formations"]:
             for couples in sizes(formation):
-                dance_figures(library, formation, [*lead_in(name), name], couples)
+                if (couples or 4) < FIGURES[name].get("fewest", 1):
+                    with pytest.raises(DanceError, match=f"{name} takes at least"):
+                        dance_figures(library, formation, [name], couples)
+                else:
+                    dance_figures(library, formation, [*lead_in(name), name], couples)
         else:
             with pytest.raises(DanceError, match=f"{name} is not danced in {formation}"):
                 dance_figures(library, formation, [name])
@@ -144,6 +148,39 @@ def test_a_figure_claimed_for_the_wrong_formation_is_refused_not_broken(tmp_path
                 assert "is not danced in" not in str(refusal)
 
 
+@pytest.mark.parametrize("name", Library().figures)
+def test_every_figure_leaves_dancers_room_wherever_it_is_danced(name):
+    library = Library()
+    before = lead_in(name) if name in FIGURES else []
+    for formation in library.danced_in(name):
+        document = {"title": "Room", "formation": formation, "sequence": [*before, name]}
+        data = compile_document(document, library, draft=True).data
+        for problem in crowded(data):
+            assert float(problem.split()[-1]) >= 1.9, f"{formation}: {problem}"
+
+
+def test_a_right_and_left_through_trades_sides_with_the_lady_still_on_the_right():
+    document = {"title": "Through", "sequence": ["right-and-left-through"]}
+    document["formation"] = "two-couple-improper"
+    frames = compile_document(document, Library(), draft=True).data["frames"]
+    start, end = frames[0]["poses"], frames[-1]["poses"]
+    # Each stands where the one diagonally across did, and faces back in.
+    assert all(close(end[i], start[(i + 2) % 4]) for i in range(4))
+    assert all(pose[2] == (90 if pose[0] < 0 else 270) for pose in end)
+
+
+def test_a_petronella_turn_moves_everyone_one_place_to_the_right():
+    document = {"title": "Spin", "formation": "two-couple-improper"}
+    document["sequence"] = ["petronella-turn"] * 4
+    frames = compile_document(document, Library()).data["frames"]
+    places = [pose[:2] for pose in frames[0]["poses"]]
+    once = next(frame for frame in frames if frame["count"] == 4)["poses"]
+    # Facing in from the top left, the dancer on the right hand stands below.
+    moved = [places.index([round(v) for v in pose[:2]]) for pose in once]
+    assert sorted(moved) == [0, 1, 2, 3] and moved[0] in (1, 2)
+    assert all(close(a, b) for a, b in zip(frames[0]["poses"], frames[-1]["poses"]))
+
+
 def test_a_three_couple_set_changes_order_as_each_couple_leads():
     data = compile_file(DANCES / "three-couple-poussettes.dance.yaml").data
     assert data["cycle-counts"] == 72
@@ -190,8 +227,12 @@ def test_mixers_progress_without_reset(name, couples):
         assert all(dist(a[:2], b[:2]) >= 44 for a, b in combinations(frame["poses"], 2))
     doc["sections"][-1]["sequence"].pop()
     del doc["sections"][-1]["counts"]
-    with pytest.raises(ProgressionError, match="beside the next partner"):
-        compile_document(doc, Library())
+    if name == "circle-exchange":
+        # Without the exchange everyone keeps the same partner, which is a round too.
+        assert len({str(p) for p in compile_document(doc, Library()).data["mixer-pairs"]}) == 1
+    else:
+        with pytest.raises(ProgressionError, match="beside a partner"):
+            compile_document(doc, Library())
 
 
 def test_doubles_changes_corner_turns_and_claps():
@@ -537,7 +578,10 @@ def test_bad_section_duration_and_precondition():
             },
             Library(),
         )
-    document = {"title": "Bad", "sequence": [{"circle-left": {"turns": 0.25}}, "three-changes"]}
+    document = {
+        "title": "Bad",
+        "sequence": [{"star-right": {}}, "star-right-three-quarters", "three-changes"],
+    }
     with pytest.raises(DanceError, match="partners are not across"):
         compile_document(document, Library())
 
@@ -899,7 +943,7 @@ def test_a_wait_fills_what_the_round_has_left_of_a_phrase(couples, waits):
     # Counted from the start of the round, not of the section, and nothing where it is full.
     sections = [
         {"label": "A", "sequence": [{"wait": {"counts": {"per-couple": 3}}}]},
-        {"label": "B", "sequence": [{"wait": {"counts": {"fill": 4}}}, "circle-left"]},
+        {"label": "B", "sequence": [{"wait": {"counts": {"fill": 4}}}, "partner-two-hand-turn"]},
     ]
     dance = sized_dance(couples, repeats=1, sections=sections).data
     assert len(dance["events"]) == waits + 1

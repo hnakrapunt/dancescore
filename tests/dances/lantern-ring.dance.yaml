@@ -10,7 +10,7 @@ sections:
   - label: A1
     counts: 16
     sequence:
-      - circle-left:
+      - all-circle-left:
           counts: 16
   - label: A2
     counts: 16
@@ -20,7 +20,7 @@ sections:
   - label: B1
     counts: 16
     sequence:
-      - circle-right:
+      - all-circle-right:
           counts: 16
   - label: B2
     counts: 16

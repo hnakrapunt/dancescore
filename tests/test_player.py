@@ -2777,9 +2777,6 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(length).to_have_text("20 counts")
             moves.nth(1).get_by_label("turns", exact=True).focus()
             assert moves.nth(1).locator("li[role=option]").all_text_contents() == [
-                "0.25",
-                "0.5",
-                "0.75",
                 "1",
                 "1.25",
                 "1.5",
@@ -2794,16 +2791,16 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
 
             # A move at rest is one line, which says what it changes. Working on one opens it.
             expect(moves.nth(0).get_by_label("turns", exact=True)).to_be_hidden()
-            choose(moves.nth(1).get_by_label("turns", exact=True), "0.75")
+            choose(moves.nth(1).get_by_label("turns", exact=True), "1.25")
             moves.nth(0).locator(".length").click()
-            expect(moves.nth(1).locator(".changes")).to_have_text("turns 0.75")
+            expect(moves.nth(1).locator(".changes")).to_have_text("turns 1.25")
             expect(moves.nth(1).locator(".length")).to_have_text("12")
             expect(moves.nth(1).get_by_label("turns", exact=True)).to_be_hidden()
 
             # A changed value can be set back to its default, and only a changed one offers to.
             reset = moves.nth(0).get_by_role("button", name="Reset turns to 1")
             expect(reset).to_be_hidden()
-            choose(moves.nth(0).get_by_label("turns", exact=True), "0.5")
+            choose(moves.nth(0).get_by_label("turns", exact=True), "1.5")
             reset.click()
             expect(moves.nth(0).get_by_label("turns", exact=True)).to_have_value("1")
             expect(reset).to_be_hidden()
@@ -2834,7 +2831,7 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             # said after its last move.
             moves.nth(1).locator(".length").click()
             title_at = editor.get_by_label("Title", exact=True).evaluate("e => e.offsetTop")
-            choose(moves.nth(1).get_by_label("turns", exact=True), "0.5")
+            choose(moves.nth(1).get_by_label("turns", exact=True), "1.5")
             expect(editor.locator(".section>.add .problem")).to_contain_text("starting places")
             assert editor.get_by_label("Title", exact=True).evaluate("e => e.offsetTop") == title_at
             expect(page.locator("#notice")).to_be_empty()

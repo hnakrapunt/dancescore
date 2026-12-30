@@ -26,10 +26,16 @@ sections:
       - lead-down-and-back
       - cast-and-lead:
           counts: 4
-      - clap-and-turn
+      - clap-four
+      - partner-two-hand-turn:
+          counts: 4
+          turns: 0.5
   - label: B2
     counts: 24
     sequence:
       - circle-left
       - circle-right
-      - clap-and-turn
+      - clap-four
+      - partner-two-hand-turn:
+          counts: 4
+          turns: 0.5

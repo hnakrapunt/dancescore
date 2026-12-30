@@ -56,6 +56,10 @@ properties:
           changes-partners:
             type: boolean
             description: Dancers finish with a new partner, so this figure must end the round.
+          fewest:
+            type: integer
+            minimum: 1
+            description: 'The fewest couples there must be to dance this figure: one unless given.'
     additionalProperties: false
   formations:
     type: object
@@ -118,15 +122,12 @@ properties:
               - next-partner
             description: 'How each round is made up and must end. home: one set, everyone back in place. minor-sets: neighboring
               units facing each other dance together and pass on, waiting a round at each end. to-the-bottom: one set, the
-              top couple finishing at the bottom. next-partner: couples, each woman finishing beside the next man.'
+              top couple finishing at the bottom. next-partner: couples round a circle, each man finishing beside a woman,
+              the same or a new one.'
           fewest:
             type: integer
             minimum: 1
             description: 'The fewest units a set of any number can have: one unless given.'
-          partners-on:
-            type: integer
-            minimum: 1
-            description: "With next-partner, how many women on a man's next partner is: one unless given."
           waiting:
             enum:
               - face-in

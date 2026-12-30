@@ -33,11 +33,12 @@ sections:
   - label: B1
     counts: 24
     sequence:
-      - balance-by-the-right:
+      - partner-balance:
           counts: 6
       - change-by-the-right:
           counts: 6
-      - balance-by-the-left:
+      - partner-balance:
+          hand: left
           counts: 6
       - change-by-the-left:
           counts: 6

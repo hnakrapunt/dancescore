@@ -26,7 +26,7 @@ sections:
           counts: 6
       - opposite-change:
           counts: 6
-      - balance-by-the-right:
+      - partner-balance:
           counts: 6
       - change-by-the-right:
           counts: 6
@@ -37,7 +37,7 @@ sections:
           counts: 6
       - opposite-change:
           counts: 6
-      - balance-by-the-right:
+      - partner-balance:
           counts: 6
       - change-by-the-right:
           counts: 6

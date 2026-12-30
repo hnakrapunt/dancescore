@@ -14,11 +14,15 @@ sections:
   - label: A1
     counts: 12
     sequence:
-      - first-corners-twice
+      - first-corners-turn:
+          counts: 12
+          turns: 2
   - label: A2
     counts: 12
     sequence:
-      - second-corners-twice
+      - second-corners-turn:
+          counts: 12
+          turns: 2
   - label: B1
     counts: 12
     sequence:

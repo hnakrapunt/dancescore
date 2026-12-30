@@ -2,7 +2,7 @@
 # For the tests: A double-circle mixer known by other names, for the search, the phone layout and progression to the next partner.
 format: dancescore/0.1
 title: Promenade Mixer
-formation: double-circle-mixer
+formation: double-circle
 couples: 6
 repeats: 6
 tempo: 116

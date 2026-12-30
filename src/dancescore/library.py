@@ -131,6 +131,11 @@ RULES = {
         "type": "boolean",
         "description": "Dancers finish with a new partner, so this figure must end the round.",
     },
+    "fewest": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The fewest couples there must be to dance this figure: one unless given.",
+    },
 }
 FIGURE_SCHEMA = {
     "type": "object",
@@ -296,18 +301,13 @@ FORMATION_SCHEMA = {
             "description": "How each round is made up and must end. home: one set, everyone back "
             "in place. minor-sets: neighboring units facing each other dance together and pass "
             "on, waiting a round at each end. to-the-bottom: one set, the top couple finishing "
-            "at the bottom. next-partner: couples, each woman finishing beside the next man.",
+            "at the bottom. next-partner: couples round a circle, each man finishing beside a "
+            "woman, the same or a new one.",
         },
         "fewest": {
             "type": "integer",
             "minimum": 1,
             "description": "The fewest units a set of any number can have: one unless given.",
-        },
-        "partners-on": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "With next-partner, how many women on a man's next partner is: one "
-            "unless given.",
         },
         "waiting": {
             "enum": ["face-in", "cross-over"],
@@ -424,7 +424,6 @@ class Library:
                     "unit": ["men", "women"],
                     "units": "couples",
                     "rounds": "home",
-                    "partners-on": 1,
                     "fewest": 1,
                     "waiting": "face-in",
                     "lengthwise": False,
@@ -683,6 +682,23 @@ class Library:
         if isinstance(result, bool) or not Draft7Validator(schema).is_valid(result):
             raise DanceError(f"{where}: {value} gives {result} for {couples} couples")
         return result
+
+    def fewest(self, document):
+        """The fewest couples a dance can be danced by, for its formation and its figures."""
+        formation = self.formations[document.get("formation", "two-couple-proper")]
+        sections = document.get("sections", [document])
+        steps = [step for section in sections for step in section["sequence"]]
+        names = [self.step(step)[0] for step in steps]
+        while any("sequence" in self.figures[name] for name in names):
+            names = [
+                part
+                for name in names
+                for part in (
+                    [self.step(step)[0] for step in self.figures[name].get("sequence", [])]
+                    or [name]
+                )
+            ]
+        return max(formation["fewest"], *(self.figures[n].get("fewest", 1) for n in names))
 
     def expand(self, sequence, couples, at=0):
         """Each figure to dance, with its parameters, the words that call it, and how many

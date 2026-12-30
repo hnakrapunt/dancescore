@@ -104,6 +104,7 @@ movements:
         type: number
         enum:
           - 0.5
+          - 0.75
           - 1
     set: square
     let:
@@ -168,6 +169,63 @@ movements:
         give:
           - left
           - right
+  ring-forward-and-back:
+    icon: forward-back
+    parameters:
+      distance:
+        type: number
+        minimum: 10
+        maximum: 40
+    set: ring
+    in-place: true
+    dancers:
+      # A small ring goes in less far, so those beside each other keep their room.
+      - at: away(home, centre, -min(distance, reach / 5) * sin(pi * u))
+        facing: angle_to(home, centre)
+    hands:
+      - with: next
+        give:
+          - left
+          - right
+  ring-turn:
+    icon: turn-single
+    set: square
+    settle: false
+    dancers:
+      - at: rotate(home, centre, -pi / 2 * ease(u))
+        facing: angle_to(here, centre) + 360 * ease(u)
+  right-and-left-through:
+    icon: pass-through
+    set: square
+    settle: false
+    require:
+      - each: true
+        that: role_of('neighbor') != role
+        else: Right and left through requires a man and a woman on each side of the set
+    let:
+      arrive: 0.45
+      wheel: ease((u - arrive) / (1 - arrive))
+    each:
+      # Each passes the one across by the right shoulder. The two who come to a side then
+      # wheel as a couple, the man backing up, until they face in: to the left with the lady
+      # on his right, and as its mirror image with her on his left.
+      his_row: "row if role == 'men' else 1 - row"
+      sense: 1 if (his_row == 0) == (side < 0) else -1
+      onward: 270 if side > 0 else 90
+      lane: ABREAST / 2 * swell(min(1, u / arrive))
+      hub: (partner + diagonal) / 2
+      near: 1 - (1 - ABREAST / length(partner - diagonal)) * window(u, 0.3, arrive + 0.1, 0.85, 1)
+    dancers:
+      - at: >-
+          mix(hub, home + (partner - home) * ease(u / arrive) + (0, -side * lane), 1)
+          if u < arrive else mix(hub, rotate(partner, hub, -sense * pi * wheel), near)
+        facing: (onward - sense * 180 * (wheel if u > arrive else 0)) % 360
+    hands:
+      - with: neighbor
+        when: role == 'men' and 0.55 < u < 0.92
+        give:
+          - "'left' if sense > 0 else 'right'"
+          - "'left' if sense > 0 else 'right'"
   forward-and-back:
     icon: forward-back
     parameters:
@@ -388,6 +446,7 @@ movements:
       of: with_
     dancers:
       - who: standing
+        at: away(home, centre, aside * CORNER_ROOM * sin(pi * u))
         facing: ahead
       - who: dancing
         let:

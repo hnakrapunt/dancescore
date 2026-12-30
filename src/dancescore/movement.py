@@ -303,9 +303,10 @@ def rows(scene, options):
 
 
 def ring(scene, options):
-    """Any set, taken in order round its middle."""
+    """Any set, taken in order round its middle. Couples round a circle make one ring."""
     shapes = []
-    for group in scene.groups:
+    couples = scene.groups and all(len(group) == 2 for group in scene.groups)
+    for group in [scene.everyone] if couples else scene.groups:
         centre = centre_of(scene.initial, group)
 
         def bearing(i, centre=centre):
@@ -492,6 +493,12 @@ def pairs(scene, options):
         ]
         if any(len(pair) != 2 for pair in found):
             raise DanceError(f"Figure requires two {who}s to dance together")
+        if who != "neighbor":
+            for group, pair in zip(scene.groups, found):
+                # Those on a corner dance in the middle, where the other two make them room.
+                across = all(abs(poses[pair[0]][n] - poses[pair[1]][n]) > 1 for n in (0, 1))
+                rest = [i for i in group if i not in pair]
+                standing.append((rest, centre_of(poses, group), int(across), None))
     shapes = []
     for members, centre, aside, ahead in standing:
         shape = Shape(members, centre, "standing")

@@ -22,7 +22,9 @@ sections:
     counts: 8
     sequence:
       - partners-cross
-      - half-turn
+      - partner-two-hand-turn:
+          counts: 4
+          turns: 0.5
   - label: B1
     counts: 12
     sequence:

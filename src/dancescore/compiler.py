@@ -23,7 +23,7 @@ from .schema import REPEATS, dance_schema
 TURN = 240
 # Nearer than this, two dancers are beside each other and could turn into one another.
 BESIDE = 90
-# How far each of two neighboring couples waiting out moves away to turn past the other.
+# How far a couple waiting out moves away from those beside them to change sides.
 WAITING_ROOM = 24
 # The farthest a standing dancer steps aside to let others pass.
 STEP_ASIDE = 48
@@ -149,13 +149,15 @@ def step_path(document, s, k):
     return ("sections", s, "sequence", k) if "sections" in document else ("sequence", k)
 
 
-def check_place(library, formation, name, definition, score):
+def check_place(library, formation, couples, name, definition, score):
     """The library says where, and when in the round, each figure may be danced."""
     if formation not in definition["formations"]:
         raise DanceError(
             f"{name} is not danced in {formation}. "
             f"Its formations: {', '.join(definition['formations'])}"
         )
+    if couples < definition.get("fewest", 1):
+        raise DanceError(f"{name} takes at least {definition['fewest']} couples")
     after = definition.get("after")
     if after and not any(library.is_a(earlier, after) for earlier, *_ in score):
         raise DanceError(f"{name} must come after {after} in the round")
@@ -163,9 +165,24 @@ def check_place(library, formation, name, definition, score):
         raise DanceError(f"{score[-1][0]} changes partners, so it must end the round")
 
 
+def next_partners(origin, poses):
+    """Each man with the woman he has come to stand beside, all of them as many places on, or
+    nothing where they do not stand as they began. How far the ring has turned is immaterial."""
+    couples = len(poses) // 2
+    rotation = atan2(poses[0][1], poses[0][0]) - atan2(origin[0][1], origin[0][0])
+    places = [rotate(place, (0, 0), rotation) for place in origin]
+    if not all(close(poses[2 * c], places[2 * c]) for c in range(couples)):
+        return None
+    for on in range(couples):
+        pairs = [[2 * c, 2 * ((c + on) % couples) + 1] for c in range(couples)]
+        if all(close(poses[woman], places[man + 1]) for man, woman in pairs):
+            return pairs
+    return None
+
+
 def check_end(shape, dancers, groups, waiting, order, before, origin, repetition, poses):
     """A round must leave everyone where the next one begins."""
-    size, couples = len(shape["unit"]), len(order)
+    size = len(shape["unit"])
 
     def members(c):
         return range(size * c, size * c + size)
@@ -192,16 +209,8 @@ def check_end(shape, dancers, groups, waiting, order, before, origin, repetition
                     "on proper sides"
                 )
     elif shape["rounds"] == "next-partner":
-        # A shared rotation is immaterial. Check all actual places against
-        # the starting formation with the next round's partners.
-        rotation = atan2(poses[0][1], poses[0][0]) - atan2(origin[0][1], origin[0][0])
-        for c in range(couples):
-            for place, i in [
-                (2 * c, 2 * c),
-                (2 * c + 1, 2 * ((c + shape["partners-on"] * (repetition + 1)) % couples) + 1),
-            ]:
-                if not close(poses[i], rotate(origin[place], (0, 0), rotation)):
-                    raise ProgressionError("Mixer progression must finish beside the next partner")
+        if next_partners(origin, poses) is None:
+            raise ProgressionError("Everyone must finish beside a partner, the same or a new one")
     elif any(not close(a, b) for a, b in zip(poses, before)):
         raise ProgressionError(
             "Fixed-set sequence does not return dancers to their starting places"
@@ -218,7 +227,6 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
     progressive = shape["rounds"] == "minor-sets"
     whole = shape["rounds"] == "to-the-bottom"
     mixer = shape["rounds"] == "next-partner"
-    passes = shape["partners-on"]
     improper = shape["waiting"] == "cross-over"
 
     def members(c):
@@ -247,7 +255,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
             at = step_path(document, s, k)
             with placed(*at):
                 for name, definition, params, said, ahead in library.expand([step], couples, cycle):
-                    check_place(library, formation, name, definition, score)
+                    check_place(library, formation, couples, name, definition, score)
                     if len(score) >= 1024:
                         raise DanceError("Expanded dance exceeds 1024 figures")
                     score.append(
@@ -289,10 +297,8 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                     active_couples.update((a, b))
         elif mixer:
             # IDs and colors stay with the original dancers. Each round a man's partner is
-            # the woman so many couples further on, as the formation says.
-            groups = [
-                [2 * c, 2 * ((c + passes * repetition) % couples) + 1] for c in range(couples)
-            ]
+            # the woman he has come to stand beside.
+            groups = next_partners(origin, poses)
             mixer_pairs.append(groups)
             active_couples = set(range(couples))
         else:
@@ -327,10 +333,10 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                     for frame in local:
                         t = min(1, (waiting_progress + frame["count"]) / 8)
                         for a, b in waiting:
-                            # Two couples out side by side ease apart as they cross over.
+                            # They ease away from whoever is beside them as they cross over.
                             away = sum(
                                 (before[a][1] - before[other][1]) / 160
-                                for other, _ in waiting
+                                for other in range(0, len(dancers), size)
                                 if abs(abs(before[a][1] - before[other][1]) - 160) < 0.01
                             )
                             centre = [(before[a][0] + before[b][0]) / 2, before[a][1]]

@@ -82,6 +82,7 @@ figures:
       - duple-minor-improper
       - three-couple-proper
       - longways-proper
+      - couples-facing-couples
       - threes-facing-threes
     description: Circle halfway to the left.
     defaults:
@@ -103,7 +104,7 @@ figures:
       - duple-minor-improper
       - three-couple-proper
       - longways-proper
-      - circle
+      - couples-facing-couples
       - threes-facing-threes
     defaults:
       counts: 8
@@ -113,9 +114,6 @@ figures:
       turns:
         type: number
         enum:
-          - 0.25
-          - 0.5
-          - 0.75
           - 1
           - 1.25
           - 1.5
@@ -146,6 +144,8 @@ figures:
       - three-couple-proper
       - longways-proper
       - circle
+      - double-circle
+      - couples-facing-couples
     defaults:
       counts: 8
       shoulder: right
@@ -173,6 +173,8 @@ figures:
       - longways-set
       - three-couple-set
       - circle
+      - double-circle
+      - couples-facing-couples
     defaults:
       counts: 8
       turns: 1
@@ -197,7 +199,7 @@ figures:
       with:
         enum:
           - partner
-    call: Partner, two-hand turn
+    call: "Partner, two-hand turn{turns:0.5= halfway|}"
     teaching: "{hands:both=Two-hand|right=Right-hand|left=Left-hand|Without hands,} turn your partner {turns:times}."
   partner-right-hand-turn:
     extends: partner-two-hand-turn
@@ -228,6 +230,17 @@ figures:
     call: "Partner, {hands}-hand turn"
   partner-right-elbow-swing:
     extends: partner-right-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - longways-set
+      - three-couple-set
+      - circle
+      - couples-facing-couples
     description: Hook right elbows with partner and turn once, side by side and facing opposite ways.
     defaults:
       hands: right-elbow
@@ -239,6 +252,17 @@ figures:
     teaching: Hook right elbows with your partner and swing {turns:times}.
   partner-left-elbow-swing:
     extends: partner-left-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - longways-set
+      - three-couple-set
+      - circle
+      - couples-facing-couples
     description: Hook left elbows with partner and turn once, side by side and facing opposite ways.
     defaults:
       hands: left-elbow
@@ -318,17 +342,6 @@ figures:
     description: Take right hands with the neighbor beside you, step in and step back.
     call: Neighbor, balance
     teaching: "Take right hands with your neighbor and balance: step in, step back."
-  partner-balance:
-    extends: neighbor-balance
-    defaults:
-      with: partner
-    parameters:
-      with:
-        enum:
-          - partner
-    description: Take right hands with your partner, step in and step back.
-    call: Partner, balance
-    teaching: "Take right hands with your partner and balance: step in, step back."
   neighbor-swing:
     motion: swing
     formations:
@@ -389,6 +402,7 @@ figures:
       - two-couple-improper
       - duple-minor-proper
       - duple-minor-improper
+      - couples-facing-couples
     description: Circle three quarters to the left.
     defaults:
       turns: 0.75
@@ -409,9 +423,9 @@ figures:
       - three-couple-proper
       - longways-proper
       - circle
-      - circle-mixer
-      - circle-mixer-by-two
+      - double-circle
       - three-couple-set
+      - couples-facing-couples
     defaults:
       counts: 4
       with: partner
@@ -442,8 +456,8 @@ figures:
         maximum: 40
     call: Lines forward and back
     teaching: Join hands along the lines. Go forward a double and fall back.
-  circular-hey:
-    description: Changes around a four-person square, starting across with partner; finish facing partner.
+  four-changes:
+    description: A circular hey. Four changes round the set, starting across with partner, four counts each.
     motion: changes
     formations:
       - two-couple-proper
@@ -457,9 +471,8 @@ figures:
       hands: alternating
     parameters:
       changes:
-        type: integer
-        minimum: 1
-        maximum: 8
+        enum:
+          - 4
       first-pass:
         enum:
           - right
@@ -471,7 +484,7 @@ figures:
     call: "{changes} changes"
     teaching: Start {first-pass}{hands:none= shoulder| hand} to your partner and make {changes} changes.
   three-changes:
-    extends: circular-hey
+    extends: four-changes
     description: Three changes, starting right hand with partner, four counts per change.
     defaults:
       counts: 12
@@ -480,14 +493,6 @@ figures:
       changes:
         enum:
           - 3
-    call: "{changes} changes"
-  four-changes:
-    extends: circular-hey
-    description: Four changes, starting right hand with partner, four counts per change.
-    parameters:
-      changes:
-        enum:
-          - 4
     call: "{changes} changes"
   first-corners-turn:
     description: Top left and bottom right turn with two hands.
@@ -505,7 +510,7 @@ figures:
       corners:
         enum:
           - first
-    call: First corners, two-hand turn
+    call: "First corners, {turns:2=turn twice|two-hand turn}"
     teaching: First corners two-hand turn {turns:times} and fall back to place.
   second-corners-turn:
     extends: first-corners-turn
@@ -516,30 +521,8 @@ figures:
       corners:
         enum:
           - second
-    call: Second corners, two-hand turn
+    call: "Second corners, {turns:2=turn twice|two-hand turn}"
     teaching: Second corners two-hand turn {turns:times} and fall back to place.
-  first-corners-twice:
-    extends: first-corners-turn
-    description: First corners turn twice with both hands.
-    defaults:
-      counts: 12
-      turns: 2
-    parameters:
-      turns:
-        enum:
-          - 2
-    call: First corners, turn twice
-  second-corners-twice:
-    extends: second-corners-turn
-    description: Second corners turn twice with both hands.
-    defaults:
-      counts: 12
-      turns: 2
-    parameters:
-      turns:
-        enum:
-          - 2
-    call: Second corners, turn twice
   first-corners-set:
     description: First corners set forward and fall back.
     motion: corner-set
@@ -615,23 +598,6 @@ figures:
     description: Face partner and clap four times.
     call: "Four claps"
     teaching: "Face your partner and clap your own hands four times."
-  half-turn:
-    extends: partner-two-hand-turn
-    defaults:
-      counts: 4
-      turns: 0.5
-    parameters:
-      turns:
-        enum:
-          - 0.5
-    description: Trade sides with a two-hand turn.
-    call: Half turn
-    teaching: Two-hand turn your partner halfway to change places.
-  clap-and-turn:
-    description: Four claps followed by a half turn with partner.
-    sequence:
-      - clap-four
-      - half-turn
   up-a-double:
     motion: double-and-back
     formations:
@@ -664,7 +630,7 @@ figures:
     call: Down a double and back
     teaching: Take inside hands with your partner. Lead down a double and fall back.
   two-changes:
-    extends: circular-hey
+    extends: four-changes
     description: Pass partner by the right hand and neighbor by the left.
     defaults:
       counts: 8
@@ -844,50 +810,47 @@ figures:
     description: Partners take two hands and travel around the other couple to trade rows.
     call: Half poussette
     teaching: Take two hands with your partner and change places with the other couple. The top man goes {top-man:forward=forward|backward} first.
-  poussette-past-twos:
-    extends: half-poussette
-    description: Ones begin a poussette down the set.
-    call: "Ones push down"
-    teaching: "Ones and twos half poussette. First man pushes, second man backs up."
-  poussette-past-threes:
-    extends: half-poussette
-    defaults:
-      rows: bottom
-      top-man: back
-    description: Ones continue down past threes.
-    call: "Pull past threes"
-    teaching: "Ones and threes half poussette. First man backs up, third man pushes."
-  return-past-threes:
-    extends: poussette-past-threes
-    description: Ones return up past threes.
-    call: "Push back up"
-    teaching: "Finish the full poussette with threes. First man pushes back toward the middle row."
-  return-past-twos:
-    extends: half-poussette
-    description: Ones return up past twos.
-    call: "Pull past twos"
-    teaching: "Twos and ones half poussette. First man backs up to finish at the top."
+  poussette:
+    description: Partners take two hands and travel all the way round the other couple.
+    paths: whole
+    call: Poussette
+    teaching: Take two hands with your partner and go once round the other couple, the top man pushing first.
+    sequence:
+      - half-poussette
+      - half-poussette
   poussette-down:
     description: Ones change with twos, then threes, reversing the push.
     paths: whole
+    call: Ones poussette down
+    teaching: Two hands with your partner. Ones push down past the twos, then pull past the threes.
     sequence:
-      - poussette-past-twos
-      - poussette-past-threes
+      - half-poussette
+      - half-poussette:
+          rows: bottom
+          top-man: back
   poussette-up:
     description: Ones return past threes and twos.
     paths: whole
+    call: Ones poussette up
+    teaching: Ones push back up past the threes, then pull past the twos to the top.
     sequence:
-      - return-past-threes
-      - return-past-twos
-  cross-and-cast:
+      - half-poussette:
+          rows: bottom
+          top-man: back
+      - half-poussette
+  ones-cross-and-cast:
     motion: cross-and-cast
     formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
       - three-couple-proper
     defaults:
       counts: 6
       rows: top
-    description: Cross by the right shoulder and go below the next couple.
-    call: Cross and cast
+    description: The top couple cross by the right shoulder and cast down as the others lead up.
+    call: "Ones cross and cast"
     teaching: Ones cross by the right shoulder and cast down one place. The next couple move up.
   lead-up-and-cast:
     motion: lead-up-and-cast
@@ -959,7 +922,7 @@ figures:
   double-left:
     motion: branle-double
     formations:
-      - circle-mixer
+      - circle
     defaults:
       counts: 4
       direction: left
@@ -984,7 +947,7 @@ figures:
   six-singles-left:
     motion: six-singles
     formations:
-      - circle-mixer
+      - circle
     defaults:
       counts: 12
     description: Six singles to the left, looking alternately at partner and corner.
@@ -993,7 +956,7 @@ figures:
   toss:
     motion: pass-in-front
     formations:
-      - circle-mixer
+      - circle
     changes-partners: true
     defaults:
       counts: 4
@@ -1003,7 +966,7 @@ figures:
   walk-and-turn:
     motion: promenade-turn
     formations:
-      - double-circle-mixer
+      - double-circle
     defaults:
       counts: 8
       direction: out
@@ -1028,7 +991,7 @@ figures:
   balance:
     motion: balance
     formations:
-      - double-circle-mixer
+      - double-circle
     defaults:
       counts: 4
     description: Balance toward your partner and away again.
@@ -1037,7 +1000,7 @@ figures:
   trade-sides:
     motion: trade-sides
     formations:
-      - double-circle-mixer
+      - double-circle
     defaults:
       counts: 4
     description: Partners trade inside and outside tracks.
@@ -1046,7 +1009,7 @@ figures:
   turn-under:
     motion: turn-under
     formations:
-      - double-circle-mixer
+      - double-circle
     after: trade-sides
     changes-partners: true
     defaults:
@@ -1169,7 +1132,7 @@ figures:
         enum:
           - neighbor
     description: Turn the neighbor beside you along the line with both hands.
-    call: Neighbor, two-hand turn
+    call: "Neighbor, two-hand turn{turns:0.5= halfway|}"
     teaching: "{hands:both=Two-hand|right=Right-hand|left=Left-hand|Without hands,} turn your neighbor {turns:times}."
   neighbor-right-hand-turn:
     extends: neighbor-two-hand-turn
@@ -1215,14 +1178,14 @@ figures:
           - top
           - bottom
     description: The ones turn with both hands while the twos stand. `with` says where the ones are.
-    call: Ones, two-hand turn
+    call: "Ones, two-hand turn{turns:0.5= halfway|}"
     teaching: Ones, {hands:both=two-hand|right=right-hand|left=left-hand|without hands,} turn {turns:times}.
   twos-two-hand-turn:
     extends: ones-two-hand-turn
     defaults:
       with: bottom
     description: The twos turn with both hands while the ones stand. `with` says where the twos are.
-    call: Twos, two-hand turn
+    call: "Twos, two-hand turn{turns:0.5= halfway|}"
     teaching: Twos, {hands:both=two-hand|right=right-hand|left=left-hand|without hands,} turn {turns:times}.
   partners-cross:
     motion: cross
@@ -1303,8 +1266,8 @@ figures:
     description: Partners change places by the left hand, the woman turning under.
     call: "Change back"
     teaching: "Keep left hands and change places, the lady turning under."
-  balance-by-the-right:
-    extends: partner-balance
+  partner-balance:
+    extends: neighbor-balance
     formations:
       - two-couple-proper
       - two-couple-improper
@@ -1313,19 +1276,19 @@ figures:
       - three-couple-proper
       - longways-proper
       - couples-facing-couples
-    description: Take right hands with your partner, step in and step back.
-    call: Right-hand balance
-  balance-by-the-left:
-    extends: balance-by-the-right
     defaults:
-      hand: left
+      with: partner
     parameters:
+      with:
+        enum:
+          - partner
       hand:
         enum:
+          - right
           - left
-    description: Take left hands with your partner, step in and step back.
-    call: Left-hand balance
-    teaching: "Take left hands with your partner and balance: step in, step back."
+    description: Take right or left hands with your partner, step in and step back.
+    call: "{hand:right=Right|Left}-hand balance"
+    teaching: "Take {hand} hands with your partner and balance: step in, step back."
   ones-turn-single:
     extends: turn-single-right
     defaults:
@@ -1420,16 +1383,6 @@ figures:
     description: All clap once, then circle left.
     call: Clap, circle {direction}
     teaching: Clap your own hands, then join hands and circle {direction} {turns:times}.
-  ones-cross-and-cast:
-    extends: cross-and-cast
-    formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
-      - three-couple-proper
-    description: The top couple cross by the right shoulder and cast down as the others lead up.
-    call: "Ones cross and cast"
   twos-cast-ones-lead:
     extends: cast-and-lead
     description: The couple above, the twos, cast down as the ones lead up the middle.
@@ -1546,12 +1499,15 @@ figures:
     call: Cast up, lead down
     teaching: The couple below cast up one place while the couple above lead down.
   opposite-balance:
-    extends: balance-by-the-right
+    extends: partner-balance
     formations:
       - couples-facing-couples
     defaults:
       with: neighbor
     parameters:
+      hand:
+        enum:
+          - right
       with:
         enum:
           - neighbor
@@ -1593,8 +1549,7 @@ figures:
   all-circle-left:
     motion: ring-circle
     formations:
-      - circle-mixer
-      - circle-mixer-by-two
+      - circle
     defaults:
       counts: 8
       direction: left
@@ -1618,8 +1573,7 @@ figures:
   all-turn-single:
     motion: turn-alone
     formations:
-      - circle-mixer
-      - circle-mixer-by-two
+      - circle
       - three-couple-set
       - longways-set
     defaults:
@@ -1630,7 +1584,8 @@ figures:
   chain-and-turn:
     motion: chain-and-turn
     formations:
-      - circle-mixer-by-two
+      - circle
+    fewest: 3
     changes-partners: true
     defaults:
       counts: 16
@@ -1654,7 +1609,14 @@ figures:
   side-right:
     motion: siding
     formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
       - three-couple-set
+      - circle
     defaults:
       counts: 8
       shoulder: right
@@ -1737,17 +1699,408 @@ figures:
     description: The ones change places, passing by the shoulder. `with` says which end they are at.
     call: "Ones, cross"
     teaching: "Ones change places, passing {shoulder} shoulders."
-  wait:
-    description: Remain in place, preserving facing.
-    motion: wait
+  neighbor-left-hand-turn:
+    extends: neighbor-right-hand-turn
+    defaults:
+      direction: left
+      hands: left
+    parameters:
+      direction:
+        enum:
+          - left
+      hands:
+        enum:
+          - left
+    description: Turn the neighbor beside you along the line by the left hand.
+    call: "Neighbor, {hands}-hand turn"
+  ones-right-hand-turn:
+    extends: ones-two-hand-turn
+    defaults:
+      direction: right
+      hands: right
+    parameters:
+      direction:
+        enum:
+          - right
+      hands:
+        enum:
+          - right
+    description: The ones turn by the right hand while the twos stand. `with` says where the ones are.
+    call: "Ones, {hands}-hand turn"
+  twos-right-hand-turn:
+    extends: twos-two-hand-turn
+    defaults:
+      direction: right
+      hands: right
+    parameters:
+      direction:
+        enum:
+          - right
+      hands:
+        enum:
+          - right
+    description: The twos turn by the right hand while the ones stand. `with` says where the twos are.
+    call: "Twos, {hands}-hand turn"
+  twos-left-hand-turn:
+    extends: twos-two-hand-turn
+    defaults:
+      direction: left
+      hands: left
+    parameters:
+      direction:
+        enum:
+          - left
+      hands:
+        enum:
+          - left
+    description: The twos turn by the left hand while the ones stand. `with` says where the twos are.
+    call: "Twos, {hands}-hand turn"
+  women-allemande-right:
+    extends: partner-right-hand-turn
     formations:
       - two-couple-proper
       - two-couple-improper
       - duple-minor-proper
       - duple-minor-improper
-      - three-couple-proper
-      - longways-proper
+      - couples-facing-couples
+    defaults:
+      with: women
+    parameters:
+      with:
+        enum:
+          - women
+    description: The two women turn by the right hand in the middle.
+    call: "Ladies, allemande {hands}"
+    teaching: "Ladies allemande {hands} in the middle {turns:times}."
+  women-allemande-left:
+    extends: partner-left-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      with: women
+    parameters:
+      with:
+        enum:
+          - women
+    description: The two women turn by the left hand in the middle.
+    call: "Ladies, allemande {hands}"
+    teaching: "Ladies allemande {hands} in the middle {turns:times}."
+  women-do-si-do:
+    extends: partner-do-si-do
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      with: women
+    parameters:
+      with:
+        enum:
+          - women
+    description: The two women do-si-do in the middle.
+    call: Ladies, do-si-do
+    teaching: "Ladies do-si-do in the middle, passing {shoulder} shoulders."
+  men-allemande-right:
+    extends: partner-right-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      with: men
+    parameters:
+      with:
+        enum:
+          - men
+    description: The two men turn by the right hand in the middle.
+    call: "Men, allemande {hands}"
+    teaching: "Men allemande {hands} in the middle {turns:times}."
+  men-allemande-left:
+    extends: partner-left-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      with: men
+    parameters:
+      with:
+        enum:
+          - men
+    description: The two men turn by the left hand in the middle.
+    call: "Men, allemande {hands}"
+    teaching: "Men allemande {hands} in the middle {turns:times}."
+  men-do-si-do:
+    extends: partner-do-si-do
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      with: men
+    parameters:
+      with:
+        enum:
+          - men
+    description: The two men do-si-do in the middle.
+    call: Men, do-si-do
+    teaching: "Men do-si-do in the middle, passing {shoulder} shoulders."
+  partner-shoulder-round:
+    extends: partner-two-hand-turn
+    defaults:
+      hands: none
+    parameters:
+      hands:
+        enum:
+          - none
+    description: Walk round your partner face to face, without hands.
+    call: "Partner, {direction} shoulder round"
+    teaching: "Walk round your partner {turns:times} by the {direction} shoulder, without hands, looking at each other."
+  neighbor-shoulder-round:
+    extends: neighbor-two-hand-turn
+    defaults:
+      hands: none
+    parameters:
+      hands:
+        enum:
+          - none
+    description: Walk round the neighbor beside you face to face, without hands.
+    call: "Neighbor, {direction} shoulder round"
+    teaching: "Walk round your neighbor {turns:times} by the {direction} shoulder, without hands, looking at each other."
+  ones-back-to-back:
+    extends: partner-back-to-back
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      with: top
+    parameters:
+      with: *couple
+    description: The ones go back to back while the twos stand. `with` says where the ones are.
+    call: Ones, back to back
+    teaching: "Ones pass by the {shoulder} shoulder, go round back to back, and fall back to place."
+  twos-back-to-back:
+    extends: partner-back-to-back
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      with: bottom
+    parameters:
+      with: *couple
+    description: The twos go back to back while the ones stand. `with` says where the twos are.
+    call: Twos, back to back
+    teaching: "Twos pass by the {shoulder} shoulder, go round back to back, and fall back to place."
+  neighbor-set:
+    extends: partner-set
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Set to the neighbor beside you along the line, right then left.
+    call: Set to your neighbor
+    teaching: Face your neighbor and set, right and left.
+  neighbors-change-by-the-right:
+    extends: change-by-the-right
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Neighbors change places along the line by the right hand, the woman turning under.
+    call: Neighbors, change places
+    teaching: Give right hands to your neighbor and change places, the lady turning under.
+  neighbors-change-by-the-left:
+    extends: change-by-the-left
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Neighbors change places along the line by the left hand, the woman turning under.
+    call: Neighbors, change places
+    teaching: Give left hands to your neighbor and change places, the lady turning under.
+  neighbors-cross:
+    extends: partners-cross
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Neighbors change places along the line, passing by the shoulder.
+    call: Neighbors, change places
+    teaching: "Change places with your neighbor, passing {shoulder} shoulders."
+  half-circle-right:
+    extends: half-circle-left
+    defaults:
+      direction: right
+    parameters:
+      direction:
+        enum:
+          - right
+    description: Circle halfway to the right.
+    call: "Circle {direction} halfway"
+  circle-right-three-quarters:
+    extends: circle-left-three-quarters
+    defaults:
+      direction: right
+    parameters:
+      direction:
+        enum:
+          - right
+    description: Circle three quarters to the right.
+    call: "Circle {direction} three quarters"
+  star-right-three-quarters:
+    extends: star-right
+    defaults:
+      counts: 6
+      turns: 0.75
+    parameters:
+      turns:
+        enum:
+          - 0.75
+    description: Four dancers star three quarters round by the right hand.
+    call: Star right three quarters
+    teaching: Right hands across in the middle and star three places.
+  star-left-three-quarters:
+    extends: star-left
+    defaults:
+      counts: 6
+      turns: 0.75
+    parameters:
+      turns:
+        enum:
+          - 0.75
+    description: Four dancers star three quarters round by the left hand.
+    call: Star left three quarters
+    teaching: Left hands across in the middle and star three places.
+  twos-turn-single:
+    extends: ones-turn-single
+    defaults:
+      who: bottom
+    description: The twos each dance a small loop to the right. `who` says where the twos are.
+    call: Twos, turn single
+    teaching: Twos, on your own, walk a small circle over your right shoulder.
+  ones-figure-eight:
+    description: The ones go all the way round the twos and home, crossing twice.
+    call: "Ones, figure eight"
+    teaching: Ones cross through the twos and loop round into each other's place, then do it again to come home.
+    sequence:
+      - ones-half-figure-eight
+      - ones-half-figure-eight
+  twos-figure-eight:
+    description: The twos go all the way round the ones and home, crossing twice.
+    call: "Twos, figure eight"
+    teaching: Twos cross through the ones and loop round into each other's place, then do it again to come home.
+    sequence:
+      - twos-half-figure-eight
+      - twos-half-figure-eight
+  into-the-middle-and-back:
+    motion: ring-forward-and-back
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
       - circle
+    defaults:
+      counts: 8
+      distance: 40
+    description: All join hands in a ring, go in toward the middle and fall back.
+    call: Into the middle and back
+    teaching: Join hands in a ring. Go in a double and fall back.
+  balance-the-ring:
+    motion: ring-forward-and-back
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+      - circle
+    defaults:
+      counts: 4
+      distance: 16
+    description: All join hands in a ring, step in and step back.
+    call: Balance the ring
+    teaching: Join hands in a ring and balance, a step in and a step back.
+  petronella-turn:
+    motion: ring-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - couples-facing-couples
+    defaults:
+      counts: 4
+    description: Each dancer turns single to the right into the next place round the ring.
+    call: Spin to the right
+    teaching: Turn over your right shoulder into the place of the dancer on your right.
+  right-and-left-through:
+    motion: right-and-left-through
+    formations:
+      - two-couple-improper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+    description: Pass through across the set by the right shoulder, then turn as a couple with your neighbor to face back in.
+    call: Right and left through
+    teaching: Pass through across the set, then the man takes the lady beside him and wheels her round to face in.
+  wait:
+    description: Remain in place, preserving facing.
+    motion: wait
+    formations:
+      - duple-minor-improper
+      - duple-minor-proper
+      - longways-proper
+      - three-couple-proper
+      - longways-set
+      - three-couple-set
+      - two-couple-proper
+      - two-couple-improper
+      - circle
+      - couples-facing-couples
+      - double-circle
+      - threes-facing-threes
     defaults:
       counts: 4
     call: ""

@@ -97,7 +97,7 @@ def test_a_dance_that_does_not_end_where_it_must_is_previewed_as_one_round():
         formation: two-couple-proper
         sequence:
           - circle-left:
-              turns: 0.5
+              turns: 1.5
         """)
     result = edit({"do": "preview", "files": {"half.dance.yaml": spec}})
     assert "return dancers to their starting places" in result["unfinished"]
@@ -202,7 +202,7 @@ def section(*sequence):
         ),
         ({"couples": 3}, ["couples"]),
         ({"repeats": 99}, ["repeats"]),
-        ({"sections": section("half-turn")}, ["end"]),
+        ({"sections": section({"partner-two-hand-turn": {"turns": 0.5}})}, ["end"]),
     ],
 )
 def test_what_is_wrong_says_where(changes, at):
@@ -301,8 +301,11 @@ def test_what_a_figure_is_named_for_cannot_be_set_otherwise():
 
 def test_circling_three_places_is_for_rings_of_four():
     figures = describe(Library())["figures"]
-    assert figures["circle-left"]["formations"].count("circle") == 1
-    assert "circle" not in figures["half-circle-left"]["formations"]
+    # A big circle walks round some way, and not by parts of a turn.
+    assert not any(
+        "circle" in figures[name]["formations"] for name in ("circle-left", "half-circle-left")
+    )
+    assert "circle" in figures["all-circle-left"]["formations"]
     assert not {"circle", "longways-proper", "three-couple-proper", "threes-facing-threes"} & set(
         figures["circle-left-three-quarters"]["formations"]
     )

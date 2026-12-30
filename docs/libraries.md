@@ -51,6 +51,7 @@ The library says where and when each figure is valid, and the compiler enforces 
 - `formations` lists the formations it can be danced in. A figure of your own that names a `motion` must list them.
 - `after` names a figure it must follow in the round, as `sashay-back` does with `reel-the-set`.
 - `changes-partners` means it must end the round.
+- `fewest` is the fewest couples it takes.
 
 Aliases inherit all three and can override them. Beyond these, each movement only checks that dancers stand where it needs them.
 
@@ -178,7 +179,6 @@ formations:
 | `unit`, `units` | `unit` lists the roles of the dancers who stand together, a man and a woman unless given. `units` is what to call them, as `threes-facing-threes` does. |
 | `fewest` | The fewest units a set of any number can have. |
 | `rounds` | How each round is made up and how it must end. See below. |
-| `partners-on` | With `next-partner`, how many women on a man’s next partner is: one unless given. |
 | `waiting` | What a couple waiting out at an end does: `face-in`, or `cross-over` to change sides as well. |
 | `lengthwise: true` | Marks a long set down the room, which the player can show the first part of. |
 | `group`, `label` | `group` is the heading the library page lists its dances under, and `label` a few words shown beside a dance’s title. The small plan of the set in the list is drawn from `start`. |
@@ -188,7 +188,7 @@ formations:
 | `home` (default) | One set whose dancers all finish where they began. |
 | `minor-sets` | Neighboring units that face each other dance together and pass on, waiting a round at each end. |
 | `to-the-bottom` | The top couple finishes at the bottom and the others a place up. |
-| `next-partner` | Each man finishes beside the next woman, or the one `partners-on` says. |
+| `next-partner` | Couples round a circle. Each man finishes beside a woman, the same or a new one, who is his partner in the next round. |
 
 The compiler names no formation except the default, `two-couple-proper`. A new way for rounds to progress is the one thing here that still needs Python.
 

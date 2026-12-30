@@ -2,7 +2,7 @@
 # For the tests: A single-circle mixer with one exchange each round.
 format: dancescore/0.1
 title: Circle Exchange
-formation: circle-mixer
+formation: circle
 couples: 6
 repeats: 6
 tempo: 108

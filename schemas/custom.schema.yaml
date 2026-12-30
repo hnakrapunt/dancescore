@@ -36,10 +36,8 @@ properties:
       - two-couple-proper
       - two-couple-improper
       - circle
-      - circle-mixer
-      - circle-mixer-by-two
       - couples-facing-couples
-      - double-circle-mixer
+      - double-circle
       - threes-facing-threes
     default: two-couple-proper
     description: Starting positions; up is toward the band at the top.
@@ -463,15 +461,22 @@ definitions:
             type: object
             properties:
               turns:
-                type: number
-                enum:
-                  - 0.25
-                  - 0.5
-                  - 0.75
-                  - 1
-                  - 1.25
-                  - 1.5
-                  - 2
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.25
+                      - 0.5
+                      - 0.75
+                      - 1
+                      - 1.25
+                      - 1.5
+                      - 2
+                  - type: number
+                    enum:
+                      - 1
+                      - 1.25
+                      - 1.5
+                      - 2
                 default: 1
               direction:
                 allOf:
@@ -592,15 +597,22 @@ definitions:
             type: object
             properties:
               turns:
-                type: number
-                enum:
-                  - 0.25
-                  - 0.5
-                  - 0.75
-                  - 1
-                  - 1.25
-                  - 1.5
-                  - 2
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.25
+                      - 0.5
+                      - 0.75
+                      - 1
+                      - 1.25
+                      - 1.5
+                      - 2
+                  - type: number
+                    enum:
+                      - 1
+                      - 1.25
+                      - 1.5
+                      - 2
                 default: 1
               direction:
                 allOf:
@@ -1592,72 +1604,6 @@ definitions:
         additionalProperties: false
         description: Take right hands with the neighbor beside you, step in and step back.
       - type: string
-        const: partner-balance
-        description: Take right hands with your partner, step in and step back.
-      - type: object
-        properties:
-          partner-balance:
-            type: object
-            properties:
-              with:
-                allOf:
-                  - enum:
-                      - partner
-                      - neighbor
-                      - men
-                      - women
-                      - right-partner
-                      - left-partner
-                      - top
-                      - bottom
-                  - enum:
-                      - partner
-                default: partner
-              hand:
-                allOf:
-                  - enum:
-                      - right
-                      - left
-                  - enum:
-                      - right
-                default: right
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 4
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - partner-balance
-        additionalProperties: false
-        description: Take right hands with your partner, step in and step back.
-      - type: string
         const: neighbor-swing
         description: Swing the neighbor beside you; finish facing across, lady on the right.
       - type: object
@@ -2029,17 +1975,20 @@ definitions:
         additionalProperties: false
         description: Lines advance toward each other and fall back; finish facing across.
       - type: string
-        const: circular-hey
-        description: Changes around a four-person square, starting across with partner; finish facing partner.
+        const: four-changes
+        description: A circular hey. Four changes round the set, starting across with partner, four counts each.
       - type: object
         properties:
-          circular-hey:
+          four-changes:
             type: object
             properties:
               changes:
-                type: integer
-                minimum: 1
-                maximum: 8
+                allOf:
+                  - type: integer
+                    minimum: 1
+                    maximum: 8
+                  - enum:
+                      - 4
                 default: 4
               first-pass:
                 allOf:
@@ -2088,9 +2037,9 @@ definitions:
                 description: Start this call this many counts early, overriding calling.lead.
             additionalProperties: false
         required:
-          - circular-hey
+          - four-changes
         additionalProperties: false
-        description: Changes around a four-person square, starting across with partner; finish facing partner.
+        description: A circular hey. Four changes round the set, starting across with partner, four counts each.
       - type: string
         const: three-changes
         description: Three changes, starting right hand with partner, four counts per change.
@@ -2157,72 +2106,6 @@ definitions:
           - three-changes
         additionalProperties: false
         description: Three changes, starting right hand with partner, four counts per change.
-      - type: string
-        const: four-changes
-        description: Four changes, starting right hand with partner, four counts per change.
-      - type: object
-        properties:
-          four-changes:
-            type: object
-            properties:
-              changes:
-                allOf:
-                  - type: integer
-                    minimum: 1
-                    maximum: 8
-                  - enum:
-                      - 4
-                default: 4
-              first-pass:
-                allOf:
-                  - enum:
-                      - left
-                      - right
-                  - enum:
-                      - right
-                      - left
-                default: right
-              hands:
-                enum:
-                  - alternating
-                  - none
-                default: alternating
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 16
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - four-changes
-        additionalProperties: false
-        description: Four changes, starting right hand with partner, four counts per change.
       - type: string
         const: first-corners-turn
         description: Top left and bottom right turn with two hands.
@@ -2337,126 +2220,6 @@ definitions:
           - second-corners-turn
         additionalProperties: false
         description: Top right and bottom left turn with two hands.
-      - type: string
-        const: first-corners-twice
-        description: First corners turn twice with both hands.
-      - type: object
-        properties:
-          first-corners-twice:
-            type: object
-            properties:
-              corners:
-                allOf:
-                  - enum:
-                      - first
-                      - second
-                  - enum:
-                      - first
-                default: first
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 12
-              turns:
-                allOf:
-                  - enum:
-                      - 1
-                      - 2
-                  - enum:
-                      - 2
-                default: 2
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - first-corners-twice
-        additionalProperties: false
-        description: First corners turn twice with both hands.
-      - type: string
-        const: second-corners-twice
-        description: Second corners turn twice with both hands.
-      - type: object
-        properties:
-          second-corners-twice:
-            type: object
-            properties:
-              corners:
-                allOf:
-                  - enum:
-                      - first
-                      - second
-                  - enum:
-                      - second
-                default: second
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 12
-              turns:
-                allOf:
-                  - enum:
-                      - 1
-                      - 2
-                  - enum:
-                      - 2
-                default: 2
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - second-corners-twice
-        additionalProperties: false
-        description: Second corners turn twice with both hands.
       - type: string
         const: first-corners-set
         description: First corners set forward and fall back.
@@ -2726,108 +2489,6 @@ definitions:
         additionalProperties: false
         description: Face partner and clap four times.
       - type: string
-        const: half-turn
-        description: Trade sides with a two-hand turn.
-      - type: object
-        properties:
-          half-turn:
-            type: object
-            properties:
-              turns:
-                allOf:
-                  - type: number
-                    enum:
-                      - 0.5
-                      - 1
-                      - 1.5
-                      - 2
-                  - enum:
-                      - 0.5
-                default: 0.5
-              direction:
-                allOf:
-                  - enum:
-                      - left
-                      - right
-                  - enum:
-                      - right
-                      - left
-                default: right
-              hands:
-                allOf:
-                  - enum:
-                      - both
-                      - right
-                      - left
-                      - none
-                      - right-elbow
-                      - left-elbow
-                  - enum:
-                      - both
-                default: both
-              with:
-                allOf:
-                  - enum:
-                      - partner
-                      - neighbor
-                      - men
-                      - women
-                      - right-partner
-                      - left-partner
-                      - top
-                      - bottom
-                  - enum:
-                      - partner
-                default: partner
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 4
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - half-turn
-        additionalProperties: false
-        description: Trade sides with a two-hand turn.
-      - type: string
-        const: clap-and-turn
-        description: Four claps followed by a half turn with partner.
-      - type: object
-        properties:
-          clap-and-turn:
-            type: object
-            additionalProperties: false
-        required:
-          - clap-and-turn
-        additionalProperties: false
-        description: Four claps followed by a half turn with partner.
-      - type: string
         const: up-a-double
         description: Lead up a double and fall back to place.
       - type: object
@@ -3020,6 +2681,7 @@ definitions:
                   - type: number
                     enum:
                       - 0.5
+                      - 0.75
                       - 1
                   - enum:
                       - 0.5
@@ -3081,6 +2743,7 @@ definitions:
                   - type: number
                     enum:
                       - 0.5
+                      - 0.75
                       - 1
                   - enum:
                       - 0.5
@@ -3142,6 +2805,7 @@ definitions:
                   - type: number
                     enum:
                       - 0.5
+                      - 0.75
                       - 1
                   - enum:
                       - 1
@@ -3203,6 +2867,7 @@ definitions:
                   - type: number
                     enum:
                       - 0.5
+                      - 0.75
                       - 1
                   - enum:
                       - 1
@@ -3656,48 +3321,13 @@ definitions:
         additionalProperties: false
         description: Partners take two hands and travel around the other couple to trade rows.
       - type: string
-        const: poussette-past-twos
-        description: Ones begin a poussette down the set.
+        const: poussette
+        description: Partners take two hands and travel all the way round the other couple.
       - type: object
         properties:
-          poussette-past-twos:
+          poussette:
             type: object
             properties:
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 6
-              rows:
-                enum:
-                  - top
-                  - bottom
-                default: top
-              top-man:
-                enum:
-                  - forward
-                  - back
-                default: forward
               lead:
                 type: number
                 minimum: 1
@@ -3706,171 +3336,9 @@ definitions:
                 description: Start this call this many counts early, overriding calling.lead.
             additionalProperties: false
         required:
-          - poussette-past-twos
+          - poussette
         additionalProperties: false
-        description: Ones begin a poussette down the set.
-      - type: string
-        const: poussette-past-threes
-        description: Ones continue down past threes.
-      - type: object
-        properties:
-          poussette-past-threes:
-            type: object
-            properties:
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 6
-              rows:
-                enum:
-                  - top
-                  - bottom
-                default: bottom
-              top-man:
-                enum:
-                  - forward
-                  - back
-                default: back
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - poussette-past-threes
-        additionalProperties: false
-        description: Ones continue down past threes.
-      - type: string
-        const: return-past-threes
-        description: Ones return up past threes.
-      - type: object
-        properties:
-          return-past-threes:
-            type: object
-            properties:
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 6
-              rows:
-                enum:
-                  - top
-                  - bottom
-                default: bottom
-              top-man:
-                enum:
-                  - forward
-                  - back
-                default: back
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - return-past-threes
-        additionalProperties: false
-        description: Ones return up past threes.
-      - type: string
-        const: return-past-twos
-        description: Ones return up past twos.
-      - type: object
-        properties:
-          return-past-twos:
-            type: object
-            properties:
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 6
-              rows:
-                enum:
-                  - top
-                  - bottom
-                default: top
-              top-man:
-                enum:
-                  - forward
-                  - back
-                default: forward
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - return-past-twos
-        additionalProperties: false
-        description: Ones return up past twos.
+        description: Partners take two hands and travel all the way round the other couple.
       - type: string
         const: poussette-down
         description: Ones change with twos, then threes, reversing the push.
@@ -3878,6 +3346,13 @@ definitions:
         properties:
           poussette-down:
             type: object
+            properties:
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
             additionalProperties: false
         required:
           - poussette-down
@@ -3890,17 +3365,24 @@ definitions:
         properties:
           poussette-up:
             type: object
+            properties:
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
             additionalProperties: false
         required:
           - poussette-up
         additionalProperties: false
         description: Ones return past threes and twos.
       - type: string
-        const: cross-and-cast
-        description: Cross by the right shoulder and go below the next couple.
+        const: ones-cross-and-cast
+        description: The top couple cross by the right shoulder and cast down as the others lead up.
       - type: object
         properties:
-          cross-and-cast:
+          ones-cross-and-cast:
             type: object
             properties:
               counts:
@@ -3941,9 +3423,9 @@ definitions:
                 description: Start this call this many counts early, overriding calling.lead.
             additionalProperties: false
         required:
-          - cross-and-cast
+          - ones-cross-and-cast
         additionalProperties: false
-        description: Cross by the right shoulder and go below the next couple.
+        description: The top couple cross by the right shoulder and cast down as the others lead up.
       - type: string
         const: lead-up-and-cast
         description: Lead from the bottom to the top and cast back down outside.
@@ -5841,11 +5323,11 @@ definitions:
         additionalProperties: false
         description: Partners change places by the left hand, the woman turning under.
       - type: string
-        const: balance-by-the-right
-        description: Take right hands with your partner, step in and step back.
+        const: partner-balance
+        description: Take right or left hands with your partner, step in and step back.
       - type: object
         properties:
-          balance-by-the-right:
+          partner-balance:
             type: object
             properties:
               with:
@@ -5863,12 +5345,9 @@ definitions:
                       - partner
                 default: partner
               hand:
-                allOf:
-                  - enum:
-                      - right
-                      - left
-                  - enum:
-                      - right
+                enum:
+                  - right
+                  - left
                 default: right
               counts:
                 anyOf:
@@ -5903,75 +5382,9 @@ definitions:
                 description: Start this call this many counts early, overriding calling.lead.
             additionalProperties: false
         required:
-          - balance-by-the-right
+          - partner-balance
         additionalProperties: false
-        description: Take right hands with your partner, step in and step back.
-      - type: string
-        const: balance-by-the-left
-        description: Take left hands with your partner, step in and step back.
-      - type: object
-        properties:
-          balance-by-the-left:
-            type: object
-            properties:
-              with:
-                allOf:
-                  - enum:
-                      - partner
-                      - neighbor
-                      - men
-                      - women
-                      - right-partner
-                      - left-partner
-                      - top
-                      - bottom
-                  - enum:
-                      - partner
-                default: partner
-              hand:
-                allOf:
-                  - enum:
-                      - right
-                      - left
-                  - enum:
-                      - left
-                default: left
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 4
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - balance-by-the-left
-        additionalProperties: false
-        description: Take left hands with your partner, step in and step back.
+        description: Take right or left hands with your partner, step in and step back.
       - type: string
         const: ones-turn-single
         description: The ones each dance a small loop to the right. `who` says where the ones are.
@@ -6433,15 +5846,22 @@ definitions:
             type: object
             properties:
               turns:
-                type: number
-                enum:
-                  - 0.25
-                  - 0.5
-                  - 0.75
-                  - 1
-                  - 1.25
-                  - 1.5
-                  - 2
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.25
+                      - 0.5
+                      - 0.75
+                      - 1
+                      - 1.25
+                      - 1.5
+                      - 2
+                  - type: number
+                    enum:
+                      - 1
+                      - 1.25
+                      - 1.5
+                      - 2
                 default: 1
               direction:
                 allOf:
@@ -6487,55 +5907,6 @@ definitions:
           - clap-and-circle-left
         additionalProperties: false
         description: All clap once, then circle left.
-      - type: string
-        const: ones-cross-and-cast
-        description: The top couple cross by the right shoulder and cast down as the others lead up.
-      - type: object
-        properties:
-          ones-cross-and-cast:
-            type: object
-            properties:
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 6
-              rows:
-                enum:
-                  - top
-                  - bottom
-                default: top
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - ones-cross-and-cast
-        additionalProperties: false
-        description: The top couple cross by the right shoulder and cast down as the others lead up.
       - type: string
         const: twos-cast-ones-lead
         description: The couple above, the twos, cast down as the ones lead up the middle.
@@ -7802,6 +7173,1949 @@ definitions:
           - head-couple-cross
         additionalProperties: false
         description: The ones change places, passing by the shoulder. `with` says which end they are at.
+      - type: string
+        const: neighbor-left-hand-turn
+        description: Turn the neighbor beside you along the line by the left hand.
+      - type: object
+        properties:
+          neighbor-left-hand-turn:
+            type: object
+            properties:
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - left
+                default: left
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - left
+                default: left
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - neighbor
+                default: neighbor
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - neighbor-left-hand-turn
+        additionalProperties: false
+        description: Turn the neighbor beside you along the line by the left hand.
+      - type: string
+        const: ones-right-hand-turn
+        description: The ones turn by the right hand while the twos stand. `with` says where the ones are.
+      - type: object
+        properties:
+          ones-right-hand-turn:
+            type: object
+            properties:
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                default: right
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - right
+                default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - top
+                      - bottom
+                default: top
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - ones-right-hand-turn
+        additionalProperties: false
+        description: The ones turn by the right hand while the twos stand. `with` says where the ones are.
+      - type: string
+        const: twos-right-hand-turn
+        description: The twos turn by the right hand while the ones stand. `with` says where the twos are.
+      - type: object
+        properties:
+          twos-right-hand-turn:
+            type: object
+            properties:
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                default: right
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - right
+                default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - top
+                      - bottom
+                default: bottom
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - twos-right-hand-turn
+        additionalProperties: false
+        description: The twos turn by the right hand while the ones stand. `with` says where the twos are.
+      - type: string
+        const: twos-left-hand-turn
+        description: The twos turn by the left hand while the ones stand. `with` says where the twos are.
+      - type: object
+        properties:
+          twos-left-hand-turn:
+            type: object
+            properties:
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - left
+                default: left
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - left
+                default: left
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - top
+                      - bottom
+                default: bottom
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - twos-left-hand-turn
+        additionalProperties: false
+        description: The twos turn by the left hand while the ones stand. `with` says where the twos are.
+      - type: string
+        const: women-allemande-right
+        description: The two women turn by the right hand in the middle.
+      - type: object
+        properties:
+          women-allemande-right:
+            type: object
+            properties:
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                default: right
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - right
+                default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - women
+                default: women
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - women-allemande-right
+        additionalProperties: false
+        description: The two women turn by the right hand in the middle.
+      - type: string
+        const: women-allemande-left
+        description: The two women turn by the left hand in the middle.
+      - type: object
+        properties:
+          women-allemande-left:
+            type: object
+            properties:
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - left
+                default: left
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - left
+                default: left
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - women
+                default: women
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - women-allemande-left
+        additionalProperties: false
+        description: The two women turn by the left hand in the middle.
+      - type: string
+        const: women-do-si-do
+        description: The two women do-si-do in the middle.
+      - type: object
+        properties:
+          women-do-si-do:
+            type: object
+            properties:
+              shoulder:
+                enum:
+                  - right
+                  - left
+                default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - women
+                default: women
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - women-do-si-do
+        additionalProperties: false
+        description: The two women do-si-do in the middle.
+      - type: string
+        const: men-allemande-right
+        description: The two men turn by the right hand in the middle.
+      - type: object
+        properties:
+          men-allemande-right:
+            type: object
+            properties:
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                default: right
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - right
+                default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - men
+                default: men
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - men-allemande-right
+        additionalProperties: false
+        description: The two men turn by the right hand in the middle.
+      - type: string
+        const: men-allemande-left
+        description: The two men turn by the left hand in the middle.
+      - type: object
+        properties:
+          men-allemande-left:
+            type: object
+            properties:
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - left
+                default: left
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - left
+                default: left
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - men
+                default: men
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - men-allemande-left
+        additionalProperties: false
+        description: The two men turn by the left hand in the middle.
+      - type: string
+        const: men-do-si-do
+        description: The two men do-si-do in the middle.
+      - type: object
+        properties:
+          men-do-si-do:
+            type: object
+            properties:
+              shoulder:
+                enum:
+                  - right
+                  - left
+                default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - men
+                default: men
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - men-do-si-do
+        additionalProperties: false
+        description: The two men do-si-do in the middle.
+      - type: string
+        const: partner-shoulder-round
+        description: Walk round your partner face to face, without hands.
+      - type: object
+        properties:
+          partner-shoulder-round:
+            type: object
+            properties:
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                      - left
+                default: right
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - none
+                default: none
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - partner
+                default: partner
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - partner-shoulder-round
+        additionalProperties: false
+        description: Walk round your partner face to face, without hands.
+      - type: string
+        const: neighbor-shoulder-round
+        description: Walk round the neighbor beside you face to face, without hands.
+      - type: object
+        properties:
+          neighbor-shoulder-round:
+            type: object
+            properties:
+              turns:
+                type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+                default: 1
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                      - left
+                default: right
+              hands:
+                allOf:
+                  - enum:
+                      - both
+                      - right
+                      - left
+                      - none
+                      - right-elbow
+                      - left-elbow
+                  - enum:
+                      - none
+                default: none
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - neighbor
+                default: neighbor
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - neighbor-shoulder-round
+        additionalProperties: false
+        description: Walk round the neighbor beside you face to face, without hands.
+      - type: string
+        const: ones-back-to-back
+        description: The ones go back to back while the twos stand. `with` says where the ones are.
+      - type: object
+        properties:
+          ones-back-to-back:
+            type: object
+            properties:
+              shoulder:
+                enum:
+                  - right
+                  - left
+                default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - top
+                      - bottom
+                default: top
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - ones-back-to-back
+        additionalProperties: false
+        description: The ones go back to back while the twos stand. `with` says where the ones are.
+      - type: string
+        const: twos-back-to-back
+        description: The twos go back to back while the ones stand. `with` says where the twos are.
+      - type: object
+        properties:
+          twos-back-to-back:
+            type: object
+            properties:
+              shoulder:
+                enum:
+                  - right
+                  - left
+                default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - top
+                      - bottom
+                default: bottom
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - twos-back-to-back
+        additionalProperties: false
+        description: The twos go back to back while the ones stand. `with` says where the twos are.
+      - type: string
+        const: neighbor-set
+        description: Set to the neighbor beside you along the line, right then left.
+      - type: object
+        properties:
+          neighbor-set:
+            type: object
+            properties:
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - neighbor
+                default: neighbor
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - neighbor-set
+        additionalProperties: false
+        description: Set to the neighbor beside you along the line, right then left.
+      - type: string
+        const: neighbors-change-by-the-right
+        description: Neighbors change places along the line by the right hand, the woman turning under.
+      - type: object
+        properties:
+          neighbors-change-by-the-right:
+            type: object
+            properties:
+              shoulder:
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - enum:
+                      - right
+                default: right
+              hand:
+                allOf:
+                  - enum:
+                      - none
+                      - right
+                      - left
+                  - enum:
+                      - right
+                default: right
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - neighbor
+                default: neighbor
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - neighbors-change-by-the-right
+        additionalProperties: false
+        description: Neighbors change places along the line by the right hand, the woman turning under.
+      - type: string
+        const: neighbors-change-by-the-left
+        description: Neighbors change places along the line by the left hand, the woman turning under.
+      - type: object
+        properties:
+          neighbors-change-by-the-left:
+            type: object
+            properties:
+              shoulder:
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - enum:
+                      - left
+                default: left
+              hand:
+                allOf:
+                  - enum:
+                      - none
+                      - right
+                      - left
+                  - enum:
+                      - left
+                default: left
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - neighbor
+                default: neighbor
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - neighbors-change-by-the-left
+        additionalProperties: false
+        description: Neighbors change places along the line by the left hand, the woman turning under.
+      - type: string
+        const: neighbors-cross
+        description: Neighbors change places along the line, passing by the shoulder.
+      - type: object
+        properties:
+          neighbors-cross:
+            type: object
+            properties:
+              shoulder:
+                enum:
+                  - right
+                  - left
+                default: right
+              hand:
+                allOf:
+                  - enum:
+                      - none
+                      - right
+                      - left
+                  - enum:
+                      - none
+                default: none
+              with:
+                allOf:
+                  - enum:
+                      - partner
+                      - neighbor
+                      - men
+                      - women
+                      - right-partner
+                      - left-partner
+                      - top
+                      - bottom
+                  - enum:
+                      - neighbor
+                default: neighbor
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - neighbors-cross
+        additionalProperties: false
+        description: Neighbors change places along the line, passing by the shoulder.
+      - type: string
+        const: half-circle-right
+        description: Circle halfway to the right.
+      - type: object
+        properties:
+          half-circle-right:
+            type: object
+            properties:
+              turns:
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.25
+                      - 0.5
+                      - 0.75
+                      - 1
+                      - 1.25
+                      - 1.5
+                      - 2
+                  - enum:
+                      - 0.5
+                default: 0.5
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                default: right
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 6
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - half-circle-right
+        additionalProperties: false
+        description: Circle halfway to the right.
+      - type: string
+        const: circle-right-three-quarters
+        description: Circle three quarters to the right.
+      - type: object
+        properties:
+          circle-right-three-quarters:
+            type: object
+            properties:
+              turns:
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.25
+                      - 0.5
+                      - 0.75
+                      - 1
+                      - 1.25
+                      - 1.5
+                      - 2
+                  - enum:
+                      - 0.75
+                default: 0.75
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                default: right
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - circle-right-three-quarters
+        additionalProperties: false
+        description: Circle three quarters to the right.
+      - type: string
+        const: star-right-three-quarters
+        description: Four dancers star three quarters round by the right hand.
+      - type: object
+        properties:
+          star-right-three-quarters:
+            type: object
+            properties:
+              hand:
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - enum:
+                      - right
+                default: right
+              turns:
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.5
+                      - 0.75
+                      - 1
+                  - enum:
+                      - 0.75
+                default: 0.75
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 6
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - star-right-three-quarters
+        additionalProperties: false
+        description: Four dancers star three quarters round by the right hand.
+      - type: string
+        const: star-left-three-quarters
+        description: Four dancers star three quarters round by the left hand.
+      - type: object
+        properties:
+          star-left-three-quarters:
+            type: object
+            properties:
+              hand:
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - enum:
+                      - left
+                default: left
+              turns:
+                allOf:
+                  - type: number
+                    enum:
+                      - 0.5
+                      - 0.75
+                      - 1
+                  - enum:
+                      - 0.75
+                default: 0.75
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 6
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - star-left-three-quarters
+        additionalProperties: false
+        description: Four dancers star three quarters round by the left hand.
+      - type: string
+        const: twos-turn-single
+        description: The twos each dance a small loop to the right. `who` says where the twos are.
+      - type: object
+        properties:
+          twos-turn-single:
+            type: object
+            properties:
+              direction:
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
+                default: right
+              who:
+                allOf:
+                  - enum:
+                      - all
+                      - top
+                      - bottom
+                  - enum:
+                      - top
+                      - bottom
+                default: bottom
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - twos-turn-single
+        additionalProperties: false
+        description: The twos each dance a small loop to the right. `who` says where the twos are.
+      - type: string
+        const: ones-figure-eight
+        description: The ones go all the way round the twos and home, crossing twice.
+      - type: object
+        properties:
+          ones-figure-eight:
+            type: object
+            properties:
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - ones-figure-eight
+        additionalProperties: false
+        description: The ones go all the way round the twos and home, crossing twice.
+      - type: string
+        const: twos-figure-eight
+        description: The twos go all the way round the ones and home, crossing twice.
+      - type: object
+        properties:
+          twos-figure-eight:
+            type: object
+            properties:
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - twos-figure-eight
+        additionalProperties: false
+        description: The twos go all the way round the ones and home, crossing twice.
+      - type: string
+        const: into-the-middle-and-back
+        description: All join hands in a ring, go in toward the middle and fall back.
+      - type: object
+        properties:
+          into-the-middle-and-back:
+            type: object
+            properties:
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              distance:
+                type: number
+                minimum: 10
+                maximum: 40
+                default: 40
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - into-the-middle-and-back
+        additionalProperties: false
+        description: All join hands in a ring, go in toward the middle and fall back.
+      - type: string
+        const: balance-the-ring
+        description: All join hands in a ring, step in and step back.
+      - type: object
+        properties:
+          balance-the-ring:
+            type: object
+            properties:
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 4
+              distance:
+                type: number
+                minimum: 10
+                maximum: 40
+                default: 16
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - balance-the-ring
+        additionalProperties: false
+        description: All join hands in a ring, step in and step back.
+      - type: string
+        const: petronella-turn
+        description: Each dancer turns single to the right into the next place round the ring.
+      - type: object
+        properties:
+          petronella-turn:
+            type: object
+            properties:
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 4
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - petronella-turn
+        additionalProperties: false
+        description: Each dancer turns single to the right into the next place round the ring.
+      - type: string
+        const: right-and-left-through
+        description: Pass through across the set by the right shoulder, then turn as a couple with your neighbor to face
+          back in.
+      - type: object
+        properties:
+          right-and-left-through:
+            type: object
+            properties:
+              counts:
+                anyOf:
+                  - type: number
+                    minimum: 1
+                    multipleOf: 1
+                    maximum: 256
+                  - type: object
+                    properties:
+                      per-couple:
+                        type: number
+                        minimum: 1
+                        maximum: 64
+                        multipleOf: 1
+                        description: Counts for each couple in the set.
+                      plus:
+                        type: number
+                        minimum: -256
+                        maximum: 256
+                        multipleOf: 1
+                        description: Counts added to that, or taken away.
+                    required:
+                      - per-couple
+                    additionalProperties: false
+                description: Whole dancing counts, or so many for each couple in the set.
+                default: 8
+              lead:
+                type: number
+                minimum: 1
+                maximum: 16
+                multipleOf: 0.25
+                description: Start this call this many counts early, overriding calling.lead.
+            additionalProperties: false
+        required:
+          - right-and-left-through
+        additionalProperties: false
+        description: Pass through across the set by the right shoulder, then turn as a couple with your neighbor to face
+          back in.
       - type: string
         const: wait
         description: Remain in place, preserving facing.
