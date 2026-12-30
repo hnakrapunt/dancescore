@@ -194,7 +194,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
     max-height:min(260px,40dvh);overflow:auto;background:var(--card);border:1px solid var(--edge);border-radius:6px;
     box-shadow:0 6px 18px rgb(0 0 0/.22)}
   /* A list never reaches past the editor, which would slide sideways to show it. */
-  #editor .row>.chooser ul{left:auto;right:0}
+  #editor :is(.row,.named)>.chooser ul{left:auto;right:0}
   #editor :is(.values,.varying) .chooser ul{width:100%}
   #editor .chooser ul[hidden]{display:none}
   #editor .chooser li{padding:6px 8px;border-radius:4px;cursor:pointer}

@@ -117,12 +117,12 @@ def test_library_decides_where_each_figure_is_danced(name):
         if formation in FIGURES[name]["formations"]:
             for couples in sizes(formation):
                 if (couples or 4) < FIGURES[name].get("fewest", 1):
-                    with pytest.raises(DanceError, match=f"{name} takes at least"):
+                    with pytest.raises(DanceError, match=f"{name}: Takes at least"):
                         dance_figures(library, formation, [name], couples)
                 else:
                     dance_figures(library, formation, [*lead_in(name, formation), name], couples)
         else:
-            with pytest.raises(DanceError, match=f"{name} is not danced in {formation}"):
+            with pytest.raises(DanceError, match=f"{name}: Not danced in {formation}"):
                 dance_figures(library, formation, [name])
 
 
@@ -222,7 +222,7 @@ def test_a_figure_claimed_for_the_wrong_formation_is_refused_not_broken(tmp_path
                 )
             except DanceError as refusal:
                 # Only the places the dancers stand in can rule a figure out here.
-                assert "is not danced in" not in str(refusal)
+                assert "Not danced in" not in str(refusal)
 
 
 @pytest.mark.parametrize("name", Library().figures)
@@ -1284,3 +1284,18 @@ def test_a_circle_dances_with_the_neighbor_on_the_other_side(couples):
     for name in library.figures:
         if name.startswith("neighbor") and "circle" in library.danced_in(name):
             compile_document({**dance, "sequence": [name]}, library)
+
+
+@pytest.mark.parametrize("couples", [2, 3, 4])
+def test_a_couple_waiting_out_crosses_over_in_the_time_a_short_round_has(couples):
+    dance = {"title": "Short", "formation": "duple-minor-improper", "couples": couples}
+    assert compile_document({**dance, "sequence": ["cast-and-lead"]}, Library()).data["events"]
+
+
+def test_a_round_that_lasts_no_time_cannot_be_danced():
+    """At its start a round has reached every phrase, so nothing is left of one to fill."""
+    filling = {"wait": {"counts": {"fill": 16}}}
+    with pytest.raises(DanceError, match="at least one count") as caught:
+        compile_document({"title": "Still", "sequence": [filling]}, Library())
+    assert caught.value.at == ("sequence", 0)
+    compile_document({"title": "Late", "sequence": ["circle-left", filling]}, Library())

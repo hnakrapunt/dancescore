@@ -157,6 +157,18 @@ function varying(how,shown,put){
 const readable=text=>text.replace(/[a-z0-9]+(-[a-z0-9]+)+/g,name=>
   name in editing.allowed.figures || name in editing.allowed.formations?words(name):name)
   .replace(/^./,letter=>letter.toUpperCase());
+// A press under way, until its click has been given out. Closing a list can shorten the editor and
+// slide it under the pointer, so one that closes for a press waits, or the press would be lost.
+// A grip needs no click: the list is out of the way before anything is dragged.
+/** @type {Promise<void>} */
+let pressing=null;
+document.addEventListener('pointerdown',({target})=>{
+  if(/** @type {HTMLElement} */(target).closest('.grip'))return;
+  pressing=new Promise(resolve=>{
+    const over=()=>setTimeout(()=>{pressing=null;resolve();});
+    for(const kind of ['pointerup','pointercancel'])document.addEventListener(kind,over,{once:true,capture:true});
+  });
+},true);
 // A choice among the values allowed: the one chosen, and on focus the list of them all, which
 // typing narrows. Nothing but a value from the list can be chosen.
 // `limits` may say that some are `refused` here, or `warned` of what they would break. Those come
@@ -199,7 +211,7 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
     if(url && !checked[url])soon=setTimeout(()=>check(url).then(()=>{if(!list.hidden && given(input.value)===url)open(url);}),400);
     const standing=choice=>of(choice).refused?2:of(choice).warned?1:0;
     // What is wrong with a choice is said once, over all the choices it is true of.
-    const wrong=choice=>readable((of(choice).refused??of(choice).warned??'').replace(`${choice} `,(_,at)=>at?'it ':''));
+    const wrong=choice=>readable(of(choice).refused??of(choice).warned??'');
     found=[0,1,2].flatMap(kind=>{
       const alike=found.filter(choice=>standing(choice)===kind);
       // The reasons come in the order they were given.
@@ -280,6 +292,7 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
   input.onblur=()=>{
     const url=!list.hidden && given(input.value);
     if(url)take(url);
+    else if(pressing)pressing.then(()=>{if(document.activeElement!==input)close();});
     else if(!list.hidden)close();
   };
   input.onkeydown=event=>{
@@ -888,13 +901,13 @@ function drawEditor(){
   if(focused && !editor.contains(document.activeElement))editor.focus({preventScroll:true});
   showLengths();
 }
-// A problem is said where it is: under the value, the move or the setting it is about, or after
-// the last move where the round does not end as it must.
 // The moves a formation does not have, the first two by name.
 const missing=names=>{
   const moves=names.slice(0,2).map(words).join(', '),more=names.length-2;
   return more>0?message('editor.without-more',{moves,more}):message('editor.without',{moves});
 };
+// A problem is said where it is: under the value, the move or the setting it is about, or after
+// the last move where the round does not end as it must.
 function complain(node,text,kind=''){
   node.classList.add('wrong');
   node.append(make('div',{className:`problem ${kind}`,textContent:text}));

@@ -125,16 +125,9 @@ def step_path(document, s, k):
 def check_place(formation, couples, name, definition):
     """The library says where each figure may be danced."""
     if formation not in definition["formations"]:
-        raise DanceError(
-            message(
-                "move.not-in-formation",
-                name=name,
-                formation=formation,
-                formations=", ".join(definition["formations"]),
-            )
-        )
+        raise DanceError(message("move.not-in-formation", formation=formation), within=name)
     if couples < definition.get("fewest", 1):
-        raise DanceError(message("move.too-few-couples", name=name, fewest=definition["fewest"]))
+        raise DanceError(message("move.too-few-couples", fewest=definition["fewest"]), within=name)
 
 
 def next_partners(origin, poses):
@@ -270,8 +263,13 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                 ["sections", s],
             )
         section_info.append({"label": section["label"], "start": start, "counts": cycle - start})
+    if moves and not cycle:
+        first = next(s for s, section in enumerate(sections) if section["sequence"])
+        raise DanceError(message("dance.no-counts"), step_path(document, first, 0))
     if cycle > 4096 or len(score) > 1024:
         raise DanceError(message("dance.too-long"))
+    # The counts a couple waiting out takes to cross over, or the whole of a shorter round.
+    crossing = min(8, cycle)
     dancers, poses = library.start(formation, couples)
     directions = {c: 1 if c % 2 == 0 else -1 for c in range(couples)}
     frames = [{"count": 0, "poses": deepcopy(poses), "hands": []}]
@@ -331,7 +329,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                 local = movement_frames(movement, params, poses, dancers, groups, samples)
                 if improper and waiting:
                     for frame in local:
-                        t = min(1, (waiting_progress + frame["count"]) / 8)
+                        t = min(1, (waiting_progress + frame["count"]) / crossing)
                         for a, b in waiting:
                             # They ease away from whoever is beside them as they cross over.
                             away = sum(
@@ -393,8 +391,8 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
             # Some dancers carry on through the next figure, and their paths are shown whole.
             # A couple still crossing over when a short figure ends: to where the crossing ends.
             carrying = []
-            if improper and waiting and waiting_progress < 8:
-                crossed = start + params["counts"] + 8 - waiting_progress
+            if improper and waiting and waiting_progress < crossing:
+                crossed = start + params["counts"] + crossing - waiting_progress
                 carrying.append(
                     {
                         "dancers": sorted(i for pair in waiting for i in pair),

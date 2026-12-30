@@ -9,12 +9,13 @@ dance:
   too-few-couples: "{formation} requires at least {fewest} couples"
   too-many-moves: Expanded dance exceeds 1024 figures
   section-counts: "Section {section}: expected {expected} counts, got {counts}"
+  no-counts: A round must last at least one count
   too-long: Expanded dance exceeds 4096 counts or 1024 figures
   in-move: "Round {round}, {section}, {name}"
 # A move as it is written in a dance.
 move:
-  not-in-formation: "{name} is not danced in {formation}. Its formations: {formations}"
-  too-few-couples: "{name} takes at least {fewest} couples"
+  not-in-formation: "Not danced in {formation}"
+  too-few-couples: "Takes at least {fewest} couples"
   not-a-mapping: "{name}: expected a parameter mapping (use {{}} for defaults)"
   not-a-move: Expected a figure identifier or a single-key parameter mapping
   unknown: "Unknown figure: {name}"

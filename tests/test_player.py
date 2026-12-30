@@ -3496,6 +3496,35 @@ def test_a_library_dance_is_edited_as_a_copy(built, hosted):
             browser.close()
 
 
+def test_a_press_that_closes_a_list_still_does_what_it_was_for(built):
+    """An open list at the foot of the editor makes it longer, and closing it slides the rest."""
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, False)
+            page.set_viewport_size({"width": 820, "height": 700})
+            page.get_by_role("button", name="New dance").click()
+            editor = page.locator("#editor")
+            moves = editor.locator(".move")
+            expect(moves).to_have_count(2, timeout=90000)
+            for count in (3, 4):
+                page.keyboard.press("Escape")
+                editor.get_by_role("button", name="Add move").click()
+                expect(moves).to_have_count(count)
+                expect(moves.nth(count - 1).locator("li[role=option]").first).to_be_visible()
+                assert editor.evaluate("editor => editor.scrollWidth <= editor.clientWidth")
+            about = editor.locator("details.about")
+            about.locator("summary").scroll_into_view_if_needed()
+            place = about.locator("summary").bounding_box()
+            page.mouse.click(place["x"] + 40, place["y"] + 8)
+            expect(about).to_have_attribute("open", "")
+            expect(editor.locator(".chooser ul:visible")).to_have_count(0)
+        finally:
+            browser.close()
+
+
 ENDLESS = """format: dancescore-library/0.1
 id: endless/1
 movements:
