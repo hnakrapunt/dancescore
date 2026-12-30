@@ -102,6 +102,8 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor button.grip{flex:none;width:22px;height:28px;padding:0;background:transparent;color:var(--muted);
     cursor:grab;touch-action:none}
   #editor .grip .glyph{stroke-width:3}
+  #editor button.grip.stays{cursor:default}
+  #editor .grip.stays .glyph{stroke-width:2}
   #editor button.grip:hover,#editor button.grip:focus-visible{color:var(--accent)}
   #editor .lifted{box-sizing:border-box;position:fixed;z-index:5;margin:0;cursor:grabbing;box-shadow:0 8px 22px rgb(0 0 0/.3);border-color:var(--accent)}
   #editor .lifted .grip{cursor:grabbing}

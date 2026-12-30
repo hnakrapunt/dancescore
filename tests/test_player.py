@@ -3317,6 +3317,64 @@ def test_a_dance_is_edited_from_the_keyboard(built):
             browser.close()
 
 
+def test_a_move_that_must_end_the_round_stays_last(built):
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted=False)
+            page.goto(page.url + "?score=promenade-mixer&edit=1")
+            editor = page.locator("#editor")
+            moves = editor.locator(".move")
+            expect(moves).to_have_count(6, timeout=90000)
+            page.wait_for_function("() => editing.shown")
+
+            def order():
+                return page.evaluate(
+                    "() => editing.document.sections.map(({sequence}) => sequence.map(figureOf))"
+                )
+
+            def drag(line, to):
+                start = moves.nth(line).locator(".grip").bounding_box()
+                end = moves.nth(to).bounding_box()
+                page.mouse.move(start["x"] + 8, start["y"] + 8)
+                page.mouse.down()
+                page.mouse.move(start["x"] + 8, end["y"] + end["height"] + 40, steps=8)
+                page.wait_for_timeout(200)
+                page.mouse.up()
+
+            first, second = order()
+            # Neither by keys nor by the pointer, itself or by what would go after it.
+            moves.last.locator(".grip").focus()
+            page.keyboard.press("Alt+ArrowUp")
+            assert order() == [first, second]
+            drag(5, 0)
+            assert order() == [first, second]
+            moves.nth(4).locator(".grip").focus()
+            page.keyboard.press("Alt+ArrowDown")
+            assert order() == [first, second]
+            editor.locator(".section>header .grip").first.focus()
+            page.keyboard.press("Alt+ArrowDown")
+            assert order() == [first, second]
+            # As far down as another goes is above it.
+            drag(2, 5)
+            assert order() == [first, [*second[1:-1], second[0], second[-1]]]
+            page.keyboard.press("ControlOrMeta+z")
+            assert order() == [first, second]
+            # One is added above it, where nothing else that ends the round may be chosen.
+            editor.get_by_role("button", name="Add move").last.click()
+            assert order() == [first, [*second[:-1], "wait", second[-1]]]
+            option = editor.get_by_role("option", name="turn under")
+            expect(option).to_have_attribute("aria-disabled", "true", timeout=20000)
+            page.keyboard.press("Escape")
+            # A section added at the end has it, as the end is there now.
+            editor.get_by_role("button", name="Add section").click()
+            assert order() == [first, [*second[:-1], "wait"], ["wait", second[-1]]]
+        finally:
+            browser.close()
+
+
 def test_the_player_does_not_pass_off_the_dance_before_a_refused_change(built):
     from playwright.sync_api import expect, sync_playwright
 
@@ -3331,9 +3389,9 @@ def test_the_player_does_not_pass_off_the_dance_before_a_refused_change(built):
             danced, play = page.locator("#editor .move.danced"), player.locator("#play")
             play.click()
             expect(danced).to_have_count(1)
-            # The dancers change partners before the round is over, which cannot be danced on from.
-            moves.last.locator(".grip").focus()
-            page.keyboard.press("Alt+ArrowUp")
+            # The men are never inside for the turn that needs them there.
+            moves.nth(3).locator(".grip").focus()
+            page.keyboard.press("Delete")
             expect(danced).to_have_count(0)
             expect(page.locator("#editor .move.wrong")).to_have_count(1, timeout=20000)
             expect(player.locator("#outdated")).to_be_visible()
@@ -3342,7 +3400,7 @@ def test_the_player_does_not_pass_off_the_dance_before_a_refused_change(built):
             expect(play).to_have_attribute("aria-label", "Play")
             expect(danced).to_have_count(0)
             # Put right, it is there to play again.
-            page.keyboard.press("Alt+ArrowDown")
+            page.keyboard.press("ControlOrMeta+z")
             page.wait_for_function("() => editing.shown", timeout=20000)
             expect(player.locator("#outdated")).to_be_hidden()
             play.click()

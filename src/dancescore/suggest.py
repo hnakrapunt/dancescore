@@ -98,6 +98,9 @@ def choices(document, library, s, k):
         # With this move broken the end is not known, but the moves to come should be danced.
         sound = len(rest)
     for name in part.figures:
+        if rest and library.figures[name].get("changes-partners"):
+            result["refused"][name] = "Must end the round"
+            continue
         try:
             trouble = part.trouble(part.dance(floor, name), rest)
         except DanceError as exc:

@@ -22,7 +22,7 @@ function make(tag,{hint,...props}={},...children){
 // A figure in a sequence is its name alone, or its name with the parameters it changes.
 // The editor's own icons, all drawn in one square, so they line up with one another.
 const ICONS={remove:'M7 7l10 10M17 7L7 17',fold:'M6 15l6-6 6 6',more:'M6 9l6 6 6-6',add:'M12 5v14M5 12h14',
-  reset:'M5 5v5h5M5.5 10a7 7 0 1 1-.5 4',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01'};
+  reset:'M5 5v5h5M5.5 10a7 7 0 1 1-.5 4',last:'M12 4v11M7 11l5 5 5-5M5 20h14',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01'};
 function drawn(path,className){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   const line=document.createElementNS(svg.namespaceURI,'path');
@@ -286,12 +286,21 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
   };
   return box;
 }
+// A move that must end the round stays the last one, and nothing goes after it.
+const endsRound=step=>Boolean(editing.allowed.figures[figureOf(step)]?.['ends-round']);
+const misplaced=sections=>sections.flatMap(({sequence})=>sequence).slice(0,-1).filter(endsRound).length;
+function ending(){
+  const {sections}=editing.document,s=sections.length-1,k=sections[s].sequence.length-1;
+  return endsRound(sections[s].sequence[k])?{s,k}:null;
+}
 // Puts a move or a section where `to` says it ends up.
 function place(kind,from,to){
-  const {sections}=editing.document;
+  const was=editing.document.sections,sections=structuredClone(was);
   if(to.s===from.s && to.k===from.k)return false;
   if(kind==='section'){
     sections.splice(to.s,0,...sections.splice(from.s,1));
+    if(misplaced(sections)>misplaced(was))return false;
+    editing.document.sections=sections;
     changed({rebuild:true});
     return to;
   }
@@ -299,9 +308,11 @@ function place(kind,from,to){
   // A section keeps at least one move.
   if(source!==target && source.sequence.length===1)return false;
   target.sequence.splice(to.k,0,...source.sequence.splice(from.k,1));
+  if(misplaced(sections)>misplaced(was))return false;
   // Neither section is the length it was said to be.
   delete source.counts;
   delete target.counts;
+  editing.document.sections=sections;
   changed({rebuild:true,at:indexOf(to)});
   return to;
 }
@@ -326,7 +337,8 @@ function switchSides(){
   if(editor.contains(document.activeElement))frame.contentWindow.focus();
   else focusList();
 }
-function addMove(to){
+function addMove({s,k}){
+  const end=ending(),to=end && indexOf({s,k})>indexOf(end)?end:{s,k};
   const names=figuresFor(formationOf()),section=editing.document.sections[to.s];
   section.sequence.splice(to.k,0,names.includes('wait')?'wait':names[0]);
   delete section.counts;
@@ -436,8 +448,9 @@ function lift(kind,from,handle,event){
   Object.assign(item.style,{left:left+'px',width:width+'px'});
   // What it can pass: other sections, or other moves and the headings between them.
   const alone=kind==='move' && editing.document.sections[from.s].sequence.length===1;
-  const others=alone?[]:[...editor.querySelectorAll(kind==='section'?'.section':'.section>header,.move')]
-    .filter(other=>other!==item).slice(kind==='section'?0:1);
+  const end=ending(),stays=end && editor.querySelectorAll(kind==='section'?'.section':'.move')[kind==='section'?end.s:indexOf(end)];
+  const others=alone || item===stays?[]:[...editor.querySelectorAll(kind==='section'?'.section':'.section>header,.move')]
+    .filter(other=>other!==item && other!==stays).slice(kind==='section'?0:1);
   const middle=other=>{const {top,height}=other.getBoundingClientRect();return top+height/2;};
   const above=other=>Boolean(gap.compareDocumentPosition(other)&Node.DOCUMENT_POSITION_PRECEDING);
   let pointer=event.clientY,frameId;
@@ -492,12 +505,15 @@ function lift(kind,from,handle,event){
   step();
 }
 function grip(kind,from,name){
-  const handle=make('button',{className:'grip',hint:`Drag to reorder, or press ${ALT}↑ or ${ALT}↓`},icon('grip'));
-  handle.setAttribute('aria-label',`${name}: ${kind}. Enter opens it, and ${APPLE?'Option':'Alt'} with an arrow key moves it.`);
+  const end=ending(),stays=end?.s===from.s && (kind==='section'?end.s>0:end.k===from.k);
+  const why=kind==='section'?'Has the move that ends the round, so it stays last':'Must end the round, so it stays last';
+  const handle=make('button',{className:'grip'+(stays?' stays':''),hint:stays?why:`Drag to reorder, or press ${ALT}↑ or ${ALT}↓`},icon(stays?'last':'grip'));
+  handle.setAttribute('aria-label',`${name}: ${kind}. Enter opens it. ${stays?why:`${APPLE?'Option':'Alt'} with an arrow key moves it`}.`);
   handle.onpointerdown=event=>{
     if(event.button)return;
     event.preventDefault();
-    lift(kind,from,handle,event);
+    if(stays)handle.focus({preventScroll:true});
+    else lift(kind,from,handle,event);
   };
   return handle;
 }
@@ -829,10 +845,18 @@ function drawEditor(){
       return move;
     });
     const add=make('button',{onclick:()=>addMove({s,k:steps.length})},icon('add'),'Add move');
-    return Object.assign(make('div',{className:'section'},head,...moves,make('div',{className:'add'},add)),{where:{s}});
+    // Nothing is added after the move that ends the round.
+    const kept=ending()?.s===s?[moves.pop()]:[];
+    return Object.assign(make('div',{className:'section'},head,...moves,make('div',{className:'add'},add),...kept),{where:{s}});
   });
   const addSection=make('button',{onclick:()=>{
-    dance.sections.push({label:'New section',sequence:[names.includes('wait')?'wait':names[0]]});
+    const end=ending(),last=dance.sections.at(-1),section={label:'New section',sequence:[names.includes('wait')?'wait':names[0]]};
+    // The move that ends the round goes along into the new last section, unless it is all of its own.
+    if(end && end.k>0){
+      section.sequence.push(last.sequence.pop());
+      delete last.counts;
+    }
+    dance.sections.splice(end && end.k===0?end.s:dance.sections.length,0,section);
     changed({rebuild:true});
   }},icon('add'),'Add section');
   // What the compiler says stays in view at the foot of the editor, and moves nothing.

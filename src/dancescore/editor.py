@@ -108,6 +108,7 @@ def describe(library):
                 "formations": library.danced_in(name),
                 "icon": library.icons[library.icon(name)],
                 "lengths": lengths(library, name),
+                "ends-round": figure.get("changes-partners", False),
                 "parameters": {
                     key: parameter(library, key, spec, figure.get("defaults", {}).get(key))
                     for key, spec in figure.get("parameters", {}).items()
