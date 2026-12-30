@@ -614,6 +614,12 @@ class Library:
             said = {key: figure.get(key, "") for key in SAID}
             if "sequence" not in figure:
                 params = {**figure["defaults"], **overrides}
+                # A formula that leaves a figure no counts in a set this size leaves it out.
+                if (
+                    isinstance(params["counts"], str)
+                    and self.number(params["counts"], couples, f"{name}.counts", {}) == 0
+                ):
+                    continue
                 params["counts"] = self.number(
                     params["counts"], couples, f"{name}.counts", self.steps
                 )

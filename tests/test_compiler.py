@@ -900,6 +900,18 @@ def test_counts_and_repeats_follow_the_number_of_couples(couples):
     assert {event["round"] for event in dance["events"]} == set(range(1, couples + 1))
 
 
+@pytest.mark.parametrize("couples, waits", [(3, 2), (4, 1), (5, 2), (8, 1)])
+def test_a_figure_whose_formula_gives_no_counts_is_left_out(couples, waits):
+    # The round is filled out to the next four counts. A set that already ends there adds nothing.
+    section = {
+        "label": "A",
+        "sequence": [{"wait": {"counts": "3 * couples"}}, {"wait": {"counts": "couples % 4"}}],
+    }
+    dance = sized_dance(couples, repeats=1, sections=[section]).data
+    assert len(dance["events"]) == waits
+    assert dance["cycle-counts"] == 3 * couples + couples % 4
+
+
 @pytest.mark.parametrize(
     "parts, message",
     [

@@ -5,6 +5,9 @@ formation: longways-proper
 couples: 4
 repeats: couples
 tempo: 120
+music:
+  file: virginia-reel.mid
+  lead-in: 4
 source:
   url: https://socalfolkdance.org/syllabi/syllabus_instructor_oakes_2018/Virginia_Reel_American.pdf
   interpreter: Dick Oakes, as danced by American folk dance groups
@@ -14,7 +17,7 @@ source:
     the opening figures. The head couple reels at four counts a turn and finishes at the foot,
     so the dance is as many rounds as there are couples. The reel and the march take longer
     in a longer set, so the dance has no fixed length. After the march everyone waits for the
-    tune to finish before the next couple begins.
+    phrase to finish before the next couple begins.
 sections:
   - label: Lines
     counts: 16
@@ -41,9 +44,9 @@ sections:
       - reel-the-set
       - sashay-back
   - label: March
-    counts: 4 * couples + 8 + (-76 - 12 * couples) % 64
+    counts: 4 * couples + 8 + (-76 - 12 * couples) % 16
     sequence:
       - cast-off-and-arch
-      # The tune is 64 counts long. Everyone waits out what is left of it.
+      # Everyone waits out what is left of the 16-count phrase the march ends in.
       - wait:
-          counts: (-76 - 12 * couples) % 64
+          counts: (-76 - 12 * couples) % 16
