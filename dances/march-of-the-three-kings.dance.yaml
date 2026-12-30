@@ -6,7 +6,7 @@ tempo: 108
 counts-per-bar: 3
 music:
   file: march-of-the-three-kings.mid
-  lead-in: 2
+  lead-in: 12
 source:
   url: http://dominiondance.com/dance-terms-and-tips/carolans-welcome/
   interpreter: Old Dominion Dance
