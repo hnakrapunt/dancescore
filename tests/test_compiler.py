@@ -1263,3 +1263,24 @@ def test_a_formation_says_how_its_round_must_end(tmp_path):
     }
     with pytest.raises(ProgressionError, match="^Back to where you were$"):
         compile_document(dance, Library([p]))
+
+
+@pytest.mark.parametrize("couples", [3, 4, 8])
+def test_a_circle_dances_with_the_neighbor_on_the_other_side(couples):
+    """A corner swing leaves the woman on the man's right, so she is his next partner."""
+    library = Library()
+    dance = {"title": "Corners", "formation": "circle", "couples": couples, "repeats": 2}
+    data = compile_document({**dance, "sequence": ["neighbor-swing"]}, library).data
+    held = [
+        {frozenset(hold[:2]) for hold in frame["hands"]}
+        for frame in data["frames"]
+        if frame["count"] in (4, 12)
+    ]
+    # Each man swings the woman of the couple beside him, and the round after, of the next.
+    assert held == [
+        {frozenset((2 * c, 2 * ((c - on) % couples) + 1)) for c in range(couples)} for on in (1, 2)
+    ]
+    # And every move for neighbors can be danced there.
+    for name in library.figures:
+        if name.startswith("neighbor") and "circle" in library.danced_in(name):
+            compile_document({**dance, "sequence": [name]}, library)

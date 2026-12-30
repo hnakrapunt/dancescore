@@ -272,11 +272,6 @@ figures:
           - left-elbow
     call: Left-elbow swing
     teaching: Hook left elbows with your partner and swing {turns:times}.
-  partner-two-hand-swing:
-    extends: partner-two-hand-turn
-    description: Join both hands with partner and turn once.
-    call: Two-hand swing
-    teaching: Take two hands with your partner and swing {turns:times}.
   partner-do-si-do:
     extends: partner-back-to-back
     description: Do-si-do your partner, passing right shoulders; finish facing partner.
@@ -287,13 +282,14 @@ figures:
     formations:
       - two-couple-improper
       - duple-minor-improper
+      - circle
     defaults:
       with: neighbor
     parameters:
       with:
         enum:
           - neighbor
-    description: Do-si-do the neighbor beside you along the line.
+    description: Do-si-do the neighbor beside you.
     call: Neighbor, do-si-do
     teaching: Do-si-do your neighbor, passing {shoulder} shoulders.
   neighbor-allemande-right:
@@ -301,6 +297,7 @@ figures:
     formations:
       - two-couple-improper
       - duple-minor-improper
+      - circle
     defaults:
       with: neighbor
     parameters:
@@ -328,6 +325,7 @@ figures:
     formations:
       - two-couple-improper
       - duple-minor-improper
+      - circle
     defaults:
       counts: 4
       with: neighbor
@@ -347,6 +345,7 @@ figures:
     formations:
       - two-couple-improper
       - duple-minor-improper
+      - circle
     defaults:
       counts: 8
       with: neighbor
@@ -354,9 +353,9 @@ figures:
       with:
         enum:
           - neighbor
-    description: Swing the neighbor beside you; finish facing across, lady on the right.
+    description: Swing the neighbor beside you; finish facing in, lady on the right. In a circle they are your new partner.
     call: "Neighbor, swing"
-    teaching: "Swing your neighbor. Finish facing across with the lady on the right."
+    teaching: "Swing your neighbor. Finish facing in with the lady on the right."
   partner-swing:
     extends: neighbor-swing
     defaults:
@@ -365,22 +364,22 @@ figures:
       with:
         enum:
           - partner
-    description: Swing your partner. On the side of the set, finish facing across, lady on the right.
+    description: Swing your partner. Side by side, finish facing in, lady on the right.
     call: "Partner, swing"
-    teaching: "Swing your partner. Finish facing across with the lady on the right."
+    teaching: "Swing your partner. Finish facing in with the lady on the right."
   # Called as one: the balance and the swing are separate moves under a single call.
   neighbor-balance-and-swing:
     description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
     call: "Neighbor, balance and swing"
-    teaching: "Balance your neighbor, then swing. Finish facing across with the lady on the right."
+    teaching: "Balance your neighbor, then swing. Finish facing in with the lady on the right."
     sequence:
       - neighbor-balance
       - neighbor-swing:
           counts: 12
   partner-balance-and-swing:
-    description: Balance and swing your partner. On the side of the set, finish facing across, lady on the right.
+    description: Balance and swing your partner. Side by side, finish facing in, lady on the right.
     call: "Partner, balance and swing"
-    teaching: "Balance your partner, then swing. Finish facing across with the lady on the right."
+    teaching: "Balance your partner, then swing. Finish facing in with the lady on the right."
     sequence:
       - partner-balance
       - partner-swing:
@@ -738,23 +737,27 @@ figures:
     call: "Ones arch, twos under"
     teaching: "Ones arch and back up. Twos turn in, come under the arch and lead up a place."
   turn-single-left:
-    motion: turn-single
+    motion: turn-alone
     formations:
+      - duple-minor-improper
+      - duple-minor-proper
+      - longways-proper
+      - three-couple-proper
+      - longways-set
+      - three-couple-set
       - two-couple-proper
       - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - circle
+      - couples-facing-couples
+      - double-circle
+      - threes-facing-threes
     defaults:
       counts: 4
       direction: left
-      who: all
     parameters:
       direction:
         enum:
           - left
-      who:
-        enum:
-          - all
     description: Dance a small individual loop to the left.
     call: Turn single left
     teaching: On your own, walk a small circle over your left shoulder.
@@ -1120,13 +1123,14 @@ figures:
       - two-couple-improper
       - duple-minor-proper
       - duple-minor-improper
+      - circle
     defaults:
       with: neighbor
     parameters:
       with:
         enum:
           - neighbor
-    description: Turn the neighbor beside you along the line with both hands.
+    description: Turn the neighbor beside you with both hands.
     call: "Neighbor, two-hand turn{turns:0.5= halfway|}"
     teaching: "{hands:both=Two-hand|right=Right-hand|left=Left-hand|Without hands,} turn your neighbor {turns:times}."
   neighbor-right-hand-turn:
@@ -1140,7 +1144,7 @@ figures:
       hands:
         enum:
           - right
-    description: Turn the neighbor beside you along the line by the right hand.
+    description: Turn the neighbor beside you by the right hand.
     call: "Neighbor, {hands}-hand turn"
   neighbor-back-to-back:
     extends: partner-back-to-back
@@ -1149,13 +1153,14 @@ figures:
       - two-couple-improper
       - duple-minor-proper
       - duple-minor-improper
+      - circle
     defaults:
       with: neighbor
     parameters:
       with:
         enum:
           - neighbor
-    description: Back to back with the neighbor beside you along the line.
+    description: Back to back with the neighbor beside you.
     call: Neighbor, back to back
     teaching: Pass your neighbor by the {shoulder} shoulder, go round back to back, and fall back to place.
   ones-two-hand-turn:
@@ -1193,6 +1198,7 @@ figures:
       - three-couple-proper
       - longways-proper
       - couples-facing-couples
+      - circle
     defaults:
       counts: 4
       shoulder: right
@@ -1272,6 +1278,7 @@ figures:
       - three-couple-proper
       - longways-proper
       - couples-facing-couples
+      - circle
     defaults:
       with: partner
     parameters:
@@ -1286,10 +1293,20 @@ figures:
     call: "{hand:right=Right|Left}-hand balance"
     teaching: "Take {hand} hands with your partner and balance: step in, step back."
   ones-turn-single:
-    extends: turn-single-right
+    motion: turn-single
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
     defaults:
+      counts: 4
+      direction: right
       who: top
     parameters:
+      direction:
+        enum:
+          - right
       who: *couple
     description: The ones each dance a small loop to the right. `who` says where the ones are.
     call: Ones, turn single
@@ -1565,17 +1582,6 @@ figures:
         enum:
           - right
     description: The whole ring joins hands and circles right.
-  all-turn-single:
-    motion: turn-alone
-    formations:
-      - circle
-      - three-couple-set
-      - longways-set
-    defaults:
-      counts: 4
-    description: Everyone dances a small loop to the right.
-    call: Turn single
-    teaching: On your own, walk a small circle over your right shoulder.
   chain-and-turn:
     motion: chain-and-turn
     formations:
@@ -1742,7 +1748,7 @@ figures:
       hands:
         enum:
           - left
-    description: Turn the neighbor beside you along the line by the left hand.
+    description: Turn the neighbor beside you by the left hand.
     call: "Neighbor, {hands}-hand turn"
   ones-right-hand-turn:
     extends: ones-two-hand-turn
@@ -1945,13 +1951,14 @@ figures:
       - two-couple-improper
       - duple-minor-proper
       - duple-minor-improper
+      - circle
     defaults:
       with: neighbor
     parameters:
       with:
         enum:
           - neighbor
-    description: Set to the neighbor beside you along the line, right then left.
+    description: Set to the neighbor beside you, right then left.
     call: Set to your neighbor
     teaching: Face your neighbor and set, right and left.
   neighbors-change-by-the-right:
@@ -1959,13 +1966,14 @@ figures:
     formations:
       - two-couple-improper
       - duple-minor-improper
+      - circle
     defaults:
       with: neighbor
     parameters:
       with:
         enum:
           - neighbor
-    description: Neighbors change places along the line by the right hand, the woman turning under.
+    description: Neighbors change places by the right hand, the woman turning under.
     call: Neighbors, change places
     teaching: Give right hands to your neighbor and change places, the lady turning under.
   neighbors-change-by-the-left:
@@ -1973,13 +1981,14 @@ figures:
     formations:
       - two-couple-improper
       - duple-minor-improper
+      - circle
     defaults:
       with: neighbor
     parameters:
       with:
         enum:
           - neighbor
-    description: Neighbors change places along the line by the left hand, the woman turning under.
+    description: Neighbors change places by the left hand, the woman turning under.
     call: Neighbors, change places
     teaching: Give left hands to your neighbor and change places, the lady turning under.
   neighbors-cross:
@@ -1989,13 +1998,14 @@ figures:
       - two-couple-improper
       - duple-minor-proper
       - duple-minor-improper
+      - circle
     defaults:
       with: neighbor
     parameters:
       with:
         enum:
           - neighbor
-    description: Neighbors change places along the line, passing by the shoulder.
+    description: Neighbors change places, passing by the shoulder.
     call: Neighbors, change places
     teaching: "Change places with your neighbor, passing {shoulder} shoulders."
   half-circle-right:

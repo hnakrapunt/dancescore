@@ -143,7 +143,7 @@ A formula is arithmetic: numbers, comparisons, `a if test else b`, and calls to 
 | --- | --- | --- |
 | `group` | Each set as it stands. | `centre` |
 | `square` | Hands four. With `partners: true`, partners across from each other. With `rows: true` in a three couple set, the two couples its `rows` parameter names. | Roles `top`, `bottom`, `left`, `right`. Values `side` (-1 left, 1 right), `row`, `corner` (`first` or `second`), `centre`. Relations `partner` (across), `neighbor` (on the same side), `diagonal`. |
-| `pairs` | Two dancers together, as `of` says: `partner`, `neighbor`, `men`, `women`, the `first` or `second` corners, or in a line of three the `right-partner` or `left-partner`. | Roles `dancing` and, for those left out of a set, `standing`. Relation `partner`, `centre`, `first`. Standing dancers have `aside` and `ahead`. |
+| `pairs` | Two dancers together, as `of` says: `partner`, `neighbor`, `men`, `women`, the `first` or `second` corners, or in a line of three the `right-partner` or `left-partner`. | Roles `dancing` and, for those left out of a set, `standing`. Relation `partner`, `centre`, `first`, `beside` (side by side as they face in) and `across`, which way that is. In a circle a `neighbor` is the dancer on the other side from the partner. Standing dancers have `aside` and `ahead`. |
 | `ring` | Any set, in order round its middle. | `k`, `reach`, `bearing`, `step`, `even_reach`, `first`, `centre`. Relation `next`. |
 | `couples-ring` | Couples side by side round one circle. | `k`, `member` (0 man, 1 woman), `couples`, `centre`. Relations `partner`, `previous`. |
 | `sidelines` | Everyone in the two lines of a longways set. | Relation `below`. |

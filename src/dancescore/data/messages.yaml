@@ -31,6 +31,7 @@ shape:
   square: Needs a square minor set with dancers in the four places
   across: Changes must start across with partner; current partners are not across
   ring: Needs partners side by side around a circle
+  circle: Needs everyone in one circle, men and women in turn
   line-of-four: Needs a line of four across the set
   partners: Partner figure requires both members of each couple
   hands-four: "A figure with {who} requires hands four"

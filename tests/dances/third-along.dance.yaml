@@ -14,7 +14,7 @@ sections:
     counts: 8
     sequence:
       - partner-set
-      - all-turn-single
+      - turn-single-right
   - label: C
     counts: 16
     sequence:

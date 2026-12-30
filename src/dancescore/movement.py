@@ -435,6 +435,33 @@ def threes(scene, options):
     return [shape for group in scene.groups for shape in lines_of_three(scene, group)]
 
 
+def inward(scene, pair):
+    """Which way each of a pair faces to look into the set, and whether they are side by side as
+    they do: across from their own side of it, or to the middle of a ring."""
+    a, b = (V(scene.initial[i][:2]) for i in pair)
+    if all(len(group) == 2 for group in scene.groups):
+        middle = centre_of(scene.initial, scene.everyone)
+        return [angle_to(a, middle), angle_to(b, middle)], abs(
+            dist(a, middle) - dist(b, middle)
+        ) < 0.01
+    return [90 if a[0] < 0 else 270] * 2, abs(a[0] - b[0]) < 0.01
+
+
+def ring_neighbors(scene):
+    """Each man of a circle with the woman on his other side, who is not his partner."""
+    [ring_of] = ring(scene, {})
+    order = ring_of.members
+    reach = [ring_of.values[i]["reach"] for i in order]
+    partners = {frozenset(group) for group in scene.groups}
+    beside = [pair for pair in zip(order, order[1:] + order[:1]) if frozenset(pair) not in partners]
+    if max(reach) - min(reach) > 1 or len(beside) != len(partners):
+        raise DanceError(message("shape.circle"))
+    man_first = [sorted(pair, key=lambda i: scene.dancers[i]["role"]) for pair in beside]
+    if any([scene.dancers[i]["role"] for i in pair] != ["men", "women"] for pair in man_first):
+        raise DanceError(message("shape.circle"))
+    return man_first
+
+
 def pairs(scene, options):
     """Two dancers together, as `of` says: partners, the two on each side of a hands four, its
     two men or women, its first or second corners, the couple at its top or bottom, or in a
@@ -465,6 +492,8 @@ def pairs(scene, options):
         if any(len(pair) != 2 for pair in by_couple.values()):
             raise DanceError(message("shape.partners"))
         found = list(by_couple.values())
+    elif who == "neighbor" and scene.groups and all(len(group) == 2 for group in scene.groups):
+        found = ring_neighbors(scene)
     elif who in ("first", "second"):
         for group in scene.groups:
             slots = four(scene, group, False)
@@ -508,7 +537,9 @@ def pairs(scene, options):
         shapes.append(shape)
     for pair in found:
         shape = Shape(pair, centre_of(poses, pair), "dancing")
-        shape.shared["first"] = V(poses[pair[0]][:2])
+        across, beside = inward(scene, pair)
+        shape.shared.update(first=V(poses[pair[0]][:2]), beside=beside)
+        shape.values.update({i: {"across": facing} for i, facing in zip(pair, across)})
         shape.relate("partner", [pair])
         shapes.append(shape)
     return shapes

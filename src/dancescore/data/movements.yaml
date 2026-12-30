@@ -689,20 +689,18 @@ movements:
       - each: true
         that: role_of('partner') != role
         else: A swing requires a man and a woman
-    let:
-      # Facing across from the left side a dancer's right is down the set; from the right, up.
-      flank: -1 if first[0] < 0 else 1
     dancers:
-      # Two dancers swing clockwise, right sides together and turned in toward each other. On
-      # one side of the set they finish facing across with the lady on the right; across the
+      # Two dancers swing clockwise, right sides together and turned in toward each other. Side
+      # by side, they finish facing into the set or ring with the lady on the right; across the
       # set they finish where they began, facing.
       - who: dancing
         let:
           apart: length(partner - home)
-          beside: abs(home[0] - partner[0]) < 0.01
           lady: home if role == 'women' else partner
           gent: partner if role == 'women' else home
-          trade: beside and (lady[1] - gent[1]) * flank > 0
+          # How far the lady is to the gentleman's right as they face in.
+          right: (lady[0] - gent[0]) * cos(radians(across)) + (lady[1] - gent[1]) * sin(radians(across))
+          trade: beside and right < 0
           turns: max(1, round(counts / 4 - trade / 2)) + trade / 2
           approach: min(1, min(u, 1 - u) * 8 * turns)
           spot(w): >-
@@ -710,7 +708,7 @@ movements:
             1 - (1 - SWING_APART / apart) * sin(min(1, min(w, 1 - w) * 8 * turns) * pi / 2) ** 2)
           still: >-
             turned if u <= 0.5
-            else (90 if flank < 0 else 270) if beside else angle_to(home, partner)
+            else across if beside else angle_to(home, partner)
         at: spot(u)
         # They turn from the way they face to walk round, each turned in toward the other as
         # in a ballroom hold, and open out to face across.
@@ -1443,11 +1441,20 @@ movements:
           - right
   turn-alone:
     icon: turn-single
+    parameters:
+      direction:
+        enum:
+          - left
+          - right
     in-place: true
+    let:
+      sign: 1 if direction == 'right' else -1
     dancers:
-      # Each turns a small loop to their own right, back to the spot.
-      - at: rotate(home, home + 9 * (cos(radians(turned)), sin(radians(turned))), 2 * pi * u)
-        facing: turned + 360 * u
+      # Each turns a small loop to their own right or left, back to the spot.
+      - at: >-
+          rotate(home, home + sign * 9 * (cos(radians(turned)), sin(radians(turned))),
+          sign * 2 * pi * u)
+        facing: turned + sign * 360 * u
   siding:
     icon: siding
     parameters:

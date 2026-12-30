@@ -29,7 +29,7 @@ sections:
   - label: Swing
     counts: 16
     sequence:
-      - partner-two-hand-swing
+      - partner-two-hand-turn
       - partner-do-si-do
   - label: Sashay
     counts: 16

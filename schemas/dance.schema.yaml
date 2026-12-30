@@ -1143,93 +1143,6 @@ definitions:
         additionalProperties: false
         description: Hook left elbows with partner and turn once, side by side and facing opposite ways.
       - type: string
-        const: partner-two-hand-swing
-        description: Join both hands with partner and turn once.
-      - type: object
-        properties:
-          partner-two-hand-swing:
-            type: object
-            properties:
-              turns:
-                type: number
-                enum:
-                  - 0.5
-                  - 1
-                  - 1.5
-                  - 2
-                default: 1
-              direction:
-                allOf:
-                  - enum:
-                      - left
-                      - right
-                  - enum:
-                      - right
-                      - left
-                default: right
-              hands:
-                allOf:
-                  - enum:
-                      - both
-                      - right
-                      - left
-                      - none
-                      - right-elbow
-                      - left-elbow
-                  - enum:
-                      - both
-                default: both
-              with:
-                allOf:
-                  - enum:
-                      - partner
-                      - neighbor
-                      - men
-                      - women
-                      - right-partner
-                      - left-partner
-                      - top
-                      - bottom
-                  - enum:
-                      - partner
-                default: partner
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 8
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - partner-two-hand-swing
-        additionalProperties: false
-        description: Join both hands with partner and turn once.
-      - type: string
         const: partner-do-si-do
         description: Do-si-do your partner, passing right shoulders; finish facing partner.
       - type: object
@@ -1294,7 +1207,7 @@ definitions:
         description: Do-si-do your partner, passing right shoulders; finish facing partner.
       - type: string
         const: neighbor-do-si-do
-        description: Do-si-do the neighbor beside you along the line.
+        description: Do-si-do the neighbor beside you.
       - type: object
         properties:
           neighbor-do-si-do:
@@ -1354,7 +1267,7 @@ definitions:
         required:
           - neighbor-do-si-do
         additionalProperties: false
-        description: Do-si-do the neighbor beside you along the line.
+        description: Do-si-do the neighbor beside you.
       - type: string
         const: neighbor-allemande-right
         description: Turn the neighbor beside you by the right hand.
@@ -1595,7 +1508,8 @@ definitions:
         description: Take right hands with the neighbor beside you, step in and step back.
       - type: string
         const: neighbor-swing
-        description: Swing the neighbor beside you; finish facing across, lady on the right.
+        description: Swing the neighbor beside you; finish facing in, lady on the right. In a circle they are your new 
+          partner.
       - type: object
         properties:
           neighbor-swing:
@@ -1650,10 +1564,11 @@ definitions:
         required:
           - neighbor-swing
         additionalProperties: false
-        description: Swing the neighbor beside you; finish facing across, lady on the right.
+        description: Swing the neighbor beside you; finish facing in, lady on the right. In a circle they are your new 
+          partner.
       - type: string
         const: partner-swing
-        description: Swing your partner. On the side of the set, finish facing across, lady on the right.
+        description: Swing your partner. Side by side, finish facing in, lady on the right.
       - type: object
         properties:
           partner-swing:
@@ -1708,7 +1623,7 @@ definitions:
         required:
           - partner-swing
         additionalProperties: false
-        description: Swing your partner. On the side of the set, finish facing across, lady on the right.
+        description: Swing your partner. Side by side, finish facing in, lady on the right.
       - type: string
         const: neighbor-balance-and-swing
         description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
@@ -1730,7 +1645,7 @@ definitions:
         description: Balance and swing the neighbor beside you; finish facing across, lady on the right.
       - type: string
         const: partner-balance-and-swing
-        description: Balance and swing your partner. On the side of the set, finish facing across, lady on the right.
+        description: Balance and swing your partner. Side by side, finish facing in, lady on the right.
       - type: object
         properties:
           partner-balance-and-swing:
@@ -1746,7 +1661,7 @@ definitions:
         required:
           - partner-balance-and-swing
         additionalProperties: false
-        description: Balance and swing your partner. On the side of the set, finish facing across, lady on the right.
+        description: Balance and swing your partner. Side by side, finish facing in, lady on the right.
       - type: string
         const: ladies-chain
         description: The women cross by the right hand and are turned by the opposite man to face back in.
@@ -3046,15 +2961,6 @@ definitions:
                   - enum:
                       - left
                 default: left
-              who:
-                allOf:
-                  - enum:
-                      - all
-                      - top
-                      - bottom
-                  - enum:
-                      - all
-                default: all
               counts:
                 anyOf:
                   - type: number
@@ -3107,15 +3013,6 @@ definitions:
                   - enum:
                       - right
                 default: right
-              who:
-                allOf:
-                  - enum:
-                      - all
-                      - top
-                      - bottom
-                  - enum:
-                      - all
-                default: all
               counts:
                 anyOf:
                   - type: number
@@ -4536,7 +4433,7 @@ definitions:
         description: Lines of three pass through each other to meet the next three.
       - type: string
         const: neighbor-two-hand-turn
-        description: Turn the neighbor beside you along the line with both hands.
+        description: Turn the neighbor beside you with both hands.
       - type: object
         properties:
           neighbor-two-hand-turn:
@@ -4620,10 +4517,10 @@ definitions:
         required:
           - neighbor-two-hand-turn
         additionalProperties: false
-        description: Turn the neighbor beside you along the line with both hands.
+        description: Turn the neighbor beside you with both hands.
       - type: string
         const: neighbor-right-hand-turn
-        description: Turn the neighbor beside you along the line by the right hand.
+        description: Turn the neighbor beside you by the right hand.
       - type: object
         properties:
           neighbor-right-hand-turn:
@@ -4706,10 +4603,10 @@ definitions:
         required:
           - neighbor-right-hand-turn
         additionalProperties: false
-        description: Turn the neighbor beside you along the line by the right hand.
+        description: Turn the neighbor beside you by the right hand.
       - type: string
         const: neighbor-back-to-back
-        description: Back to back with the neighbor beside you along the line.
+        description: Back to back with the neighbor beside you.
       - type: object
         properties:
           neighbor-back-to-back:
@@ -4769,7 +4666,7 @@ definitions:
         required:
           - neighbor-back-to-back
         additionalProperties: false
-        description: Back to back with the neighbor beside you along the line.
+        description: Back to back with the neighbor beside you.
       - type: string
         const: ones-two-hand-turn
         description: The ones turn with both hands while the twos stand. `with` says where the ones are.
@@ -6698,50 +6595,6 @@ definitions:
         additionalProperties: false
         description: The whole ring joins hands and circles right.
       - type: string
-        const: all-turn-single
-        description: Everyone dances a small loop to the right.
-      - type: object
-        properties:
-          all-turn-single:
-            type: object
-            properties:
-              counts:
-                anyOf:
-                  - type: number
-                    minimum: 1
-                    multipleOf: 1
-                    maximum: 256
-                  - type: object
-                    properties:
-                      per-couple:
-                        type: number
-                        minimum: 1
-                        maximum: 64
-                        multipleOf: 1
-                        description: Counts for each couple in the set.
-                      plus:
-                        type: number
-                        minimum: -256
-                        maximum: 256
-                        multipleOf: 1
-                        description: Counts added to that, or taken away.
-                    required:
-                      - per-couple
-                    additionalProperties: false
-                description: Whole dancing counts, or so many for each couple in the set.
-                default: 4
-              lead:
-                type: number
-                minimum: 1
-                maximum: 16
-                multipleOf: 0.25
-                description: Start this call this many counts early, overriding calling.lead.
-            additionalProperties: false
-        required:
-          - all-turn-single
-        additionalProperties: false
-        description: Everyone dances a small loop to the right.
-      - type: string
         const: chain-and-turn
         description: >-
           Partners turn halfway by the right hand, turn the next halfway by the left, and turn
@@ -7294,7 +7147,7 @@ definitions:
         description: The ones change places, passing by the shoulder. `with` says which end they are at.
       - type: string
         const: neighbor-left-hand-turn
-        description: Turn the neighbor beside you along the line by the left hand.
+        description: Turn the neighbor beside you by the left hand.
       - type: object
         properties:
           neighbor-left-hand-turn:
@@ -7377,7 +7230,7 @@ definitions:
         required:
           - neighbor-left-hand-turn
         additionalProperties: false
-        description: Turn the neighbor beside you along the line by the left hand.
+        description: Turn the neighbor beside you by the left hand.
       - type: string
         const: ones-right-hand-turn
         description: The ones turn by the right hand while the twos stand. `with` says where the ones are.
@@ -8418,7 +8271,7 @@ definitions:
         description: The twos go back to back while the ones stand. `with` says where the twos are.
       - type: string
         const: neighbor-set
-        description: Set to the neighbor beside you along the line, right then left.
+        description: Set to the neighbor beside you, right then left.
       - type: object
         properties:
           neighbor-set:
@@ -8473,10 +8326,10 @@ definitions:
         required:
           - neighbor-set
         additionalProperties: false
-        description: Set to the neighbor beside you along the line, right then left.
+        description: Set to the neighbor beside you, right then left.
       - type: string
         const: neighbors-change-by-the-right
-        description: Neighbors change places along the line by the right hand, the woman turning under.
+        description: Neighbors change places by the right hand, the woman turning under.
       - type: object
         properties:
           neighbors-change-by-the-right:
@@ -8548,10 +8401,10 @@ definitions:
         required:
           - neighbors-change-by-the-right
         additionalProperties: false
-        description: Neighbors change places along the line by the right hand, the woman turning under.
+        description: Neighbors change places by the right hand, the woman turning under.
       - type: string
         const: neighbors-change-by-the-left
-        description: Neighbors change places along the line by the left hand, the woman turning under.
+        description: Neighbors change places by the left hand, the woman turning under.
       - type: object
         properties:
           neighbors-change-by-the-left:
@@ -8623,10 +8476,10 @@ definitions:
         required:
           - neighbors-change-by-the-left
         additionalProperties: false
-        description: Neighbors change places along the line by the left hand, the woman turning under.
+        description: Neighbors change places by the left hand, the woman turning under.
       - type: string
         const: neighbors-cross
-        description: Neighbors change places along the line, passing by the shoulder.
+        description: Neighbors change places, passing by the shoulder.
       - type: object
         properties:
           neighbors-cross:
@@ -8695,7 +8548,7 @@ definitions:
         required:
           - neighbors-cross
         additionalProperties: false
-        description: Neighbors change places along the line, passing by the shoulder.
+        description: Neighbors change places, passing by the shoulder.
       - type: string
         const: half-circle-right
         description: Circle halfway to the right.

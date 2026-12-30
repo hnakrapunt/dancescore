@@ -19,14 +19,14 @@ sections:
     sequence:
       - up-a-double
       - partner-set
-      - all-turn-single
+      - turn-single-right
   - label: First A2
     counts: 16
     sequence:
       - up-a-double:
           lead: 3.75
       - partner-set
-      - all-turn-single
+      - turn-single-right
   - label: First B
     counts: 16
     sequence:
@@ -36,13 +36,13 @@ sections:
     sequence:
       - side-right
       - partner-set
-      - all-turn-single
+      - turn-single-right
   - label: Second A2
     counts: 16
     sequence:
       - side-left
       - partner-set
-      - all-turn-single
+      - turn-single-right
   - label: Second B
     counts: 16
     sequence:
@@ -52,13 +52,13 @@ sections:
     sequence:
       - partner-right-elbow-swing
       - partner-set
-      - all-turn-single
+      - turn-single-right
   - label: Third A2
     counts: 16
     sequence:
       - partner-left-elbow-swing
       - partner-set
-      - all-turn-single
+      - turn-single-right
   - label: Third B
     counts: 16
     sequence:
