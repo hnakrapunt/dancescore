@@ -8,6 +8,8 @@ from bisect import bisect_left, bisect_right
 from math import ceil, dist
 
 LANE = 12
+# How near a track must come to a dancer to be going to them: about a turn's width.
+REACH = 5 * LANE
 
 
 def tracks(data, event):
@@ -127,13 +129,18 @@ def cut_points(frames, i, leaders):
                 elif o in met:
                     # One who has been on the line and left it no longer cuts it short.
                     return last
-                # The first place the track comes to them and clearly draws away again.
-                first = 0
+                # The first place the track comes to them and clearly draws away again. Coming
+                # no nearer than across the floor is not coming to them: the search goes on.
+                first, begin = 0, 0
                 for k in range(1, len(far)):
                     if far[k] < far[first]:
                         first = k
-                    elif first and far[k] - far[first] > 2 * LANE:
-                        break
+                    elif first > begin and far[k] - far[first] > 2 * LANE:
+                        if far[first] <= REACH:
+                            break
+                        first = begin = k
+                if far[first] > REACH:
+                    return last
                 low = far[first]
                 while first and far[first - 1] <= low + LANE / 3:
                     first -= 1
@@ -161,6 +168,22 @@ def cut_points(frames, i, leaders):
     gains = [cut[k] - cut[k - 1] for k in range(start, freed)]
     slow = next((k for k, gain in enumerate(gains) if gain < 0.95 * max(gains)), None)
     return cut if slow is None else run(start + slow)[0]
+
+
+def stubs(data, event):
+    """The followers whose path, for most of a count, shows next to nothing of a long way
+    still to go. A path cut that short tells nobody where its dancer is going."""
+    frames = tracks(data, event)
+    found = []
+    for following in event.get("paths", []):
+        left = remaining([frame[following["dancer"]] for frame in frames])
+        short = sum(
+            left[t] > 10 * LANE and left[t] - left[min(len(left) - 1, round(far))] < 2.5 * LANE
+            for t, far in enumerate(following["cut"])
+        )
+        if following["leaders"] and short > 6:
+            found.append(following["dancer"])
+    return found
 
 
 def even(cut):

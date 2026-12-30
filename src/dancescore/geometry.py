@@ -1,6 +1,6 @@
 """Angles and easing on the floor. Angles use SVG axes: 0 is up, and they grow clockwise."""
 
-from math import atan2, cos, degrees, pi, sin
+from math import atan2, cos, degrees, dist, pi, sin
 
 
 def angle_to(a, b):
@@ -35,4 +35,24 @@ def swell(t):
 
 
 def heading(track, u, step=1e-3):
+    """The way a dancer walks along `track` at moment `u`. Standing still, they face the way
+    they last walked, or before they have set off, the way they are about to."""
+
+    def moving(v):
+        return dist(track(v - step), track(v + step)) > 1e-6
+
+    def last_moving(still, walking):
+        for _ in range(16):
+            middle = (still + walking) / 2
+            still, walking = (still, middle) if moving(middle) else (middle, walking)
+        return walking
+
+    if not moving(u):
+        for sign in (-1, 1):
+            reach = next(
+                (r for r in (step * 2**k for k in range(1, 11)) if moving(u + sign * r)), 0
+            )
+            if reach:
+                u = last_moving(u, u + sign * reach)
+                break
     return angle_to(track(u - step), track(u + step))

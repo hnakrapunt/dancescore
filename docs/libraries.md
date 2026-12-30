@@ -114,7 +114,7 @@ A formula is arithmetic: numbers, comparisons, `a if test else b`, and calls to 
 | `home`, `turned`, `role` | Where the dancer began, the way they faced, and `men` or `women`. |
 | `partner`, `neighbor`, … | Where a related dancer began. `role_of('partner')` is their role. |
 | `here` | In `facing`, where the dancer stands now. |
-| `track(v)` | Where the dancer stands at moment `v`. `heading(track, u)` is the way they walk. |
+| `track(v)` | Where the dancer stands at moment `v`. `heading(track, u)` is the way they walk, or while they stand, the way they last walked or are about to. |
 | `now('partner')` | Where a related dancer stands now. |
 | `mix`, `rotate`, `polar`, `away`, `length`, `dist`, `angle_to`, `blend_angle` | Geometry. Angles for facing are in degrees clockwise from up the hall, and turns for `rotate` and `polar` in radians. |
 | `ease`, `window`, `swell` | Easing: a smooth step, a rise and fall, and an arch that is wide early. |

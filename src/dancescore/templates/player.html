@@ -1295,12 +1295,32 @@ function frameAt(t){const frames=dance.frames;let lo=0,hi=frames.length-1;while(
 // The compiled dance moves at one steady pace and turns corners in an instant. Blurring it
 // over a third of a count each way eases every start, stop and change of direction.
 const easeSpan=.35,easeTaps=[[-1,1],[-.5,2],[0,3],[.5,2],[1,1]].map(([at,weight])=>[at*easeSpan,weight/9]);
+// Going round again is eased like any other join: past the end, the average reads on into
+// the start of whoever begins where this dancer finishes, and after a lap it reads back.
 function poseAt(t){
   const frame=frameAt(t);
   if(reducedMotion.matches)return frame;
-  const taps=easeTaps.map(([at,weight])=>[frameAt(t+at).poses,weight]);
-  return {...frame,poses:frame.poses.map((pose,i)=>
-    pose.map((_,k)=>taps.reduce((sum,[poses,weight])=>sum+poses[i][k]*weight,0)))};
+  const span=dance['duration-counts'],on=handOn && (looping || exporting),back=on && (lapped || exporting);
+  // A facing read from the other end is taken the short way round from this one.
+  const near=(value,to)=>to+((value-to+180)%360+360)%360-180;
+  // Over the last sample of the dance each dancer comes round to face as the next one begins.
+  const [before,final]=dance.frames.slice(-2),begin=dance.frames[0].poses;
+  const closing=when=>{
+    const poses=frameAt(when).poses,share=Math.max(0,(when-before.count)/(final.count-before.count));
+    return i=>poses[i].with(2,poses[i][2]+share*(near(begin[handOn[i]][2],final.poses[i][2])-final.poses[i][2]));
+  };
+  const reading=when=>{
+    if(when>span && on){const poses=frameAt(when-span).poses;return i=>poses[handOn[i]];}
+    if(when<0 && t>=0 && back){const pose=closing(when+span);return i=>pose(handOn.indexOf(i));}
+    if(on)return closing(when);
+    const poses=frameAt(when).poses;
+    return i=>poses[i];
+  };
+  const taps=easeTaps.map(([at,weight])=>[reading(t+at),weight]);
+  return {...frame,poses:frame.poses.map((own,i)=>{
+    const read=taps.map(([pose,weight])=>[pose(i),weight]);
+    return own.map((value,k)=>read.reduce((sum,[pose,weight])=>sum+(k===2?near(pose[2],value):pose[k])*weight,0));
+  })};
 }
 // One pass through the compiled rounds can leave the dancers in one another's starting places.
 // `handOn[track]` is the track that starts where this one finishes, when every track has one.
@@ -1313,8 +1333,9 @@ const handOn=(()=>{
 const home=()=>dance.dancers.map((_,track)=>track);
 // The dancer on each track. Going round again, everyone carries on from where they
 // finished, so a loop never sends them back to their first places.
-let wearing=home();
+let wearing=home(),lapped=0;
 function lapOn(){
+  lapped++;
   if(handOn)wearing=handOn.map((_,track)=>wearing[handOn.indexOf(track)]);
 }
 // A circle or mixer numbers each dancer's own couple, so the number travels with the dancer.
@@ -1428,7 +1449,7 @@ slider.oninput=()=>{
   if(value===Number(slider.max) && !playing){stoppingAt=base+cycle;draw();}
   if(timeline.classList.contains('show-count'))showCurrentHint();
 };
-$('restart').onclick=()=>{wearing=home();seek(firstCount);};
+$('restart').onclick=()=>{wearing=home();lapped=0;seek(firstCount);};
 function previousMove(){
   const {start,counts}=dance.events[activeIndex];
   const nearStart=time-start<Math.min(2,counts/2);

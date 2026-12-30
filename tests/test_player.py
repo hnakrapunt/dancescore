@@ -2435,6 +2435,39 @@ def test_loading_title_lands_on_the_heading_word_for_word(built, size):
             browser.close()
 
 
+@pytest.mark.parametrize("name", ["lantern-ring", "balance-and-swing"])
+def test_going_round_again_turns_nobody_abruptly(tmp_path, name):
+    from playwright.sync_api import sync_playwright
+
+    write_player(compile_file(DANCES / f"{name}.dance.yaml"), tmp_path)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.goto((tmp_path / "index.html").as_uri())
+            # Each dancer's facing through the last half count, the lap, and the first half
+            # count, read from the track that carries them on.
+            walk = page.evaluate(
+                """() => {
+                    const span=dance['duration-counts'],walk=[];
+                    for(let t=span-.5;t<=span;t+=.02)walk.push(poseAt(Math.min(t,span)).poses.map(p=>p[2]));
+                    lapOn();
+                    for(let t=0;t<=.5;t+=.02)walk.push(handOn.map(track=>poseAt(t).poses[track][2]));
+                    return {walk,apart:dance.frames.at(-1).poses.map((p,i)=>p[2]-dance.frames[0].poses[handOn[i]][2])};
+                }"""
+            )
+
+            def turn(a, b):
+                return abs((a - b + 180) % 360 - 180)
+
+            # The dance ends with dancers facing another way than the next lap begins.
+            assert max(turn(gap, 0) for gap in walk["apart"]) > 20
+            steps = [turn(a, b) for now, then in pairwise(walk["walk"]) for a, b in zip(now, then)]
+            assert max(steps) < 12
+        finally:
+            browser.close()
+
+
 @pytest.mark.parametrize("name", ["promenade-mixer", "orchard-lane"])
 def test_looping_carries_every_dancer_on_from_where_they_finished(tmp_path, name):
     from playwright.sync_api import sync_playwright

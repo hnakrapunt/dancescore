@@ -11,9 +11,10 @@ from jsonschema import Draft7Validator
 
 from dancescore.checks import crowded, facing_out, problems, room
 from dancescore.compiler import ProgressionError, close, compile_document, compile_file
-from dancescore.geometry import angle_to
+from dancescore.geometry import angle_to, heading
 from dancescore.library import DanceError, Library, load_yaml
 from dancescore.outputs import player_page
+from dancescore.paths import cut_points, stubs
 from dancescore.preview import open_selection
 from dancescore.schema import dance_schema
 from dancescore.thumbnail import (
@@ -939,6 +940,28 @@ def test_each_move_says_where_its_followers_paths_end(path):
             cut = following["cut"]
             assert len(cut) == frames and cut == sorted(cut)
             assert 0 < cut[0] and cut[-1] == pytest.approx(frames - 1, abs=1e-3)
+        # No path is cut so short that it leads nowhere.
+        assert not stubs(data, event)
+
+
+def test_a_dancer_far_from_a_path_does_not_cut_it_short():
+    # One walks a straight line. The other, followed later, is for now far off to the side.
+    # The line's nearest point to them is still across the floor, so the path runs on past it.
+    frames = [[(5 * t, 0), (100 + t / 8, 150)] for t in range(65)]
+    assert cut_points(frames, 0, [1])[8] > 40
+    # Standing on the line ahead, the same dancer is where the path ends.
+    frames = [[(5 * t, 0), (200 + t / 8, 0)] for t in range(65)]
+    assert cut_points(frames, 0, [1])[8] == pytest.approx(40, abs=4)
+
+
+def test_a_dancer_who_has_stopped_keeps_the_heading_they_arrived_with():
+    def track(u):
+        # Standing, then walking to the right, then standing again.
+        return (100 * min(1, max(0, (u - 0.2) / 0.6)), 0)
+
+    assert heading(track, 0.5) == pytest.approx(90)
+    assert heading(track, 0.95) == pytest.approx(90)
+    assert heading(track, 0.05) == pytest.approx(90)
 
 
 def test_dancers_round_a_ring_follow_the_one_in_front():

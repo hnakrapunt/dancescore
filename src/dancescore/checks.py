@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .compiler import compile_document, compile_file
 from .library import Library, load_yaml
+from .paths import stubs
 
 SIZES = 2, 3, 6, 16  # the numbers of couples a dance for any number is also tried with
 
@@ -91,6 +92,17 @@ def facing_out(data):
     return found
 
 
+def lost_paths(data):
+    """Moves in which a dancer's path is cut so short that it leads nowhere."""
+    return [
+        f"dancer {i + 1}'s path in {event['figure']} at count {event['start']:g} is cut "
+        "short of anywhere"
+        for event in data["events"]
+        if event["start"] < data["cycle-counts"]
+        for i in stubs(data, event)
+    ]
+
+
 def problems(path):
     """Everything wrong with the dance in a file, as a list of sentences: none if it can be
     published. A dance for any number of couples must also leave room at other sizes."""
@@ -98,7 +110,12 @@ def problems(path):
     document = load_yaml(path)
     library = Library([path.parent / name for name in document.get("libraries", [])])
     result = compile_file(path)
-    found = [*result.warnings, *crowded(result.data), *facing_out(result.data)]
+    found = [
+        *result.warnings,
+        *crowded(result.data),
+        *facing_out(result.data),
+        *lost_paths(result.data),
+    ]
     formation = library.formations[document.get("formation", "two-couple-proper")]
     if "couples" not in formation:
         for couples in (size for size in SIZES if size >= formation["fewest"]):
