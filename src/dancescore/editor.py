@@ -11,10 +11,10 @@ from jsonschema import Draft7Validator
 from ruamel.yaml import YAML
 from ruamel.yaml.scalarstring import FoldedScalarString, LiteralScalarString
 
-from .compiler import refusals
 from .library import DanceError, Library, parse_yaml
 from .preview import check_selection, open_selection
 from .schema import dance_schema
+from .suggest import choices, finishes
 
 # The parts of a dance an editor sets with a single control.
 FIELDS = ("title", "formation", "couples", "repeats", "tempo", "counts-per-bar")
@@ -66,6 +66,16 @@ def control(schema, default=None):
     return {**result, "text": True}
 
 
+def lengths(library, name, overrides=None):
+    """The counts of each figure danced for this one, as written: one alone, or several in turn."""
+    figure = library.figures[name]
+    if "sequence" not in figure:
+        return [{**figure["defaults"], **(overrides or {})}["counts"]]
+    return [
+        counts for step in figure["sequence"] for counts in lengths(library, *library.step(step))
+    ]
+
+
 def describe(library):
     """What these libraries allow: each formation and its size, each figure with the
     formations it is danced in and how each of its parameters is chosen, and the dance's own
@@ -86,6 +96,7 @@ def describe(library):
                 "description": figure.get("description", ""),
                 "formations": library.danced_in(name),
                 "icon": library.icons[library.icon(name)],
+                "lengths": lengths(library, name),
                 "parameters": {
                     key: control(spec, figure.get("defaults", {}).get(key))
                     for key, spec in figure.get("parameters", {}).items()
@@ -173,11 +184,13 @@ def edit(request):
             draft = open_selection(request["files"], draft=True)
             # What goes wrong only in a later round is still said.
             return {"unfinished": whole["error"], "at": whole.get("at", []), **draft}
-        if request.get("do") == "refusals":
+        if request.get("do") in ("choices", "finishes"):
             document = request["document"]
             libraries = [Path(file) for file in document.get("libraries", [])]
             library = Library(libraries, loader=loader(request["files"]))
-            return refusals(document, library, *request["place"])
+            if request["do"] == "finishes":
+                return {"ways": finishes(document, library)}
+            return choices(document, library, *request["place"])
         if request.get("do") == "write":
             return write(request["document"], request.get("head", ""))
         raise DanceError("Expected a dance to read, preview or write.")

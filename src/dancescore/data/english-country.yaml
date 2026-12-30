@@ -75,6 +75,14 @@ figures:
     teaching: Second corners change places, passing right shoulders.
   half-circle-left:
     extends: circle-left
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - three-couple-proper
+      - longways-proper
+      - threes-facing-threes
     description: Circle halfway to the left.
     defaults:
       counts: 6
@@ -115,7 +123,6 @@ figures:
       direction:
         enum:
           - left
-          - right
     call: Circle {direction}
     teaching: Join hands and circle {direction} {turns:times}.
   circle-right:
@@ -124,6 +131,10 @@ figures:
     description: Circle right and finish facing the center.
     defaults:
       direction: right
+    parameters:
+      direction:
+        enum:
+          - right
   partner-back-to-back:
     description: Back to back with your partner, passing right shoulders; finish facing partner.
     motion: back-to-back
@@ -183,9 +194,6 @@ figures:
       hands:
         enum:
           - both
-          - right
-          - left
-          - none
       with:
         enum:
           - partner
@@ -196,6 +204,13 @@ figures:
     description: Right-hand turn with partner.
     defaults:
       hands: right
+    parameters:
+      direction:
+        enum:
+          - right
+      hands:
+        enum:
+          - right
     call: "Partner, {hands}-hand turn"
   partner-left-hand-turn:
     extends: partner-two-hand-turn
@@ -203,6 +218,13 @@ figures:
     defaults:
       direction: left
       hands: left
+    parameters:
+      direction:
+        enum:
+          - left
+      hands:
+        enum:
+          - left
     call: "Partner, {hands}-hand turn"
   partner-right-elbow-swing:
     extends: partner-right-hand-turn
@@ -269,6 +291,13 @@ figures:
     defaults:
       direction: left
       hands: left
+    parameters:
+      direction:
+        enum:
+          - left
+      hands:
+        enum:
+          - left
     description: Turn the neighbor beside you by the left hand.
   neighbor-balance:
     motion: balance-in
@@ -355,6 +384,11 @@ figures:
     teaching: "Ladies cross by the right hand. Give left to the opposite gent, who turns you to face in."
   circle-left-three-quarters:
     extends: circle-left
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
     description: Circle three quarters to the left.
     defaults:
       turns: 0.75
@@ -442,10 +476,18 @@ figures:
     defaults:
       counts: 12
       changes: 3
+    parameters:
+      changes:
+        enum:
+          - 3
     call: "{changes} changes"
   four-changes:
     extends: circular-hey
     description: Four changes, starting right hand with partner, four counts per change.
+    parameters:
+      changes:
+        enum:
+          - 4
     call: "{changes} changes"
   first-corners-turn:
     description: Top left and bottom right turn with two hands.
@@ -1058,8 +1100,6 @@ figures:
       hands:
         enum:
           - both
-          - right
-          - left
       with:
         enum:
           - right-partner
@@ -1135,6 +1175,13 @@ figures:
     extends: neighbor-two-hand-turn
     defaults:
       hands: right
+    parameters:
+      direction:
+        enum:
+          - right
+      hands:
+        enum:
+          - right
     description: Turn the neighbor beside you along the line by the right hand.
     call: "Neighbor, {hands}-hand turn"
   neighbor-back-to-back:
@@ -1235,6 +1282,9 @@ figures:
       hand:
         enum:
           - right
+      shoulder:
+        enum:
+          - right
     description: Partners change places by the right hand, the woman turning under.
     call: "Change places"
     teaching: "Keep right hands and change places, the lady turning under."
@@ -1245,6 +1295,9 @@ figures:
       shoulder: left
     parameters:
       hand:
+        enum:
+          - left
+      shoulder:
         enum:
           - left
     description: Partners change places by the left hand, the woman turning under.
@@ -1387,6 +1440,13 @@ figures:
     defaults:
       direction: left
       hands: left
+    parameters:
+      direction:
+        enum:
+          - left
+      hands:
+        enum:
+          - left
     description: The ones turn by the left hand while the twos stand. `with` says where the ones are.
     call: "Ones, {hands}-hand turn"
   fall-into-line:
@@ -1542,7 +1602,6 @@ figures:
       direction:
         enum:
           - left
-          - right
     description: The whole ring joins hands and circles left.
     call: Circle {direction}
     teaching: All join hands and circle {direction}.
@@ -1551,6 +1610,10 @@ figures:
     icon: ring-right
     defaults:
       direction: right
+    parameters:
+      direction:
+        enum:
+          - right
     description: The whole ring joins hands and circles right.
   all-turn-single:
     motion: turn-alone
@@ -1600,7 +1663,6 @@ figures:
       shoulder:
         enum:
           - right
-          - left
       with:
         enum:
           - partner
@@ -1611,6 +1673,10 @@ figures:
     extends: side-right
     defaults:
       shoulder: left
+    parameters:
+      shoulder:
+        enum:
+          - left
     description: Partners come forward to stand left shoulder to left shoulder, and fall back.
   mirror-hey:
     motion: hey-on-the-sides

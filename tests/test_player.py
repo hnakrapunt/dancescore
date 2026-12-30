@@ -2737,6 +2737,7 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(moves).to_have_count(2)
             length = editor.locator(".section>header small")
             expect(length).to_have_text("16 counts")
+            expect(page.locator("#loading")).to_be_hidden()
 
             # A move is one of the figures its formation can dance, and nothing else.
             # Each move wears its library's icon, and the two circles turn opposite ways.
@@ -2792,7 +2793,7 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(player.locator("#meta")).to_contain_text("240 counts/min")
 
             # A move at rest is one line, which says what it changes. Working on one opens it.
-            expect(moves.nth(0).get_by_label("direction", exact=True)).to_be_hidden()
+            expect(moves.nth(0).get_by_label("turns", exact=True)).to_be_hidden()
             choose(moves.nth(1).get_by_label("turns", exact=True), "0.75")
             moves.nth(0).locator(".length").click()
             expect(moves.nth(1).locator(".changes")).to_have_text("turns 0.75")
@@ -2800,14 +2801,34 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(moves.nth(1).get_by_label("turns", exact=True)).to_be_hidden()
 
             # A changed value can be set back to its default, and only a changed one offers to.
-            reset = moves.nth(0).get_by_role("button", name="Reset direction to left")
+            reset = moves.nth(0).get_by_role("button", name="Reset turns to 1")
             expect(reset).to_be_hidden()
-            choose(moves.nth(0).get_by_label("direction", exact=True), "right")
+            choose(moves.nth(0).get_by_label("turns", exact=True), "0.5")
             reset.click()
-            expect(moves.nth(0).get_by_label("direction", exact=True)).to_have_value("left")
-            expect(
-                moves.nth(0).get_by_role("button", name="Reset direction to left")
-            ).to_be_hidden()
+            expect(moves.nth(0).get_by_label("turns", exact=True)).to_have_value("1")
+            expect(reset).to_be_hidden()
+            # A circle to the left goes no other way.
+            expect(moves.nth(0).get_by_label("direction", exact=True)).to_have_count(0)
+
+            # Escape folds the open move, and so does a press on its line or outside it.
+            opened = editor.locator(".move.at")
+            page.keyboard.press("Escape")
+            expect(opened).to_have_count(0)
+            # It leaves neither the editor nor, from the player, for the library.
+            page.keyboard.press("Escape")
+            player.locator("#figure").click()
+            page.keyboard.press("Escape")
+            expect(editor).to_be_visible()
+            moves.nth(0).locator(".length").click()
+            expect(opened).to_have_count(1)
+            moves.nth(0).locator(".length").click()
+            expect(opened).to_have_count(0)
+            moves.nth(0).locator(".length").click()
+            editor.get_by_role("heading", name="Sections").click()
+            expect(opened).to_have_count(0)
+            moves.nth(0).locator(".length").click()
+            opened.get_by_role("button", name="Fold move").click()
+            expect(opened).to_have_count(0)
 
             # A dance that does not yet end where it began is still shown, with what it lacks
             # said after its last move.
@@ -2818,7 +2839,20 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             assert editor.get_by_label("Title", exact=True).evaluate("e => e.offsetTop") == title_at
             expect(page.locator("#notice")).to_be_empty()
             expect(player.locator("#meta")).to_contain_text("20 counts")
+            # With it come moves that would finish the round, each a press away.
+            ways = editor.locator(".ways button")
+            expect(ways.first).to_be_visible()
+            ways.first.click()
+            expect(moves).to_have_count(3)
+            expect(editor.locator(".problem")).to_have_count(0)
+            moves.nth(2).get_by_title("Remove move").click()
+            expect(editor.locator(".section>.add .problem")).to_contain_text("starting places")
             choose(moves.nth(1).get_by_label("turns", exact=True), "1")
+            # A move that would break the round says so in the list, and can still be chosen.
+            move.focus()
+            crossing = moves.nth(1).locator("li.warned").filter(has_text="partners cross").first
+            expect(crossing).to_contain_text("Leaves the round unfinished")
+            page.keyboard.press("Escape")
             expect(editor.locator(".problem")).to_have_count(0)
             expect(editor.locator("#editor-error")).to_be_empty()
 
@@ -2846,7 +2880,11 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(length).to_have_text("21 counts")
             # Only a wait can fill a phrase.
             assert moves.nth(0).get_by_label("Set by").locator("option").count() == 2
+            # Lengths are added up at once, before the compiler has been asked.
+            page.evaluate("() => { window.asked = ask; ask = () => new Promise(() => {}); }")
             wait.get_by_label("Set by").select_option("to fill")
+            expect(wait.locator(".length")).to_have_text("12")
+            page.evaluate("() => { ask = window.asked; }")
             expect(wait.get_by_label("counts", exact=True)).to_have_value("16")
             expect(length).to_have_text("32 counts")
             wait.get_by_role("button", name="Reset counts to 4").click()

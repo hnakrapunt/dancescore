@@ -474,9 +474,12 @@ definitions:
                   - 2
                 default: 1
               direction:
-                enum:
-                  - left
-                  - right
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - left
                 default: left
               counts:
                 anyOf:
@@ -537,9 +540,12 @@ definitions:
                       - 0.5
                 default: 0.5
               direction:
-                enum:
-                  - left
-                  - right
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - left
                 default: left
               counts:
                 anyOf:
@@ -597,9 +603,12 @@ definitions:
                   - 2
                 default: 1
               direction:
-                enum:
-                  - left
-                  - right
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
                 default: right
               counts:
                 anyOf:
@@ -736,9 +745,6 @@ definitions:
                       - left-elbow
                   - enum:
                       - both
-                      - right
-                      - left
-                      - none
                 default: both
               with:
                 allOf:
@@ -813,7 +819,6 @@ definitions:
                       - right
                   - enum:
                       - right
-                      - left
                 default: right
               hands:
                 allOf:
@@ -825,10 +830,7 @@ definitions:
                       - right-elbow
                       - left-elbow
                   - enum:
-                      - both
                       - right
-                      - left
-                      - none
                 default: right
               with:
                 allOf:
@@ -902,7 +904,6 @@ definitions:
                       - left
                       - right
                   - enum:
-                      - right
                       - left
                 default: left
               hands:
@@ -915,10 +916,7 @@ definitions:
                       - right-elbow
                       - left-elbow
                   - enum:
-                      - both
-                      - right
                       - left
-                      - none
                 default: left
               with:
                 allOf:
@@ -993,7 +991,6 @@ definitions:
                       - right
                   - enum:
                       - right
-                      - left
                 default: right
               hands:
                 allOf:
@@ -1079,7 +1076,6 @@ definitions:
                       - left
                       - right
                   - enum:
-                      - right
                       - left
                 default: left
               hands:
@@ -1180,9 +1176,6 @@ definitions:
                       - left-elbow
                   - enum:
                       - both
-                      - right
-                      - left
-                      - none
                 default: both
               with:
                 allOf:
@@ -1383,7 +1376,6 @@ definitions:
                       - right
                   - enum:
                       - right
-                      - left
                 default: right
               hands:
                 allOf:
@@ -1395,10 +1387,7 @@ definitions:
                       - right-elbow
                       - left-elbow
                   - enum:
-                      - both
                       - right
-                      - left
-                      - none
                 default: right
               with:
                 allOf:
@@ -1472,7 +1461,6 @@ definitions:
                       - left
                       - right
                   - enum:
-                      - right
                       - left
                 default: left
               hands:
@@ -1485,10 +1473,7 @@ definitions:
                       - right-elbow
                       - left-elbow
                   - enum:
-                      - both
-                      - right
                       - left
-                      - none
                 default: left
               with:
                 allOf:
@@ -1893,9 +1878,12 @@ definitions:
                       - 0.75
                 default: 0.75
               direction:
-                enum:
-                  - left
-                  - right
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - left
                 default: left
               counts:
                 anyOf:
@@ -2112,9 +2100,12 @@ definitions:
             type: object
             properties:
               changes:
-                type: integer
-                minimum: 1
-                maximum: 8
+                allOf:
+                  - type: integer
+                    minimum: 1
+                    maximum: 8
+                  - enum:
+                      - 3
                 default: 3
               first-pass:
                 allOf:
@@ -2175,9 +2166,12 @@ definitions:
             type: object
             properties:
               changes:
-                type: integer
-                minimum: 1
-                maximum: 8
+                allOf:
+                  - type: integer
+                    minimum: 1
+                    maximum: 8
+                  - enum:
+                      - 4
                 default: 4
               first-pass:
                 allOf:
@@ -2770,9 +2764,6 @@ definitions:
                       - left-elbow
                   - enum:
                       - both
-                      - right
-                      - left
-                      - none
                 default: both
               with:
                 allOf:
@@ -4787,8 +4778,6 @@ definitions:
                       - left-elbow
                   - enum:
                       - both
-                      - right
-                      - left
                 default: both
               with:
                 allOf:
@@ -4878,8 +4867,6 @@ definitions:
                       - left-elbow
                   - enum:
                       - both
-                      - right
-                      - left
                 default: both
               with:
                 allOf:
@@ -5109,9 +5096,6 @@ definitions:
                       - left-elbow
                   - enum:
                       - both
-                      - right
-                      - left
-                      - none
                 default: both
               with:
                 allOf:
@@ -5186,7 +5170,6 @@ definitions:
                       - right
                   - enum:
                       - right
-                      - left
                 default: right
               hands:
                 allOf:
@@ -5198,10 +5181,7 @@ definitions:
                       - right-elbow
                       - left-elbow
                   - enum:
-                      - both
                       - right
-                      - left
-                      - none
                 default: right
               with:
                 allOf:
@@ -5352,9 +5332,6 @@ definitions:
                       - left-elbow
                   - enum:
                       - both
-                      - right
-                      - left
-                      - none
                 default: both
               with:
                 allOf:
@@ -5443,9 +5420,6 @@ definitions:
                       - left-elbow
                   - enum:
                       - both
-                      - right
-                      - left
-                      - none
                 default: both
               with:
                 allOf:
@@ -5725,9 +5699,12 @@ definitions:
             type: object
             properties:
               shoulder:
-                enum:
-                  - right
-                  - left
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - enum:
+                      - right
                 default: right
               hand:
                 allOf:
@@ -5797,9 +5774,12 @@ definitions:
             type: object
             properties:
               shoulder:
-                enum:
-                  - right
-                  - left
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - enum:
+                      - left
                 default: left
               hand:
                 allOf:
@@ -6464,9 +6444,12 @@ definitions:
                   - 2
                 default: 1
               direction:
-                enum:
-                  - left
-                  - right
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - left
                 default: left
               counts:
                 anyOf:
@@ -6633,7 +6616,6 @@ definitions:
                       - left
                       - right
                   - enum:
-                      - right
                       - left
                 default: left
               hands:
@@ -6646,10 +6628,7 @@ definitions:
                       - right-elbow
                       - left-elbow
                   - enum:
-                      - both
-                      - right
                       - left
-                      - none
                 default: left
               with:
                 allOf:
@@ -7110,9 +7089,12 @@ definitions:
             type: object
             properties:
               shoulder:
-                enum:
-                  - right
-                  - left
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - enum:
+                      - right
                 default: right
               hand:
                 allOf:
@@ -7249,9 +7231,12 @@ definitions:
             type: object
             properties:
               direction:
-                enum:
-                  - left
-                  - right
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - left
                 default: left
               counts:
                 anyOf:
@@ -7298,9 +7283,12 @@ definitions:
             type: object
             properties:
               direction:
-                enum:
-                  - left
-                  - right
+                allOf:
+                  - enum:
+                      - left
+                      - right
+                  - enum:
+                      - right
                 default: right
               counts:
                 anyOf:
@@ -7489,9 +7477,12 @@ definitions:
             type: object
             properties:
               shoulder:
-                enum:
-                  - right
-                  - left
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - enum:
+                      - right
                 default: right
               with:
                 allOf:
@@ -7552,9 +7543,12 @@ definitions:
             type: object
             properties:
               shoulder:
-                enum:
-                  - right
-                  - left
+                allOf:
+                  - enum:
+                      - right
+                      - left
+                  - enum:
+                      - left
                 default: left
               with:
                 allOf:

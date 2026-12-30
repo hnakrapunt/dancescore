@@ -1,4 +1,5 @@
 import json
+from copy import deepcopy
 from pathlib import Path
 from textwrap import dedent
 
@@ -210,19 +211,98 @@ def test_what_is_wrong_says_where(changes, at):
     assert result["at"] == at
 
 
-@pytest.mark.parametrize("path", SPECS, ids=lambda path: path.name.split(".")[0])
-def test_a_move_is_refused_where_it_cannot_be_danced_and_only_there(path):
+def in_sections(path):
     files = selection(path)
-    read = edit({"do": "read", "files": files, "name": path.name})
-    document = read["document"]
+    document = edit({"do": "read", "files": files, "name": path.name})["document"]
     if "sections" not in document:
         document["sections"] = [{"label": "A", "sequence": document.pop("sequence")}]
+    return files, document
+
+
+@pytest.mark.parametrize("path", SPECS, ids=lambda path: path.name.split(".")[0])
+def test_what_a_sound_dance_does_is_never_refused_or_warned_of(path):
+    files, document = in_sections(path)
     for s, part in enumerate(document["sections"]):
         for k, step in enumerate(part["sequence"]):
-            refused = edit(
-                {"do": "refusals", "files": files, "document": document, "place": [s, k]}
-            )
-            assert "error" not in refused
-            # What a sound dance does at each place is never refused there.
-            assert (step if isinstance(step, str) else next(iter(step))) not in refused
-            assert all(isinstance(reason, str) and reason for reason in refused.values())
+            # Where the dance has its figure as the library gives it, that is a sound choice.
+            if not isinstance(step, str):
+                continue
+            place = {"document": document, "files": files, "place": [s, k]}
+            limits = edit({"do": "choices", **place})
+            assert step not in limits["refused"] and step not in limits["warned"]
+
+
+def test_a_choice_warns_of_what_it_would_newly_break():
+    def limits(*sequence, k):
+        document = {"title": "Try", "sections": [{"label": "A", "sequence": list(sequence)}]}
+        return edit({"do": "choices", "document": document, "files": {}, "place": [0, k]})
+
+    sound = limits("circle-left", "fall-into-line", "line-up-and-back", k=1)
+    assert "line-up-and-back" in sound["warned"]["circle-left"]
+    whole = limits("circle-left", "circle-right", k=0)
+    assert "unfinished" in whole["warned"]["partners-cross"]
+    assert "circle-right" not in whole["warned"]
+    # A round that does not end where it must as it is has nothing there to break.
+    assert not limits("circle-left", "partners-cross", k=0)["warned"]
+
+
+@pytest.mark.parametrize("path", SPECS, ids=lambda path: path.name.split(".")[0])
+def test_every_way_to_finish_makes_a_whole_dance(path):
+    files, document = in_sections(path)
+    last = document["sections"][-1]
+    last["sequence"].pop()
+    last.pop("counts", None)
+    if not last["sequence"]:
+        document["sections"].pop()
+    if not document["sections"]:
+        return
+    document["sections"][-1].pop("counts", None)
+    ways = edit({"do": "finishes", "document": document, "files": files})["ways"]
+    for way in ways:
+        whole = deepcopy(document)
+        whole["sections"][-1]["sequence"] += way["moves"]
+        text = edit({"do": "write", "document": whole})["text"]
+        result = edit({"do": "preview", "files": {**files, path.name: text}})
+        assert "error" not in result and "unfinished" not in result, way
+
+
+def test_a_round_one_move_short_is_offered_that_move():
+    sequence = ["circle-left", "partners-cross"]
+    document = {"title": "Try", "sections": [{"label": "A", "sequence": sequence}]}
+    ways = edit({"do": "finishes", "document": document, "files": {}})["ways"]
+    assert ["partners-cross"] in [way["moves"] for way in ways]
+    # Those that fill out the phrase come first.
+    counts = [(way["counts"] + 12) % 16 != 0 for way in ways]
+    assert counts == sorted(counts)
+
+
+def test_the_lengths_of_a_figure_are_those_it_is_danced_in():
+    library = Library()
+    for figure, how in describe(library)["figures"].items():
+        for couples in (4, 6):
+            danced = [params["counts"] for _, _, params, *_ in library.expand([figure], couples)]
+            # A figure that fills a phrase has nothing left to fill at the start of a round.
+            written = [
+                library.amount(length, couples, figure, library.filling)
+                for length in how["lengths"]
+            ]
+            assert sum(written) == sum(danced), figure
+
+
+def test_what_a_figure_is_named_for_cannot_be_set_otherwise():
+    means = {"two": "both", "three": 3, "four": 4, "half": 0.5, "twice": 2}
+    library = Library()
+    for name, how in describe(library)["figures"].items():
+        words = {means.get(word, word) for word in name.split("-")}
+        for key, value in how["parameters"].items():
+            if key != "counts" and value["default"] in words and value["default"] is not True:
+                assert value.get("choices") == [value["default"]], f"{name}: {key}"
+
+
+def test_circling_three_places_is_for_rings_of_four():
+    figures = describe(Library())["figures"]
+    assert figures["circle-left"]["formations"].count("circle") == 1
+    assert "circle" not in figures["half-circle-left"]["formations"]
+    assert not {"circle", "longways-proper", "three-couple-proper", "threes-facing-threes"} & set(
+        figures["circle-left-three-quarters"]["formations"]
+    )

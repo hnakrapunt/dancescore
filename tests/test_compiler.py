@@ -853,7 +853,7 @@ def test_a_library_describes_its_own_formations(tmp_path):
     dance = {
         "title": "Own",
         "formation": "facing-couples",
-        "sequence": ["round-and-back", {"round-and-back": {"direction": "right"}}],
+        "sequence": ["round-and-back", {"round-and-back": {"turns": 2}}],
     }
     data = compile_document(dance, library).data
     assert data["frames"][0]["poses"] == [[-80, 0, 180], [80, 0, 180], [80, 160, 0], [-80, 160, 0]]

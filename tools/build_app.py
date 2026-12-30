@@ -300,6 +300,7 @@ def build(library, out):
             "__init__.py",
             "preview.py",
             "editor.py",
+            "suggest.py",
             "compiler.py",
             "errors.py",
             "geometry.py",

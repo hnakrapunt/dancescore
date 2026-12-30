@@ -54,7 +54,7 @@ function nearest(how,number){
   return Math.min(how.most??Infinity,Math.max(how.least??-Infinity,number));
 }
 // How many are in the set, and what a value that depends on that comes to. What fills a phrase
-// depends on the moves before it, so only the compiler knows.
+// depends on the moves before it, so it comes to nothing by itself.
 const setSize=()=>editing.allowed.formations[formationOf()].couples??editing.document.couples??4;
 const amountOf=value=>value==='couples'?setSize()
   :typeof value!=='object'?value
@@ -134,8 +134,9 @@ const readable=text=>text.replace(/[a-z0-9]+(-[a-z0-9]+)+/g,name=>
   .replace(/^./,letter=>letter.toUpperCase());
 // A choice among the values allowed: the one chosen, and on focus the list of them all, which
 // typing narrows. Nothing but a value from the list can be chosen.
-// Where `refusals` gives reasons why some cannot be chosen here, those come last, each with its own.
-function chooser(choices,shown,pick,picture,refusals){
+// `limits` may say that some are `refused` here, or `warned` of what they would break. Those come
+// last, each with its reason, and one that is refused cannot be chosen.
+function chooser(choices,shown,pick,picture,limits){
   const input=make('input',{value:words(shown??''),spellcheck:false,autocomplete:'off'});
   const list=make('ul',{hidden:true});
   // The picture lies inside the field, so pressing it opens the list as the words do.
@@ -144,7 +145,7 @@ function chooser(choices,shown,pick,picture,refusals){
   input.setAttribute('aria-autocomplete','list');
   input.setAttribute('aria-expanded','false');
   list.setAttribute('role','listbox');
-  let found=[],at=-1,refused={};
+  let found=[],at=-1,refused={},warned={};
   const mark=()=>[...list.children].forEach((item,k)=>{
     item.classList.toggle('at',k===at);
     if(k===at)item.scrollIntoView({block:'nearest'});
@@ -155,12 +156,13 @@ function chooser(choices,shown,pick,picture,refusals){
     const terms=text.toLowerCase().split(/\s+/).filter(Boolean);
     found=choices.filter(choice=>terms.every(term=>words(choice).toLowerCase().includes(term)));
     if(terms.length)found.sort((a,b)=>rank(words(a).toLowerCase(),terms.join(' '))-rank(words(b).toLowerCase(),terms.join(' ')));
-    found=[...found.filter(choice=>!refused[choice]),...found.filter(choice=>refused[choice])];
+    const standing=choice=>refused[choice]?2:warned[choice]?1:0;
+    found=[0,1,2].flatMap(kind=>found.filter(choice=>standing(choice)===kind));
     list.replaceChildren(...found.map(choice=>{
-      const reason=refused[choice];
-      const item=make('li',{className:reason?'refused':''},...(picture?[picture(choice)]:[]),
+      const reason=refused[choice]??warned[choice];
+      const item=make('li',{className:['','warned','refused'][standing(choice)]},...(picture?[picture(choice)]:[]),
         make('span',{},words(choice),...(reason?[make('small',{textContent:readable(reason.replace(`${choice} `,''))})]:[])));
-      if(reason)item.setAttribute('aria-disabled','true');
+      if(refused[choice])item.setAttribute('aria-disabled','true');
       item.setAttribute('role','option');
       item.setAttribute('aria-selected',String(choice===shown));
       // The press chooses before the field can lose its focus.
@@ -189,9 +191,9 @@ function chooser(choices,shown,pick,picture,refusals){
   input.onfocus=async()=>{
     input.select();
     open('');
-    const reasons=await refusals?.().catch(()=>null);
-    if(!reasons || reasons.error)return;
-    refused=reasons;
+    const said=await limits?.().catch(()=>null);
+    if(!said || said.error)return;
+    ({refused,warned}=said);
     // The list is put in its new order, unless it was closed or something in it is being chosen.
     if(!list.hidden)open(input.value===words(shown??'')?'':input.value);
   };
@@ -357,6 +359,23 @@ function row(label,field){
   (field.matches('input,textarea')?field:field.querySelector('input')).setAttribute('aria-label',label);
   return make('div',{className:'row'},make('span',{textContent:label,ariaHidden:'true'}),field);
 }
+// The move being worked on goes back to a line. Its grip takes the focus, so the keys go on from there.
+function fold(){
+  const move=editor.querySelector('.move.at');
+  if(!move || !editing)return;
+  const inside=move.contains(document.activeElement);
+  if(inside)document.activeElement.blur();
+  move.classList.remove('at');
+  editing.at=null;
+  if(inside)move.querySelector('.grip').focus({preventScroll:true});
+}
+// Escape folds it, once any open list has closed, and so does a press anywhere else in the editor.
+editor.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && !event.defaultPrevented)fold();
+});
+editor.addEventListener('click',({target})=>{
+  if(editing && target.isConnected && !target.closest('.move,button'))fold();
+});
 // What a move changes from its defaults, in a few words. Its counts are shown on their own.
 function inShort(figure,changes){
   return Object.entries(changes).filter(([key])=>key!=='counts')
@@ -378,7 +397,7 @@ function changed({rebuild=false,at}={}){
     // What was said may be about something that has moved.
     editing.said={};
     drawEditor();
-  }
+  }else showLengths();
   clearTimeout(previewSoon);
   previewSoon=setTimeout(preview,250);
 }
@@ -481,7 +500,7 @@ function drawEditor(){
         // A different figure starts from its own defaults.
         steps[k]=value;
         edited({rebuild:true,at});
-      },iconOf,()=>ask({edit:{do:'refusals',document:dance,files:editing.files,place:[s,k]}}));
+      },iconOf,()=>ask({edit:{do:'choices',document:dance,files:editing.files,place:[s,k]}}));
       pick.querySelector('input').setAttribute('aria-label','Move');
       pick.title=known?.description??'';
       // At rest a move is one line: its name, whatever it changes, and its counts.
@@ -489,6 +508,7 @@ function drawEditor(){
       const tell=()=>{changesLine.textContent=changesLine.title=inShort(figure,changesOf(steps[k]));};
       tell();
       const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{},grip('move',{s,k}),pick,changesLine,make('span',{className:'length',title:'Counts'}),
+        make('button',{className:'icon fold',textContent:'⌃',title:'Fold (Esc)',ariaLabel:'Fold move',onclick:()=>fold()}),
         make('button',{className:'icon',textContent:'×',title:'Remove move',disabled:steps.length===1,onclick:()=>{steps.splice(k,1);edited({rebuild:true});}})));
       const values=make('div',{className:'values'});
       move.append(values);
@@ -510,7 +530,7 @@ function drawEditor(){
       if(!names.includes(figure))complain(move,`Not danced in ${words(formationOf())}. Choose another move, or remove it.`,'lasting');
       // Working on a move shows it in the player.
       const work=()=>{
-        if(editing.at===at)return;
+        if(move.classList.contains('at'))return;
         editing.at=at;
         // The one that was open folds, and this one stays where it is as it opens.
         const top=move.getBoundingClientRect().top;
@@ -520,7 +540,13 @@ function drawEditor(){
         showMove();
       };
       // Its buttons and its grip do their own work and leave it as it is.
-      for(const kind of ['focusin','click'])move.addEventListener(kind,({target})=>{if(!target.closest('button'))work();});
+      move.addEventListener('focusin',({target})=>{if(!target.closest('button'))work();});
+      move.addEventListener('click',({target})=>{
+        if(target.closest('button'))return;
+        // The line of an open move, away from its name, folds it again.
+        if(move.classList.contains('at') && move.firstChild.contains(target) && !target.closest('.chooser'))fold();
+        else work();
+      });
       move.where={s,k};
       return move;
     });
@@ -551,7 +577,24 @@ function drawEditor(){
 // the last move where the round does not end as it must.
 function complain(node,text,kind=''){
   node.classList.add('wrong');
-  node.append(make('p',{className:`problem ${kind}`,textContent:text}));
+  node.append(make('div',{className:`problem ${kind}`,textContent:text}));
+}
+// Moves that would finish the round, each a press away.
+async function offerWays(id){
+  const was=editing,{document:dance,files}=was;
+  const {ways=[]}=await ask({edit:{do:'finishes',document:dance,files}}).catch(()=>({}));
+  const problem=placeOf(['end'])?.querySelector('.problem');
+  if(id!==previewing || editing!==was || !problem)return;
+  problem.append(make('span',{className:'ways'},
+    make('b',{textContent:ways.length?'Ways to finish':'No one or two moves finish it from here.'}),
+    ...ways.map(({moves,counts})=>make('button',{className:'plain',title:`Add ${moves.map(step=>words(figureOf(step))).join(', then ')}`,onclick:()=>{
+      const section=dance.sections.at(-1);
+      section.sequence.push(...moves);
+      delete section.counts;
+      changed({rebuild:true});
+    }},...moves.map(step=>make('span',{},iconOf(figureOf(step)),
+      [words(figureOf(step)),inShort(figureOf(step),changesOf(step))].filter(Boolean).join(', '))),make('small',{textContent:counts})))));
+  pointOut();
 }
 function placeOf([part,s,,k,key]=[]){
   if(part==='end')return [...editor.querySelectorAll('.section>.add')].at(-1);
@@ -586,15 +629,22 @@ function pointOut(){
   line.replaceChildren(...(away?[make('button',{className:'plain',textContent:'Show what needs a change',
     onclick:()=>problem.scrollIntoView({block:'center'})})]:[]));
 }
-// The length of each section and move, as the compiler last worked it out.
+// The length of each section and move, added up from the dance as it stands.
 function showLengths(){
-  const lengths=editing.good?.sections??[];
-  editor.querySelectorAll('.section>header small').forEach((small,s)=>{
-    small.textContent=lengths[s]?`${lengths[s].counts} counts`:'';
-  });
-  const first=editing.good?.events.filter(({round})=>round===1)??[];
-  editor.querySelectorAll('.move .length').forEach((length,at)=>{
-    length.textContent=editing.good?first.filter(({move})=>move===at).reduce((sum,{counts})=>sum+counts,0):'';
+  const {document:dance,allowed}=editing;
+  const sections=editor.querySelectorAll('.section>header small'),lines=editor.querySelectorAll('.move .length');
+  let count=0,at=0;
+  dance.sections.forEach(({sequence},s)=>{
+    const start=count;
+    for(const step of sequence){
+      const began=count,own=changesOf(step).counts;
+      for(const counts of own===undefined?allowed.figures[figureOf(step)]?.lengths??[]:[own]){
+        // What fills a phrase is what the round has left of it.
+        count+=amountOf(counts)??(counts.fill-count%counts.fill)%counts.fill;
+      }
+      lines[at++].textContent=count-began;
+    }
+    sections[s].textContent=`${count-start} counts`;
   });
 }
 // The count at which the move being worked on begins in the first round.
@@ -625,11 +675,11 @@ async function preview(){
   was.said={text:said||(result.warnings??[]).join('\n'),at:said?result.at:[],wrong:Boolean(result.error),note:!said};
   say(was.said);
   if(result.error)return;
+  if(was.said.at?.[0]==='end')offerWays(id);
   const held=frame.hidden?null:frame.contentWindow.dancescore?.time;
   was.good=result.dance;
   await display(result,was.name,async()=>files);
   if(id!==previewing)return;
-  showLengths();
   const count=countOfMove()??held;
   if(count!=null)frame.contentWindow.dancescore?.seek(Math.max(0,Math.floor(count)));
 }

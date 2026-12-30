@@ -6,6 +6,7 @@ import re
 from bisect import bisect_left
 from copy import deepcopy
 from dataclasses import dataclass, field
+from functools import partial
 from math import atan2, ceil, dist, pi
 from pathlib import Path
 
@@ -41,8 +42,7 @@ class Compiled:
     warnings: list[str]
     # What a draft still lacks before it is a whole dance.
     unfinished: list[str] = field(default_factory=list)
-    # Where the last round left off: its figures, and the dancers, their places and their sets.
-    score: list = field(default_factory=list)
+    # Where the last round left off: the dancers, their places and sets, and the check of its end.
     floor: tuple = ()
 
 
@@ -163,39 +163,49 @@ def check_place(library, formation, name, definition, score):
         raise DanceError(f"{score[-1][0]} changes partners, so it must end the round")
 
 
-def refusals(document, library, s, k):
-    """Why each figure of the formation that cannot be danced at this place in the round
-    cannot. Nothing is known of a place after a figure that cannot be danced itself."""
-    before = [dict(section) for section in document["sections"][: s + 1]]
-    before[s]["sequence"] = before[s]["sequence"][:k]
-    for section in before:
-        section.pop("counts", None)
-    try:
-        so_far = compile_document(
-            {**document, "sections": before}, library, samples=1, paths=False, draft=True
-        )
-    except DanceError:
-        return {}
-    formation, (dancers, places, groups) = so_far.data["formation"], so_far.floor
-    size = len(library.formations[formation]["unit"])
-    found = {}
-    for name in library.figures:
-        if formation not in library.danced_in(name):
-            continue
-        poses, score = deepcopy(places), list(so_far.score)
-        try:
-            for part, definition, params, *_ in library.expand(
-                [name], len(dancers) // size, so_far.data["cycle-counts"]
+def check_end(shape, dancers, groups, waiting, order, before, origin, repetition, poses):
+    """A round must leave everyone where the next one begins."""
+    size, couples = len(shape["unit"]), len(order)
+
+    def members(c):
+        return range(size * c, size * c + size)
+
+    if shape["rounds"] == "minor-sets":
+        for group in groups:
+            a, b = group[0] // size, group[size] // size
+            for c, target in [(a, before[size * b][1]), (b, before[size * a][1])]:
+                for i in members(c):
+                    if not close(poses[i], [before[i][0], target]):
+                        raise ProgressionError(
+                            f"Round {repetition + 1}: progression failed. {dancers[i]['id']} does not "
+                            "end in the next place: ones and twos must change places and keep their sides"
+                        )
+        if any(abs(poses[i][1] - before[i][1]) > 0.01 for out in waiting for i in out):
+            raise ProgressionError("Dancers waiting out must remain at their end of the set")
+    elif shape["rounds"] == "to-the-bottom":
+        for row, c in enumerate(order[1:] + order[:1]):
+            if not close(poses[2 * c], [-80, 160 * row]) or not close(
+                poses[2 * c + 1], [80, 160 * row]
             ):
-                check_place(library, formation, part, definition, score)
-                movement = library.movements[definition["motion"]]
-                poses = deepcopy(
-                    movement_frames(movement, params, poses, dancers, groups, 1)[-1]["poses"]
+                raise ProgressionError(
+                    "The top couple must finish at the bottom and the others one place up, "
+                    "on proper sides"
                 )
-                score.append((part, definition))
-        except DanceError as exc:
-            found[name] = str(exc)
-    return found
+    elif shape["rounds"] == "next-partner":
+        # A shared rotation is immaterial. Check all actual places against
+        # the starting formation with the next round's partners.
+        rotation = atan2(poses[0][1], poses[0][0]) - atan2(origin[0][1], origin[0][0])
+        for c in range(couples):
+            for place, i in [
+                (2 * c, 2 * c),
+                (2 * c + 1, 2 * ((c + shape["partners-on"] * (repetition + 1)) % couples) + 1),
+            ]:
+                if not close(poses[i], rotate(origin[place], (0, 0), rotation)):
+                    raise ProgressionError("Mixer progression must finish beside the next partner")
+    elif any(not close(a, b) for a, b in zip(poses, before)):
+        raise ProgressionError(
+            "Fixed-set sequence does not return dancers to their starting places"
+        )
 
 
 def compile_document(document, library, samples=8, paths=True, draft=False):
@@ -267,6 +277,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
         "speech-rate": 180,
         **document.get("calling", {}),
     }
+    origin = deepcopy(poses)
     for repetition in range(repeats):
         # Resolve grouping from physical positions; never teleport dancers to implement progression.
         order = sorted(range(couples), key=lambda c: sum(poses[i][1] for i in members(c)))
@@ -428,55 +439,18 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                     )
                 cues.append(cue)
         # A dance still being written is shown as far as it goes, and says what it lacks.
+        ends = partial(
+            check_end, shape, dancers, groups, waiting, order, before, origin, repetition
+        )
         try:
-            if progressive:
-                for group in groups:
-                    a, b = group[0] // size, group[size] // size
-                    for c, target in [(a, before[size * b][1]), (b, before[size * a][1])]:
-                        for i in members(c):
-                            expected_x = before[i][0]
-                            if not close(poses[i], [expected_x, target]):
-                                raise ProgressionError(
-                                    f"Round {repetition + 1}: progression failed. {dancers[i]['id']} does not "
-                                    "end in the next place: ones and twos must change places and keep their sides"
-                                )
-                for out in waiting:
-                    directions[out[0] // size] *= -1
-                    if any(abs(poses[i][1] - before[i][1]) > 0.01 for i in out):
-                        raise ProgressionError(
-                            "Dancers waiting out must remain at their end of the set"
-                        )
-            elif whole:
-                for row, c in enumerate(order[1:] + order[:1]):
-                    if not close(poses[2 * c], [-80, 160 * row]) or not close(
-                        poses[2 * c + 1], [80, 160 * row]
-                    ):
-                        raise ProgressionError(
-                            "The top couple must finish at the bottom and the others one place up, "
-                            "on proper sides"
-                        )
-            elif mixer:
-                # A shared rotation is immaterial. Check all actual places against
-                # the starting formation with the next round's partners.
-                origin = frames[0]["poses"]
-                rotation = atan2(poses[0][1], poses[0][0]) - atan2(origin[0][1], origin[0][0])
-                for c in range(couples):
-                    for place, i in [
-                        (2 * c, 2 * c),
-                        (2 * c + 1, 2 * ((c + passes * (repetition + 1)) % couples) + 1),
-                    ]:
-                        if not close(poses[i], rotate(origin[place], (0, 0), rotation)):
-                            raise ProgressionError(
-                                "Mixer progression must finish beside the next partner"
-                            )
-            elif any(not close(a, b) for a, b in zip(poses, before)):
-                raise ProgressionError(
-                    "Fixed-set sequence does not return dancers to their starting places"
-                )
+            ends(poses)
         except ProgressionError as exc:
             if not draft:
                 raise
             unfinished.append(str(exc))
+        if progressive:
+            for out in waiting:
+                directions[out[0] // size] *= -1
     # Nobody turns in an instant: a figure that ends by facing a new way turns to it in time.
     begun = {round(event["start"], 6) for event in events}
     opening = {k + 1 for k, frame in enumerate(frames) if round(frame["count"], 6) in begun}
@@ -534,8 +508,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
         },
         warnings,
         unfinished,
-        score,
-        (dancers, poses, groups),
+        (dancers, poses, groups, ends),
     )
 
 
