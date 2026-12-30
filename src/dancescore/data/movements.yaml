@@ -1350,10 +1350,9 @@ movements:
           angle_to(here, now('partner')), max(0, 10 * u - 9))
   dip-and-dive:
     set: longways
-    # Every couple goes the length of the set and back along the same two lanes. Each path is
-    # shown one change ahead: as far as the couple coming the other way. The couple in front
-    # is two changes on, and a path drawn that far would lie on the oncoming couple's.
-    paths-ahead: 1 / (3 * couples - 2)
+    # Every couple goes the length of the set and back along the same two lanes, so each path
+    # is shown as far as the couple in front, two changes on.
+    paths-ahead: 2 / (3 * couples - 2)
     let:
       couples: rows + 1
       # Everyone is home after the last couple has been down the set and back.
@@ -1371,9 +1370,22 @@ movements:
       # turns. Coming up, the other way about.
       diving: (int(spot) % 2 == 0) == (int(spot) < couples)
       passing: 0 < gone < 2 * couples and (int(spot) < couples - 1 or couples <= int(spot) < 2 * couples - 1)
+      # Where a couple is as they draw level with the couple they pass on their change `k`:
+      # close together to dive, wide apart to arch, and in their own lane to turn at an end.
+      place(k): (2 * couples - 1 - row + k) % (2 * couples)
+      lane(k): >-
+        80 if place(k) == couples - 1 or place(k) == 2 * couples - 1
+        else ABREAST / 2 if (place(k) % 2 == 0) == (place(k) < couples)
+        else ARCH
+      # They go from one such place straight to the next in a single sweep, without coming
+      # back to their own lane between: out of it as they set off, and into it as they finish.
+      leg: int(gone - 0.5)
+      # They hold their width a moment either side of drawing level, to be clear of the others.
+      sweep(a, b, t): a + (b - a) * ease((t - 0.22) / 0.56)
       wide: >-
-        80 + ((ABREAST / 2 if diving else ARCH) - 80) * window(part, 0, 0.2, 0.8, 1) if passing
-        else 80
+        sweep(80, lane(0), 2 * gone) if gone < 0.5
+        else sweep(lane(2 * couples - 1), 80, 2 * (gone - 2 * couples) + 1) if gone > 2 * couples - 0.5
+        else sweep(lane(leg), lane(leg + 1), gone - 0.5 - leg)
       way: >-
         180 if spot <= couples - 1
         else 180 + side * 180 * ease(spot - couples + 1) if spot < couples
