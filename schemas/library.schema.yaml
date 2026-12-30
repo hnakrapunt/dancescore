@@ -64,6 +64,7 @@ properties:
           - description
           - group
           - start
+          - ends
         additionalProperties: false
         properties:
           description:
@@ -114,10 +115,31 @@ properties:
               - minor-sets
               - to-the-bottom
               - next-partner
-            description: 'How each round is made up and must end. home: one set, everyone back in place. minor-sets: neighboring
-              units facing each other dance together and pass on, waiting a round at each end. to-the-bottom: one set, the
-              top couple finishing at the bottom. next-partner: couples round a circle, each man finishing beside a woman,
-              the same or a new one.'
+            description: 'How each round is made up and where it takes everyone. home: one set, back in place. minor-sets:
+              neighboring units facing each other dance together and pass on, waiting a round at each end. to-the-bottom:
+              one set, the top couple going to the bottom. next-partner: couples round a circle, each man coming beside a
+              woman, the same or a new one.'
+          ends:
+            type: array
+            minItems: 1
+            description: 'What must hold of every dancer when a round ends, in the order it is checked: formulas of here,
+              where they stand; began, where they stood when it began; goal, where `rounds` takes them; waiting, whether they
+              sat it out; and beside, the side of the men the women of a ring are on: right, left or None.'
+            items:
+              type: object
+              required:
+                - that
+                - else
+              additionalProperties: false
+              properties:
+                that:
+                  type:
+                    - string
+                    - number
+                    - boolean
+                else:
+                  type: string
+                  description: What to say when it does not hold.
           fewest:
             type: integer
             minimum: 1

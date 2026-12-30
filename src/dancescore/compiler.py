@@ -14,7 +14,8 @@ from jsonschema import Draft7Validator
 from .errors import placed
 from .geometry import angle_to, ease, rotate, swell, unhurried
 from .library import DanceError, Library, load_yaml, say
-from .movement import close, movement_frames
+from .messages import message
+from .movement import V, close, movement_frames, work_out
 from .paths import followers
 from .schema import REPEATS, dance_schema
 
@@ -31,8 +32,8 @@ STEP_ASIDE = 48
 class ProgressionError(DanceError):
     """A round that was danced, but left the dancers in the wrong places for the next one."""
 
-    def __init__(self, message):
-        super().__init__(message, ["end"])
+    def __init__(self, reason):
+        super().__init__(reason, ["end"])
 
 
 @dataclass
@@ -78,10 +79,10 @@ def compile_file(path, samples=8):
 def compile_source(path, loader, samples=8, draft=False):
     document = loader(path)
     if not isinstance(document, dict):
-        raise DanceError(f"{path}:1:1: Expected a dance mapping")
+        raise DanceError(message("dance.not-a-mapping", path=path))
     library_paths = document.get("libraries", [])
     if not isinstance(library_paths, list) or any(not isinstance(p, str) for p in library_paths):
-        raise DanceError(f"{path}:1:1: libraries must be a list of file paths")
+        raise DanceError(message("dance.libraries-not-a-list", path=path))
     library = Library([path.parent / p for p in library_paths], loader=loader)
     errors = sorted(
         Draft7Validator(dance_schema(library)).iter_errors(document),
@@ -101,9 +102,11 @@ def compile_source(path, loader, samples=8, draft=False):
                             library.step(step)
             except (DanceError, AttributeError, TypeError) as exc:
                 line, col = location(document, trail)
-                raise DanceError(f"{path}:{line}:{col}: {exc}", getattr(exc, "at", trail)) from exc
+                raise DanceError(
+                    exc, getattr(exc, "at", trail), within=f"{path}:{line}:{col}"
+                ) from exc
         line, col = location(document, trail)
-        raise DanceError(f"{path}:{line}:{col}: {error.message}", trail)
+        raise DanceError(error.message, trail, within=f"{path}:{line}:{col}")
     try:
         result = compile_document(document, library, samples, draft=draft)
         # The app has the tunes of its library, and the player fetches any other.
@@ -111,7 +114,7 @@ def compile_source(path, loader, samples=8, draft=False):
         return Compiled({**result.data, **tune}, result.warnings, result.unfinished)
     except DanceError as exc:
         line, col = location(document, exc.at)
-        raise DanceError(f"{path}:{line}:{col}: {exc}", exc.at) from exc
+        raise DanceError(exc, exc.at, within=f"{path}:{line}:{col}") from exc
 
 
 def step_path(document, s, k):
@@ -123,11 +126,15 @@ def check_place(formation, couples, name, definition):
     """The library says where each figure may be danced."""
     if formation not in definition["formations"]:
         raise DanceError(
-            f"{name} is not danced in {formation}. "
-            f"Its formations: {', '.join(definition['formations'])}"
+            message(
+                "move.not-in-formation",
+                name=name,
+                formation=formation,
+                formations=", ".join(definition["formations"]),
+            )
         )
     if couples < definition.get("fewest", 1):
-        raise DanceError(f"{name} takes at least {definition['fewest']} couples")
+        raise DanceError(message("move.too-few-couples", name=name, fewest=definition["fewest"]))
 
 
 def next_partners(origin, poses):
@@ -153,40 +160,51 @@ def groups_after(shape, origin, poses, groups):
     return next_partners(origin, poses) or groups
 
 
-def check_end(shape, groups, waiting, order, before, origin, poses):
-    """A round must leave everyone where the next one begins."""
+def goals(shape, groups, order, before):
+    """Where the way a formation's rounds go on takes each dancer by the end of one."""
     size = len(shape["unit"])
-
-    def members(c):
-        return range(size * c, size * c + size)
-
+    goal = [place[:2] for place in before]
     if shape["rounds"] == "minor-sets":
+        # The two units of each set change ends, each dancer staying on their own side.
         for group in groups:
-            a, b = group[0] // size, group[size] // size
-            for c, target in [(a, before[size * b][1]), (b, before[size * a][1])]:
-                if any(abs(poses[i][1] - target) > 0.01 for i in members(c)):
-                    raise ProgressionError("Ones and twos must finish in each other's places")
-                if not all(close(poses[i], [before[i][0], target]) for i in members(c)):
-                    raise ProgressionError("Everyone must finish on the side they began on")
-        if any(abs(poses[i][1] - before[i][1]) > 0.01 for out in waiting for i in out):
-            raise ProgressionError("Dancers waiting out must remain at their end of the set")
+            for i, other in zip(group, group[size:] + group[:size]):
+                goal[i] = [before[i][0], before[other][1]]
     elif shape["rounds"] == "to-the-bottom":
-        for row, c in enumerate(order[1:] + order[:1]):
-            if not close(poses[2 * c], [-80, 160 * row]) or not close(
-                poses[2 * c + 1], [80, 160 * row]
-            ):
-                raise ProgressionError(
-                    "The top couple must finish at the bottom, and the rest one place up"
-                )
-    elif shape["rounds"] == "next-partner":
-        if next_partners(origin, poses) is None:
-            # As they stand, but with each woman where a man should be, and each man where a woman.
-            turned = [poses[i ^ 1] for i in range(len(poses))]
-            if next_partners(origin, turned) is None:
-                raise ProgressionError("Everyone must finish beside a partner")
-            raise ProgressionError("Women must finish on the right of their partners")
-    elif any(not close(a, b) for a, b in zip(poses, before)):
-        raise ProgressionError("Everyone must finish where they began")
+        for unit, place in zip(order[1:] + order[:1], order):
+            for member in range(size):
+                goal[size * unit + member] = before[size * place + member][:2]
+    return goal
+
+
+def standing_beside(origin, poses):
+    """The side of the men a ring's women have come to stand on, or nothing where they are not
+    beside them."""
+    if next_partners(origin, poses):
+        return "right"
+    # As they stand, but with each woman where a man should be, and each man where a woman.
+    return "left" if next_partners(origin, [poses[i ^ 1] for i in range(len(poses))]) else None
+
+
+def check_end(library, formation, groups, waiting, order, before, origin, poses):
+    """A round must leave everyone where the formation says one ends."""
+    shape = library.formations[formation]
+    goal = goals(shape, groups, order, before)
+    out = {i for group in waiting for i in group}
+    mixer = shape["rounds"] == "next-partner"
+    shared = {
+        **library.formulas(),
+        "beside": standing_beside(origin, poses) if mixer else None,
+    }
+    for code, reason in library.ends[formation]:
+        for i, pose in enumerate(poses):
+            own = {
+                "here": V(pose[:2]),
+                "began": V(before[i][:2]),
+                "goal": V(goal[i]),
+                "waiting": i in out,
+            }
+            if not work_out(code, {**shared, **own}):
+                raise ProgressionError(reason)
 
 
 def compile_document(document, library, samples=8, paths=True, draft=False):
@@ -207,9 +225,14 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
     fixed = shape.get("couples")
     couples = document.get("couples", fixed or 4)
     if fixed and couples != fixed:
-        raise DanceError(f"{formation} requires couples: {fixed}", ["couples"])
+        raise DanceError(
+            message("dance.fixed-couples", formation=formation, couples=fixed), ["couples"]
+        )
     if couples < shape["fewest"]:
-        raise DanceError(f"{formation} requires at least {shape['fewest']} couples", ["couples"])
+        raise DanceError(
+            message("dance.too-few-couples", formation=formation, fewest=shape["fewest"]),
+            ["couples"],
+        )
     with placed("repeats"):
         repeats = library.amount(document.get("repeats", 4), couples, "repeats", REPEATS)
     if draft:
@@ -229,7 +252,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                 for name, definition, params, said, ahead in library.expand([step], couples, cycle):
                     check_place(formation, couples, name, definition)
                     if len(score) >= 1024:
-                        raise DanceError("Expanded dance exceeds 1024 figures")
+                        raise DanceError(message("dance.too-many-moves"))
                     score.append(
                         (name, definition, params, section["label"], cycle, said, ahead, at, moves)
                     )
@@ -238,12 +261,17 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
         expected = section.get("counts", cycle - start)
         if abs(cycle - start - expected) > 1e-6:
             raise DanceError(
-                f"Section {section['label']}: expected {expected} counts, got {cycle - start}",
+                message(
+                    "dance.section-counts",
+                    section=section["label"],
+                    expected=expected,
+                    counts=cycle - start,
+                ),
                 ["sections", s],
             )
         section_info.append({"label": section["label"], "start": start, "counts": cycle - start})
     if cycle > 4096 or len(score) > 1024:
-        raise DanceError("Expanded dance exceeds 4096 counts or 1024 figures")
+        raise DanceError(message("dance.too-long"))
     dancers, poses = library.start(formation, couples)
     directions = {c: 1 if c % 2 == 0 else -1 for c in range(couples)}
     frames = [{"count": 0, "poses": deepcopy(poses), "hands": []}]
@@ -341,7 +369,8 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                 if waiting:
                     waiting_progress += params["counts"]
             except DanceError as exc:
-                raise DanceError(f"Round {repetition + 1}, {section}, {name}: {exc}", at) from exc
+                within = message("dance.in-move", round=repetition + 1, section=section, name=name)
+                raise DanceError(exc, at, within, repetition + 1) from exc
             dancing = taking_part(movement.in_place, local)
             poses = deepcopy(local[-1]["poses"])
             groups = groups_after(shape, origin, poses, groups)
@@ -409,12 +438,12 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                 }
                 if cue["end"] > cue["deadline"]:
                     over = cue["end"] - cue["deadline"]
-                    warnings.append(f"The call for {name} runs {over:.1f} counts too long")
+                    warnings.append(message("call.too-long", name=name, over=f"{over:.1f}"))
                 if cues and cue["start"] < cues[-1]["end"]:
-                    warnings.append(f"The call for {name} begins before the last one ends")
+                    warnings.append(message("call.overlaps", name=name))
                 cues.append(cue)
         # A dance still being written is shown as far as it goes, and says what it lacks.
-        ends = partial(check_end, shape, groups, waiting, order, before, origin)
+        ends = partial(check_end, library, formation, groups, waiting, order, before, origin)
         try:
             ends(poses)
         except ProgressionError as exc:

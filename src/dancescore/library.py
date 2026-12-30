@@ -14,9 +14,11 @@ from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
 from .errors import DanceError, placed
+from .messages import message
 from .movement import (
     FUNCTIONS,
     SHAPES,
+    V,
     compile_movements,
     formula,
     starting_places,
@@ -29,7 +31,7 @@ def load_yaml(path):
     try:
         return parse_yaml(path.read_text(), path)
     except (OSError, UnicodeError) as exc:
-        raise DanceError(f"{path}: {exc}") from exc
+        raise DanceError(exc, within=path) from exc
 
 
 def parse_yaml(text, path):
@@ -38,7 +40,7 @@ def parse_yaml(text, path):
         data = yaml.load(text)
         json.dumps(data, allow_nan=False)
     except (OSError, YAMLError, TypeError, ValueError) as exc:
-        raise DanceError(f"{path}: {exc}") from exc
+        raise DanceError(exc, within=path) from exc
     return data
 
 
@@ -94,7 +96,7 @@ class Said(string.Formatter):
     def format_field(self, value, spec):
         if spec == "times":
             if value not in TIMES:
-                raise ValueError(f"no words for {value} times")
+                raise ValueError(message("library.no-words", value=value))
             return TIMES[value]
         if "|" in spec or "=" in spec:
             choices = spec.split("|")
@@ -262,7 +264,7 @@ MOVEMENT_SCHEMA = {
 # A formation is how a set stands at the start and how each round is made up of it.
 FORMATION_SCHEMA = {
     "type": "object",
-    "required": ["description", "group", "start"],
+    "required": ["description", "group", "start", "ends"],
     "additionalProperties": False,
     "properties": {
         "description": {"type": "string"},
@@ -290,11 +292,28 @@ FORMATION_SCHEMA = {
         },
         "rounds": {
             "enum": ["home", "minor-sets", "to-the-bottom", "next-partner"],
-            "description": "How each round is made up and must end. home: one set, everyone back "
-            "in place. minor-sets: neighboring units facing each other dance together and pass "
-            "on, waiting a round at each end. to-the-bottom: one set, the top couple finishing "
-            "at the bottom. next-partner: couples round a circle, each man finishing beside a "
-            "woman, the same or a new one.",
+            "description": "How each round is made up and where it takes everyone. home: one set, "
+            "back in place. minor-sets: neighboring units facing each other dance together and "
+            "pass on, waiting a round at each end. to-the-bottom: one set, the top couple going "
+            "to the bottom. next-partner: couples round a circle, each man coming beside a woman, "
+            "the same or a new one.",
+        },
+        "ends": {
+            "type": "array",
+            "minItems": 1,
+            "description": "What must hold of every dancer when a round ends, in the order it is "
+            "checked: formulas of here, where they stand; began, where they stood when it began; "
+            "goal, where `rounds` takes them; waiting, whether they sat it out; and beside, the "
+            "side of the men the women of a ring are on: right, left or None.",
+            "items": {
+                "type": "object",
+                "required": ["that", "else"],
+                "additionalProperties": False,
+                "properties": {
+                    "that": FORMULA,
+                    "else": {"type": "string", "description": "What to say when it does not hold."},
+                },
+            },
         },
         "fewest": {
             "type": "integer",
@@ -398,6 +417,7 @@ class Library:
         self.figures = {}
         self.ids = []
         self.formations = {}
+        self.ends = {}
         self.icons = {}
         self.settings = {}
         geometry = {"constants": {}, "functions": {}, "movements": {}}
@@ -406,19 +426,19 @@ class Library:
             data = builtin(path) if path in BUILTIN else loader(path)
             errors = [] if path in BUILTIN else list(checked_library().iter_errors(data))
             if errors:
-                raise DanceError(f"{path}: {errors[0].message}")
+                raise DanceError(errors[0].message, within=path)
             if data["id"] in self.ids:
-                raise DanceError(f"Duplicate library id: {data['id']}")
+                raise DanceError(message("library.duplicate-id", name=data["id"]))
             self.ids.append(data["id"])
             for kind, known in geometry.items():
                 for name, definition in data.get(kind, {}).items():
                     if name in known:
-                        raise DanceError(f"Duplicate name in {kind}: {name}")
+                        raise DanceError(message("library.duplicate-name", kind=kind, name=name))
                     known[name] = definition
                     own += path not in BUILTIN
             for name, definition in data.get("formations", {}).items():
                 if name in self.formations:
-                    raise DanceError(f"Duplicate formation: {name}")
+                    raise DanceError(message("library.duplicate-formation", name=name))
                 self.formations[name] = {
                     "unit": ["men", "women"],
                     "units": "couples",
@@ -428,19 +448,23 @@ class Library:
                     "lengthwise": False,
                     **deepcopy(definition),
                 }
+                self.ends[name] = [
+                    (formula(rule["that"], f"{name}.ends"), rule["else"])
+                    for rule in definition["ends"]
+                ]
             for name, words in data.get("settings", {}).items():
                 if name in self.settings:
-                    raise DanceError(f"Duplicate setting: {name}")
+                    raise DanceError(message("library.duplicate-setting", name=name))
                 if {field for _, field, _, _ in Said().parse(words) if field is not None} != {name}:
-                    raise DanceError(f"settings.{name}: the words must refer to {{{name}}} alone")
+                    raise DanceError(message("library.setting-words", name=name))
                 self.settings[name] = words
             for name, drawing in data.get("icons", {}).items():
                 if name in self.icons:
-                    raise DanceError(f"Duplicate icon: {name}")
+                    raise DanceError(message("library.duplicate-icon", name=name))
                 self.icons[name] = drawing
             for name, definition in data.get("figures", {}).items():
                 if name in self.raw:
-                    raise DanceError(f"Duplicate figure identifier: {name}")
+                    raise DanceError(message("library.duplicate-move", name=name))
                 self.raw[name] = deepcopy(definition)
         self.movements, self.constants, self.context = (
             compile_movements(**geometry) if own else builtin_movements()
@@ -462,7 +486,7 @@ class Library:
         self._check_macros()
         for name in self.figures:
             if self.icon(name) not in self.icons:
-                raise DanceError(f"{name}.icon: unknown icon {self.icon(name)}")
+                raise DanceError(message("library.unknown-icon", name=name, icon=self.icon(name)))
 
     def worded(self, key, value):
         """A setting of a move in words, or None where the library has none for that value."""
@@ -495,7 +519,7 @@ class Library:
         if name in self.figures:
             return self.figures[name]
         if name in stack or len(stack) > 64 or name not in self.raw:
-            raise DanceError(f"Unknown or cyclic figure inheritance: {' -> '.join([*stack, name])}")
+            raise DanceError(message("library.cyclic-extends", names=" -> ".join([*stack, name])))
         own = deepcopy(self.raw[name])
         parent = own.pop("extends", None)
         result = deepcopy(self._resolve(parent, [*stack, name])) if parent else {}
@@ -505,32 +529,34 @@ class Library:
             else:
                 result[key] = value
         if ("motion" in result) == ("sequence" in result):
-            raise DanceError(f"{name}: define either motion or sequence")
+            raise DanceError(message("library.motion-or-sequence", name=name))
         if "paths" in result and "sequence" not in result:
-            raise DanceError(f"{name}: only a sequence shows its paths whole")
+            raise DanceError(message("library.paths-whole", name=name))
         if "sequence" in result:
             if result.get("parameters") or result.get("defaults"):
-                raise DanceError(
-                    f"{name}: sequence aliases do not take parameters; use figure aliases"
-                )
+                raise DanceError(message("library.sequence-parameters", name=name))
             if any(rule in result for rule in RULES):
-                raise DanceError(f"{name}: sequence aliases take their rules from their figures")
+                raise DanceError(message("library.sequence-rules", name=name))
             # A sequence with a call of its own is called once, for all of its figures.
             if ("call" in result) != ("teaching" in result):
-                raise DanceError(f"{name}: give both call and teaching, or neither")
+                raise DanceError(message("library.call-and-teaching", name=name))
             for key in ("call", "teaching"):
                 if any(field for _, field, _, _ in string.Formatter().parse(result.get(key, ""))):
-                    raise DanceError(f"{name}.{key}: a sequence has no parameters to name")
+                    raise DanceError(message("library.sequence-words", name=name, key=key))
         else:
             if result["motion"] not in self.movements:
-                raise DanceError(f"{name}: unknown movement {result['motion']}")
+                raise DanceError(
+                    message("library.unknown-movement", name=name, movement=result["motion"])
+                )
             contract = self.contract(result["motion"])
             params = result.setdefault("parameters", {})
             for param, spec in contract.items():
                 params.setdefault(param, deepcopy(spec))
             defaults = result.get("defaults", {})
             if set(defaults) != set(contract) or set(params) != set(contract):
-                raise DanceError(f"{name}: parameters/defaults must be exactly {sorted(contract)}")
+                raise DanceError(
+                    message("library.parameters-differ", name=name, parameters=sorted(contract))
+                )
             for param, spec in params.items():
                 try:
                     Draft7Validator.check_schema(spec)
@@ -538,7 +564,7 @@ class Library:
                     Draft7Validator(contract[param]).validate(defaults[param])
                 except Exception as exc:
                     raise DanceError(
-                        f"{name}.{param}: invalid parameter schema/default: {exc}"
+                        message("library.invalid-parameter", name=name, key=param, error=exc)
                     ) from exc
             for param, spec in list(params.items()):
                 native = contract[param]
@@ -548,20 +574,26 @@ class Library:
                     params[param] = {"allOf": [deepcopy(native), spec]}
             for key in ("call", "teaching", "formations"):
                 if key not in result:
-                    raise DanceError(f"{name}: missing {key}")
+                    raise DanceError(message("library.missing", name=name, key=key))
             for formation in result["formations"]:
                 if formation not in self.formations:
-                    raise DanceError(f"{name}: unknown formation {formation}")
+                    raise DanceError(
+                        message("library.unknown-formation", name=name, formation=formation)
+                    )
             for key in ("call", "teaching"):
                 try:
                     for _, field, _, _ in string.Formatter().parse(result[key]):
                         if field and (not re.fullmatch(IDENTIFIER, field) or field not in params):
-                            raise ValueError(f"unknown placeholder {field}")
+                            raise ValueError(message("library.unknown-placeholder", name=field))
                     say(result[key], defaults)
                 except (ValueError, KeyError, TypeError) as exc:
-                    raise DanceError(f"{name}.{key}: {exc}") from exc
+                    raise DanceError(exc, within=f"{name}.{key}") from exc
         self.figures[name] = result
         return result
+
+    def formulas(self):
+        """What any formula can use."""
+        return {"__builtins__": {}, "V": V, **FUNCTIONS, **self.context}
 
     def start(self, formation, units):
         """The dancers of a formation with this many units, and where they stand."""
@@ -603,7 +635,7 @@ class Library:
         def visit(name, stack):
             if name in stack or len(stack) > 64:
                 raise DanceError(
-                    f"Cyclic or excessively deep figure sequence: {' -> '.join([*stack, name])}"
+                    message("library.cyclic-sequence", names=" -> ".join([*stack, name]))
                 )
             if name in checked:
                 return
@@ -621,11 +653,11 @@ class Library:
         elif isinstance(value, dict) and len(value) == 1:
             name, overrides = next(iter(value.items()))
             if not isinstance(overrides, dict):
-                raise DanceError(f"{name}: expected a parameter mapping (use {{}} for defaults)")
+                raise DanceError(message("move.not-a-mapping", name=name))
         else:
-            raise DanceError("Expected a figure identifier or a single-key parameter mapping")
+            raise DanceError(message("move.not-a-move"))
         if name not in self.figures:
-            raise DanceError(f"Unknown figure: {name}")
+            raise DanceError(message("move.unknown", name=name))
         figure = self.figures[name]
         if "sequence" in figure:
             # Only a sequence that is called as one has a call to time.
@@ -636,8 +668,9 @@ class Library:
             }
             if not Draft7Validator(schema).is_valid(overrides):
                 raise DanceError(
-                    f"{name}: sequence aliases accept no parameters"
-                    + (" but lead" if "call" in figure else "")
+                    message(
+                        "move.only-lead" if "call" in figure else "move.no-parameters", name=name
+                    )
                 )
         else:
             schema = {
@@ -647,12 +680,12 @@ class Library:
             }
             errors = list(Draft7Validator(schema).iter_errors(overrides))
             if errors:
-                raise DanceError(f"{name}: {errors[0].message}", list(errors[0].path)[:1])
+                raise DanceError(errors[0].message, list(errors[0].path)[:1], within=name)
             resolved = {**figure["defaults"], **overrides}
             for key, spec in self.contract(figure["motion"]).items():
                 if not Draft7Validator(spec).is_valid(resolved[key]):
                     raise DanceError(
-                        f"{name}.{key}: outside the movement's supported values", [key]
+                        message("move.unsupported-value"), [key], within=f"{name}.{key}"
                     )
         return name, overrides
 
@@ -673,7 +706,7 @@ class Library:
         else:
             result = value["per-couple"] * couples + value.get("plus", 0)
         if not Draft7Validator(schema).is_valid(result):
-            raise DanceError(f"{where}: comes to {result} for {couples} couples")
+            raise DanceError(message("move.amount", result=result, couples=couples), within=where)
         return result
 
     def number(self, value, couples, where, schema):
@@ -685,7 +718,10 @@ class Library:
         if isinstance(result, float) and result.is_integer():
             result = int(result)
         if isinstance(result, bool) or not Draft7Validator(schema).is_valid(result):
-            raise DanceError(f"{where}: {value} gives {result} for {couples} couples")
+            raise DanceError(
+                message("move.amount-given", value=value, result=result, couples=couples),
+                within=where,
+            )
         return result
 
     def fewest(self, document):

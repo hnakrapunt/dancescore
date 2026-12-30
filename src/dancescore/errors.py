@@ -4,11 +4,14 @@ from contextlib import contextmanager
 
 
 class DanceError(ValueError):
-    """An author-facing diagnostic. `at` is the path to what it is about in the dance."""
+    """An author-facing diagnostic. `at` is the path to what it is about in the dance, and
+    `within` names that place in words, which `plain` leaves out for whoever is looking at it."""
 
-    def __init__(self, message, at=()):
-        super().__init__(message)
+    def __init__(self, reason, at=(), within=None, round=None):
+        super().__init__(f"{within}: {reason}" if within else str(reason))
         self.at = tuple(at)
+        self.plain = getattr(reason, "plain", str(reason))
+        self.round = getattr(reason, "round", round)
 
 
 @contextmanager

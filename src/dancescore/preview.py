@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .compiler import compile_source, normalise_angles
 from .library import DanceError, parse_yaml
+from .messages import message
 
 
 def render(path, loader, draft=False):
@@ -16,14 +17,20 @@ def render(path, loader, draft=False):
             **({"unfinished": result.unfinished[0], "at": ["end"]} if result.unfinished else {}),
         }
     except (DanceError, ValueError, TypeError, RecursionError) as exc:
-        return {"error": str(exc), "at": list(getattr(exc, "at", ()))}
+        return {
+            "error": str(exc),
+            # For an editor that shows it at its place: the reason alone, and the round.
+            "plain": getattr(exc, "plain", str(exc)),
+            "round": getattr(exc, "round", None),
+            "at": list(getattr(exc, "at", ())),
+        }
 
 
 def check_selection(value):
     # Uploaded parameter schemas must not cause jsonschema to fetch other files.
     if isinstance(value, dict):
         if "$ref" in value:
-            raise DanceError("Browser selections must use inline schemas without $ref.")
+            raise DanceError(message("file.schema-reference"))
         for child in value.values():
             check_selection(child)
     elif isinstance(value, list):
@@ -34,12 +41,12 @@ def check_selection(value):
 def open_selection(selected, draft=False):
     try:
         if not isinstance(selected, dict) or not all(isinstance(v, str) for v in selected.values()):
-            raise DanceError("Expected a selection of dance files.")
+            raise DanceError(message("file.no-selection"))
         dances = [name for name in selected if name.endswith((".dance.yaml", ".dance.yml"))]
         if len(selected) == 1:
             dances = list(selected)
         if len(dances) != 1:
-            raise DanceError("Choose one dance spec and its optional libraries.")
+            raise DanceError(message("file.not-one-dance"))
 
         def isolated(source):
             if str(source) not in selected:
@@ -52,7 +59,7 @@ def open_selection(selected, draft=False):
     except FileNotFoundError as exc:
         return {
             "missing": str(exc),
-            "error": f"Select {exc} together with the dance.",
+            "error": message("file.missing", name=exc),
         }
     except (ValueError, RecursionError) as exc:
         return {"error": str(exc)}

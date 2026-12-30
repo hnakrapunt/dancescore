@@ -44,7 +44,7 @@ let tuneLibrary;
 function tunes(){
   tuneLibrary??=embedded?Promise.resolve(embedded.tunes)
     :fetch('tunes/index.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)}).then(response=>{
-      if(!response.ok)throw Error(`HTTP ${response.status}`);
+      if(!response.ok)throw Error(message('app.file-failed',{name:'tunes/index.json',status:response.status}));
       return response.json();
     }).catch(error=>{tuneLibrary=null;throw error;});
   return tuneLibrary;
@@ -72,7 +72,7 @@ let playerPage;
 function loadPlayer() {
   playerPage ??= hosted
     ? fetch(offline.dataset.player).then(response=>{
-        if(!response.ok)throw Error('Could not load the player. Reload to try again.');
+        if(!response.ok)throw Error(message('app.player-failed'));
         return response.text();
       })
     : Promise.resolve(JSON.parse($('player-page').textContent));
@@ -114,7 +114,7 @@ async function unpackCompiler() {
   let compressed;
   if(hosted){
     const response=await fetch(offline.dataset.src);
-    if(!response.ok)throw Error('Could not load the dance compiler. Reload to try again.');
+    if(!response.ok)throw Error(message('app.compiler-failed'));
     compressed=response.body;
   }else{
     const buffer=Uint8Array.from(atob(offline.textContent), c=>c.charCodeAt(0));
@@ -147,9 +147,9 @@ async function compile(files,name) {
 // One that is `stale`, because something newer was asked for, is not begun, and is stopped if it
 // has been at work for longer than it takes to start again.
 /** @type {Answer} */
-const STALE={error:'Something newer was asked for.'};
+const STALE={error:message('app.stale')};
 /** @returns {Promise<Answer>} */
-async function ask(message,stale=()=>false) {
+async function ask(request,stale=()=>false) {
   const answered = pending.catch(()=>{}).then(startCompiler).then(worker=>stale()?STALE:new Promise((resolve,reject)=>{
     // A library's own movements could keep the compiler busy for good, so it is stopped in the end.
     let limit,watch;
@@ -167,11 +167,11 @@ async function ask(message,stale=()=>false) {
         clearInterval(watch);
         worker.terminate();
         compiler=null;
-        resolve({error:`Stopped after ${PATIENCE} minutes. The dance or its library takes too long to work out.`});
+        resolve({error:message('app.too-slow',{minutes:PATIENCE})});
       },PATIENCE*60000);
     };
     worker.onerror = answer(reject);
-    worker.postMessage(message);
+    worker.postMessage(request);
   }));
   pending = answered;
   return answered;
@@ -323,7 +323,7 @@ async function linkDance(name, selection, id) {
     await savedDance(name,selection);
     if(id===generation)setSource('dance',name);
   } catch {
-    if(id===generation)$('notice').textContent+=' This browser could not save a bookmark for this dance.';
+    if(id===generation)$('notice').textContent+=' '+message('app.no-bookmark');
   }
 }
 // A library dance's own files as the website serves them: its spec and figure libraries.
@@ -332,7 +332,7 @@ async function libraryFiles(slug){
   const {files}=catalog[slug];
   const read=async name=>{
     const response=await fetch('dances/'+encodeURIComponent(name),{signal:AbortSignal.timeout(15000)});
-    if(!response.ok)throw Error(`Could not load ${name} (HTTP ${response.status}).`);
+    if(!response.ok)throw Error(message('app.file-failed',{name,status:response.status}));
     return response;
   };
   const texts=await Promise.all(files.map(async name=>[name,await (await read(name)).text()]));
@@ -341,9 +341,9 @@ async function libraryFiles(slug){
 async function fetchYaml(url){
   const response=await fetch(url,{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',
     signal:AbortSignal.timeout(15000)});
-  if(!response.ok)throw Error(`Could not load the dance spec (HTTP ${response.status}).`);
+  if(!response.ok)throw Error(message('app.spec-failed',{status:response.status}));
   if(response.headers.get('content-type')?.includes('text/html'))
-    throw Error('That link returned a webpage. Use a link to the dance spec itself.');
+    throw Error(message('app.webpage'));
   const reader=response.body.getReader(), decoder=new TextDecoder();
   let text='',size=0;
   for(;;){
@@ -352,7 +352,7 @@ async function fetchYaml(url){
     size+=value.byteLength;
     if(size>8000000){
       await reader.cancel();
-      throw Error('Choose a dance spec under 8 MB.');
+      throw Error(message('app.too-big'));
     }
     text+=decoder.decode(value,{stream:true});
   }
@@ -364,14 +364,14 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
   try{
     let name,sources,url,result;
     if(key==='score'){
-      const unknown=Error('Unknown dance. Choose one from the library.');
+      const unknown=Error(message('app.unknown-dance'));
       name=value+'.dance.yaml';
       $('loading-name').textContent=title;
       if(hosted){
         const response=await fetch('compiled/'+encodeURIComponent(value)+'.json',
           {cache:'no-cache',signal:AbortSignal.timeout(15000)});
         if(response.status===404)throw unknown;
-        if(!response.ok)throw Error(`Could not load the dance (HTTP ${response.status}).`);
+        if(!response.ok)throw Error(message('app.dance-failed',{status:response.status}));
         result=await response.json();
       }else{
         if(!Object.hasOwn(catalog,value))throw unknown;
@@ -380,7 +380,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
     }else{
       url=URL.parse(value);
       if(!url || url.protocol!=='https:' || url.username || url.password)
-        throw Error('Use a public HTTPS link to a dance spec.');
+        throw Error(message('app.not-https'));
       startCompiler();
       name=url.pathname.split('/').pop()||'remote.dance.yaml';
       sources={[name]:await fetchYaml(url)};
@@ -399,7 +399,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
     await display(result,name,async()=>sources??=await libraryFiles(value));
   }catch(error){
     if(id===generation)$('notice').textContent=error instanceof TypeError
-      ?'Unable to load the dance. Check the connection and that the server allows cross-origin requests (CORS).'
+      ?message('app.blocked')
       :error.message;
   }finally{
     if(id===generation)stopLoading();
@@ -440,7 +440,7 @@ async function setupLibrary(){
       catalog=await response.json();
     }
   }catch{
-    $('status').textContent='Could not load the library. Reload to try again.';
+    $('status').textContent=message('app.library-failed');
     $('filter').hidden=true;
     return;
   }
@@ -508,7 +508,7 @@ async function setupLibrary(){
       for(let row=/** @type {HTMLElement} */(heading.nextElementSibling);row && row.tagName==='DIV';row=/** @type {HTMLElement} */(row.nextElementSibling))shown||=!row.hidden;
       heading.hidden=!shown;
     }
-    $('status').textContent=rows.some(row=>!row.hidden)?'':'No matching dances.';
+    $('status').textContent=rows.some(row=>!row.hidden)?'':message('app.no-matches');
     pick(rows.find(row=>!row.hidden));
   }
   // One dance is picked for the keyboard: the first match, until the arrows move it.
@@ -585,7 +585,7 @@ async function restoreDance(name) {
           } catch {
             // The file may have moved.
           }
-          $('notice').textContent='Use Open file to select the original files again.';
+          $('notice').textContent=message('app.select-again');
         };
       }
       return;
@@ -617,7 +617,7 @@ async function openFiles(files, handles) {
     if(!result.error)await linkDance(name,{handles,sources},id);
     if(generation===id)await display(result,name,async()=>sources);
   } catch {
-    if (generation === id) $('notice').textContent = 'Could not open the dance in this browser.';
+    if (generation === id) $('notice').textContent = message('app.open-failed');
   } finally {
     if(generation===id)stopLoading();
   }

@@ -71,6 +71,9 @@ interface Allowed {
 // What the compiler answers. Each request has some of these, or an `error`.
 interface Answer {
   error?: string;
+  // The reason alone, for where it is shown, and the round it is in.
+  plain?: string;
+  round?: number;
   missing?: string;
   // Where in the dance the trouble is.
   at?: (string | number)[];

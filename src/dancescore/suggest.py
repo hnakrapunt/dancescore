@@ -5,6 +5,7 @@ from typing import NamedTuple
 
 from .compiler import ProgressionError, check_place, compile_document, groups_after
 from .errors import DanceError
+from .messages import message
 from .movement import movement_frames
 
 # The most ways to finish a round that are offered.
@@ -68,7 +69,7 @@ class Round:
                 else:
                     self.known[key] = self.trouble(self.dance(floor, rest[index]), rest, index + 1)
             except DanceError as exc:
-                self.known[key] = (index, str(exc))
+                self.known[key] = (index, exc.plain)
         return self.known[key]
 
 
@@ -98,14 +99,15 @@ def choices(document, library, s, k, options=None):
             trouble = part.trouble(part.dance(floor, step), rest)
         except DanceError as exc:
             small = library.fewest_for([named(step)]) > part.couples
-            (refused if small else wrong)[key] = str(exc)
+            (refused if small else wrong)[key] = exc.plain
             continue
         if trouble:
             index, reason = trouble
             if index == len(rest):
-                unfinished[key] = "Leaves the round unfinished"
+                unfinished[key] = message("choice.unfinished")
             else:
-                breaks[key] = f"Breaks {named(rest[index])}: {reason[0].lower()}{reason[1:]}"
+                said = reason[0].lower() + reason[1:]
+                breaks[key] = message("choice.breaks", name=named(rest[index]), reason=said)
     # The least trouble comes first.
     return {"refused": refused, "warned": {**unfinished, **breaks, **wrong}}
 

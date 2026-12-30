@@ -53,6 +53,7 @@ interface Player {
 }
 // Filled in as the page is built.
 declare const __PALETTE__: string[];
+declare const __MESSAGES__: Record<string, string>;
 
 // A dance as the compiler hands it over. A dancer is known by their place in `dancers`.
 interface Dance {

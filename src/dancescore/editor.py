@@ -12,6 +12,7 @@ from ruamel.yaml import YAML
 from ruamel.yaml.scalarstring import FoldedScalarString, LiteralScalarString
 
 from .library import DanceError, Library, parse_yaml
+from .messages import message
 from .preview import check_selection, open_selection
 from .schema import dance_schema
 from .suggest import choices, finishes
@@ -195,7 +196,7 @@ def edit(request):
                 return whole
             draft = open_selection(request["files"], draft=True)
             # What goes wrong only in a later round is still said.
-            return {"unfinished": whole["error"], "at": whole.get("at", []), **draft}
+            return {**whole, "unfinished": whole["error"], "error": None, **draft}
         if request.get("do") in ("choices", "finishes"):
             document = request["document"]
             libraries = [Path(file) for file in document.get("libraries", [])]
@@ -206,9 +207,9 @@ def edit(request):
             return choices(document, library, *request["place"], options)
         if request.get("do") == "write":
             return write(request["document"], request.get("head", ""))
-        raise DanceError("Expected a dance to read, preview or write.")
+        raise DanceError(message("file.unknown-request"))
     except FileNotFoundError as exc:
-        return {"missing": str(exc), "error": f"Select {exc} together with the dance."}
+        return {"missing": str(exc), "error": message("file.missing", name=exc)}
     except (DanceError, ValueError, TypeError, KeyError, RecursionError) as exc:
         return {"error": str(exc)}
 

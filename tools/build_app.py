@@ -346,6 +346,8 @@ def build(library, out):
             "suggest.py",
             "compiler.py",
             "errors.py",
+            "messages.py",
+            "data/messages.yaml",
             "geometry.py",
             "movement.py",
             "paths.py",

@@ -330,7 +330,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   <!-- Shown only when a dance opened before has to be found again. -->
   <h1 id="welcome-title" hidden>Locate your dance</h1>
   <span id="requested"></span>
-  <p id="hint" hidden>Drop the file here or choose it with Open file. Include any local figure libraries.</p>
+  <p id="hint" hidden><!-- message app.drop-hint --></p>
   <!-- Your own dance opens from the top of the page, before the list. -->
   <form id="remote">
     <input type="url" required id="address" placeholder="https://… link to a dance spec" aria-label="Link to a dance spec" autocomplete="off">
@@ -340,7 +340,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   </form>
   <section id="library">
     <div id="search"><input id="filter" type="search" placeholder="Search dances, tunes or formations" aria-label="Search dances" autocomplete="off"></div>
-    <div id="status" role="status">Loading library…</div>
+    <div id="status" role="status"><!-- message app.library-loading --></div>
     <div id="scores"></div>
   </section>
 </main>
@@ -355,6 +355,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
 </div>
 <!-- offline -->
 <script>
+/* include messages.js */
 /* include app.js */
 /* include tune.js */
 /* include editor.js */

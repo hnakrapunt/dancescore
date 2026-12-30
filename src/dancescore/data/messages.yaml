@@ -1,0 +1,173 @@
+# Everything DanceScore says when something is wrong, unfinished or under way, by its name in the
+# code. A name in braces stands for a value. How a round must end is said in formations.yaml, and
+# what a movement needs in movements.yaml, each beside the rule itself.
+# A dance as a whole.
+dance:
+  not-a-mapping: "{path}:1:1: Expected a dance mapping"
+  libraries-not-a-list: "{path}:1:1: libraries must be a list of file paths"
+  fixed-couples: "{formation} requires couples: {couples}"
+  too-few-couples: "{formation} requires at least {fewest} couples"
+  too-many-moves: Expanded dance exceeds 1024 figures
+  section-counts: "Section {section}: expected {expected} counts, got {counts}"
+  too-long: Expanded dance exceeds 4096 counts or 1024 figures
+  in-move: "Round {round}, {section}, {name}"
+# A move as it is written in a dance.
+move:
+  not-in-formation: "{name} is not danced in {formation}. Its formations: {formations}"
+  too-few-couples: "{name} takes at least {fewest} couples"
+  not-a-mapping: "{name}: expected a parameter mapping (use {{}} for defaults)"
+  not-a-move: Expected a figure identifier or a single-key parameter mapping
+  unknown: "Unknown figure: {name}"
+  unsupported-value: "Outside the movement's supported values"
+  amount: "Comes to {result} for {couples} couples"
+  amount-given: "{value} gives {result} for {couples} couples"
+  no-parameters: "{name}: sequence aliases accept no parameters"
+  only-lead: "{name}: sequence aliases accept no parameters but lead"
+# Where a movement needs the dancers to stand. A movement's own `require` has its words beside
+# it.
+shape:
+  three-couples: Needs three couples in longways places
+  four: Needs a four-person set
+  square: Needs a square minor set with dancers in the four places
+  across: Changes must start across with partner; current partners are not across
+  ring: Needs partners side by side around a circle
+  line-of-four: Needs a line of four across the set
+  partners: Partner figure requires both members of each couple
+  hands-four: "A figure with {who} requires hands four"
+  pairs: "Needs two {who}s to dance together"
+  two-couples: Needs at least two couples
+  threes: Needs two lines of three facing each other
+  after-reel: Needs the head couple in the middle below the foot of the set
+  two-lines: Needs partners across from each other in two lines
+# Calls that do not fit.
+call:
+  too-long: "The call for {name} runs {over} counts too long"
+  overlaps: "The call for {name} begins before the last one ends"
+# What choosing a move would do to the round.
+choice:
+  unfinished: Leaves the round unfinished
+  breaks: "Breaks {name}: {reason}"
+# The files of a dance.
+file:
+  unknown-request: Expected a dance to read, preview or write.
+  schema-reference: Browser selections must use inline schemas without $ref.
+  no-selection: Expected a selection of dance files.
+  not-one-dance: Choose one dance spec and its optional libraries.
+  missing: "Select {name} together with the dance."
+# Mistakes in a library.
+library:
+  no-words: "no words for {value} times"
+  duplicate-id: "Duplicate library id: {name}"
+  duplicate-name: "Duplicate name in {kind}: {name}"
+  duplicate-formation: "Duplicate formation: {name}"
+  duplicate-setting: "Duplicate setting: {name}"
+  setting-words: "settings.{name}: the words must refer to {{{name}}} alone"
+  duplicate-icon: "Duplicate icon: {name}"
+  duplicate-move: "Duplicate figure identifier: {name}"
+  unknown-icon: "{name}.icon: unknown icon {icon}"
+  cyclic-extends: "Unknown or cyclic figure inheritance: {names}"
+  motion-or-sequence: "{name}: define either motion or sequence"
+  paths-whole: "{name}: only a sequence shows its paths whole"
+  sequence-parameters: "{name}: sequence aliases do not take parameters; use figure aliases"
+  sequence-rules: "{name}: sequence aliases take their rules from their figures"
+  call-and-teaching: "{name}: give both call and teaching, or neither"
+  sequence-words: "{name}.{key}: a sequence has no parameters to name"
+  unknown-movement: "{name}: unknown movement {movement}"
+  parameters-differ: "{name}: parameters/defaults must be exactly {parameters}"
+  invalid-parameter: "{name}.{key}: invalid parameter schema/default: {error}"
+  missing: "{name}: missing {key}"
+  unknown-formation: "{name}: unknown formation {formation}"
+  unknown-placeholder: "unknown placeholder {name}"
+  cyclic-sequence: "Cyclic or excessively deep figure sequence: {names}"
+  unknown-shape: "{name}: unknown set shape {shape}"
+  raised: "raised must be true, self or other, not {value}"
+  cyclic-movement: "{name}: unknown or cyclic movement to extend: {parent}"
+# Mistakes in a formula.
+formula:
+  not-one: "{where}: expected a formula"
+  too-long: "{where}: a formula has at most {most} characters"
+  syntax: "{error} in formula '{text}'"
+  not-allowed: "{where}: {kind} is not allowed in a formula"
+  underscore: "{where}: names in a formula cannot begin with an underscore"
+  calls: "{where}: a formula calls functions by name, with plain arguments"
+  value: "{where}: unsupported value in formula"
+# The library page, and opening a dance.
+app:
+  player-failed: Could not load the player. Reload to try again.
+  compiler-failed: Could not load the dance compiler. Reload to try again.
+  stale: Something newer was asked for.
+  too-slow: "Stopped after {minutes} minutes. The dance or its library takes too long to work out."
+  library-loading: Loading library…
+  library-failed: Could not load the library. Reload to try again.
+  file-failed: "Could not load {name} (HTTP {status})."
+  spec-failed: "Could not load the dance spec (HTTP {status})."
+  dance-failed: "Could not load the dance (HTTP {status})."
+  webpage: That link returned a webpage. Use a link to the dance spec itself.
+  too-big: Choose a dance spec under 8 MB.
+  unknown-dance: Unknown dance. Choose one from the library.
+  not-https: Use a public HTTPS link to a dance spec.
+  blocked: >-
+    Unable to load the dance. Check the connection and that the server allows cross-origin
+    requests (CORS).
+  no-matches: No matching dances.
+  no-bookmark: This browser could not save a bookmark for this dance.
+  select-again: Use Open file to select the original files again.
+  open-failed: Could not open the dance in this browser.
+  drop-hint: Drop the file here or choose it with Open file. Include any local figure libraries.
+# The dance editor.
+editor:
+  opening: Opening the editor…
+  failed: Could not open the editor in this browser.
+  discard: Close without saving? Your changes will be lost.
+  save-failed: Could not save the dance.
+  not-saved: Not saved yet
+  saved: "Saved as {name}"
+  saved-unfinished: "Saved as {name}, not finished"
+  unchanged: Original unchanged
+  in-round: "In round {round}: {reason}"
+  not-in-formation: "Not danced in {formation}. Choose another move, or remove it."
+  without: "Without {moves}"
+  without-more: "Without {moves} and {more} more of the moves"
+  ways: Ways to finish
+  no-ways: No one or two moves finish it from here.
+  no-choices: Nothing by that name
+  paste-address: Or paste the https address of a MIDI file
+  fills: "Lasts until the round reaches a multiple of {counts} counts."
+# The tune of a dance. A reason is put inside unplayable, or before kept.
+tune:
+  checking: Checking this address…
+  not-https: "Use an address that begins with https://."
+  blocked: >-
+    This could not be loaded. Check the address, and that its server lets other sites read it
+    (CORS).
+  slow: This took too long to load.
+  not-midi: This is not a MIDI file.
+  unanswered: "This could not be loaded ({reason})."
+  unplayable: "This cannot be played: {reason}."
+  kept: "{reason} The dance keeps the tune it had."
+  status: "HTTP {status}"
+  another-file: not a MIDI file
+  film-frames: timed in film frames, not beats
+  no-notes: no notes in it
+  too-big: the file is over 4 MB
+  meter: "{counts} counts in {bar}, dance is in {beat}"
+  meter-and-round: "{counts} counts in {bar}, round is {round} in {beat}"
+  one-round: "{counts} counts"
+  rounds: "{counts} counts, {rounds} rounds"
+  laps: "{counts} counts, {laps}× per round"
+  mismatch: "{counts} counts, round is {round}"
+  lead-in: "{beats}-beat lead-in"
+# The player.
+player:
+  outdated: This can’t be danced yet. The list shows why.
+  no-music: This dance has no music
+  tune-failed: "Could not play {title}: {reason}."
+  rendering: An export is already being rendered.
+  no-video: This browser cannot encode video.
+  downloading: "{name} download started."
+  shared: "{name} shared."
+  not-shared: "{name} not shared."
+  preparing: "Preparing {name}."
+  ready: "{name} ready to share."
+  canceled: "{name} export canceled."
+  export-failed: "Could not save {name}. Try again."

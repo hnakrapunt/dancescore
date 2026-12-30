@@ -1,7 +1,8 @@
 format: dancescore-library/0.1
 id: formations/1
 # Formations: how a set stands at the start, how each round is made up of it, and how the
-# library page lists its dances. Up is toward the band, at the top. See docs/libraries.md.
+# library page lists its dances. `ends` is what must hold of every dancer when a round is over, and
+# what is said when it does not. Up is toward the band, at the top. See docs/libraries.md.
 functions:
   # In a single circle, neighbors stand 100 apart, or further in a small ring so that every
   # woman can pass inside at once.
@@ -17,6 +18,13 @@ formations:
     start: &improper
       at: ((-80 if member == 0 else 80) * (-1 if unit % 2 == 0 else 1), 160 * unit)
       facing: 90 if here[0] < 0 else 270
+    ends: &minor-sets
+      - that: waiting or abs(here[1] - goal[1]) < 0.01
+        else: Ones and twos must finish in each other's places
+      - that: waiting or dist(here, goal) < 0.01
+        else: Everyone must finish on the side they began on
+      - that: not waiting or abs(here[1] - began[1]) < 0.01
+        else: Dancers waiting out must remain at their end of the set
   duple-minor-proper:
     description: Progressive longways, proper, hands four from the top.
     group: Longways, proper
@@ -25,6 +33,7 @@ formations:
     start: &proper
       at: (-80 if member == 0 else 80, 160 * unit)
       facing: 90 if here[0] < 0 else 270
+    ends: *minor-sets
   longways-proper:
     description: Longways set of any length danced as one. The ones progress to the bottom.
     group: Set dances
@@ -32,6 +41,9 @@ formations:
     rounds: to-the-bottom
     lengthwise: true
     start: *proper
+    ends: &to-the-bottom
+      - that: dist(here, goal) < 0.01
+        else: The top couple must finish at the bottom, and the rest one place up
   three-couple-proper:
     description: Longways set of three couples. The ones progress to the bottom.
     group: Set dances
@@ -39,6 +51,7 @@ formations:
     rounds: to-the-bottom
     lengthwise: true
     start: *proper
+    ends: *to-the-bottom
   longways-set:
     description: Longways set of any length danced as one. Everyone finishes where they began.
     group: Set dances
@@ -46,23 +59,29 @@ formations:
     fewest: 3
     lengthwise: true
     start: *proper
+    ends: &home
+      - that: dist(here, began) < 0.01
+        else: Everyone must finish where they began
   three-couple-set:
     description: Longways set of three couples. Everyone finishes where they began.
     group: Set dances
     couples: 3
     lengthwise: true
     start: *proper
+    ends: *home
   two-couple-proper:
     description: Two couples, men on the left as viewed from the band.
     group: Set dances
     couples: 2
     start: *proper
+    ends: *home
   two-couple-improper:
     description: Two couples; the first couple crosses over.
     group: Set dances
     label: Improper
     couples: 2
     start: *improper
+    ends: *home
   circle:
     description: >-
       One inward-facing circle, each woman on her partner's right. A round ends with everyone
@@ -73,6 +92,11 @@ formations:
     start:
       at: polar(circle_ring(units), -pi / 2 - (i - 0.5) * pi / units)
       facing: angle_to(here, (0, 0))
+    ends: &next-partner
+      - that: beside
+        else: Everyone must finish beside a partner
+      - that: beside == 'right'
+        else: Women must finish on the right of their partners
   couples-facing-couples:
     description: >-
       Couples facing couples down the room, each woman on her partner's right. Each couple
@@ -85,6 +109,7 @@ formations:
     start:
       at: ((-80 if member == 0 else 80) * (-1 if unit % 2 == 0 else 1), 160 * unit)
       facing: 180 if unit % 2 == 0 else 0
+    ends: *minor-sets
   double-circle:
     description: >-
       Couples facing counterclockwise, men inside. A round ends with everyone beside a partner,
@@ -98,6 +123,7 @@ formations:
         polar(max(52, 100 - 96 * sin(pi / units)) / sin(pi / units) + 48 + 96 * member,
         -pi / 2 - unit * 2 * pi / units)
       facing: degrees(-pi / 2 - unit * 2 * pi / units)
+    ends: *next-partner
   threes-facing-threes:
     description: >-
       Lines of three, a man between two women, facing each other down the room. Each three
@@ -114,3 +140,4 @@ formations:
     start:
       at: ((0, -THREE, THREE)[member], 160 * unit)
       facing: 180 if unit % 2 == 0 else 0
+    ends: *minor-sets

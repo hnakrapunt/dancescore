@@ -6,6 +6,8 @@ import re
 from functools import cache
 from importlib.resources import files
 
+from .messages import message, named_in
+
 # Couples differ in lightness as well as hue, so they stay apart without full color vision.
 # Earlier entries are the most distinct, since most dances use the first few.
 PALETTE = ["#85a5e0", "#7f2408", "#568153", "#533b69", "#b19452", "#2d6a5d", "#c9688c", "#728dbb"]
@@ -38,6 +40,8 @@ def styled_template(name):
         templates.joinpath(name).read_text(),
         flags=re.MULTILINE,
     ).replace("/* __THEME__ */", theme_css(), 1)
+    template = re.sub(r"<!-- message (\S+) -->", lambda match: message(match[1]), template)
+    template = template.replace("__MESSAGES__", embedded_json(named_in(template)), 1)
     if "<!-- emblem -->" in template:
         template = template.replace(
             "<!-- emblem -->", templates.joinpath("emblem.svg").read_text().strip(), 1

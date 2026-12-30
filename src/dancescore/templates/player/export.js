@@ -141,7 +141,7 @@ function exportFloor(signal){
 let rendering=false;
 /** @param {{fps?:number,width?:number,onProgress?:(done:number)=>void,signal?:AbortSignal}} options */
 async function renderGif({fps=20,width=640,onProgress=()=>{},signal}={}){
-  if(rendering)throw Error('An export is already being rendered.');
+  if(rendering)throw Error(message('player.rendering'));
   fps=Math.max(1,Math.min(30,fps));
   width=Math.max(160,Math.min(960,width));
   const floor=exportFloor(signal),{canvas,ctx,start,counts,seconds}=floor;
@@ -278,12 +278,12 @@ function mp4File({codec,description,fullRange,width,height,rate,samples}){
 }
 /** @param {{codecs?:string[],longest?:number,rate?:number,onProgress?:(done:number)=>void,signal?:AbortSignal}} options */
 async function renderVideo({codecs=videoCodecs,longest=videoLongest,rate=videoRate,onProgress=()=>{},signal}={}){
-  if(rendering)throw Error('An export is already being rendered.');
+  if(rendering)throw Error(message('player.rendering'));
   const floor=exportFloor(signal),{canvas,start,counts,seconds}=floor;
   // H.264 takes only even sizes.
   floor.resize(longest,2);
   const codec=await videoCodec(canvas.width,canvas.height,codecs);
-  if(!codec)throw Error('This browser cannot encode video.');
+  if(!codec)throw Error(message('player.no-video'));
   const frames=Math.max(1,Math.round(seconds*rate)),samples=[];
   const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
   let description,fullRange=0,failure;
@@ -362,16 +362,16 @@ function download(file,{name}){
   link.click();
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
-  exportStatus.textContent=`${name} download started.`;
+  exportStatus.textContent=message('player.downloading',{name});
 }
 async function share(file,kind){
   // A device may share pictures but not video.
   if(!navigator.canShare?.({files:[file]}))return download(file,kind);
   try{
     await navigator.share({files:[file],title:dance.title});
-    exportStatus.textContent=`${kind.name} shared.`;
+    exportStatus.textContent=message('player.shared',{name:kind.name});
   }catch(error){
-    if(error.name==='AbortError')exportStatus.textContent=`${kind.name} not shared.`;
+    if(error.name==='AbortError')exportStatus.textContent=message('player.not-shared',{name:kind.name});
     else download(file,kind);
   }
 }
@@ -384,7 +384,7 @@ async function save(kind){
   // The key names what is being made beside how far along it is.
   exportPercent.textContent=`${kind.name} 0%`;
   exportStatus.classList.remove('error');
-  exportStatus.textContent=`Preparing ${kind.name}.`;
+  exportStatus.textContent=message('player.preparing',{name:kind.name});
   try{
     const made=await kind.render({
       signal:exportController.signal,
@@ -400,13 +400,13 @@ async function save(kind){
     else if(navigator.userActivation?.isActive)await share(file,kind);
     else{
       readyFile={file,kind};
-      exportStatus.textContent=`${kind.name} ready to share.`;
+      exportStatus.textContent=message('player.ready',{name:kind.name});
     }
   }catch(error){
-    if(error.name==='AbortError')exportStatus.textContent=`${kind.name} export canceled.`;
+    if(error.name==='AbortError')exportStatus.textContent=message('player.canceled',{name:kind.name});
     else{
       exportStatus.classList.add('error');
-      exportStatus.textContent=`Could not save ${kind.name}. Try again.`;
+      exportStatus.textContent=message('player.export-failed',{name:kind.name});
     }
   }finally{
     delete exportButton.dataset.exporting;

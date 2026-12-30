@@ -148,7 +148,7 @@ function varying(how,shown,put){
       comes.tell();
       box.append(make('span',{className:'plus'},make('span',{textContent:'plus',ariaHidden:'true'}),plus,comes));
     }
-    if(way==='fill')box.append(make('small',{textContent:`Lasts until the round reaches a multiple of ${value.fill} counts.`}));
+    if(way==='fill')box.append(make('small',{textContent:message('editor.fills',{counts:value.fill})}));
   };
   draw();
   return box;
@@ -182,7 +182,7 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
   list.setAttribute('role','listbox');
   let found=[],at=-1,refused={},warned={},noted={},soon;
   const checked={},given=text=>address && /^[a-z]+:\/\/./i.test(text.trim())?text.trim():null;
-  const check=url=>checked[url]?.done??(checked[url]={refused:'Checking this address…',done:address(url).then(said=>(checked[url]={...said,done:Promise.resolve(said)}))}).done;
+  const check=url=>checked[url]?.done??(checked[url]={refused:message('tune.checking'),done:address(url).then(said=>(checked[url]={...said,done:Promise.resolve(said)}))}).done;
   const mark=()=>list.querySelectorAll('[role=option]').forEach((item,k)=>{
     item.classList.toggle('at',k===at);
     if(k===at)item.scrollIntoView({block:'nearest'});
@@ -218,8 +218,8 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
       item.onpointerdown=event=>{event.preventDefault();choose(choice);};
       return reason && (!k || wrong(found[k-1])!==reason)?[make('li',{className:`reason ${kind}`,role:'presentation',textContent:reason}),item]:[item];
     }));
-    if(!found.length)list.append(make('li',{className:'none',textContent:'Nothing by that name'}));
-    if(address && !url)list.append(make('li',{className:'none',textContent:'Or paste the https address of a MIDI file'}));
+    if(!found.length)list.append(make('li',{className:'none',textContent:message('editor.no-choices')}));
+    if(address && !url)list.append(make('li',{className:'none',textContent:message('editor.paste-address')}));
     at=terms.length?0:found.indexOf(shown);
     list.hidden=false;
     input.setAttribute('aria-expanded','true');
@@ -655,22 +655,22 @@ async function measure(url,given){
   const {document:dance,allowed,round}=editing;
   const tune=readTune(await bytesOf(url),dance.tempo??allowed.fields.tempo.default),lead=given??tune.lead,lasts=periodOf(tune,lead);
   const goes=(long,short)=>{const times=long/short;return times>.99 && Math.abs(times-Math.round(times))<.01?Math.round(times):0;};
-  const counts=`${+lasts.toFixed(2)} counts`,rounds=goes(lasts,round),laps=goes(round,lasts);
+  const counts=+lasts.toFixed(2),rounds=goes(lasts,round),laps=goes(round,lasts);
   // Bars go together when one is so many of the other: two in one of four, but never two and three.
   const bar=+tune.bar.toFixed(2),beat=dance['counts-per-bar']??allowed.fields['counts-per-bar'].default;
   if(!goes(bar,beat) && !goes(beat,bar))
-    return {marked:tune.lead,lead,warned:`${counts} in ${bar}, ${rounds||laps?'dance is':`round is ${round}`} in ${beat}`};
-  return {marked:tune.lead,lead,...rounds===1?{noted:counts}
-    :rounds?{noted:`${counts}, ${rounds} rounds`}
-    :laps?{noted:`${counts}, ${laps}× per round`}
-    :{warned:`${counts}, round is ${round}`}};
+    return {marked:tune.lead,lead,warned:rounds||laps?message('tune.meter',{counts,bar,beat}):message('tune.meter-and-round',{counts,bar,round,beat})};
+  return {marked:tune.lead,lead,...rounds===1?{noted:message('tune.one-round',{counts})}
+    :rounds?{noted:message('tune.rounds',{counts,rounds})}
+    :laps?{noted:message('tune.laps',{counts,laps})}
+    :{warned:message('tune.mismatch',{counts,round})}};
 }
-const whyNot=error=>error instanceof TypeError?'This could not be loaded. Check the address, and that its server lets other sites read it (CORS).'
-  :error.name==='TimeoutError'?'This took too long to load.'
-  :error instanceof RangeError?'This is not a MIDI file.'
-  :/^HTTP/.test(error.message)?`This could not be loaded (${error.message}).`
-  :`This cannot be played: ${error.message}.`;
-const checkTune=async url=>!/^https:\/\/[^\s/]+\/\S+$/.test(url)?{refused:'Use an address that begins with https://.'}
+const whyNot=error=>error instanceof TypeError?message('tune.blocked')
+  :error.name==='TimeoutError'?message('tune.slow')
+  :error instanceof RangeError?message('tune.not-midi')
+  :error.cause==='server'?message('tune.unanswered',{reason:error.message})
+  :message('tune.unplayable',{reason:error.message});
+const checkTune=async url=>!/^https:\/\/[^\s/]+\/\S+$/.test(url)?{refused:message('tune.not-https')}
   :measure(url).catch(error=>({refused:whyNot(error)}));
 // The dance's tune: the address of a MIDI file, chosen from the library by its title or pasted.
 function tuneField(){
@@ -699,7 +699,7 @@ function tuneField(){
     },
     turnedDown:why=>{
       said.className='tune-said off';
-      said.textContent=`${why} The dance keeps the tune it had.`;
+      said.textContent=message('tune.kept',{reason:why});
     }});
   let telling=0;
   box.tell=async()=>{
@@ -707,7 +707,7 @@ function tuneField(){
     const {refused,warned,noted,lead,marked}=tune?await measure(tune,dance['lead-in']).catch(error=>/** @type {Measured} */({refused:whyNot(error)})):{};
     if(turn!==telling)return;
     said.className='tune-said'+(refused||warned?' off':'');
-    said.textContent=[refused??warned??noted??'',lead && tunes[tune]?`${lead}-beat lead-in`:''].filter(Boolean).join(', ');
+    said.textContent=[refused??warned??noted??'',lead && tunes[tune]?message('tune.lead-in',{beats:lead}):''].filter(Boolean).join(', ');
     drawBeats(marked);
   };
   const line=row('Tune',pick);
@@ -758,7 +758,7 @@ function drawEditor(){
       changed({rebuild:true});
     },async()=>({warned:Object.fromEntries(Object.keys(allowed.formations).flatMap(name=>{
       const without=[...new Set(stepsOf().map(figureOf))].filter(figure=>!allowed.figures[figure]?.formations.includes(name));
-      return without.length && name!==formationOf()?[[name,`Without ${without.slice(0,2).map(words).join(', ')}${without.length>2?` and ${without.length-2} more of the moves`:''}`]]:[];
+      return without.length && name!==formationOf()?[[name,missing(without)]]:[];
     }))})),
     formation.couples
       ?row(size,make('input',{value:formation.couples,disabled:true}))
@@ -844,7 +844,7 @@ function drawEditor(){
         values.append(line);
       }
       // Every move the formation does not have says so, though the compiler stops at the first.
-      if(!names.includes(figure))complain(move,`Not danced in ${words(formationOf())}. Choose another move, or remove it.`,'lasting');
+      if(!names.includes(figure))complain(move,message('editor.not-in-formation',{formation:words(formationOf())}),'lasting');
       // Working on a move shows it in the player.
       const work=()=>{
         if(move.classList.contains('at'))return;
@@ -890,6 +890,11 @@ function drawEditor(){
 }
 // A problem is said where it is: under the value, the move or the setting it is about, or after
 // the last move where the round does not end as it must.
+// The moves a formation does not have, the first two by name.
+const missing=names=>{
+  const moves=names.slice(0,2).map(words).join(', '),more=names.length-2;
+  return more>0?message('editor.without-more',{moves,more}):message('editor.without',{moves});
+};
 function complain(node,text,kind=''){
   node.classList.add('wrong');
   node.append(make('div',{className:`problem ${kind}`,textContent:text}));
@@ -901,7 +906,7 @@ async function offerWays(id){
   const problem=placeOf(['end'])?.querySelector('.problem');
   if(id!==previewing || editing!==was || !problem)return;
   problem.append(make('span',{className:'ways'},
-    make('b',{textContent:ways.length?'Ways to finish':'No one or two moves finish it from here.'}),
+    make('b',{textContent:ways.length?message('editor.ways'):message('editor.no-ways')}),
     ...ways.map(({moves,counts})=>make('button',{className:'plain',onclick:()=>{
       const section=dance.sections.at(-1);
       section.sequence.push(...moves);
@@ -994,11 +999,9 @@ async function preview(){
   if(id!==previewing || editing!==was)return;
   // A dance that cannot be danced says why, and the player stops at the last one that could.
   // One that only fails to end where it must is shown anyway, as a single round.
-  // The compiler names the file and line, which an editor has no use for.
-  // Nor for the name of the move it is about, which is where it is shown.
-  const said=readable((result.error??result.unfinished??'').replace(/^\S+?:\d+:\d+: /,'')
-    .replace(/^Round (\d+), .+?, [a-z0-9-]+: /,(_,round)=>round==='1'?'':`In round ${round}: `)
-    .replace(/^[a-z0-9-]+\.[a-z-]+: /,''));
+  // It is shown at the move it is about, so it needs only the reason, and the round if not the first.
+  const reason=readable(result.plain??result.error??result.unfinished??'');
+  const said=result.round>1?message('editor.in-round',{round:result.round,reason}):reason;
   was.said={text:said||(result.warnings??[]).map(readable).join('\n'),at:said?result.at:[],wrong:Boolean(result.error),note:!said};
   say(was.said);
   tellKept();
@@ -1015,8 +1018,8 @@ async function preview(){
 // Whether what has been written is in a file yet.
 function tellKept(){
   const {copy,dirty,saved}=editing;
-  const lacks=editing.said.at?.length?', not finished':'';
-  $('kept')?.replaceChildren(dirty?'Not saved yet':saved?`Saved as ${saved}${lacks}`:copy?'Original unchanged':'Not saved yet');
+  const kept=editing.said.at?.length?message('editor.saved-unfinished',{name:saved}):message('editor.saved',{name:saved});
+  $('kept')?.replaceChildren(!dirty && saved?kept:!dirty && copy?message('editor.unchanged'):message('editor.not-saved'));
 }
 // Where there is no room for both, the list and the dance take turns on the screen.
 function watch(on){
@@ -1037,8 +1040,8 @@ async function startEditing(files,name,copy=false){
   editButton.hidden=true;
   editor.hidden=false;
   editor.replaceChildren(make('div',{className:'starting'},loading.querySelector('.emblem').cloneNode(true),
-    make('p',{role:'status',textContent:'Opening the editor…'})));
-  const read=await ask({edit:{do:'read',files,name}}).catch(()=>/** @type {Answer} */({error:'Could not open the editor in this browser.'}));
+    make('p',{role:'status',textContent:message('editor.opening')})));
+  const read=await ask({edit:{do:'read',files,name}}).catch(()=>/** @type {Answer} */({error:message('editor.failed')}));
   if(read.error){
     editor.hidden=true;
     editor.replaceChildren();
@@ -1060,7 +1063,7 @@ async function startEditing(files,name,copy=false){
   await preview();
 }
 function stopEditing(){
-  if(editing?.dirty && !confirm('Close without saving? Your changes will be lost.'))return false;
+  if(editing?.dirty && !confirm(message('editor.discard')))return false;
   clearTimeout(previewSoon);
   previewing++;
   choosing++;
@@ -1101,7 +1104,7 @@ async function saveDance(){
     was.before={dance:was.good,name,files:async()=>files,file:was.name};
     if(editing===was)tellKept();
   }catch(error){
-    if(error.name!=='AbortError')say({text:'Could not save the dance.',wrong:true});
+    if(error.name!=='AbortError')say({text:message('editor.save-failed'),wrong:true});
   }
 }
 async function editCopy(){

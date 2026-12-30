@@ -24,6 +24,7 @@ from math import (
 
 from .errors import DanceError
 from .geometry import angle_to, blend_angle, ease, heading, rotate, swell, window
+from .messages import message
 
 
 class V(tuple):
@@ -138,26 +139,26 @@ def formula(text, where):
     if text is None:
         text = "None"
     if not isinstance(text, str):
-        raise DanceError(f"{where}: expected a formula")
+        raise DanceError(message("formula.not-one", where=where))
     if len(text) > LONGEST:
-        raise DanceError(f"{where}: a formula has at most {LONGEST} characters")
+        raise DanceError(message("formula.too-long", where=where, most=LONGEST))
     try:
         tree = ast.parse(f"({text.strip()}\n)", mode="eval")
     except SyntaxError as exc:
-        raise DanceError(f"{where}: {exc.msg} in formula {text!r}") from exc
+        raise DanceError(message("formula.syntax", where=where, error=exc.msg, text=text)) from exc
     for node in ast.walk(tree):
         if not isinstance(node, SYNTAX):
-            raise DanceError(f"{where}: {type(node).__name__} is not allowed in a formula")
+            raise DanceError(message("formula.not-allowed", where=where, kind=type(node).__name__))
         if isinstance(node, ast.Name | ast.arg) and (
             getattr(node, "id", None) or node.arg
         ).startswith("_"):
-            raise DanceError(f"{where}: names in a formula cannot begin with an underscore")
+            raise DanceError(message("formula.underscore", where=where))
         if isinstance(node, ast.Call) and (node.keywords or not isinstance(node.func, ast.Name)):
-            raise DanceError(f"{where}: a formula calls functions by name, with plain arguments")
+            raise DanceError(message("formula.calls", where=where))
         if isinstance(node, ast.Constant) and not isinstance(
             node.value, bool | int | float | str | None
         ):
-            raise DanceError(f"{where}: unsupported value in formula")
+            raise DanceError(message("formula.value", where=where))
     return compile(ast.fix_missing_locations(Points().visit(tree)), where, "eval")
 
 
@@ -208,7 +209,7 @@ class Shape:
             self.related[b][name] = a
 
 
-def in_rows(scene, members, width, message):
+def in_rows(scene, members, width, otherwise):
     """Couples across from each other in two lines, top row first, as [left, right] pairs."""
     poses = scene.initial
     ordered = sorted(members, key=lambda i: (round(poses[i][1], 2), poses[i][0]))
@@ -221,7 +222,7 @@ def in_rows(scene, members, width, message):
             or not close(poses[row[0]], [-width, top + 160 * n])
             or not close(poses[row[1]], [width, top + 160 * n])
         ):
-            raise DanceError(message)
+            raise DanceError(otherwise)
     return rows
 
 
@@ -232,14 +233,14 @@ def three_couples(scene):
     if len(rows) != 6 or any(
         not close(poses[i], [80 if n % 2 else -80, 160 * (n // 2)]) for n, i in enumerate(rows)
     ):
-        raise DanceError("Needs three couples in longways places")
+        raise DanceError(message("shape.three-couples"))
     return rows
 
 
 def four(scene, group, partners):
     """The dancers of a hands four by place: top left, top right, bottom left, bottom right."""
     if len(group) != 4:
-        raise DanceError("Needs a four-person set")
+        raise DanceError(message("shape.four"))
     poses = scene.initial
     slots = sorted(group, key=lambda i: (round(poses[i][1], 2), poses[i][0]))
     a, b, c, d = (poses[i] for i in slots)
@@ -251,10 +252,10 @@ def four(scene, group, partners):
         and abs(b[0] - a[0] - 160) < 0.01
         and abs(c[1] - a[1] - 160) < 0.01
     ):
-        raise DanceError("Needs a square minor set with dancers in the four places")
+        raise DanceError(message("shape.square"))
     couple = [scene.dancers[i]["couple"] for i in slots]
     if partners and (couple[0] != couple[1] or couple[2] != couple[3]):
-        raise DanceError("Changes must start across with partner; current partners are not across")
+        raise DanceError(message("shape.across"))
     return slots
 
 
@@ -332,7 +333,7 @@ def ring(scene, options):
 def couples_ring(scene, options):
     """Couples side by side round one circle, each a man and the woman beside him."""
     if any(len(group) != 2 for group in scene.groups):
-        raise DanceError("Needs partners side by side around a circle")
+        raise DanceError(message("shape.ring"))
     members = scene.everyone
     shape = Shape(members, V((0, 0)))
     shape.shared["couples"] = len(scene.groups)
@@ -375,7 +376,7 @@ def line_of_four(scene, options):
             not close(scene.initial[i], [x, scene.initial[line[0]][1]])
             for i, x in zip(line, (-reach[0], -reach[1], reach[1], reach[0]))
         ):
-            raise DanceError("Needs a line of four across the set")
+            raise DanceError(message("shape.line-of-four"))
         shape = Shape(line, centre_of(scene.initial, line))
         shape.role("ends", [line[0], line[3]])
         shape.role("middles", line[1:3])
@@ -388,13 +389,12 @@ def line_of_four(scene, options):
 
 def lines_of_three(scene, group):
     """Each line of three in a set of two that face each other."""
-    message = "Needs two lines of three facing each other"
     poses = scene.initial
     by_three = {}
     for i in group:
         by_three.setdefault(scene.dancers[i]["couple"], []).append(i)
     if len(by_three) != 2 or any(len(three) != 3 for three in by_three.values()):
-        raise DanceError(message)
+        raise DanceError(message("shape.threes"))
     centre = centre_of(poses, group)
     pitch = scene.constants["THREE"]
     shapes = []
@@ -403,7 +403,7 @@ def lines_of_three(scene, group):
         place = V(poses[middle][:2])
         travel = dist(place, centre)
         if travel < 1:
-            raise DanceError(message)
+            raise DanceError(message("shape.threes"))
         forward = (centre - place) / travel
         along = V((-forward[1], forward[0]))
         ends = sorted(
@@ -413,7 +413,7 @@ def lines_of_three(scene, group):
         if any(
             not close(poses[i], place + along * (side * pitch)) for i, side in zip(ends, (1, -1))
         ):
-            raise DanceError(message)
+            raise DanceError(message("shape.threes"))
         shape = Shape([middle, *ends], centre)
         shape.shared.update(
             middle=place,
@@ -463,7 +463,7 @@ def pairs(scene, options):
         for i in scene.everyone:
             by_couple.setdefault(dancers[i]["couple"], []).append(i)
         if any(len(pair) != 2 for pair in by_couple.values()):
-            raise DanceError("Partner figure requires both members of each couple")
+            raise DanceError(message("shape.partners"))
         found = list(by_couple.values())
     elif who in ("first", "second"):
         for group in scene.groups:
@@ -481,7 +481,7 @@ def pairs(scene, options):
     else:
         # Within each hands four: the two on each side of the set, or the two men or women.
         if any(len(group) != 4 for group in scene.groups):
-            raise DanceError(f"A figure with {who} requires hands four")
+            raise DanceError(message("shape.hands-four", who=who))
         found = [
             pair
             for group in scene.groups
@@ -492,7 +492,7 @@ def pairs(scene, options):
             )
         ]
         if any(len(pair) != 2 for pair in found):
-            raise DanceError(f"Needs two {who}s to dance together")
+            raise DanceError(message("shape.pairs", who=who))
         if who != "neighbor":
             for group, pair in zip(scene.groups, found):
                 # Those on a corner dance in the middle, where the other two make them room.
@@ -520,7 +520,7 @@ def longways(scene, options):
     alley, reel = scene.constants["ALLEY"], scene.constants["REEL"]
     poses, members = scene.initial, scene.everyone
     if options.get("below"):
-        after_reel = "Needs the head couple in the middle below the foot of the set"
+        after_reel = message("shape.after-reel")
         head = sorted((i for i in members if abs(poses[i][0]) < 80), key=lambda i: poses[i][0])
         if len(head) != 2:
             raise DanceError(after_reel)
@@ -529,11 +529,9 @@ def longways(scene, options):
         if any(not close(poses[i], [side * reel, below]) for side, i in zip((-1, 1), head)):
             raise DanceError(after_reel)
     else:
-        head, *lines = in_rows(
-            scene, members, 80, "Needs partners across from each other in two lines"
-        )
+        head, *lines = in_rows(scene, members, 80, message("shape.two-lines"))
     if not lines:
-        raise DanceError("Needs at least two couples")
+        raise DanceError(message("shape.two-couples"))
     shape = Shape([*head, *(i for row in lines for i in row)])
     shape.role("head", head)
     shape.role("lines", shape.members[2:])
@@ -582,7 +580,7 @@ class Movement:
         options = dict(shape) if isinstance(shape, dict) else {"shape": shape}
         self.shape = options.pop("shape", None)
         if self.shape not in SHAPES:
-            raise DanceError(f"{name}: unknown set shape {self.shape}")
+            raise DanceError(message("library.unknown-shape", name=name, shape=self.shape))
         self.options = definitions(options, f"{name}.set")
         self.let = definitions(spec.get("let"), f"{name}.let")
         self.each = definitions(spec.get("each"), f"{name}.each")
@@ -637,7 +635,7 @@ def work_out(code, env):
     except DanceError:
         raise
     except Exception as exc:
-        raise DanceError(f"{code.co_filename}: {type(exc).__name__}: {exc}") from exc
+        raise DanceError(exc, within=f"{code.co_filename}: {type(exc).__name__}") from exc
 
 
 def hold(i, j, mine, theirs):
@@ -679,10 +677,10 @@ class Scene:
         self.cache.clear()
         self.related = True
         for shape in self.shapes:
-            for check, each, message in movement.require:
+            for check, each, otherwise in movement.require:
                 for i in shape.members if each else shape.members[:1]:
                     if not work_out(check, self.env(shape, i, 0)):
-                        raise DanceError(message)
+                        raise DanceError(otherwise)
         self.cache.clear()
 
     def known(self, shape, i):
@@ -781,7 +779,7 @@ class Scene:
                     # for their arms to be drawn over whoever they pass above.
                     raised = rule["raised"] is not None and work_out(rule["raised"], env)
                     if raised not in (None, False, True, "self", "other"):
-                        raise DanceError(f"raised must be true, self or other, not {raised!r}")
+                        raise DanceError(message("library.raised", value=raised))
                     under = [
                         [{"self": i, "other": j}[raised]] if raised in ("self", "other") else []
                     ]
@@ -811,7 +809,7 @@ def compile_movements(movements, constants, functions):
         if parent is None:
             return spec
         if parent not in specs or parent in seen:
-            raise DanceError(f"{name}: unknown or cyclic movement to extend: {parent}")
+            raise DanceError(message("library.cyclic-movement", name=name, parent=parent))
         base = resolved(parent, (*seen, name))
         own = spec.get("let", {})
         inherited = {key: value for key, value in base.get("let", {}).items() if key not in own}

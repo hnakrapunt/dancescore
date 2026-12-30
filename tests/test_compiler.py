@@ -979,6 +979,9 @@ formations:
     start:
       at: (-80 if (member == 0) == (unit == 0) else 80, 160 * unit)
       facing: 180 if unit == 0 else 0
+    ends:
+      - that: dist(here, began) < 0.01
+        else: Back to where you were
 figures:
   round-and-back:
     extends: circle-left
@@ -1061,9 +1064,9 @@ def test_only_a_movement_that_says_so_fills_a_phrase():
     [
         (
             {"sequence": [{"wait": {"counts": {"per-couple": 1, "plus": -3}}}]},
-            "comes to 0 for 3 couples",
+            "Comes to 0 for 3 couples",
         ),
-        ({"sequence": [{"wait": {"counts": {"per-couple": 64, "plus": 200}}}]}, "comes to 392"),
+        ({"sequence": [{"wait": {"counts": {"per-couple": 64, "plus": 200}}}]}, "Comes to 392"),
         ({"sequence": [{"wait": {"counts": {"per-couple": 1.5}}}]}, "wait"),
         ({"sequence": [{"wait": {"counts": {"plus": 4}}}]}, "wait"),
         # A length is never worked out from text.
@@ -1247,3 +1250,16 @@ def test_an_arch_is_made_of_hands_held_up():
                 if i not in (a, b)
             )
     assert passed
+
+
+def test_a_formation_says_how_its_round_must_end(tmp_path):
+    p = tmp_path / "own.yaml"
+    half = "  half-round:\n    extends: half-circle-left\n    formations:\n      - facing-couples\n"
+    p.write_text(FORMATION + half)
+    dance = {
+        "title": "Own",
+        "formation": "facing-couples",
+        "sequence": ["half-round"],
+    }
+    with pytest.raises(ProgressionError, match="^Back to where you were$"):
+        compile_document(dance, Library([p]))

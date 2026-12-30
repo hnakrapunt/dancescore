@@ -178,17 +178,27 @@ formations:
 | `couples` | Fixes the size of the set. Without it a dance can ask for any number. |
 | `unit`, `units` | `unit` lists the roles of the dancers who stand together, a man and a woman unless given. `units` is what to call them, as `threes-facing-threes` does. |
 | `fewest` | The fewest units a set of any number can have. |
-| `rounds` | How each round is made up and how it must end. See below. |
+| `rounds` | How each round is made up and where it takes everyone. See below. |
+| `ends` | What must hold of every dancer when a round ends: a list of rules, each a formula in `that` and what to say when it does not hold in `else`. |
 | `waiting` | What a couple waiting out at an end does: `face-in`, or `cross-over` to change sides as well. |
 | `lengthwise: true` | Marks a long set down the room, which the player can show the first part of. |
 | `group`, `label` | `group` is the heading the library page lists its dances under, and `label` a few words shown beside a dance’s title. The small plan of the set in the list is drawn from `start`. |
 
 | `rounds` | Meaning |
 | --- | --- |
-| `home` (default) | One set whose dancers all finish where they began. |
+| `home` (default) | One set whose dancers all come back to where they began. |
 | `minor-sets` | Neighboring units that face each other dance together and pass on, waiting a round at each end. |
-| `to-the-bottom` | The top couple finishes at the bottom and the others a place up. |
-| `next-partner` | Couples round a circle. Each man finishes beside a woman, the same or a new one, who is his partner in the next round. |
+| `to-the-bottom` | The top couple goes to the bottom and the others a place up. |
+| `next-partner` | Couples round a circle. Each man comes beside a woman, the same or a new one, who is then his partner. |
+
+The rules in `ends` are checked in order, and can use:
+
+| Name | Meaning |
+| --- | --- |
+| `here`, `began` | Where the dancer stands, and where they stood when the round began. |
+| `goal` | Where `rounds` takes them. |
+| `waiting` | Whether they sat the round out. |
+| `beside` | In a ring, the side of the men the women are on: `right`, `left` or `None`. |
 
 The compiler names no formation except the default, `two-couple-proper`. A new way for rounds to progress is the one thing here that still needs Python.
 

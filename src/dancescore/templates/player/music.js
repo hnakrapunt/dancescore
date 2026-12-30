@@ -56,7 +56,7 @@ try{muted=host.localStorage.getItem('dancescore.music')==='off';}catch{}
 function markMusic(){
   musicKey.disabled=!tune;
   musicKey.setAttribute('aria-pressed',Boolean(tune)&&!muted);
-  musicKey.dataset.hint=tune?`Music${muted?', muted':''}: ${tuneName}`:'This dance has no music';
+  musicKey.dataset.hint=tune?`Music${muted?', muted':''}: ${tuneName}`:message('player.no-music');
   const atStart=time<=firstCount;
   firstCount=-Math.ceil(Math.max(dance['preroll-counts'],tune&&!muted?lead-tune.notes[0].start:0));
   if(atStart||time<firstCount)seek(firstCount);
@@ -83,7 +83,7 @@ async function ownTune({title,data,url,'lead-in':beats}){
   }catch(error){
     const status=$('export-status');
     status.classList.add('error');
-    status.textContent=`Could not play ${title}: ${error.message}.`;
+    status.textContent=message('player.tune-failed',{title,reason:error.message});
   }
 }
 if(music)ownTune(music);

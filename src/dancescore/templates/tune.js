@@ -8,9 +8,9 @@ const compound=(beats,note)=>note>=8 && beats>3 && beats%3===0;
 function readTune(bytes,tempo){
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   const tag=at=>String.fromCharCode(...bytes.subarray(at,at+4));
-  if(tag(0)!=='MThd')throw new Error('not a MIDI file');
+  if(tag(0)!=='MThd')throw new Error(message('tune.another-file'));
   const division=view.getUint16(12);
-  if(division&0x8000)throw new Error('timed in film frames, not beats');
+  if(division&0x8000)throw new Error(message('tune.film-frames'));
   const played=[];
   const signatures=[],volumes=[];
   let quarter=null,length=0,one=null;
@@ -51,7 +51,7 @@ function readTune(bytes,tempo){
     length=Math.max(length,tick);
     at=end;
   }
-  if(!played.length)throw new Error('no notes in it');
+  if(!played.length)throw new Error(message('tune.no-notes'));
   // The tune's signature is the one it spends longest in. A short bar of another before it is an upbeat.
   signatures.sort((a,b)=>a.tick-b.tick);
   if(signatures[0]?.tick!==0)signatures.unshift({tick:0,beats:4,note:4});
@@ -79,9 +79,9 @@ function readTune(bytes,tempo){
 const periodOf=({bar,beats},lead)=>bar*Math.max(1,Math.ceil((beats-lead-.05)/bar));
 async function fetchTune(url){
   const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
-  if(!response.ok)throw new Error(`HTTP ${response.status}`);
+  if(!response.ok)throw new Error(message('tune.status',{status:response.status}),{cause:'server'});
   const bytes=new Uint8Array(await response.arrayBuffer());
-  if(bytes.length>4e6)throw new Error('the file is over 4 MB');
+  if(bytes.length>4e6)throw new Error(message('tune.too-big'));
   return bytes;
 }
 // What a tune is called by its address.
