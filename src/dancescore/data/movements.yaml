@@ -517,6 +517,7 @@ movements:
       - who: middles
         with: partner
         when: side < 0 and u < 0.8
+        raised: true
         give:
           - left
           - right
@@ -940,6 +941,7 @@ movements:
       - who: head
         with: partner
         when: arrive <= stretch * u and u < through
+        raised: true
         give: both
   branle-double:
     parameters:
@@ -1058,6 +1060,8 @@ movements:
     hands:
       - with: partner
         when: member == 0 and u <= 0.55
+        # The one who takes the hand turns under it.
+        raised: "'other'"
         give:
           - left
           - right
@@ -1146,6 +1150,8 @@ movements:
       - who: dancing
         with: partner
         when: hand != 'none' and u < 0.9
+        # A man and a woman raise the hand for her to turn under.
+        raised: "('self' if role == 'women' else 'other') if role != role_of('partner') else False"
         give:
           - hand
           - hand
@@ -1402,6 +1408,13 @@ movements:
           blend_angle(way, angle_to(here, now('partner')),
           ease(max(0, 1 - 2 * gone, 2 * gone - 4 * couples + 1)))
     hands:
+      # The couple going over make an arch of their joined hands for the others to dive under.
+      - with: partner
+        when: side < 0 and passing and not diving
+        raised: true
+        give:
+          - "'right' if up else 'left'"
+          - "'left' if up else 'right'"
       - with: partner
         when: side < 0 and passing and diving
         give:

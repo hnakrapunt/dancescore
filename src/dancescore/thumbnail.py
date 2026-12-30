@@ -172,7 +172,7 @@ def thumbnail(data, count, frame=FRAME):
         '<g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'
         + "".join(ahead(way, inks[i]) for i, way in ways.items() if way)
         + '</g><g stroke="currentColor" stroke-width="4" stroke-linecap="round">'
-        + "".join(held(*hold) for hold in now["hands"] if set(hold[:2]) <= shown)
+        + "".join(held(*hold[:4]) for hold in now["hands"] if set(hold[:2]) <= shown)
         + '</g><g stroke="currentColor" stroke-width="3.4">'
         + "".join(body(data["dancers"][i], now["poses"][i], inks[i]) for i in sorted(shown))
         + "</g></g></svg>"

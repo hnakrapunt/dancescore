@@ -594,6 +594,9 @@ class Movement:
                     if give == "both"
                     else [g if g in ("left", "right") else formula(g, where) for g in give],
                     "when": formula(rule["when"], f"{where}.when") if "when" in rule else None,
+                    "raised": formula(rule["raised"], f"{where}.raised")
+                    if "raised" in rule
+                    else None,
                 }
             )
 
@@ -751,9 +754,20 @@ class Scene:
                         if rule["give"] == "both"
                         else [[g if isinstance(g, str) else work_out(g, env) for g in rule["give"]]]
                     )
+                    # Hands held up are marked with which of the two, if either, is under them,
+                    # for their arms to be drawn over whoever they pass above.
+                    raised = rule["raised"] is not None and work_out(rule["raised"], env)
+                    if raised not in (None, False, True, "self", "other"):
+                        raise DanceError(f"raised must be true, self or other, not {raised!r}")
+                    under = [
+                        [{"self": i, "other": j}[raised]] if raised in ("self", "other") else []
+                    ]
                     # A hold is given once, whichever of the two the rules reach first.
                     for mine, theirs in gives:
-                        held.setdefault(hold(i, j, mine, theirs), [i, j, mine, theirs])
+                        held.setdefault(
+                            hold(i, j, mine, theirs),
+                            [i, j, mine, theirs, *(under if raised else [])],
+                        )
         hands.extend(held.values())
 
 

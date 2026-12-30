@@ -214,6 +214,10 @@ MOVEMENT_SCHEMA = {
                     "who": WHO,
                     "with": {"type": "string"},
                     "when": FORMULA,
+                    "raised": {
+                        **FORMULA,
+                        "description": "Whether the hands are held up: true for an arch, or a formula giving 'self' or 'other' for a turn under them by the one who gives the hand or the one who takes it. Raised arms are drawn over whoever is under them, and never over the dancers whose arms they are.",
+                    },
                     "give": {
                         "anyOf": [
                             {"const": "both"},

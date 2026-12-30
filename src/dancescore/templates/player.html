@@ -53,7 +53,7 @@ a:focus-visible,.instruction:focus-visible{outline:none;text-decoration:underlin
 .band-left .dancer-label{transform:rotate(90deg)}
 .dancer-label{font:750 16px system-ui;text-anchor:middle;fill:#fff9ed;paint-order:stroke;stroke:#281e28bc;stroke-width:1.8;stroke-linejoin:round}
 .dancer-label.dark{fill:#2a1f2a;stroke:#fff9ed80}
-.dancer-body,#hands{stroke:light-dark(#352633,#eadbc9);stroke-width:1.7}
+.dancer-body,#hands,#raised{stroke:light-dark(#352633,#eadbc9);stroke-width:1.7}
 #tracks{opacity:.9}
 /* Where a dancer will finish: their own outline in their color, lit softly from behind. Each
    layer is painted solid and made see-through as a whole, so it reads as one shape. */
@@ -959,7 +959,7 @@ function showIdle(index){
 const frameStep=dance.frames[1].count-dance.frames[0].count;
 function reached(hold){
   if(!lively())return 1;
-  const key=hold.join(),held=t=>frameAt(t).hands.some(other=>other.join()===key);
+  const key=hold.slice(0,4).join(),held=t=>frameAt(t).hands.some(other=>other.slice(0,4).join()===key);
   const steps=Math.ceil(armCounts/frameStep),part=(time/frameStep%1+1)%1;
   const run=way=>{let n=0;while(n<steps && held(time+way*(n+1)*frameStep))n++;return n;};
   const since=(run(-1)+part)*frameStep,left=(run(1)+1-part)*frameStep;
@@ -977,6 +977,9 @@ function dancer(parent,d){
   return {g,body,label:el('text',{x:0,y:5.7,class:'dancer-label'},g)};
 }
 const nodes=dance.dancers.map(d=>dancer(scene,d));
+// Hands held up, in an arch or for a turn under them, are drawn over whoever is under them:
+// over every dancer but the ones whose arms they are, who are moved above them meanwhile.
+const raised=el('g',{id:'raised','stroke-linecap':'round'},scene);
 // A landing place is the dancer's own shape in four layers: glow, rim, a cover that hides
 // the lines inside, and a tint.
 const ghostNodes=dance.dancers.map(d=>{
@@ -1337,16 +1340,26 @@ function drawDancers(frame,round=Math.min(dance.events.at(-1).round,Math.floor(M
     return [x+reach*Math.cos(turn),y+reach*Math.sin(turn)];
   };
   hands.replaceChildren();
-  hands.style.strokeWidth=1.7*bounds.dancerScale;
+  raised.replaceChildren();
+  hands.style.strokeWidth=raised.style.strokeWidth=1.7*bounds.dancerScale;
+  // A raised hold names which of its two dancers, if either, is under it. The other stays
+  // on top of their own arm.
+  const above=new Set(frame.hands.flatMap(([a,b,,,under])=>under?[a,b].filter(i=>!under.includes(i)):[]));
+  const order=[...above].sort().join();
+  if(order!==raised.dataset.above){
+    raised.dataset.above=order;
+    raised.before(...nodes.filter((_,i)=>!above.has(i)).map(({g})=>g));
+    raised.after(...nodes.filter((_,i)=>above.has(i)).map(({g})=>g));
+  }
   for(const hold of frame.hands){
-    const [a,b,ah,bh]=hold;
+    const [a,b,ah,bh,up]=hold,layer=up?raised:hands;
     if(!included(a)||!included(b))continue;
     const [x1,y1]=shoulder(frame.poses[a],ah),[x2,y2]=shoulder(frame.poses[b],bh);
     // Each arm reaches half the way to the other, and they meet as one line.
     const half=reached(hold)/2;
-    if(half>=.5){el('line',{x1,y1,x2,y2},hands);continue;}
-    el('line',{x1,y1,x2:x1+(x2-x1)*half,y2:y1+(y2-y1)*half},hands);
-    el('line',{x1:x2,y1:y2,x2:x2+(x1-x2)*half,y2:y2+(y1-y2)*half},hands);
+    if(half>=.5){el('line',{x1,y1,x2,y2},layer);continue;}
+    el('line',{x1,y1,x2:x1+(x2-x1)*half,y2:y1+(y2-y1)*half},layer);
+    el('line',{x1:x2,y1:y2,x2:x2+(x1-x2)*half,y2:y2+(y1-y2)*half},layer);
   }
 }
 function draw(){

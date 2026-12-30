@@ -961,3 +961,30 @@ def test_a_crossing_that_outlasts_a_short_figure_is_marked_to_its_end():
         for dancer in crossing["dancers"]:
             assert frames[start][dancer][:2] != frames[start + 8][dancer][:2]
             assert frames[start + 8][dancer][:2] == frames[start + 12][dancer][:2]
+
+
+def test_an_arch_is_made_of_hands_held_up():
+    # In a dip and dive the couple going over join hands above the couple going under. The
+    # hold says it is raised, and no other hold says anything of the kind.
+    data = compile_file(DANCES / "under-and-over.dance.yaml").data
+    dive = next(event for event in data["events"] if event["figure"] == "dip-and-dive")
+    during = [
+        f for f in data["frames"] if dive["start"] < f["count"] < dive["start"] + dive["counts"]
+    ]
+    arches = [hold for frame in during for hold in frame["hands"] if len(hold) == 5]
+    # Neither of the two who make an arch is under it.
+    assert arches and all(hold[4] == [] for hold in arches)
+    assert any(len(hold) == 4 for frame in during for hold in frame["hands"])
+    before = [f for f in data["frames"] if f["count"] < dive["start"]]
+    assert all(len(hold) == 4 for frame in before for hold in frame["hands"])
+    # A couple under an arch are between the two who make it.
+    passed = False
+    for frame in during:
+        for a, b, *_ in (hold for hold in frame["hands"] if len(hold) == 5):
+            (ax, ay), bx = frame["poses"][a][:2], frame["poses"][b][0]
+            passed |= any(
+                min(ax, bx) < x < max(ax, bx) and abs(y - ay) < 20
+                for i, (x, y, _) in enumerate(frame["poses"])
+                if i not in (a, b)
+            )
+    assert passed

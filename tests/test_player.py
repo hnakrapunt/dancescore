@@ -2569,3 +2569,56 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
             expect(music).to_have_attribute("aria-pressed", "false")
         finally:
             browser.close()
+
+
+def test_hands_held_up_are_drawn_over_the_dancers(tmp_path):
+    from playwright.sync_api import sync_playwright
+
+    compiled = compile_file(DANCES / "under-and-over.dance.yaml")
+    dive = next(e for e in compiled.data["events"] if e["figure"] == "dip-and-dive")
+    write_player(compiled, tmp_path)
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.goto((tmp_path / "index.html").as_uri())
+            page.wait_for_function("window.dancescore")
+
+            def arching(frame):
+                return {i for a, b, _, _, *up in frame["hands"] if up for i in (a, b)}
+
+            # A moment with an arch up and other hands held low, the same just before and after.
+            frames = compiled.data["frames"]
+            frame = next(
+                now
+                for before, now, after in zip(frames, frames[1:], frames[2:])
+                # The player seeks to whole counts.
+                if now["count"] > dive["start"]
+                and now["count"] % 1 == 0
+                and arching(now)
+                and any(len(hold) == 4 for hold in now["hands"])
+                and arching(before) == arching(now) == arching(after)
+            )
+            page.evaluate(f"dancescore.seek({frame['count']})")
+            # An arch's arms are painted over every dancer but the two whose arms they are.
+            # Arms held low stay under everyone.
+            assert page.locator("#raised line").count() > 0
+            assert page.locator("#hands line").count() > 0
+            over = page.evaluate("""() => {
+                const after=(a,b)=>Boolean(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
+                const low=document.querySelector('#hands'),high=document.querySelector('#raised');
+                const dancers=[...document.querySelectorAll('[data-dancer]')];
+                if(!dancers.every(d=>after(low,d)))throw new Error('an arm held low is over a dancer');
+                return dancers.map(d=>after(high,d));
+            }""")
+            ids = page.locator("[data-dancer]").evaluate_all(
+                "els => els.map(el => el.dataset.dancer)"
+            )
+            names = [dancer["id"] for dancer in compiled.data["dancers"]]
+            assert {names.index(name) for name, on_top in zip(ids, over) if on_top} == arching(
+                frame
+            )
+            page.evaluate("dancescore.seek(2)")
+            assert page.locator("#raised line").count() == 0
+        finally:
+            browser.close()

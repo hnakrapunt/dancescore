@@ -92,7 +92,7 @@ movements:
 | `parameters` | What a figure may set, each a JSON Schema. Every figure also sets `counts`. |
 | `set` | The shape of set the movement is danced in. The shape checks that dancers stand where it needs them, and names them: their roles, a few values each, and the dancers they are related to. |
 | `dancers` | Rules that place dancers. Each dancer takes the first rule whose `who` names one of their roles and whose `if` holds. `at` is where they stand and `facing` the way they face, as formulas of `u`, which runs from 0 to 1 through the movement. A dancer with no rule, or no `at` or `facing`, stays as they were. |
-| `hands` | Rules for holds: `who` gives a hand to the dancer related to them as `with`, `when` that holds. `give` is the pair of hands, theirs and then the other’s, or `both`. |
+| `hands` | Rules for holds: `who` gives a hand to the dancer related to them as `with`, `when` that holds. `give` is the pair of hands, theirs and then the other’s, or `both`. `raised` says the hands are held up: `true` for an arch, or a formula giving `'self'` or `'other'` when the one who gives the hand or the one who takes it turns under them. Raised arms are drawn over whoever is under them, never over the dancers whose arms they are. |
 | `let`, `each` | `let` holds values and functions the whole set shares, `each` those worked out for every dancer, and a rule’s own `let` those for the dancers it places. A function is written `name(arguments)`. Each can use the ones above it. |
 | `require` | What must hold for the movement to be danced, with the message to give `else`. |
 | `relations` | Names further dancers by a relation the shape gives, as the ladies chain does to find the dancer of the other role across the set. |
