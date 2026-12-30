@@ -23,12 +23,22 @@ jobs:
       - run: uv run --locked python tools/build_app.py
         env:
           DANCESCORE_SITE_URL: https://hnakrapunt.github.io/dancescore/
-      - run: uv run --locked pytest -q
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: build/site
+  # The tests run beside the build, and nothing is published unless both succeed.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.3'
+      - run: uv run --locked pytest -q
   deploy:
-    needs: build
+    needs:
+      - build
+      - test
     runs-on: ubuntu-latest
     permissions:
       pages: write
