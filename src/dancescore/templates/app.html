@@ -136,7 +136,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   <p id="hint" hidden>Drop the file here or choose it with Open file. Include any local figure libraries.</p>
   <!-- Your own dance opens from the top of the page, before the list. -->
   <form id="remote">
-    <input type="url" required id="address" placeholder="https://…/dance.yaml" aria-label="Dance YAML URL" autocomplete="off">
+    <input type="url" required id="address" placeholder="https://… link to a dance spec" aria-label="Link to a dance spec" autocomplete="off">
     <button>Open URL</button>
     <button type="button" id="choose">Open file</button>
   </form>
@@ -334,7 +334,8 @@ async function revealFloor() {
   // A new dance may take over the loading screen before the reveal ends.
   await Promise.all(revealing.map(animation=>animation.finished)).catch(()=>{});
 }
-async function display(result, name) {
+// `spec` gives the text of the dance's own file, for the player to offer as a download.
+async function display(result, name, spec) {
   if (result.error) {
     $('notice').textContent = result.error;
     return;
@@ -354,6 +355,7 @@ async function display(result, name) {
   frame.dance = result.dance;
   frame.srcdoc = page;
   await loaded;
+  if(spec)frame.contentWindow.dancescore.offerSpec(spec);
   await revealFloor();
 }
 // Local filenames are opaque browser keys, separate from catalog IDs and remote URLs.
@@ -400,9 +402,9 @@ async function linkDance(name, selection, id) {
 async function fetchYaml(url){
   const response=await fetch(url,{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',
     signal:AbortSignal.timeout(15000)});
-  if(!response.ok)throw Error(`Could not load YAML (HTTP ${response.status}).`);
+  if(!response.ok)throw Error(`Could not load the dance spec (HTTP ${response.status}).`);
   if(response.headers.get('content-type')?.includes('text/html'))
-    throw Error('That link returned a webpage. Use the raw YAML URL.');
+    throw Error('That link returned a webpage. Use a link to the dance spec itself.');
   const reader=response.body.getReader(), decoder=new TextDecoder();
   let text='',size=0;
   for(;;){
@@ -411,7 +413,7 @@ async function fetchYaml(url){
     size+=value.byteLength;
     if(size>8000000){
       await reader.cancel();
-      throw Error('Choose a YAML file under 8 MB.');
+      throw Error('Choose a dance spec under 8 MB.');
     }
     text+=decoder.decode(value,{stream:true});
   }
@@ -439,7 +441,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
     }else{
       url=URL.parse(value);
       if(!url || url.protocol!=='https:' || url.username || url.password)
-        throw Error('Use a public HTTPS link to a raw YAML file.');
+        throw Error('Use a public HTTPS link to a dance spec.');
       startCompiler();
       name=url.pathname.split('/').pop()||'remote.dance.yaml';
       sources={[name]:await fetchYaml(url)};
@@ -455,7 +457,8 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
     }
     if(id!==generation)return;
     if(!result.error)setSource(key,value);
-    await display(result,name);
+    await display(result,name,async()=>({name,text:sources?.[name]
+      ??await (await fetch('dances/'+encodeURIComponent(name),{signal:AbortSignal.timeout(15000)})).text()}));
   }catch(error){
     if(id===generation)$('notice').textContent=error instanceof TypeError
       ?'Unable to load the dance. Check the connection and that the server allows cross-origin requests (CORS).'
@@ -537,7 +540,7 @@ async function setupLibrary(){
       // The dance's own file is the plain download; a figure library it brings along is named.
       if(name===slug+'.dance.yaml'){
         source.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
-        source.title='Download YAML';
+        source.title='Download dance spec';
       }else{
         source.textContent='Figures';
         source.className='figures';
@@ -631,7 +634,7 @@ async function restoreDance(name) {
     if(saved?.sources) {
       const result=await compile(saved.sources,name);
       if(generation!==id)return;
-      await display(result,'Saved copy · '+name);
+      await display(result,'Saved copy · '+name,async()=>({name,text:saved.sources[name]}));
       if(saved.handles){
         reconnect.hidden=false;
         reconnect.onclick=async ()=>{
@@ -641,7 +644,7 @@ async function restoreDance(name) {
           } catch {
             // The file may have moved.
           }
-          $('notice').textContent='Use Open YAML to select the original files again.';
+          $('notice').textContent='Use Open file to select the original files again.';
         };
       }
       return;
@@ -669,7 +672,7 @@ async function openFiles(files, handles) {
     const result=await compile(sources,name);
     if(generation!==id)return;
     if(!result.error)await linkDance(name,{handles,sources},id);
-    if(generation===id)await display(result,name);
+    if(generation===id)await display(result,name,async()=>({name,text:sources[name]}));
   } catch {
     if (generation === id) $('notice').textContent = 'Could not open the dance in this browser.';
   } finally {

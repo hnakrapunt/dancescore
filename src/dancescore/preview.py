@@ -32,12 +32,12 @@ def check_selection(value):
 def open_selection(selected):
     try:
         if not isinstance(selected, dict) or not all(isinstance(v, str) for v in selected.values()):
-            raise DanceError("Expected a selection of YAML files.")
+            raise DanceError("Expected a selection of dance files.")
         dances = [name for name in selected if name.endswith((".dance.yaml", ".dance.yml"))]
         if len(selected) == 1:
             dances = list(selected)
         if len(dances) != 1:
-            raise DanceError("Choose one .dance.yaml file and its optional libraries.")
+            raise DanceError("Choose one dance spec and its optional libraries.")
 
         def isolated(source):
             if str(source) not in selected:

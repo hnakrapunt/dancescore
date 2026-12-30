@@ -917,7 +917,9 @@ def test_mp4_export_is_the_gif_as_a_video(tmp_path):
             expect(page.get_by_role("button", name="Cancel MP4 export")).to_be_visible()
             page.keyboard.press("v")
             expect(status).to_have_text("MP4 export canceled.")
-            page.get_by_role("button", name="Save a GIF or video", exact=True).click()
+            page.get_by_role(
+                "button", name="Save a GIF, video or the dance spec", exact=True
+            ).click()
             expect(page.get_by_role("menuitem")).to_have_text(["GIF picture", "MP4 video"])
             expect(page.get_by_role("menuitem", name="GIF")).to_be_focused()
             page.keyboard.press("ArrowDown")
@@ -961,7 +963,9 @@ def test_mp4_export_is_the_gif_as_a_video(tmp_path):
             bare.add_init_script("delete window.VideoEncoder")
             bare.goto((tmp_path / "index.html").as_uri())
             bare.wait_for_function("window.dancescore")
-            bare.get_by_role("button", name="Save a GIF or video", exact=True).click()
+            bare.get_by_role(
+                "button", name="Save a GIF, video or the dance spec", exact=True
+            ).click()
             expect(bare.get_by_role("menuitem")).to_have_text(["GIF picture"])
             bare.keyboard.press("Escape")
             bare.keyboard.press("v")
@@ -2431,6 +2435,41 @@ def test_loading_title_lands_on_the_heading_word_for_word(built, size):
             # The loading screen is gone before its animations let go of it.
             page.evaluate("held.forEach(animation=>animation.finish())")
             page.wait_for_function("!document.getElementById('loading').open")
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("hosted", [True, False], ids=["website", "offline app"])
+def test_an_open_dance_offers_its_own_spec_to_save(built, hosted):
+    from playwright.sync_api import expect, sync_playwright
+
+    base = "https://example.org/dancescore/"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": 1100, "height": 800})
+
+            def serve(route):
+                name = urlsplit(route.request.url).path.removeprefix("/dancescore/") or "index.html"
+                target = built / "site" / name
+                route.fulfill(path=target if target.is_file() else target.with_suffix(".html"))
+
+            page.route(base + "**", serve)
+            page.goto(base if hosted else (built / "DanceScore.html").as_uri())
+            page.keyboard.type("orchard")
+            page.keyboard.press("Enter")
+            player = page.frame_locator("#player")
+            expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
+            player.locator("#export").click()
+            spec = player.get_by_role("menuitem", name="Dance spec")
+            expect(spec).to_be_visible()
+            with page.expect_download() as download:
+                spec.click()
+            # The file is the dance as it was written, under its own name.
+            assert download.value.suggested_filename == "orchard-lane.dance.yaml"
+            written = (DANCES / "orchard-lane.dance.yaml").read_bytes()
+            assert Path(download.value.path()).read_bytes() == written
+            expect(player.locator("#export-status")).to_have_text("Dance spec download started.")
         finally:
             browser.close()
 

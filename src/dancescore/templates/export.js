@@ -320,8 +320,14 @@ async function renderVideo({codecs=videoCodecs,longest=videoLongest,rate=videoRa
     if(encoder.state!=='closed')encoder.close();
   }
 }
-// The Save key opens a menu of the two kinds of file. While one renders the key cancels it.
+// The Save key opens a menu of the kinds of file. While one renders the key cancels it.
+// The dance's own spec is saved as written, under its own name, when the page has it.
+let specOf=null;
 const kinds={
+  spec:{name:'Dance spec',type:'application/yaml',render:async()=>{
+    const {name,text}=await specOf();
+    return new File([text],name,{type:'application/yaml'});
+  }},
   gif:{name:'GIF',type:'image/gif',render:options=>renderGif(options)},
   mp4:{name:'MP4',type:'video/mp4',render:options=>renderVideo(options)},
 };
@@ -336,7 +342,7 @@ exportButton.toggleAttribute('data-share',shares);
 // A browser with no video encoder offers the GIF alone.
 videoCodec(videoLongest,videoLongest*9/16).then(codec=>{exportMenu.querySelector('[value=mp4]').hidden=!codec;});
 function labelExport(){
-  const label=exportController?`Cancel ${exportController.kind.name} export`:readyFile?`Share ${readyFile.kind.name}`:'Save a GIF or video';
+  const label=exportController?`Cancel ${exportController.kind.name} export`:readyFile?`Share ${readyFile.kind.name}`:'Save a GIF, video or the dance spec';
   exportButton.setAttribute('aria-label',label);
   exportButton.title=label;
   exportButton.toggleAttribute('data-ready',Boolean(readyFile));
@@ -377,13 +383,13 @@ async function save(kind){
   exportStatus.classList.remove('error');
   exportStatus.textContent=`Preparing ${kind.name}.`;
   try{
-    const file=exportFile(await kind.render({
+    const made=await kind.render({
       signal:exportController.signal,
       onProgress:value=>{
         exportPercent.textContent=`${kind.name} ${Math.round(value*100)}%`;
         exportButton.style.setProperty('--progress',value);
       },
-    }),kind);
+    }),file=made instanceof File?made:exportFile(made,kind);
     exportController.signal.throwIfAborted();
     if(!shares)download(file,kind);
     // A browser opens the share sheet only in answer to a tap. A file that took longer
