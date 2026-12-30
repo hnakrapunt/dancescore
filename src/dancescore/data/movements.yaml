@@ -1386,11 +1386,14 @@ movements:
         sweep(80, lane(0), 2 * gone) if gone < 0.5
         else sweep(lane(2 * couples - 1), 80, 2 * (gone - 2 * couples) + 1) if gone > 2 * couples - 0.5
         else sweep(lane(leg), lane(leg + 1), gone - 0.5 - leg)
+      # They face the way they go, and turn about at each end as people do: beginning half a
+      # change before they get there, and coming out of it half a change after.
+      round: (spot + 1.5) % (2 * couples)
       way: >-
-        180 if spot <= couples - 1
-        else 180 + side * 180 * ease(spot - couples + 1) if spot < couples
-        else 0 if spot <= 2 * couples - 1
-        else -side * 180 * ease(spot - 2 * couples + 1)
+        -side * 180 * ease(round / 2) if round <= 2
+        else 180 if round < couples
+        else 180 + side * 180 * ease((round - couples) / 2) if round <= couples + 2
+        else 0
     dancers:
       - at: (side * wide, top + 160 * max(0, min(spot, couples - 1, 2 * couples - 1 - spot)))
         # A couple waiting to set off, or home again, faces across the set. They turn out of
