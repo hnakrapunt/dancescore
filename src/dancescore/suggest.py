@@ -39,7 +39,7 @@ class Round:
         """The floor after one more move. A move that cannot be danced here is an error."""
         poses, score, at = floor
         for name, definition, params, *_ in self.library.expand([step], self.couples, at):
-            check_place(self.library, self.formation, self.couples, name, definition, score)
+            check_place(self.formation, self.couples, name, definition, score)
             movement = self.library.movements[definition["motion"]]
             frames = movement_frames(movement, params, poses, self.dancers, self.groups, 1)
             poses = deepcopy(frames[-1]["poses"])
@@ -49,16 +49,9 @@ class Round:
 
     def state(self, floor):
         """What of the floor decides how the round can go on."""
-        figures = self.library.figures
-        needed = {figure["after"] for figure in figures.values() if "after" in figure}
         return (
             tuple(round(value, 2) for pose in floor.poses for value in pose),
             floor.at,
-            frozenset(
-                need
-                for need in needed
-                if any(self.library.is_a(name, need) for name, _ in floor.score)
-            ),
             bool(floor.score and floor.score[-1][1].get("changes-partners")),
         )
 
@@ -112,11 +105,11 @@ def choices(document, library, s, k):
             continue
         if trouble and trouble[0] < sound:
             index, reason = trouble
-            result["warned"][name] = (
-                "Leaves the round unfinished"
-                if index == len(rest)
-                else f"Breaks {named(rest[index])} after it: {reason}"
-            )
+            if index == len(rest):
+                result["warned"][name] = "Leaves the round unfinished"
+            else:
+                broken = named(rest[index])
+                result["warned"][name] = f"Breaks {broken}: {reason[0].lower()}{reason[1:]}"
     return result
 
 

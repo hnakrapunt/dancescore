@@ -8,7 +8,7 @@ How DanceScore is put together, where its limits are, and how to extend it towar
 - **One compiled timeline** feeds the player, the GIF and MP4 exports and the preview pictures. Both exports paint the same frames; the MP4 is encoded by the browser's own video encoder, H.264 where it has one and VP9 otherwise, with no audio.
 - **The compiler returns data only.** The player is one fixed page, built once, and the app hands it a compiled dance as an object. A dance’s title, notes and source reach the page through text properties, so no page is assembled from a dance’s text.
 - **Library dances are published compiled**, so only a visitor’s own YAML needs the compiler in the browser.
-- **Rules live in the library.** Which formations a figure belongs to, what it must come after and whether it ends the round are stated in the figure library, not in the compiler. A new figure brings its own rules, and the tests check every figure against them.
+- **Rules live in the library.** Which formations a figure belongs to and whether it ends the round are stated in the figure library, not in the compiler. A new figure brings its own rules, and the tests check every figure against them.
 - **Movements enforce what the geometry supports**, even for definitions in a custom library.
 
 JSON Schema plus a semantic compiler is enough for the first vocabulary. A general choreography solver or a second schema language would add complexity before the corpus shows a need.

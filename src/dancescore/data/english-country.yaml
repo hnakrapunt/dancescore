@@ -732,7 +732,6 @@ figures:
     formations:
       - duple-minor-proper
       - duple-minor-improper
-    after: line-of-four-down
     defaults:
       counts: 8
     description: From a line of four, the ones arch and back up while the twos come under to the top.
@@ -878,7 +877,6 @@ figures:
     teaching: "Head couple join both hands, slip down the middle to the foot and back to place."
   sashay-back:
     extends: head-couple-sashay
-    after: reel-the-set
     defaults:
       counts: 8
       path: up
@@ -1010,7 +1008,6 @@ figures:
     motion: turn-under
     formations:
       - double-circle
-    after: trade-sides
     changes-partners: true
     defaults:
       counts: 4
@@ -1424,7 +1421,6 @@ figures:
       - two-couple-improper
       - duple-minor-proper
       - duple-minor-improper
-    after: fall-into-line
     defaults:
       counts: 16
     description: >-

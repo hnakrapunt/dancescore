@@ -50,9 +50,6 @@ properties:
             items:
               type: string
             description: The formations this figure can be danced in.
-          after:
-            type: string
-            description: A figure that must come earlier in the round, or an alias of it.
           changes-partners:
             type: boolean
             description: Dancers finish with a new partner, so this figure must end the round.

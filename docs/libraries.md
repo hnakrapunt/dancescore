@@ -49,11 +49,10 @@ figures:
 The library says where and when each figure is valid, and the compiler enforces it.
 
 - `formations` lists the formations it can be danced in. A figure of your own that names a `motion` must list them.
-- `after` names a figure it must follow in the round, as `sashay-back` does with `reel-the-set`.
 - `changes-partners` means it must end the round.
 - `fewest` is the fewest couples it takes.
 
-Aliases inherit all three and can override them. Beyond these, each movement only checks that dancers stand where it needs them.
+Aliases inherit all three and can override them. What a figure can follow is not listed: each movement checks that the dancers stand where it needs them, however they came there.
 
 ### Editor support for your own library
 
@@ -130,7 +129,7 @@ A formula is arithmetic: numbers, comparisons, `a if test else b`, and calls to 
 | In a formula | Meaning |
 | --- | --- |
 | `u`, `counts`, `n` | The moment, the length in counts, and the number of dancers in the set. |
-| `home`, `turned`, `role` | Where the dancer began, the way they faced, and `men` or `women`. |
+| `home`, `turned`, `role` | Where the dancer began, the way they faced, and `men` or `women`. Whatever came before decides `turned`, so face by it only a dancer who stays in place, or as they set off. |
 | `partner`, `neighbor`, … | Where a related dancer began. `role_of('partner')` is their role. |
 | `here` | In `facing`, where the dancer stands now. |
 | `track(v)` | Where the dancer stands at moment `v`. `heading(track, u)` is the way they walk, or while they stand, the way they last walked or are about to. |

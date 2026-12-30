@@ -123,10 +123,6 @@ RULES = {
         "items": {"type": "string"},
         "description": "The formations this figure can be danced in.",
     },
-    "after": {
-        "type": "string",
-        "description": "A figure that must come earlier in the round, or an alias of it.",
-    },
     "changes-partners": {
         "type": "boolean",
         "description": "Dancers finish with a new partner, so this figure must end the round.",
@@ -404,7 +400,6 @@ class Library:
     def __init__(self, paths=(), *, loader=load_yaml):
         self.raw = {}
         self.figures = {}
-        self.lineage = {}
         self.ids = []
         self.formations = {}
         self.icons = {}
@@ -468,9 +463,6 @@ class Library:
         }
         for name in self.raw:
             self._resolve(name, [])
-        for name, figure in self.figures.items():
-            if "after" in figure and "motion" not in self.figures.get(figure["after"], {}):
-                raise DanceError(f"{name}.after: unknown figure {figure['after']}")
         self._check_macros()
         for name in self.figures:
             if self.icon(name) not in self.icons:
@@ -573,7 +565,6 @@ class Library:
                 except (ValueError, KeyError, TypeError) as exc:
                     raise DanceError(f"{name}.{key}: {exc}") from exc
         self.figures[name] = result
-        self.lineage[name] = [name, *self.lineage.get(parent, [])]
         return result
 
     def start(self, formation, units):
@@ -609,10 +600,6 @@ class Library:
                 for dancer, (x, y, _) in zip(dancers, poses)
             ],
         }
-
-    def is_a(self, name, figure):
-        """Whether a figure is the named one or an alias of it."""
-        return figure in self.lineage[name]
 
     def _check_macros(self):
         checked = set()

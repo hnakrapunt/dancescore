@@ -119,7 +119,7 @@ def step_path(document, s, k):
     return ("sections", s, "sequence", k) if "sections" in document else ("sequence", k)
 
 
-def check_place(library, formation, couples, name, definition, score):
+def check_place(formation, couples, name, definition, score):
     """The library says where, and when in the round, each figure may be danced."""
     if formation not in definition["formations"]:
         raise DanceError(
@@ -128,9 +128,6 @@ def check_place(library, formation, couples, name, definition, score):
         )
     if couples < definition.get("fewest", 1):
         raise DanceError(f"{name} takes at least {definition['fewest']} couples")
-    after = definition.get("after")
-    if after and not any(library.is_a(earlier, after) for earlier, *_ in score):
-        raise DanceError(f"{name} must come after {after} in the round")
     if score and score[-1][1].get("changes-partners"):
         raise DanceError(f"{score[-1][0]} changes partners, so it must end the round")
 
@@ -225,7 +222,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
             at = step_path(document, s, k)
             with placed(*at):
                 for name, definition, params, said, ahead in library.expand([step], couples, cycle):
-                    check_place(library, formation, couples, name, definition, score)
+                    check_place(formation, couples, name, definition, score)
                     if len(score) >= 1024:
                         raise DanceError("Expanded dance exceeds 1024 figures")
                     score.append(
@@ -405,14 +402,10 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                     "round": repetition + 1,
                 }
                 if cue["end"] > cue["deadline"]:
-                    warnings.append(
-                        f"Round {repetition + 1}, {name}: estimated call overruns its window by "
-                        f"{cue['end'] - cue['deadline']:.1f} counts"
-                    )
+                    over = cue["end"] - cue["deadline"]
+                    warnings.append(f"The call for {name} runs {over:.1f} counts too long")
                 if cues and cue["start"] < cues[-1]["end"]:
-                    warnings.append(
-                        f"Round {repetition + 1}, {name}: estimated call overlaps previous call"
-                    )
+                    warnings.append(f"The call for {name} begins before the last one ends")
                 cues.append(cue)
         # A dance still being written is shown as far as it goes, and says what it lacks.
         ends = partial(
@@ -482,7 +475,8 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
             "cues": cues,
             "frames": frames,
         },
-        warnings,
+        # Said once, though it is so in every round.
+        list(dict.fromkeys(warnings)),
         unfinished,
         (dancers, poses, groups, ends),
     )

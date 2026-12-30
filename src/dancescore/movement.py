@@ -232,14 +232,14 @@ def three_couples(scene):
     if len(rows) != 6 or any(
         not close(poses[i], [80 if n % 2 else -80, 160 * (n // 2)]) for n, i in enumerate(rows)
     ):
-        raise DanceError("Figure requires three couples in longways places")
+        raise DanceError("Needs three couples in longways places")
     return rows
 
 
 def four(scene, group, partners):
     """The dancers of a hands four by place: top left, top right, bottom left, bottom right."""
     if len(group) != 4:
-        raise DanceError("Figure requires a four-person set")
+        raise DanceError("Needs a four-person set")
     poses = scene.initial
     slots = sorted(group, key=lambda i: (round(poses[i][1], 2), poses[i][0]))
     a, b, c, d = (poses[i] for i in slots)
@@ -251,7 +251,7 @@ def four(scene, group, partners):
         and abs(b[0] - a[0] - 160) < 0.01
         and abs(c[1] - a[1] - 160) < 0.01
     ):
-        raise DanceError("Figure requires a square minor set with dancers in the four places")
+        raise DanceError("Needs a square minor set with dancers in the four places")
     couple = [scene.dancers[i]["couple"] for i in slots]
     if partners and (couple[0] != couple[1] or couple[2] != couple[3]):
         raise DanceError("Changes must start across with partner; current partners are not across")
@@ -332,7 +332,7 @@ def ring(scene, options):
 def couples_ring(scene, options):
     """Couples side by side round one circle, each a man and the woman beside him."""
     if any(len(group) != 2 for group in scene.groups):
-        raise DanceError("Figure requires partners side by side around a circle")
+        raise DanceError("Needs partners side by side around a circle")
     members = scene.everyone
     shape = Shape(members, V((0, 0)))
     shape.shared["couples"] = len(scene.groups)
@@ -375,7 +375,7 @@ def line_of_four(scene, options):
             not close(scene.initial[i], [x, scene.initial[line[0]][1]])
             for i, x in zip(line, (-reach[0], -reach[1], reach[1], reach[0]))
         ):
-            raise DanceError("Figure requires a line of four across the set")
+            raise DanceError("Needs a line of four across the set")
         shape = Shape(line, centre_of(scene.initial, line))
         shape.role("ends", [line[0], line[3]])
         shape.role("middles", line[1:3])
@@ -388,7 +388,7 @@ def line_of_four(scene, options):
 
 def lines_of_three(scene, group):
     """Each line of three in a set of two that face each other."""
-    message = "Figure requires two lines of three facing each other"
+    message = "Needs two lines of three facing each other"
     poses = scene.initial
     by_three = {}
     for i in group:
@@ -492,7 +492,7 @@ def pairs(scene, options):
             )
         ]
         if any(len(pair) != 2 for pair in found):
-            raise DanceError(f"Figure requires two {who}s to dance together")
+            raise DanceError(f"Needs two {who}s to dance together")
         if who != "neighbor":
             for group, pair in zip(scene.groups, found):
                 # Those on a corner dance in the middle, where the other two make them room.
@@ -520,7 +520,7 @@ def longways(scene, options):
     alley, reel = scene.constants["ALLEY"], scene.constants["REEL"]
     poses, members = scene.initial, scene.everyone
     if options.get("below"):
-        after_reel = "Figure requires the head couple in the middle below the foot of the set"
+        after_reel = "Needs the head couple in the middle below the foot of the set"
         head = sorted((i for i in members if abs(poses[i][0]) < 80), key=lambda i: poses[i][0])
         if len(head) != 2:
             raise DanceError(after_reel)
@@ -530,10 +530,10 @@ def longways(scene, options):
             raise DanceError(after_reel)
     else:
         head, *lines = in_rows(
-            scene, members, 80, "Figure requires partners across from each other in two lines"
+            scene, members, 80, "Needs partners across from each other in two lines"
         )
     if not lines:
-        raise DanceError("Figure requires at least two couples")
+        raise DanceError("Needs at least two couples")
     shape = Shape([*head, *(i for row in lines for i in row)])
     shape.role("head", head)
     shape.role("lines", shape.members[2:])

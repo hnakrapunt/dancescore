@@ -2,6 +2,7 @@ import json
 import re
 from contextlib import suppress
 from copy import deepcopy
+from functools import cache
 from itertools import accumulate, combinations, pairwise
 from math import cos, dist, radians, sin
 from pathlib import Path
@@ -20,10 +21,12 @@ from dancescore.compiler import (
 )
 from dancescore.geometry import angle_to, heading, unhurried
 from dancescore.library import DanceError, Library, load_yaml
+from dancescore.movement import movement_frames
 from dancescore.outputs import player_page
 from dancescore.paths import cut_points, stubs
 from dancescore.preview import open_selection
 from dancescore.schema import dance_schema
+from dancescore.suggest import Round
 from dancescore.thumbnail import (
     defining_moment,
     defining_moments,
@@ -42,10 +45,33 @@ FIGURES = {name: figure for name, figure in Library().figures.items() if "motion
 MOVEMENTS = Library().movements
 
 
-def lead_in(name):
-    """The figures the library says must come before this one, first to last."""
-    after = FIGURES[name.removeprefix("any-")].get("after")
-    return [*lead_in(after), after] if after else []
+@cache
+def round_in(formation):
+    """A round with nothing danced in it yet."""
+    return Round({"title": "Way in", "formation": formation, "sections": []}, Library())
+
+
+@cache
+def lead_in(name, formation=None):
+    """The fewest figures that bring the dancers to where this one can begin."""
+    name = name.removeprefix("any-")
+    formation = formation or FIGURES[name]["formations"][0]
+    way = round_in(formation)
+
+    def after(floors, figures):
+        for before, floor in floors:
+            for figure in figures:
+                with suppress(DanceError):
+                    yield (*before, figure), way.dance(floor, figure)
+
+    floors = [((), way.start)]
+    for _ in range(3):
+        if found := next(after(floors, [name]), None):
+            return found[0][:-1]
+        # Many figures leave the same floor, and need only be danced on from once.
+        floors = {way.state(floor): (path, floor) for path, floor in after(floors, way.figures)}
+        floors = list(floors.values())
+    raise AssertionError(f"Nothing leads into {name} in {formation}")
 
 
 def dance_figures(library, formation, sequence, couples=None):
@@ -94,29 +120,52 @@ def test_library_decides_where_each_figure_is_danced(name):
                     with pytest.raises(DanceError, match=f"{name} takes at least"):
                         dance_figures(library, formation, [name], couples)
                 else:
-                    dance_figures(library, formation, [*lead_in(name), name], couples)
+                    dance_figures(library, formation, [*lead_in(name, formation), name], couples)
         else:
             with pytest.raises(DanceError, match=f"{name} is not danced in {formation}"):
                 dance_figures(library, formation, [name])
 
 
-def test_library_decides_which_figure_must_come_before_another(tmp_path):
-    path = tmp_path / "aliases.yaml"
-    aliases = {f"any-{name}": {"extends": name} for name in FIGURES}
-    path.write_text(
-        json.dumps({"format": "dancescore-library/0.1", "id": "aliases/1", "figures": aliases})
-    )
-    library = Library([path])
-    for name, figure in FIGURES.items():
-        if "after" not in figure:
-            continue
-        for formation in figure["formations"]:
-            before = lead_in(name)
-            for sequence in ([name], [*before[:-1], name, before[-1]]):
-                with pytest.raises(DanceError, match=f"{name} must come after {figure['after']}"):
-                    dance_figures(library, formation, sequence)
-            # An alias of the earlier figure will do, and an alias needs what its figure needs.
-            dance_figures(library, formation, [*before[:-1], f"any-{before[-1]}", f"any-{name}"])
+def test_a_figure_follows_any_that_leaves_the_dancers_where_it_begins():
+    led = {name: lead_in(name) for name in FIGURES}
+    assert any(led.values())
+    for name, before in led.items():
+        # Without them, the places the dancers stand in refuse it.
+        if before:
+            with pytest.raises(DanceError, match=name):
+                dance_figures(Library(), FIGURES[name]["formations"][0], [name])
+
+
+@pytest.mark.parametrize("name", FIGURES)
+def test_a_figure_faces_its_dancers_the_same_way_however_they_arrive(name):
+    """One who only stands or turns in place keeps the way they faced. One who goes somewhere has
+    a way to face as they do, which is the figure's to say and not that of whatever came before."""
+    library = Library()
+    for formation in FIGURES[name]["formations"]:
+        way = Round({"title": "Facing", "formation": formation, "sections": []}, library)
+        floor = way.start
+        for before in lead_in(name, formation):
+            floor = way.dance(floor, before)
+        _, definition, params, *_ = next(iter(library.expand([name], way.couples, floor.at)))
+        movement = library.movements[definition["motion"]]
+        straight, turned = (
+            movement_frames(
+                movement,
+                params,
+                [[x, y, (facing + turn) % 360] for x, y, facing in floor.poses],
+                way.dancers,
+                way.groups,
+            )
+            for turn in (0, 90)
+        )
+        for i, (*home, _) in enumerate(floor.poses):
+            if max(dist(home, frame["poses"][i][:2]) for frame in straight) < 48:
+                continue
+            for one, other in zip(straight, turned):
+                # They have had time to turn to it by now.
+                if one["count"] >= 0.75 * params["counts"]:
+                    off = abs((one["poses"][i][2] - other["poses"][i][2] + 180) % 360 - 180)
+                    assert off < 5, f"{formation}: dancer {i} at count {one['count']}"
 
 
 def test_library_decides_which_figures_end_a_round():
@@ -125,7 +174,7 @@ def test_library_decides_which_figures_end_a_round():
         if figure.get("changes-partners"):
             for formation in figure["formations"]:
                 with pytest.raises(DanceError, match=f"{name} changes partners"):
-                    dance_figures(library, formation, [*lead_in(name), name, name])
+                    dance_figures(library, formation, [*lead_in(name, formation), name, name])
 
 
 def test_a_figure_claimed_for_the_wrong_formation_is_refused_not_broken(tmp_path):
@@ -151,8 +200,8 @@ def test_a_figure_claimed_for_the_wrong_formation_is_refused_not_broken(tmp_path
 @pytest.mark.parametrize("name", Library().figures)
 def test_every_figure_leaves_dancers_room_wherever_it_is_danced(name):
     library = Library()
-    before = lead_in(name) if name in FIGURES else []
     for formation in library.danced_in(name):
+        before = lead_in(name, formation) if name in FIGURES else []
         document = {"title": "Room", "formation": formation, "sequence": [*before, name]}
         data = compile_document(document, library, draft=True).data
         for problem in crowded(data):
@@ -698,7 +747,6 @@ def test_duplicate_keys_and_source_locations(tmp_path):
             "missing formations",
         ),
         ("a: {extends: wait, formations: [ballroom]}", "unknown formation ballroom"),
-        ("a: {extends: wait, after: nothing}", "unknown figure nothing"),
         ("a: {sequence: [wait], formations: [circle]}", "take their rules from their figures"),
         ("a: {sequence: [wait], call: Wait}", "give both call and teaching, or neither"),
         ("a: {sequence: [wait], call: '{counts}', teaching: Wait}", "no parameters to name"),
@@ -751,7 +799,10 @@ def test_preroll_fade_and_call_timing():
     assert not result.warnings
     document["calling"]["profile"] = "teaching"
     document["calling"]["lead"] = 2
-    assert compile_document(document, Library()).warnings
+    warnings = compile_document(document, Library()).warnings
+    # What is so in every round is said once.
+    assert warnings and len(set(warnings)) == len(warnings)
+    assert not any("Round" in warning for warning in warnings)
     document["calling"]["fade-after"] = 0
     result = compile_document(document, Library())
     assert result.data["preroll-counts"] == 0

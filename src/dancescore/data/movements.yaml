@@ -708,7 +708,9 @@ movements:
           spot(w): >-
             mix(centre, rotate(home, centre, 2 * pi * turns * w),
             1 - (1 - SWING_APART / apart) * sin(min(1, min(w, 1 - w) * 8 * turns) * pi / 2) ** 2)
-          still: (90 if flank < 0 else 270) if beside and u > 0.5 else turned
+          still: >-
+            turned if u <= 0.5
+            else (90 if flank < 0 else 270) if beside else angle_to(home, partner)
         at: spot(u)
         # They turn from the way they face to walk round, each turned in toward the other as
         # in a ballroom hold, and open out to face across.
@@ -1175,12 +1177,13 @@ movements:
     require:
       - each: true
         that: inside
-        else: Trade sides from men inside, then turn under from women inside
+        else: Needs the men on the inside track
     dancers:
       - at: >-
           polar(radius + sign * 48 * (1 - cos(pi * u)),
           bearing + sign * 50 * sin(pi * u) / radius)
-        facing: turned - 360 * u * member
+        # The way the ring goes, however they arrive: the man keeps to it, and the woman turns.
+        facing: degrees(bearing) - 360 * u * member
     hands:
       - with: partner
         when: member == 0 and not 0.2 < u < 0.8
@@ -1194,7 +1197,7 @@ movements:
     require:
       - each: true
         that: not inside
-        else: Trade sides from men inside, then turn under from women inside
+        else: Needs the women on the inside track, where trade sides puts them
     dancers:
       - let:
           angle: bearing - sign * pi / couples * u
