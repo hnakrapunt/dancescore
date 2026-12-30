@@ -77,6 +77,7 @@ def describe(library):
             name: {
                 "description": figure.get("description", ""),
                 "formations": figure.get("formations"),
+                "icon": library.icons[library.icon(name)],
                 # A figure made of others is danced as that many moves.
                 "moves": len(figure["sequence"]) if "sequence" in figure else 1,
                 "parameters": {

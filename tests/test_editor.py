@@ -6,7 +6,7 @@ import pytest
 from jsonschema import Draft7Validator
 
 from dancescore.editor import control, describe, edit
-from dancescore.library import Library, parse_yaml
+from dancescore.library import DanceError, Library, parse_yaml
 from dancescore.schema import dance_schema
 
 DANCES = Path(__file__).parent / "dances"
@@ -106,3 +106,46 @@ def test_a_whole_dance_previews_every_round_and_lacks_nothing():
     result = edit({"do": "preview", "files": selection(path)})
     assert "unfinished" not in result
     assert result["dance"]["duration-counts"] > result["dance"]["cycle-counts"]
+
+
+def test_every_figure_has_an_icon_from_its_library():
+    library = Library()
+    allowed = describe(library)
+    for name in library.figures:
+        assert library.icon(name) in library.icons, name
+        assert allowed["figures"][name]["icon"] == library.icons[library.icon(name)]
+    # Every drawing is used, and none is left for a figure that has the plain one.
+    assert {library.icon(name) for name in library.figures} | {"move"} == set(library.icons)
+
+
+def test_a_library_draws_its_own_icons_and_a_figure_names_one(tmp_path):
+    path = tmp_path / "own.figures.yaml"
+    spec = dedent("""\
+        format: dancescore-library/0.1
+        id: own/1
+        icons:
+          spiral: M12 12A2 2 0 1 1 14 14A4 4 0 1 1 8 12
+        figures:
+          wind-up:
+            extends: circle-left
+            icon: spiral
+          wind-up-twice:
+            sequence:
+              - wind-up
+              - circle-right
+          once-round:
+            extends: circle-left
+        """)
+    path.write_text(spec)
+    library = Library([path])
+    assert library.icons[library.icon("wind-up")] == "M12 12A2 2 0 1 1 14 14A4 4 0 1 1 8 12"
+    # A figure made of others takes the icon of its first. One that only extends keeps its parent's.
+    assert library.icon("wind-up-twice") == "spiral"
+    assert library.icon("once-round") == library.icon("circle-left")
+    # An icon must be one a library draws, and a drawing must be a path and nothing else.
+    path.write_text(spec.replace("icon: spiral", "icon: whirl"))
+    with pytest.raises(DanceError, match="wind-up.icon: unknown icon whirl"):
+        Library([path])
+    path.write_text(spec.replace("M12 12A2", "<script>M12 12A2"))
+    with pytest.raises(DanceError):
+        Library([path])

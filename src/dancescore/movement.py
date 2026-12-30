@@ -553,6 +553,7 @@ class Movement:
         self.constants = constants
         self.parameters = spec.get("parameters", {})
         self.in_place = spec.get("in-place", False)
+        self.icon = spec.get("icon")
         self.settle = spec.get("settle", True)
         self.paths_ahead = spec.get("paths-ahead")
         shape = spec.get("set", "group")

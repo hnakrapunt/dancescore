@@ -62,6 +62,21 @@ The published dance schema lists only the built-in figures, so an editor using i
 - `schemas/library.schema.yaml` is the schema for writing a library.
 - Examples: `docs/custom-library/custom.dance.yaml` and `docs/custom-library/local.figures.yaml`.
 
+### Icons
+
+Every figure has an icon, which the editor shows beside it. A library's `icons` names each drawing: the path of an SVG 24 units square, drawn as a line. A movement names the icon for the figures that dance it, and a figure can name another, as `circle-right` does:
+
+```yaml
+icons:
+  spiral: M12 12A2 2 0 1 1 14 14A4 4 0 1 1 8 12A6 6 0 1 1 18 14
+figures:
+  wind-up:
+    extends: circle-left
+    icon: spiral
+```
+
+A figure made of others takes the icon of its first, unless it names its own. One whose library gives it none takes the plain `move` icon.
+
 ## Movements
 
 A movement is the geometry behind figures: where each dancer stands and faces at every moment, and whose hands they hold. The compiler knows no movement by name.

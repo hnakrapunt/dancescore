@@ -64,7 +64,7 @@ function control(how,value,set){
 }
 // A choice among the values allowed: the one chosen, and on focus the list of them all, which
 // typing narrows. Nothing but a value from the list can be chosen.
-function chooser(choices,shown,pick){
+function chooser(choices,shown,pick,picture){
   const input=make('input',{value:words(shown??''),spellcheck:false,autocomplete:'off'});
   const list=make('ul',{hidden:true});
   const box=make('span',{className:'chooser'},input,list);
@@ -84,7 +84,7 @@ function chooser(choices,shown,pick){
     found=choices.filter(choice=>terms.every(term=>words(choice).toLowerCase().includes(term)));
     if(terms.length)found.sort((a,b)=>rank(words(a).toLowerCase(),terms.join(' '))-rank(words(b).toLowerCase(),terms.join(' ')));
     list.replaceChildren(...found.map(choice=>{
-      const item=make('li',{textContent:words(choice)});
+      const item=make('li',{},...(picture?[picture(choice)]:[]),words(choice));
       item.setAttribute('role','option');
       item.setAttribute('aria-selected',String(choice===shown));
       // The press chooses before the field can lose its focus.
@@ -200,6 +200,17 @@ function grip(kind,from){
   };
   return handle;
 }
+// The library's icon for a figure, drawn as a line.
+function iconOf(figure){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  svg.classList.add('move-icon');
+  path.setAttribute('d',editing.allowed.figures[figure]?.icon??'');
+  svg.append(path);
+  return svg;
+}
 // A named control. The name is the control's own, so a list of choices is no part of it.
 function row(label,field){
   (field.matches('input,select')?field:field.querySelector('input')).setAttribute('aria-label',label);
@@ -262,14 +273,14 @@ function drawEditor(){
       make('button',{className:'icon',textContent:'×',title:'Remove section',disabled:dance.sections.length===1,onclick:()=>{dance.sections.splice(s,1);changed({rebuild:true});}}));
     const moves=steps.map((step,k)=>{
       const at=index++,figure=figureOf(step),changes=changesOf(step),known=allowed.figures[figure];
-      const pick=control({choices:names,default:null},figure,value=>{
+      const pick=chooser(names,figure,value=>{
         // A different figure starts from its own defaults.
         steps[k]=value;
         edited({rebuild:true,at});
-      });
+      },iconOf);
       pick.querySelector('input').setAttribute('aria-label','Move');
       pick.title=known?.description??'';
-      const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{},grip('move',{s,k}),pick,
+      const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{},grip('move',{s,k}),iconOf(figure),pick,
         make('button',{className:'icon',textContent:'×',title:'Remove move',disabled:steps.length===1,onclick:()=>{steps.splice(k,1);edited({rebuild:true});}})));
       for(const [key,how] of Object.entries(known?.parameters??{})){
         // Nothing to choose where only one value is allowed.
@@ -399,8 +410,7 @@ async function saveDance(){
   const was=editing,text=await written(),name=slugOf(was.document.title)+'.dance.yaml';
   try{
     if(window.showSaveFilePicker){
-      const handle=await showSaveFilePicker({suggestedName:name,
-        types:[{description:'Dance spec',accept:{'application/yaml':['.yaml']}}]});
+      const handle=await showSaveFilePicker({suggestedName:name});
       const writable=await handle.createWritable();
       await writable.write(text);
       await writable.close();

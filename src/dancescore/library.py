@@ -89,6 +89,8 @@ def say(template, params):
 
 # The libraries every dance has: the movements, and the figures that dance them.
 BUILTIN = ("movements", "formations", "english-country")
+# The icon of a figure whose library gives it none.
+PLAIN_ICON = "move"
 # A call may be timed to a quarter of a count.
 CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16, "multipleOf": 0.25}
 # Where and when a figure may be danced. An alias inherits these with everything else.
@@ -116,6 +118,10 @@ FIGURE_SCHEMA = {
         "description": {"type": "string"},
         "extends": {"type": "string"},
         "motion": {"type": "string", "description": "The movement this figure dances."},
+        "icon": {
+            "type": "string",
+            "description": "One of the library's icons, in place of its movement's.",
+        },
         "sequence": {"type": "array", "minItems": 1, "maxItems": 256},
         "defaults": {"type": "object"},
         "parameters": {"type": "object"},
@@ -159,6 +165,7 @@ MOVEMENT_SCHEMA = {
                 },
             ],
         },
+        "icon": {"type": "string", "description": "The icon for figures that dance this."},
         "in-place": {
             "type": "boolean",
             "description": "Dancers hardly leave their places, yet all who move are dancing.",
@@ -320,6 +327,18 @@ LIBRARY_SCHEMA = {
             "patternProperties": {IDENTIFIER: MOVEMENT_SCHEMA},
             "additionalProperties": False,
         },
+        "icons": {
+            "type": "object",
+            "description": "Named drawings for moves: the path of an SVG 24 units square, drawn as a line.",
+            "patternProperties": {
+                IDENTIFIER: {
+                    "type": "string",
+                    "pattern": "^[MLHVCSQTAZmlhvcsqtaz0-9 ,.-]+$",
+                    "maxLength": 600,
+                }
+            },
+            "additionalProperties": False,
+        },
     },
 }
 
@@ -356,6 +375,7 @@ class Library:
         self.lineage = {}
         self.ids = []
         self.formations = {}
+        self.icons = {}
         geometry = {"constants": {}, "functions": {}, "movements": {}}
         own = 0
         for path in [*BUILTIN, *paths]:
@@ -385,6 +405,10 @@ class Library:
                     "lengthwise": False,
                     **deepcopy(definition),
                 }
+            for name, drawing in data.get("icons", {}).items():
+                if name in self.icons:
+                    raise DanceError(f"Duplicate icon: {name}")
+                self.icons[name] = drawing
             for name, definition in data.get("figures", {}).items():
                 if name in self.raw:
                     raise DanceError(f"Duplicate figure identifier: {name}")
@@ -403,6 +427,20 @@ class Library:
             if "after" in figure and "motion" not in self.figures.get(figure["after"], {}):
                 raise DanceError(f"{name}.after: unknown figure {figure['after']}")
         self._check_macros()
+        for name in self.figures:
+            if self.icon(name) not in self.icons:
+                raise DanceError(f"{name}.icon: unknown icon {self.icon(name)}")
+
+    def icon(self, name):
+        """The name of a figure's icon: its own, or its movement's, or that of the first figure
+        it is made of. One with none takes the plain icon every library has."""
+        figure = self.figures[name]
+        if "icon" in figure:
+            return figure["icon"]
+        if "motion" in figure:
+            return self.movements[figure["motion"]].icon or PLAIN_ICON
+        first = figure["sequence"][0]
+        return self.icon(first if isinstance(first, str) else next(iter(first)))
 
     def _resolve(self, name, stack):
         if name in self.figures:

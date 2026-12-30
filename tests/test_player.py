@@ -16,7 +16,7 @@ import pytest
 
 from dancescore.compiler import compile_file, normalise_angles
 from dancescore.errors import DanceError
-from dancescore.library import parse_yaml
+from dancescore.library import Library, parse_yaml
 from dancescore.outputs import player_page
 from dancescore.preview import open_selection
 
@@ -2739,6 +2739,11 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(length).to_have_text("16 counts")
 
             # A move is one of the figures its formation can dance, and nothing else.
+            # Each move wears its library's icon, and the two circles turn opposite ways.
+            drawn = [
+                moves.nth(k).locator(".move-icon path").first.get_attribute("d") for k in (0, 1)
+            ]
+            assert drawn == [Library().icons["ring-left"], Library().icons["ring-right"]]
             move = moves.nth(1).get_by_label("Move", exact=True)
             move.focus()
             names = moves.nth(1).get_by_role("option").all_text_contents()

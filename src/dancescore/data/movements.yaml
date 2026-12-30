@@ -60,10 +60,40 @@ functions:
     (heading(lambda v: cast_out(v, path, side, sense, turned, turning), u)
     - side * sense * cast_bend(cast_behind(path, side, sense, turned, turning))
     * (1 - ease(u / turning))) % 360
+# Icons: a small drawing for each kind of move, as the path of an SVG 24 units square, drawn
+# as a line. A movement names its icon, and a figure can name another. See docs/libraries.md.
+icons:
+  ring-left: M17.3 6.7A7.5 7.5 0 1 1 12 4.5M9.6 6.9L12 4.5L8.8 3.4
+  ring-right: M6.7 6.7A7.5 7.5 0 1 0 12 4.5M14.4 6.9L12 4.5L15.2 3.4
+  star: M12 5.5L12 18.5M5.5 12L18.5 12M14.5 2.8A9.5 9.5 0 0 1 21.2 9.5M18.2 7.9L21.2 9.5L21.4 6.1
+  turn: M5.5 8.2A7.5 7.5 0 0 1 18.1 7.7M14.8 7.2L18.1 7.7L17.1 4.4M18.5 15.7A7.5 7.5 0 0 1 5.9 16.3M9.2 16.8L5.9 16.3L6.9 19.6
+  swing: M10.3 9.6a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0M10.3 14.4a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0M16 5.1A8 8 0 1 1 9.3 4.5M7.9 7.6L9.3 4.5L5.9 4.6
+  turn-single: M10.3 12a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0M16.2 8.5A5.5 5.5 0 1 1 12 6.5M9.6 8.9L12 6.5L8.8 5.4
+  back-to-back: M9 19L9 5M10.8 7.9L9 5L7.2 7.9M15 5L15 19M13.2 16.1L15 19L16.8 16.1
+  cross: M5 5L19 19M15.7 18.2L19 19L18.2 15.7M19 5L5 19M5.8 15.7L5 19L8.3 18.2
+  cast: M10 5C4 5 4 12 7 19M4.3 16.9L7 19L7.7 15.7M14 5C20 5 20 12 17 19M16.3 15.7L17 19L19.7 16.9
+  set: M4 15L8 9L12 15L16 9L20 15
+  forward-back: M12 4.5L12 19.5M10.2 16.6L12 19.5L13.8 16.6M13.8 7.4L12 4.5L10.2 7.4
+  sideways: M4.5 12L19.5 12M16.6 13.8L19.5 12L16.6 10.2M7.4 10.2L4.5 12L7.4 13.8
+  lead: M9 4.5L9 15A3 3 0 0 0 15 15L15 5M16.8 7.9L15 5L13.2 7.9
+  figure-eight: M12 12C7 9 8 4 12 4C16 4 17 9 12 12C7 15 8 20 12 20C16 20 17 15 12 12
+  hey: M3 9C7 9 7 15 12 15C17 15 17 9 21 9M3 15C7 15 7 9 12 9C17 9 17 15 21 15
+  arch: M5 19L5 11A7 7 0 0 1 19 11L19 19M12 20L12 12M13.8 14.9L12 12L10.2 14.9
+  poussette: M6 14L14 6M13.2 9.3L14 6L10.7 6.8M18 10L10 18M10.8 14.7L10 18L13.3 17.2
+  chain: M4.8 12a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0M10.8 12a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0
+  clap: M12 4L12 8M12 16L12 20M4 12L8 12M16 12L20 12M6.3 6.3L9 9M15 15L17.7 17.7M17.7 6.3L15 9M9 15L6.3 17.7
+  wait: M9 6L9 18M15 6L15 18
+  promenade: M7.3 17a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0M13.3 17a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0M9 13L9 5M10.8 7.9L9 5L7.2 7.9M15 13L15 5M16.8 7.9L15 5L13.2 7.9
+  siding: M8 19C11 15 11 9 8 5M11.1 6.3L8 5L8.2 8.4M16 5C13 9 13 15 16 19M12.9 17.7L16 19L15.8 15.6
+  pass-through: M4 9L20 9M17.1 10.8L20 9L17.1 7.2M20 15L4 15M6.9 13.2L4 15L6.9 16.8
+  move: M4.5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M11 12L20 12M17.1 13.8L20 12L17.1 10.2
+  star-left: M12 5.5L12 18.5M18.5 12L5.5 12M9.5 2.8A9.5 9.5 0 0 0 2.8 9.5M5.8 7.9L2.8 9.5L2.6 6.1
 movements:
   wait:
+    icon: wait
     settle: false
   star:
+    icon: star
     parameters:
       hand:
         enum:
@@ -86,6 +116,7 @@ movements:
           - hand
           - hand
   turn-single:
+    icon: turn-single
     parameters:
       direction:
         enum:
@@ -105,6 +136,7 @@ movements:
         at: rotate(home, home + 0.19 * (home - centre), sign * 2 * pi * u)
         facing: turned + sign * 360 * u
   circle:
+    icon: ring-left
     parameters:
       turns:
         type: number
@@ -136,6 +168,7 @@ movements:
           - left
           - right
   forward-and-back:
+    icon: forward-back
     parameters:
       distance:
         type: number
@@ -158,6 +191,7 @@ movements:
           - "'right' if home[0] < 0 else 'left'"
           - "'left' if home[0] < 0 else 'right'"
   corner-cross:
+    icon: cross
     parameters:
       corners: &corners
         enum:
@@ -176,6 +210,7 @@ movements:
       # The standing corners ease away from the middle while the others pass there.
       - at: away(home, centre, 8 * window(u, 0.1, 0.36, 0.64, 0.9))
   corner-set:
+    icon: set
     parameters:
       corners: *corners
       retire:
@@ -196,6 +231,7 @@ movements:
         at: home + across * along + (-across[1], across[0]) * (aside + loop)
         facing: angle_to(home, diagonal) + 360 * single
   clap:
+    icon: clap
     set: pairs
     in-place: true
     dancers:
@@ -203,6 +239,7 @@ movements:
         at: home + (4 * sin(4 * pi * u) ** 2 * (1 if partner[0] > home[0] else -1), 0)
         facing: angle_to(home, partner)
   double-and-back:
+    icon: forward-back
     parameters:
       direction:
         enum:
@@ -224,6 +261,7 @@ movements:
           - "'right' if sign < 0 else 'left'"
           - "'left' if sign < 0 else 'right'"
   half-poussette:
+    icon: poussette
     parameters:
       rows: &rows
         enum:
@@ -249,6 +287,7 @@ movements:
       - with: partner
         give: both
   turn:
+    icon: turn
     parameters:
       turns:
         type: number
@@ -321,6 +360,7 @@ movements:
           - left
           - left
   corner-turn:
+    icon: turn
     extends: turn
     parameters:
       corners: *corners
@@ -335,6 +375,7 @@ movements:
       direction: "'right'"
       hands: "'both'"
   back-to-back:
+    icon: back-to-back
     parameters:
       shoulder:
         enum:
@@ -354,6 +395,7 @@ movements:
         at: home + across * sin(pi * u) ** 2 + (-lane * across[1], lane * across[0])
         facing: angle_to(home, partner)
   set:
+    icon: set
     parameters:
       with: *with
     set:
@@ -367,6 +409,7 @@ movements:
         at: home + polar(10 * sin(2 * pi * u), radians(angle_to(home, partner)))
         facing: angle_to(home, partner)
   down-and-back:
+    icon: lead
     parameters:
       style:
         enum:
@@ -402,6 +445,7 @@ movements:
           - "'left' if u < 0.5 else 'right'"
           - "'right' if u < 0.5 else 'left'"
   outside-and-back:
+    icon: cast
     set:
       shape: square
       partners: true
@@ -419,6 +463,7 @@ movements:
       - who: bottom
         facing: -side * 90 % 360
   line-of-four-down:
+    icon: lead
     set:
       shape: square
       partners: true
@@ -447,6 +492,7 @@ movements:
           - "'left' if side < 0 else 'right'"
           - "'right' if side < 0 else 'left'"
   fall-into-line:
+    icon: forward-back
     set:
       shape: square
       partners: true
@@ -467,6 +513,7 @@ movements:
         at: home + (side * (LINE - 80) * ease(2 * u), 80 * ease(u))
         facing: blend_angle(turned, 0, ease(2 * u))
   line-up-and-back:
+    icon: forward-back
     set: line-of-four
     let:
       back: ease((u - 0.5) / 0.4)
@@ -490,6 +537,7 @@ movements:
           - right
           - left
   arch-and-under:
+    icon: arch
     set: line-of-four
     dancers:
       # The middles back up a place and open an arch once the ends are in front of them.
@@ -528,6 +576,7 @@ movements:
           - right
           - left
   balance-in:
+    icon: set
     parameters:
       with: *with
       hand:
@@ -551,6 +600,7 @@ movements:
           - hand
           - hand
   swing:
+    icon: swing
     parameters:
       with: *with
     set:
@@ -593,6 +643,7 @@ movements:
         when: sin(approach * pi / 2) ** 2 > 0.5
         give: both
   chain:
+    icon: chain
     set: square
     relations:
       # Across the set, the one of the other role, and the one of a dancer's own.
@@ -660,6 +711,7 @@ movements:
           - "'left' if hand > 0 else 'right'"
           - "'left' if hand > 0 else 'right'"
   cast:
+    icon: cast
     parameters:
       direction:
         enum:
@@ -705,6 +757,7 @@ movements:
           - "'right' if sense > 0 else 'left'"
           - "'left' if sense > 0 else 'right'"
   cross-and-cast:
+    icon: cast
     parameters:
       rows: *rows
     set:
@@ -741,6 +794,7 @@ movements:
           - right
           - left
   lead-up-and-cast:
+    icon: cast
     set: rows
     dancers:
       # The bottom couple lead up the middle to the top and cast back to place.
@@ -764,6 +818,7 @@ movements:
           - right
           - left
   line-around:
+    icon: promenade
     parameters:
       line:
         enum:
@@ -801,6 +856,7 @@ movements:
           - "'left' if flank == 1 else 'right'"
           - "'right' if flank == 1 else 'left'"
   sashay-the-set:
+    icon: lead
     parameters:
       path:
         enum:
@@ -833,6 +889,7 @@ movements:
         with: partner
         give: both
   reel-the-set:
+    icon: hey
     set: longways
     let:
       # Right elbow to your partner in the middle, left elbow to the next in each line, and
@@ -893,6 +950,7 @@ movements:
           - right
           - right
   cast-off-and-arch:
+    icon: cast
     set: longways
     let:
       # Each line follows its leader down the outside. The leaders make an arch at the foot
@@ -944,6 +1002,7 @@ movements:
         raised: true
         give: both
   branle-double:
+    icon: sideways
     parameters:
       direction:
         enum:
@@ -965,12 +1024,14 @@ movements:
           - left
           - right
   six-singles:
+    icon: sideways
     extends: branle-double
     let:
       direction: "'left'"
       steps: 6
       glance: 50
   pass-in-front:
+    icon: pass-through
     set: couples-ring
     dancers:
       # Each woman moves in front of her partner and out to the next man's right. She turns
@@ -985,6 +1046,7 @@ movements:
         when: member == 0 and 0.18 < u < 0.82
         give: both
   promenade-turn:
+    icon: promenade
     parameters:
       direction:
         enum:
@@ -1013,6 +1075,7 @@ movements:
           - "'right' if inside_hand else 'left'"
           - "'left' if inside_hand else 'right'"
   balance:
+    icon: set
     set: couples-ring
     in-place: true
     each: *promenade
@@ -1028,6 +1091,7 @@ movements:
           - "'right' if inside else 'left'"
           - "'left' if inside else 'right'"
   trade-sides:
+    icon: cross
     set: couples-ring
     each: *promenade
     require:
@@ -1046,6 +1110,7 @@ movements:
           - "'right' if u <= 0.5 else 'left'"
           - "'left' if u <= 0.5 else 'right'"
   turn-under:
+    icon: arch
     set: couples-ring
     each: *promenade
     require:
@@ -1066,6 +1131,7 @@ movements:
           - left
           - right
   reel-of-three:
+    icon: hey
     parameters:
       shoulder:
         enum:
@@ -1090,6 +1156,7 @@ movements:
         at: path(u)
         facing: blend_angle(heading(path, u), ahead, ease((u - 0.95) / 0.05))
   advance-and-retire:
+    icon: forward-back
     parameters:
       distance:
         type: number
@@ -1107,6 +1174,7 @@ movements:
           - right
           - left
   pass-through:
+    icon: pass-through
     set: threes
     dancers:
       # A line of three walks through the line it faces to the place behind it. Both lines
@@ -1116,6 +1184,7 @@ movements:
           + forward * (travel * u)
         facing: ahead
   cross:
+    icon: cross
     parameters:
       shoulder:
         enum:
@@ -1156,6 +1225,7 @@ movements:
           - hand
           - hand
   half-figure-eight:
+    icon: figure-eight
     parameters:
       who:
         enum:
@@ -1211,6 +1281,7 @@ movements:
       # The two who stand face across the set, square to the gap the others come through.
       - facing: blend_angle(turned, angle_to(home, partner), ease(u * counts))
   waltz-round:
+    icon: swing
     parameters:
       around:
         type: number
@@ -1250,6 +1321,7 @@ movements:
         when: side < 0 and close > 0.5
         give: both
   round-neighbor:
+    icon: turn
     parameters:
       corners: *corners
     set: square
@@ -1270,6 +1342,7 @@ movements:
           blend_angle(heading(path, min(0.999, max(0.001, u))),
           angle_to(here, now('partner')), max(0, 8 * u - 7))
   ring-circle:
+    icon: ring-left
     parameters:
       direction:
         enum:
@@ -1288,12 +1361,14 @@ movements:
           - left
           - right
   turn-alone:
+    icon: turn-single
     in-place: true
     dancers:
       # Each turns a small loop to their own right, back to the spot.
       - at: rotate(home, home + 9 * (cos(radians(turned)), sin(radians(turned))), 2 * pi * u)
         facing: turned + 360 * u
   siding:
+    icon: siding
     parameters:
       shoulder:
         enum:
@@ -1319,6 +1394,7 @@ movements:
         at: home + across * 0.5 * near + (-lane * across[1], lane * across[0])
         facing: angle_to(home, partner)
   hey-on-the-sides:
+    icon: hey
     parameters:
       mirror:
         type: boolean
@@ -1355,6 +1431,7 @@ movements:
           blend_angle(heading(path, min(0.999, max(0.001, u))),
           angle_to(here, now('partner')), max(0, 10 * u - 9))
   dip-and-dive:
+    icon: arch
     set: longways
     # Every couple goes the length of the set and back along the same two lanes, so each path
     # is shown as far as the couple in front, two changes on.
@@ -1421,6 +1498,7 @@ movements:
           - "'right' if up else 'left'"
           - "'left' if up else 'right'"
   chain-and-turn:
+    icon: chain
     set: couples-ring
     let:
       # A quarter of the time for each change, and half for the turn.
@@ -1456,6 +1534,7 @@ movements:
         when: member == 0 and stage == 2
         give: both
   changes:
+    icon: hey
     parameters:
       changes:
         type: integer

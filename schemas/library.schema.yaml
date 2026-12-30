@@ -24,6 +24,9 @@ properties:
           motion:
             type: string
             description: The movement this figure dances.
+          icon:
+            type: string
+            description: One of the library's icons, in place of its movement's.
           sequence:
             type: array
             minItems: 1
@@ -198,6 +201,9 @@ properties:
                     - string
                     - number
                     - boolean
+          icon:
+            type: string
+            description: The icon for figures that dance this.
           in-place:
             type: boolean
             description: Dancers hardly leave their places, yet all who move are dancing.
@@ -326,4 +332,13 @@ properties:
                         description: left, right, or a formula that gives one of them.
                       minItems: 2
                       maxItems: 2
+    additionalProperties: false
+  icons:
+    type: object
+    description: 'Named drawings for moves: the path of an SVG 24 units square, drawn as a line.'
+    patternProperties:
+      ^[a-z][a-z0-9-]*$:
+        type: string
+        pattern: ^[MLHVCSQTAZmlhvcsqtaz0-9 ,.-]+$
+        maxLength: 600
     additionalProperties: false

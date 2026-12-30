@@ -120,6 +120,7 @@ figures:
     teaching: Join hands and circle {direction} {turns:times}.
   circle-right:
     extends: circle-left
+    icon: ring-right
     description: Circle right and finish facing the center.
     defaults:
       direction: right
@@ -662,6 +663,7 @@ figures:
     teaching: Right hands across in the middle and star halfway.
   star-left-half:
     extends: star-right-half
+    icon: star-left
     defaults:
       hand: left
     parameters:
@@ -1542,6 +1544,7 @@ figures:
     teaching: All join hands and circle {direction}.
   all-circle-right:
     extends: all-circle-left
+    icon: ring-right
     defaults:
       direction: right
     description: The whole ring joins hands and circles right.

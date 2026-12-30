@@ -80,6 +80,11 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .move>div:first-child .chooser{flex:1}
   #editor .move>div:first-child .chooser input{font-weight:650}
   #editor .move.wrong{border-color:var(--amber)}
+  /* Each move wears the icon its library gives it. */
+  #editor .move-icon{flex:none;width:24px;height:24px;fill:none;stroke:var(--accent);stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  #editor .chooser li:has(.move-icon){display:flex;align-items:center;gap:8px}
+  #editor .chooser li .move-icon{width:20px;height:20px}
   #editor .move .row{grid-template-columns:88px 1fr;margin:4px 0 0}
   #editor .move input,#editor .move select{background:var(--bg)}
   #editor .add{display:flex;gap:6px;margin-top:8px}
@@ -189,7 +194,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   <button id="reconnect" hidden title="Read original" aria-label="Read original"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 15-2l1 2V4m0 6h-6M20 14a8 8 0 0 1-15 2l-1-2v6m0-6h6"/></svg></button>
   </div>
 </header>
-<input type="file" id="files" accept=".yaml,.yml" multiple hidden>
+<input type="file" id="files" multiple hidden>
 <div id="notice" role="status"></div>
 <main id="welcome">
   <!-- Shown only when a dance opened before has to be found again. -->
@@ -774,8 +779,9 @@ async function openFiles(files, handles) {
 $('choose').onclick=async ()=>{
   if(!window.showOpenFilePicker)return $('files').click();
   try {
-    const handles=await showOpenFilePicker({multiple:true,
-      types:[{description:'Dance and figure libraries',accept:{'application/yaml':['.yaml','.yml']}}]});
+    // No filter by type: systems disagree about what a .dance.yaml file is, and one that
+    // does not know leaves it unselectable. What is opened is checked as it is read.
+    const handles=await showOpenFilePicker({multiple:true});
     await openFiles(await Promise.all(handles.map(h=>h.getFile())),handles);
   } catch(error) {
     if(error.name!=='AbortError')$('files').click();
