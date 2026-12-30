@@ -4,6 +4,10 @@ body,h1,h2,p{margin:0}
 html,body{overflow:hidden;touch-action:pan-x pan-y}
 html{-webkit-tap-highlight-color:transparent}
 button,.controls{user-select:none;-webkit-user-select:none}
+/* The dance has been changed into one that cannot be danced, and this is what it was before. */
+main.outdated :is(.floor,.controls){opacity:.25;transition:opacity .2s}
+#outdated{position:fixed;z-index:2;inset:40% 0 auto;width:fit-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0 auto;
+  padding:10px 16px;border:1px solid var(--edge);border-radius:10px;background:var(--card);color:var(--ink);font-weight:600;text-align:center}
 main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .tools{display:flex;align-items:center;gap:10px;flex-shrink:0}
 header{display:grid;grid-template-columns:98px 1fr 98px;align-items:center;gap:10px;text-align:center;

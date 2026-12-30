@@ -3317,6 +3317,40 @@ def test_a_dance_is_edited_from_the_keyboard(built):
             browser.close()
 
 
+def test_the_player_does_not_pass_off_the_dance_before_a_refused_change(built):
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted=False)
+            page.goto(page.url + "?score=promenade-mixer&edit=1")
+            player, moves = page.frame_locator("#player"), page.locator("#editor .move")
+            expect(moves).to_have_count(6, timeout=90000)
+            page.wait_for_function("() => editing.shown")
+            danced, play = page.locator("#editor .move.danced"), player.locator("#play")
+            play.click()
+            expect(danced).to_have_count(1)
+            # The dancers change partners before the round is over, which cannot be danced on from.
+            moves.last.locator(".grip").focus()
+            page.keyboard.press("Alt+ArrowUp")
+            expect(danced).to_have_count(0)
+            expect(page.locator("#editor .move.wrong")).to_have_count(1, timeout=20000)
+            expect(player.locator("#outdated")).to_be_visible()
+            expect(play).to_have_attribute("aria-label", "Play")
+            page.keyboard.press("Space")
+            expect(play).to_have_attribute("aria-label", "Play")
+            expect(danced).to_have_count(0)
+            # Put right, it is there to play again.
+            page.keyboard.press("Alt+ArrowDown")
+            page.wait_for_function("() => editing.shown", timeout=20000)
+            expect(player.locator("#outdated")).to_be_hidden()
+            play.click()
+            expect(danced).to_have_count(1)
+        finally:
+            browser.close()
+
+
 @pytest.mark.parametrize("hosted", [True, False], ids=["website", "offline app"])
 def test_a_link_opens_the_editor_on_a_copy_of_its_dance(built, hosted):
     from playwright.sync_api import expect, sync_playwright

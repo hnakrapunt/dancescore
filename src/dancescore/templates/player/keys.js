@@ -55,7 +55,7 @@ for(const {keys,on} of shortcuts)if(on)$(on).setAttribute('aria-keyshortcuts',
 // Says whether the key was one of ours. The app passes on keys pressed outside this page.
 function pressed(event){
   const {target}=event,key=event.key.length===1?event.key.toLowerCase():event.key;
-  if(event.ctrlKey||event.metaKey||event.altKey)return false;
+  if(event.ctrlKey||event.metaKey||event.altKey||!$('outdated').hidden)return false;
   // An open dialog or menu keeps its own keys, and so does anything typed into.
   if(document.querySelector('dialog[open],:popover-open'))return false;
   if(target.isContentEditable||target.tagName==='TEXTAREA'||target.tagName==='SELECT'

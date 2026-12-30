@@ -598,6 +598,11 @@ function changed({rebuild=false,at}={}){
   editing.dirty=true;
   tellKept();
   if(at!==undefined)editing.at=at;
+  // Until there is a preview of it, the player has the dance as it was, whose moves may be other
+  // ones. A preview still being made is of that dance too.
+  editing.shown=null;
+  ++previewing;
+  markDanced(null);
   if(rebuild){
     // What was said may be about something that has moved.
     editing.said={};
@@ -949,7 +954,7 @@ async function preview(){
   const text=await written(),files={...was.files,[was.name]:text};
   const result=await ask({edit:{do:'preview',files}},()=>id!==previewing);
   if(id!==previewing || editing!==was)return;
-  // A dance that cannot be danced says why, and the player keeps the last one that could.
+  // A dance that cannot be danced says why, and the player stops at the last one that could.
   // One that only fails to end where it must is shown anyway, as a single round.
   // The compiler names the file and line, which an editor has no use for.
   // Nor for the name of the move it is about, which is where it is shown.
@@ -958,11 +963,10 @@ async function preview(){
     .replace(/^Round 1: progression failed\. /,'').replace(/^[a-z0-9-]+\.[a-z-]+: /,''));
   was.said={text:said||(result.warnings??[]).map(readable).join('\n'),at:said?result.at:[],wrong:Boolean(result.error),note:!said};
   say(was.said);
-  if(result.error)return;
+  if(result.error)return frame.contentWindow.dancescore?.outdate();
   if(was.said.at?.[0]==='end')offerWays(id);
   const held=frame.hidden?null:frame.contentWindow.dancescore?.time;
   was.good=result.dance;
-  was.shown=null;
   await display(result,was.name,async()=>files);
   if(id!==previewing)return;
   was.shown=count;
