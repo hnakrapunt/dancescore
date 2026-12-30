@@ -53,7 +53,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:-10px;z-index:1;margin:-10px -12px 0;
     padding:8px 12px;background:var(--card);border-bottom:1px solid var(--edge)}
   #editor .bar b{flex:1;font:700 15px var(--text)}
-  #editor .row{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:8px;margin:5px 0}
+  #editor .row{display:grid;grid-template-columns:104px 1fr 22px;align-items:center;gap:8px;margin:5px 0}
   #editor .row>span:first-child{color:var(--muted);font-size:13px}
   #editor input,#editor select{min-width:0;width:100%;box-sizing:border-box;padding:6px 7px;border-radius:5px;
     background:var(--bg);color:inherit;border:1px solid var(--edge);font:14px var(--text)}
@@ -63,6 +63,11 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor button.icon{flex:none;width:28px;height:28px;padding:0;background:transparent;color:var(--muted);font-size:15px;line-height:1}
   #editor button.icon:hover{color:var(--accent)}
   #editor button:disabled{opacity:.35;cursor:default}
+  #editor button.reset{width:22px;height:26px;font-size:14px}
+  #editor .starting{display:flex;align-items:center;gap:10px;margin:18px 4px;color:var(--muted)}
+  #editor .starting::before{content:'';width:16px;height:16px;border-radius:50%;border:2.5px solid var(--edge);
+    border-top-color:var(--accent);animation:turn .9s linear infinite}
+  @media(prefers-reduced-motion:reduce){#editor .starting::before{animation:none}}
   /* A grip drags its move or section to a new place. The line shows where it would go. */
   #editor button.grip{flex:none;width:22px;height:28px;padding:0;background:transparent;color:var(--muted);
     font-size:16px;line-height:1;cursor:grab;touch-action:none}
@@ -85,7 +90,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
     stroke-linecap:round;stroke-linejoin:round}
   #editor .chooser li:has(.move-icon){display:flex;align-items:center;gap:8px}
   #editor .chooser li .move-icon{width:20px;height:20px}
-  #editor .move .row{grid-template-columns:88px 1fr;margin:4px 0 0}
+  #editor .move .row{grid-template-columns:88px 1fr 22px;margin:4px 0 0}
   #editor .move input,#editor .move select{background:var(--bg)}
   #editor .add{display:flex;gap:6px;margin-top:8px}
   /* A list of choices opens under its field, over what is below, and scrolls if it is long. */

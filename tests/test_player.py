@@ -2760,10 +2760,10 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             page.keyboard.press("Escape")
             expect(move).to_have_value("circle right")
             # Its parameters offer the library's values, and the preview follows each change.
-            moves.nth(1).get_by_label("counts").fill("12")
-            moves.nth(1).get_by_label("counts").press("Tab")
+            moves.nth(1).get_by_label("counts", exact=True).fill("12")
+            moves.nth(1).get_by_label("counts", exact=True).press("Tab")
             expect(length).to_have_text("20 counts")
-            moves.nth(1).get_by_label("turns").focus()
+            moves.nth(1).get_by_label("turns", exact=True).focus()
             assert moves.nth(1).get_by_role("option").all_text_contents() == [
                 "0.25",
                 "0.5",
@@ -2774,25 +2774,35 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
                 "2",
             ]
             # A number out of range becomes the nearest one allowed.
-            tempo = editor.get_by_label("Tempo")
+            tempo = editor.get_by_label("Tempo", exact=True)
             tempo.fill("999")
             tempo.press("Tab")
             expect(tempo).to_have_value("240")
             expect(player.locator("#meta")).to_contain_text("240 counts/min")
 
+            # A changed value can be set back to its default, and only a changed one offers to.
+            reset = moves.nth(0).get_by_role("button", name="Reset direction to left")
+            expect(reset).to_be_hidden()
+            choose(moves.nth(0).get_by_label("direction", exact=True), "right")
+            reset.click()
+            expect(moves.nth(0).get_by_label("direction", exact=True)).to_have_value("left")
+            expect(
+                moves.nth(0).get_by_role("button", name="Reset direction to left")
+            ).to_be_hidden()
+
             # A dance that does not yet end where it began is still shown, with what it lacks.
-            title_at = editor.get_by_label("Title").bounding_box()
-            choose(moves.nth(1).get_by_label("turns"), "0.5")
+            title_at = editor.get_by_label("Title", exact=True).bounding_box()
+            choose(moves.nth(1).get_by_label("turns", exact=True), "0.5")
             expect(editor.locator("#editor-error")).to_contain_text("starting places")
             # What the compiler says is at the foot of the editor, and nothing is pushed down.
-            assert editor.get_by_label("Title").bounding_box() == title_at
+            assert editor.get_by_label("Title", exact=True).bounding_box() == title_at
             expect(page.locator("#notice")).to_be_empty()
             expect(player.locator("#meta")).to_contain_text("20 counts")
-            choose(moves.nth(1).get_by_label("turns"), "1")
+            choose(moves.nth(1).get_by_label("turns", exact=True), "1")
             expect(editor.locator("#editor-error")).to_be_empty()
 
-            editor.get_by_label("Title").fill("Garden Gate")
-            editor.get_by_label("Title").press("Tab")
+            editor.get_by_label("Title", exact=True).fill("Garden Gate")
+            editor.get_by_label("Title", exact=True).press("Tab")
             expect(player.locator("h1")).to_have_text("Garden Gate")
             editor.get_by_role("button", name="Add move").click()
             expect(moves).to_have_count(3)
@@ -2848,8 +2858,10 @@ def test_a_library_dance_is_edited_as_a_copy(built, hosted):
             expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
             player.get_by_role("button", name="Edit a copy").click()
             editor = page.locator("#editor")
+            # The editor's place says at once that it is on its way.
+            expect(editor.get_by_text("Opening the editor…")).to_be_visible()
             expect(editor.locator(".move")).to_have_count(4, timeout=90000)
-            expect(editor.get_by_label("Title")).to_have_value("Orchard Lane")
+            expect(editor.get_by_label("Title", exact=True)).to_have_value("Orchard Lane")
             expect(editor.get_by_label("Couples", exact=True)).to_have_value("6")
             # Working on a move shows it in the player.
             editor.locator(".move").nth(2).get_by_label("Move", exact=True).focus()

@@ -200,6 +200,21 @@ function grip(kind,from){
   };
   return handle;
 }
+// A named control for a value that has a default, which a changed value can be set back to.
+function setting(label,how,value,set){
+  const reset=make('button',{className:'icon reset',textContent:'↺',title:`Reset to ${words(how.default)}`});
+  reset.setAttribute('aria-label',`Reset ${label} to ${words(how.default)}`);
+  // The button keeps its place when there is nothing to reset, so nothing moves.
+  const show=now=>{reset.style.visibility=now===undefined || now===how.default?'hidden':'visible';};
+  const line=row(label,control(how,value,next=>{show(next);set(next);}));
+  reset.onclick=()=>{
+    set(undefined);
+    drawEditor();
+  };
+  show(value);
+  line.append(reset);
+  return line;
+}
 // The library's icon for a figure, drawn as a line.
 function iconOf(figure){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -241,21 +256,22 @@ function drawEditor(){
   const done=make('button',{className:'plain',textContent:'Done',onclick:stopEditing});
   const top=make('div',{className:'bar'},make('b',{textContent:'Editing'}),save,done);
   const fields=allowed.fields;
+  const size=formation.units==='threes'?'Lines of three':'Couples';
   const general=[
     row('Title',control(fields.title,dance.title,value=>{if(value)dance.title=value;changed();})),
-    row('Formation',control(fields.formation,dance.formation,value=>{
+    setting('Formation',fields.formation,dance.formation,value=>{
       setField('formation',value);
       // A formation of one size has no size to choose.
       if(allowed.formations[formationOf()].couples)delete dance.couples;
       changed({rebuild:true});
-    })),
-    row(formation.units==='threes'?'Lines of three':'Couples',formation.couples
-      ?make('input',{value:formation.couples,disabled:true})
-      :control({...fields.couples,default:4,least:Math.max(fields.couples.least,formation.fewest)},dance.couples,
-        value=>{setField('couples',value);changed();})),
-    row('Rounds',control(fields.repeats,dance.repeats,value=>{setField('repeats',value);changed();})),
-    row('Tempo',control(fields.tempo,dance.tempo,value=>{setField('tempo',value);changed();})),
-    row('Counts per bar',control(fields['counts-per-bar'],dance['counts-per-bar'],value=>{setField('counts-per-bar',value);changed();})),
+    }),
+    formation.couples
+      ?row(size,make('input',{value:formation.couples,disabled:true}))
+      :setting(size,{...fields.couples,default:4,least:Math.max(fields.couples.least,formation.fewest)},dance.couples,
+        value=>{setField('couples',value);changed();}),
+    setting('Rounds',fields.repeats,dance.repeats,value=>{setField('repeats',value);changed();}),
+    setting('Tempo',fields.tempo,dance.tempo,value=>{setField('tempo',value);changed();}),
+    setting('Counts per bar',fields['counts-per-bar'],dance['counts-per-bar'],value=>{setField('counts-per-bar',value);changed();}),
   ];
   const names=figuresFor(formationOf());
   let index=0;
@@ -285,13 +301,13 @@ function drawEditor(){
       for(const [key,how] of Object.entries(known?.parameters??{})){
         // Nothing to choose where only one value is allowed.
         if(how.choices?.length===1)continue;
-        move.append(row(words(key),control(how,changes[key],value=>{
+        move.append(setting(words(key),how,changes[key],value=>{
           const next={...changesOf(steps[k])};
           if(value===undefined)delete next[key];
           else next[key]=value;
           steps[k]=stepOf(figure,next);
           edited({at});
-        })));
+        }));
       }
       // Working on a move shows it in the player.
       move.addEventListener('focusin',()=>{
@@ -383,8 +399,17 @@ async function preview(){
 async function startEditing(files,name){
   startCompiler();
   $('notice').textContent='';
-  const read=await ask({edit:{do:'read',files,name}});
-  if(read.error)return void($('notice').textContent=read.error);
+  // The editor's place shows at once that it is on its way: the compiler can take a while to start.
+  editButton.hidden=true;
+  editor.hidden=false;
+  editor.replaceChildren(make('p',{className:'starting',role:'status',textContent:'Opening the editor…'}));
+  const read=await ask({edit:{do:'read',files,name}}).catch(()=>({error:'Could not open the editor in this browser.'}));
+  if(read.error){
+    editor.hidden=true;
+    editor.replaceChildren();
+    editButton.hidden=!opened;
+    return void($('notice').textContent=read.error);
+  }
   const dance=read.document;
   // A dance written as one run of figures is edited as one section.
   if(!dance.sections){
@@ -431,6 +456,7 @@ editButton.onclick=async()=>{
 $('new').onclick=async()=>{
   const id=++generation;
   startLoading();
+  $('loading-name').textContent='New dance';
   try{
     await startEditing({'new-dance.dance.yaml':STARTER},'new-dance.dance.yaml');
   }finally{
