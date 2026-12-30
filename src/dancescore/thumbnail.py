@@ -161,7 +161,7 @@ def thumbnail(data, count, frame=FRAME):
             else f'<ellipse rx="{SHOULDERS / 2}" ry="{DEPTH / 2}"/>'
         )
         return (
-            f'<g fill="{ink}" transform="translate({x:.0f} {y:.0f}) rotate({facing:.0f})">'
+            f'<g fill="{ink}" transform="translate({x:.0f} {y:.0f}) rotate({facing % 360:.0f})">'
             f'<circle cy="{-DEPTH / 2}" r="{HEAD}"/>{shape}</g>'
         )
 

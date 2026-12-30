@@ -18,7 +18,6 @@ from pathlib import Path
 from urllib.parse import quote
 
 from dancescore.checks import problems
-from dancescore.compiler import compile_file
 from dancescore.library import BUILTIN, Library, load_yaml
 from dancescore.outputs import embedded_json, player_page, styled_template
 from dancescore.preview import open_selection
@@ -124,6 +123,23 @@ def plan(places):
     ]
 
 
+def prepare(path):
+    """A dance made ready to publish: what is wrong with it, the text of its YAML files, the
+    name of its tune if it has one, and the answer the compiler gives for it, compiled once
+    from that text as it is in the browser."""
+    document = load_yaml(path)
+    filenames = [path.name, *document.get("libraries", [])]
+    for filename in filenames:
+        if Path(filename).name != filename or not filename.endswith((".yaml", ".yml")):
+            raise ValueError(f"Expected a sibling YAML file for {path.name}")
+    texts = {filename: (path.parent / filename).read_text() for filename in filenames}
+    tune = document.get("music", {}).get("file")
+    selection = dict(texts)
+    if tune:
+        selection[tune] = base64.b64encode((path.parent / tune).read_bytes()).decode()
+    return problems(path), texts, tune, open_selection(selection)
+
+
 def publish(worker, library, out, base="", browser=None):
     # The offline edition embeds the same YAML and compiler the website fetches on demand.
     site = out / "site"
@@ -139,26 +155,20 @@ def publish(worker, library, out, base="", browser=None):
     sources = {}
     compiled_dances = {}
     paths = sorted(library.glob("*.dance.yaml"))
-    # A dance that compiles can still be wrong: dancers overlapping, or a couple left facing
-    # out of the set. Those stop the build too. Each dance is checked on a core of its own.
+    # Each dance is made ready on a core of its own.
     with ProcessPoolExecutor() as pool:
-        wrong = [
-            f"{path.name}: {problem}"
-            for path, found in zip(paths, pool.map(problems, paths))
-            for problem in found
-        ]
+        ready = list(pool.map(prepare, paths))
+    # A dance that compiles can still be wrong: dancers overlapping, or a couple left facing
+    # out of the set. Those stop the build too.
+    wrong = [f"{path.name}: {problem}" for path, made in zip(paths, ready) for problem in made[0]]
     if wrong:
         raise ValueError("\n".join(wrong))
-    for path in paths:
-        filenames = [path.name, *load_yaml(path).get("libraries", [])]
+    for path, (_, texts, tune, answer) in zip(paths, ready):
+        filenames = list(texts)
+        sources.update(texts)
         for filename in filenames:
-            if Path(filename).name != filename or not filename.endswith((".yaml", ".yml")):
-                raise ValueError(f"Expected a sibling YAML file for {path.name}")
-            sources[filename] = (path.parent / filename).read_text()
-            (dances / filename).write_text(sources[filename])
-        dance = compile_file(path).data
+            (dances / filename).write_text(texts[filename])
         # A dance's own tune travels with it as base64 text, since the selection holds text.
-        tune = load_yaml(path).get("music", {}).get("file")
         if tune:
             sources[tune] = base64.b64encode((path.parent / tune).read_bytes()).decode()
             (dances / tune).write_bytes((path.parent / tune).read_bytes())
@@ -168,9 +178,9 @@ def publish(worker, library, out, base="", browser=None):
             raise ValueError(f"Reserved library filename: {path.name}")
         # The website opens a library dance from this ready-made answer, the same one the
         # compiler gives in the browser, so a visitor need not fetch and start the compiler.
-        answer = open_selection({name: sources[name] for name in filenames})
         if "error" in answer:
             raise ValueError(f"{path.name}: {answer['error']}")
+        dance = answer["dance"]
         (compiled / f"{slug}.json").write_text(
             json.dumps(answer, separators=(",", ":"), ensure_ascii=False)
         )
