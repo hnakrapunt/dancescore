@@ -8,7 +8,6 @@ counts-per-bar: 3
 source:
   author: A. Caller, 1726
   interpreter: The Test Assembly
-  tune: Corner Turns
   notes: Slip jig. Each diagonal takes two hands for two turns.
 sections:
   - label: A1

@@ -34,8 +34,8 @@ Other progression patterns need their own checks.
 - Heading follows the figure, with a short transition into its facing.
 - Hand links illustrate the connection. They do not constrain arm length or model limbs.
 - Setting is a small side-to-side displacement, not detailed footwork.
-- The player speaks no calls. Its sounds are a metronome tick and the notes of a MIDI file the listener chooses, both scheduled on the audio clock a little ahead so they land on the count.
-- A MIDI file plays one beat to a count, at the dance's pace and not its own. The beat is the note of the signature the file spends longest in, dotted in jig time; in two or four it is twice that note when the file's tempo puts that nearer the dance's. Beat zero is the first whole bar, so an upbeat sounds in the lead-in. The listener may give the tune more beats before count one, and the lead-in grows to hold them. Notes past the end of the dance are not played. A shorter tune goes round again from the beat on count one, in whole bars and without its upbeat. Percussion is left out. A channel's volume setting scales its notes.
+- The player speaks no calls. Its sounds are a metronome tick and the notes of the dance's tune, a MIDI file, both scheduled on the audio clock a little ahead so they land on the count.
+- A MIDI file plays one beat to a count, at the dance's pace and not its own. The beat is the note of the signature the file spends longest in, dotted in jig time; in two or four it is twice that note when the file's tempo puts that nearer the dance's. Beat zero is the first whole bar, so an upbeat sounds in the lead-in. A marker named “Count one” in the file, or the dance's `lead-in`, puts more beats before count one, and the lead-in grows to hold them. Notes past the end of the dance are not played. A shorter tune goes round again from the beat on count one, in whole bars and without its upbeat. Percussion is left out. A channel's volume setting scales its notes.
 
 ### Room for the dancers
 

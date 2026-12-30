@@ -5,13 +5,10 @@ formation: longways-set
 couples: 5
 repeats: 2
 tempo: 116
-music:
-  file: waves-of-tory.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/waves-of-tory.mid
 source:
   url: http://dominiondance.com/dance-terms-and-tips/waves-of-tory/
   interpreter: Old Dominion Dance
-  tune: Waves of Tory
   notes: >-
     An Irish dance for five or seven couples. For the dip and dive everyone takes inside
     hands with their partner and faces the top couple, who face down the set. A couple that

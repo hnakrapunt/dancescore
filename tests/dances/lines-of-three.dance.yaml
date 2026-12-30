@@ -8,7 +8,6 @@ repeats: 4
 tempo: 116
 source:
   url: "https://example.org/lines-of-three"
-  tune: Lines of Three
   notes: Made up for the tests.
 sections:
   - label: A1

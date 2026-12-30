@@ -9,7 +9,6 @@ tempo: 108
 source:
   url: "https://example.org/circle-exchange"
   interpreter: The Test Assembly
-  tune: The Exchange
   aliases:
     - Ring the Bells
     - Bells in the Round

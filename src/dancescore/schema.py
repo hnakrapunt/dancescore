@@ -117,26 +117,19 @@ def dance_schema(library: Library):
                     },
                 }
             ),
-            "music": object_schema(
-                {
-                    "file": {
-                        "type": "string",
-                        "description": "A MIDI file beside the dance.",
-                    },
-                    "url": {
-                        "type": "string",
-                        "pattern": "^https://",
-                        "description": "The address of a MIDI file.",
-                    },
-                    "lead-in": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 32,
-                        "default": 0,
-                        "description": "Beats of the tune before count one.",
-                    },
-                }
-            ),
+            "tune": {
+                "type": "string",
+                "pattern": r"^https://[^\s/]+/\S+$",
+                "description": "The address of a MIDI file, from the library of tunes or anywhere "
+                "that lets other sites read it.",
+            },
+            "lead-in": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 32,
+                "description": "Beats of the tune before count one, where its file does not mark "
+                "count one, or marks it wrongly.",
+            },
             "source": object_schema(
                 {
                     "url": {"type": "string"},
@@ -144,7 +137,6 @@ def dance_schema(library: Library):
                     "interpreter": {"type": "string"},
                     "license": {"type": "string"},
                     "notes": {"type": "string"},
-                    "tune": {"type": "string"},
                     "aliases": {"type": "array", "items": {"type": "string"}},
                 }
             ),

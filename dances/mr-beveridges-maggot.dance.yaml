@@ -4,14 +4,11 @@ title: Mr. Beveridge's Maggot
 formation: duple-minor-proper
 tempo: 100
 counts-per-bar: 3
-music:
-  file: mr-beveridges-maggot.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/mr-beveridges-maggot.mid
 source:
   url: https://www.upadouble.info/dance.php?id=MrBeveridgesMaggot-Sharp
   author: Henry Playford, 1695
   interpreter: Cecil Sharp, The Country Dance Book, Part 6
-  tune: Mr. Beveridge's Maggot
   notes: >-
     Both strains are played twice. The ones fall back after they cross, and take left hands
     to turn back to their own side. In the line of four the ones are in the middle, each on

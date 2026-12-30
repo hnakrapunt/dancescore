@@ -23,6 +23,8 @@ DANCESCORE_BROWSER_TESTS=1 mise exec -- uv run pytest
 
 To publish a new dance, add a `*.dance.yaml` file and any sibling figure libraries to `dances/`.
 
+To add a tune to the library, put its MIDI file in `dances/tunes`, list it in `tunes.yaml` there, and mark where count one falls with `node tools/mark_tune.mjs <file.mid> <beats before count one> <tempo of its dance>`. The build fails for a tune without the mark.
+
 Each push to `main`:
 
 1. compiles and checks the dances;

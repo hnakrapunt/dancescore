@@ -3,14 +3,11 @@ format: dancescore/0.1
 title: The Juice of Barley
 formation: duple-minor-proper
 tempo: 116
-music:
-  file: juice-of-barley.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/juice-of-barley.mid
 source:
   url: https://www.upadouble.info/dance.php?id=JuiceOfBarley
   author: Henry Playford, 1689
   interpreter: Cecil Sharp, The Country Dance Book, Part 4
-  tune: The Juice of Barley
   aliases:
     - Cold and Raw
   notes: The A strain is played once and the B strain twice. Everyone claps once before each circle.

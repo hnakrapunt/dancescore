@@ -5,13 +5,10 @@ formation: three-couple-proper
 repeats: 3
 counts-per-bar: 3
 tempo: 108
-music:
-  file: physical-snob.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/physical-snob.mid
 source:
   url: http://dominiondance.com/dance-terms-and-tips/physical-snob/
   interpreter: Bernard Bentley, The Fallibroome Collection
-  tune: The Physical Snob
   notes: Slip jig. Each couple leads once. The first couple finishes at the bottom, leaving the order 2, 3, 1.
 sections:
   - label: A1

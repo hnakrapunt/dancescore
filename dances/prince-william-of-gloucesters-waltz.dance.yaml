@@ -4,14 +4,11 @@ title: Prince William of Gloucester's Waltz
 formation: duple-minor-proper
 tempo: 120
 counts-per-bar: 3
-music:
-  file: prince-william-of-gloucesters-waltz.mid
-  lead-in: 12
+tune: https://hnakrapunt.github.io/dancescore/tunes/prince-william-of-gloucesters-waltz.mid
 source:
   url: https://www-ssrl.slac.stanford.edu/~winston/mydances/prince_william_of_glosters_waltz.txt
   author: Thomas Preston, 1801
   interpreter: The Playford Ball
-  tune: Prince William of Gloucester's Waltz
   aliases:
     - Prince William of Glo'ster's Waltz
   notes: >-

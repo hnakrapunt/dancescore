@@ -4,7 +4,10 @@ Dancers who follow one another along the same line each show the path to the dan
 so nobody's path runs over another's. The compiler settles this once for each move and records
 it there, and the player and the still pictures both draw what it says."""
 
+from array import array
 from bisect import bisect_left, bisect_right
+from functools import cache
+from hashlib import sha1
 from math import ceil, dist
 
 LANE = 12
@@ -113,6 +116,12 @@ def cut_points(frames, i, leaders):
     last = len(track) - 1
     togo = {o: remaining([frame[o] for frame in frames]) for o in leaders}
 
+    # Measured once: the path is run twice, and asks after each leader more than once a frame.
+    @cache
+    def distances(o, t):
+        spot = frames[t][o]
+        return [dist(spot, point) for point in track[t + 1 :]]
+
     def run(free):
         met = set()
         reached, pace, freed = 0, 1, last
@@ -134,8 +143,8 @@ def cut_points(frames, i, leaders):
                 found = reach(o, near)
                 return found if found >= start or same_way(o, found) else reach(o, start)
 
-            def reach(o, start, frame=frame):
-                far = [dist(frame[o], point) for point in track[start:]]
+            def reach(o, start, t=t):
+                far = distances(o, t)[start - t - 1 :]
                 if min(far) <= 1.5 * LANE:
                     met.add(o)
                 elif o in met:
@@ -203,6 +212,29 @@ def even(cut):
     return [sum(near) / len(near) for near in (cut[max(0, t - 3) : t + 4] for t in range(len(cut)))]
 
 
+# Every round of a dance traces the same paths, with the couples in one another's places. What
+# was found for a dancer is kept by the shape of their track and of all the others.
+_found = {}
+
+
+def followed_path(frames, i, others, shapes):
+    """The dancers `i` follows, and how far along their track the path is drawn: or None."""
+    ranked = sorted(others, key=lambda o: shapes[o])
+    key = (shapes[i], *(shapes[o] for o in ranked))
+    if key not in _found:
+        if len(_found) > 5000:
+            _found.clear()
+        leaders = leaders_of(frames, i, ranked)
+        cut = leaders and [round(far, 3) for far in even(cut_points(frames, i, leaders))]
+        _found[key] = [ranked.index(o) for o in leaders], cut
+    places, cut = _found[key]
+    return {"dancer": i, "leaders": sorted(ranked[k] for k in places), "cut": list(cut)}
+
+
+def shape(track):
+    return sha1(array("d", (round(v, 6) + 0.0 for point in track for v in point))).digest()
+
+
 def followers(data, event, ahead=None):
     """The dancers of a move whose paths end at another dancer: for each, the `leaders` they
     follow and `cut`, how far along their track the path is drawn at each frame of the move,
@@ -223,13 +255,6 @@ def followers(data, event, ahead=None):
             }
             for i in moving
         ]
-    followed = {i: leaders_of(frames, i, [o for o in moving if o != i]) for i in moving}
-    return [
-        {
-            "dancer": i,
-            "leaders": leaders,
-            "cut": [round(far, 3) for far in even(cut_points(frames, i, leaders))],
-        }
-        for i, leaders in followed.items()
-        if leaders
-    ]
+    shapes = {i: shape([frame[i] for frame in frames]) for i in moving}
+    paths = [followed_path(frames, i, [o for o in moving if o != i], shapes) for i in moving]
+    return [path for path in paths if path["leaders"]]

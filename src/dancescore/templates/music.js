@@ -1,77 +1,4 @@
 // Music: the dance's own MIDI file, played so that each of its beats falls on a count.
-// The dance sets the pace, so the file's own tempo only helps to find its beat.
-const compound=(beats,note)=>note>=8 && beats>3 && beats%3===0;
-// The notes of a standard MIDI file, timed in beats from its first whole bar, so the notes of
-// an upbeat come before beat zero. Percussion is left out.
-function readTune(bytes,tempo){
-  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
-  const tag=at=>String.fromCharCode(...bytes.subarray(at,at+4));
-  if(tag(0)!=='MThd')throw new Error('not a MIDI file');
-  const division=view.getUint16(12);
-  if(division&0x8000)throw new Error('timed in film frames, not beats');
-  const played=[];
-  const signatures=[],volumes=[];
-  let quarter=null,length=0;
-  for(let at=8+view.getUint32(4);at+8<=bytes.length;){
-    const end=Math.min(bytes.length,at+8+view.getUint32(at+4)),isTrack=tag(at)==='MTrk';
-    at+=8;
-    const number=()=>{let value=0,byte;do{byte=bytes[at++];value=value*128+(byte&127);}while(byte&128);return value;};
-    const held=new Map();
-    const release=(key,tick)=>{
-      const note=held.get(key);
-      if(note){note.end=tick;held.delete(key);}
-    };
-    let tick=0,status=0;
-    while(isTrack && at<end){
-      tick+=number();
-      if(bytes[at]&128)status=bytes[at++];
-      if(status===0xff){
-        const kind=bytes[at++],length=number();
-        if(kind===0x51)quarter??=view.getUint32(at-1)&0xffffff;
-        if(kind===0x58)signatures.push({tick,beats:bytes[at],note:2**bytes[at+1]});
-        at+=length;
-      }else if(status===0xf0||status===0xf7)at+=number();
-      else{
-        const kind=status>>4,channel=status&15,pitch=bytes[at],key=channel*128+pitch;
-        at+=kind===12||kind===13?1:2;
-        const force=bytes[at-1];
-        if(kind===8||kind===9)release(key,tick);
-        if(kind===11 && pitch===7)volumes.push({tick,channel,level:(force/100)**2});
-        if(kind===9 && force && channel!==9){
-          const note={start:tick,end:null,pitch,channel,force:force/127};
-          held.set(key,note);
-          played.push(note);
-        }
-      }
-    }
-    for(const key of [...held.keys()])release(key,tick);
-    length=Math.max(length,tick);
-    at=end;
-  }
-  if(!played.length)throw new Error('no notes in it');
-  // The tune's signature is the one it spends longest in. A short bar of another before it is an upbeat.
-  signatures.sort((a,b)=>a.tick-b.tick);
-  if(signatures[0]?.tick!==0)signatures.unshift({tick:0,beats:4,note:4});
-  const lasting=new Map();
-  signatures.forEach(({tick,beats,note},index)=>lasting.set(`${beats}/${note}`,
-    (lasting.get(`${beats}/${note}`)??0)+(signatures[index+1]?.tick??Math.max(length,tick+1))-tick));
-  const [main]=[...lasting].reduce((best,next)=>next[1]>best[1]?next:best);
-  const {tick:first,beats,note}=signatures.find(({beats,note})=>`${beats}/${note}`===main);
-  const zero=first<division*4/note*beats?first:0;
-  // The beat is the signature's own note, and a dotted one in jig time. A tune written in two or
-  // four may be danced one step to two of those notes: the file's tempo tells which is nearer the dance.
-  let ticks=division*4/note*(compound(beats,note)?3:1);
-  const pace=6e7/(quarter??5e5)*division/ticks;
-  const far=scale=>Math.abs(Math.log(pace/scale/tempo));
-  if(beats%2===0 && !compound(beats,note) && far(2)<far(1))ticks*=2;
-  // A channel's volume setting scales its notes: 100, the usual setting, leaves them as they are.
-  volumes.sort((a,b)=>a.tick-b.tick);
-  const volume=({start,channel})=>volumes.findLast(set=>set.channel===channel && set.tick<=start)?.level??1;
-  const notes=played.map(({start,end,channel,force,pitch})=>
-    ({pitch,force:force*volume({start,channel}),start:(start-zero)/ticks,end:(end-zero)/ticks}))
-    .sort((a,b)=>a.start-b.start);
-  return {notes,beats:Math.max(...notes.map(({end})=>end)),bar:division*4/note*beats/ticks};
-}
 let tune=null,sung=null,heard=0;
 const voices=new Set();
 function hush(){
@@ -99,7 +26,6 @@ function sing({pitch,force},when,length){
 // Notes are given to the sound clock a little ahead, as the metronome's ticks are. The tune's
 // lead-in beats and its upbeat sound before count one. A tune shorter than the dance goes round
 // again from count one's beat, in whole bars and without the upbeat, and it stops with the dance.
-const tunePeriod=()=>tune.bar*Math.max(1,Math.ceil((tune.beats-lead-.05)/tune.bar));
 function playAhead(){
   if(!tune||muted||!playing||exporting||audio?.state!=='running'){
     if(sung!==null)hush();
@@ -110,7 +36,7 @@ function playAhead(){
   // After a jump the tune picks up from the new count.
   if(sung===null||time<heard||time>heard+1){hush();sung=time-.1;}
   heard=time;
-  const period=tunePeriod();
+  const period=periodOf(tune,lead);
   for(let lap=Math.max(0,Math.floor(sung/period));!lap||lap*period<=ahead;lap++){
     for(const note of tune.notes){
       const start=note.start-lead+lap*period;
@@ -144,25 +70,19 @@ const muteMusic=()=>{
   wakeSound();
 };
 musicKey.onclick=muteMusic;
-// A dance can bring its own tune: carried in the compiled dance, or fetched from its address.
+// The app gives the player a tune from the library, and any other is fetched from its address.
 // It plays unless the listener has muted the music.
-async function ownTune({name,data,url,'lead-in':beats}){
+async function ownTune({title,data,url,'lead-in':beats}){
   try{
-    let bytes;
-    if(data)bytes=Uint8Array.from(atob(data),letter=>letter.charCodeAt(0));
-    else{
-      const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
-      if(!response.ok)throw new Error(`HTTP ${response.status}`);
-      bytes=new Uint8Array(await response.arrayBuffer());
-    }
+    const bytes=typeof data==='string'?Uint8Array.from(atob(data),letter=>letter.charCodeAt(0)):data??await fetchTune(url);
     tune=readTune(bytes,dance.tempo);
-    tuneName=name;
-    lead=beats;
+    tuneName=title;
+    lead=beats??tune.lead;
     markMusic();
   }catch(error){
     const status=$('export-status');
     status.classList.add('error');
-    status.textContent=`Could not play ${name}: ${error.message}.`;
+    status.textContent=`Could not play ${title}: ${error.message}.`;
   }
 }
-if(dance.music)ownTune(dance.music);
+if(music)ownTune(music);

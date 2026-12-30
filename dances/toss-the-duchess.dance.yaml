@@ -5,13 +5,10 @@ formation: circle
 couples: 6
 repeats: 6
 tempo: 108
-music:
-  file: toss-the-duchess.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/toss-the-duchess.mid
 source:
   url: https://www.pbm.com/~lindahl/dance/Official_Bransle.html
   interpreter: Modern progressive version of the branle described by Thoinot Arbeau
-  tune: Branle de l'Official
   aliases:
     - Official Bransle
     - Ding Dong Merrily on High

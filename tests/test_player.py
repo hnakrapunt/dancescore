@@ -18,7 +18,6 @@ from dancescore.compiler import compile_file, normalise_angles
 from dancescore.errors import DanceError
 from dancescore.library import Library, parse_yaml
 from dancescore.outputs import player_page
-from dancescore.preview import open_selection
 
 pytestmark = pytest.mark.skipif(
     not os.getenv("DANCESCORE_BROWSER_TESTS"), reason="opt-in headless browser check"
@@ -1715,11 +1714,14 @@ def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
             browser.close()
 
 
-def midi(notes, *, division=96, quarter=500000, signature=(4, 2), upbeat=0, volumes=()):
+def midi(
+    notes, *, division=96, quarter=500000, signature=(4, 2), upbeat=0, volumes=(), count_one=None
+):
     """A one-track MIDI file of (start tick, length in ticks, pitch, channel) notes.
 
     An upbeat is that many ticks in a short bar of its own before the first whole bar.
-    Volumes are (tick, channel, setting) changes of a channel's volume.
+    Volumes are (tick, channel, setting) changes of a channel's volume. A marker can say at
+    which tick count one falls.
     """
 
     def varlen(value):
@@ -1737,6 +1739,7 @@ def midi(notes, *, division=96, quarter=500000, signature=(4, 2), upbeat=0, volu
             *([(0, -1, meter(1, 3))] if upbeat else []),
             (upbeat, -1, meter(*signature)),
             *((tick, -1, bytes([0xB0 | channel, 7, level])) for tick, channel, level in volumes),
+            *([(count_one, -1, b"\xff\x06\x09Count one")] if count_one is not None else []),
             *(
                 event
                 for start, length, pitch, channel in notes
@@ -2573,39 +2576,31 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
 
     tune = midi([(0, 96, 67, 0), (96, 96, 71, 0), (192, 96, 60, 0), (288, 96, 64, 0)])
     score = (DANCES / "practice.dance.yaml").read_text()
-    (tmp_path / "practice.mid").write_bytes(tune)
-    held = tmp_path / "held.dance.yaml"
-    held.write_text(score + "music:\n  file: practice.mid\n  lead-in: 2\n")
-    fetched = tmp_path / "fetched.dance.yaml"
-    fetched.write_text(score + "music:\n  url: https://tunes.example/reel.mid\n")
-    for wrong, message in (
-        ("  file: practice.mid\n  url: https://tunes.example/reel.mid\n", "a file or a url"),
-        ("  file: missing.mid\n", "cannot read missing.mid"),
-        ("  file: held.dance.yaml\n", "not a MIDI file"),
-        ("  file: ../practice.mid\n", "beside the dance"),
-    ):
-        bad = tmp_path / "bad.dance.yaml"
-        bad.write_text(score + "music:\n" + wrong)
-        with pytest.raises(DanceError, match=message):
-            compile_file(bad)
-    # A browser selection brings the file as base64 text, and opens the dance without it too.
-    alone = open_selection({"held.dance.yaml": held.read_text()})
-    assert "music" not in alone["dance"]
-    together = open_selection(
-        {"held.dance.yaml": held.read_text(), "practice.mid": base64.b64encode(tune).decode()}
-    )
-    assert together["dance"]["music"] == compile_file(held).data["music"]
+    path = tmp_path / "fetched.dance.yaml"
+    for wrong in ("reel.mid", "http://tunes.example/reel.mid", "https://tunes.example"):
+        path.write_text(score + f"tune: {wrong}\n")
+        with pytest.raises(DanceError, match="does not match"):
+            compile_file(path)
+    path.write_text(score + "tune: https://tunes.example/reel.mid\nlead-in: 2\n")
+    fetched = compile_file(path)
+    # The app gives the player a tune from its library whole.
+    held = compile_file(DANCES / "practice.dance.yaml")
+    held.data["music"] = {
+        "title": "Practice",
+        "lead-in": 2,
+        "data": base64.b64encode(tune).decode(),
+    }
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
         try:
-            write_player(compile_file(held), tmp_path)
+            write_player(held, tmp_path)
             context = browser.new_context(viewport={"width": 1100, "height": 800})
             page = context.new_page()
             page.goto((tmp_path / "index.html").as_uri())
             music = page.locator("#music")
             expect(music).to_have_attribute("aria-pressed", "true")
-            expect(music).to_have_attribute("title", "Music: practice.mid")
+            expect(music).to_have_attribute("title", "Music: Practice")
             # Its two lead-in beats sound before count one.
             assert page.evaluate("[lead, dancescore.first, dancescore.tune.notes.length]") == [
                 2,
@@ -2619,7 +2614,7 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
             page.keyboard.press("u")
             expect(music).to_have_attribute("aria-pressed", "false")
             page.reload()
-            expect(music).to_have_attribute("title", "Music, muted: practice.mid")
+            expect(music).to_have_attribute("title", "Music, muted: Practice")
             assert page.evaluate("dancescore.first") == -2
             page.keyboard.press("u")
             expect(music).to_have_attribute("aria-pressed", "true")
@@ -2634,10 +2629,10 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
                     route.fulfill(status=404)
 
             context.route("https://tunes.example/**", serve)
-            write_player(compile_file(fetched), tmp_path)
+            write_player(fetched, tmp_path)
             page.goto((tmp_path / "index.html").as_uri())
             expect(music).to_have_attribute("title", "Music: reel.mid")
-            assert page.evaluate("[lead, dancescore.tune.notes.length]") == [0, 4]
+            assert page.evaluate("[lead, dancescore.tune.notes.length]") == [2, 4]
             assert asked == ["https://tunes.example/reel.mid"]
             page.reload()
             expect(page.locator("#export-status")).to_have_text(
@@ -2983,6 +2978,128 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             browser.close()
 
 
+def test_a_request_nobody_waits_for_does_not_hold_up_the_next(built):
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted=False)
+            answers = page.evaluate(
+                """async () => {
+                  const write={edit:{do:'write',document:{title:'x'},head:''}};
+                  const [skipped,kept]=await Promise.all([ask(write,()=>true),ask(write)]);
+                  return [skipped===STALE,kept.text];
+                }"""
+            )
+            assert answers == [True, "title: x\n"]
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("hosted", [True, False], ids=["website", "offline app"])
+def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
+    from playwright.sync_api import expect, sync_playwright
+
+    served = {
+        "/reel.mid": midi([(k * 96, 96, 60, 0) for k in range(66)]),
+        "/marked.mid": midi([(k * 96, 96, 60, 0) for k in range(44)], count_one=4 * 96),
+        "/page.mid": b"<!doctype html>",
+    }
+
+    def serve(route):
+        body = served.get(urlsplit(route.request.url).path)
+        route.fulfill(
+            status=200 if body else 404,
+            headers={"access-control-allow-origin": "*"},
+            body=body or b"",
+        )
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted)
+            page.route("https://tunes.example/**", serve)
+            root = page.url.split("?")[0]
+            page.goto(root + ("orchard-lane?edit=1" if hosted else "?score=orchard-lane&edit=1"))
+            editor, player = page.locator("#editor"), page.frame_locator("#player")
+            page.wait_for_function("() => editing?.shown", timeout=90000)
+            tune = editor.get_by_label("Tune", exact=True)
+            said = editor.locator(".tune-said")
+            expect(tune).to_have_value("No tune")
+            # Its open list stays inside the editor, which would slide sideways to show it.
+            tune.click()
+            assert editor.evaluate("e => [e.scrollWidth - e.clientWidth, e.scrollLeft]") == [0, 0]
+            tune.press("Escape")
+            # Before it is chosen, each tune says how long it is, and those that do not fit
+            # come last with a warning.
+            tune.click()
+            options = editor.locator(".tune li[role=option]")
+            expect(options).to_contain_text(
+                [
+                    "No tune",
+                    "Orchard Air32 counts",
+                    "The Long Way40 counts, round is 32",
+                ]
+            )
+            expect(editor.locator(".tune li.warned")).to_have_count(1)
+            # One that does not fit can still be chosen, and the warning stays in view.
+            options.last.click()
+            expect(tune).to_have_value("The Long Way")
+            expect(said).to_contain_text("40 counts, round is 32")
+            expect(said).to_have_class("tune-said off")
+            expect(player.locator("#music")).to_have_attribute("title", "Music: The Long Way")
+            # It goes with the length of the dance as that changes.
+            editor.locator(".move .length").first.click()
+            counts = editor.locator(".move.at").get_by_label("counts", exact=True)
+            counts.fill("16")
+            counts.press("Tab")
+            expect(said).to_have_text("40 counts")
+            expect(said).to_have_class("tune-said")
+
+            # An address is checked before it is taken, and a bad one leaves the tune as it was.
+            for wrong, why in (
+                ("http://tunes.example/reel.mid", "begins with https"),
+                ("https://tunes.example/none.mid", "HTTP 404"),
+                ("https://tunes.example/page.mid", "not a MIDI file"),
+            ):
+                tune.fill(wrong)
+                expect(editor.locator(".tune li.refused")).to_contain_text(why)
+                tune.press("Enter")
+                expect(said).to_contain_text(why)
+                assert page.evaluate("() => editing.document.tune").endswith("the-long-way.mid")
+            tune.fill("https://tunes.example/reel.mid")
+            expect(editor.locator(".tune li.warned")).to_contain_text("68 counts, round is 40")
+            tune.press("Tab")
+            expect(said).to_contain_text("68 counts")
+            # A tune from elsewhere can have its lead-in given beside it.
+            beats = editor.get_by_label("Lead-in beats", exact=True)
+            beats.fill("2")
+            beats.press("Tab")
+            expect(said).to_contain_text("64 counts")
+            expect(player.locator("#music")).to_have_attribute("title", "Music: reel.mid")
+            with page.expect_download() as download:
+                editor.get_by_role("button", name="Save file").click()
+            saved = parse_yaml(Path(download.value.path()).read_text(), "saved")
+            assert (saved["tune"], saved["lead-in"]) == ("https://tunes.example/reel.mid", 2)
+            # One that marks count one brings its own.
+            tune.fill("https://tunes.example/marked.mid")
+            tune.press("Enter")
+            expect(said).to_have_text("40 counts")
+            expect(beats).to_have_value("4")
+            assert page.evaluate("() => 'lead-in' in editing.document") is False
+            page.wait_for_function("() => frame.contentWindow.dancescore?.first === -4")
+            tune.click()
+            options.first.click()
+            expect(beats).to_have_count(0)
+            assert (
+                page.evaluate("() => 'tune' in editing.document || 'lead-in' in editing.document")
+                is False
+            )
+        finally:
+            browser.close()
+
+
 def test_a_dance_is_edited_from_the_keyboard(built):
     from playwright.sync_api import expect, sync_playwright
 
@@ -3088,6 +3205,33 @@ def test_a_dance_is_edited_from_the_keyboard(built):
             expect(moves.nth(1)).to_have_class("move at")
             press("ControlOrMeta+z")
             assert names() == before
+
+            # The focus is never lost: not by Tab from an open list, a press on a grip, or an
+            # undo that takes away the line it was on.
+            lost = "() => document.activeElement === document.body"
+            moves.nth(1).locator(".chooser input").first.focus()
+            press("Tab")
+            assert page.evaluate(lost) is False
+            press("Escape")
+            moves.nth(3).locator(".grip").click()
+            on(3)
+            press("a")
+            press("Escape")
+            press("Escape")
+            press("ControlOrMeta+z")
+            assert names() == before
+            assert page.evaluate(lost) is False
+            # Undoing what was typed stops at the field. The next undo is the dance's.
+            press("Escape")
+            moves.nth(0).locator(".grip").focus()
+            press("Delete")
+            moves.nth(0).locator(".chooser input").first.focus()
+            page.keyboard.type("zzz")
+            for _ in range(4):
+                press("ControlOrMeta+z")
+            assert names() == before
+            assert editor.locator(".chooser ul:not([hidden])").count() <= 1
+            press("Escape")
 
             # What is still being typed is saved with the rest.
             editor.get_by_label("Title", exact=True).fill("Orchard Row")

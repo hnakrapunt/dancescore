@@ -1,6 +1,6 @@
 // The editor: a dance is changed as data, through controls that offer only what its libraries
 // allow, and every change is compiled and shown in the player beside it.
-let editing=null,previewing=0,previewSoon;
+let editing=null,previewing=0,choosing=0,previewSoon;
 const editor=$('editor');
 const STARTER=`format: dancescore/0.1
 title: New dance
@@ -98,9 +98,11 @@ function varying(how,shown,put){
   const number=(limits,held,set)=>control({...limits,default:undefined,ways:undefined},held,next=>{
     set(next);
     // Redrawn once the focus has moved on, and given back where it went.
-    const at=[...box.querySelectorAll('input,select')].indexOf(document.activeElement);
-    draw();
-    if(at>=0)box.querySelectorAll('input,select')[at]?.focus();
+    setTimeout(()=>{
+      const at=[...box.querySelectorAll('input,select')].indexOf(document.activeElement);
+      draw();
+      if(at>=0)box.querySelectorAll('input,select')[at]?.focus();
+    });
   });
   const draw=()=>{
     const label=box.querySelector('input')?.ariaLabel,way=wayOf();
@@ -135,17 +137,22 @@ const readable=text=>text.replace(/[a-z0-9]+(-[a-z0-9]+)+/g,name=>
 // A choice among the values allowed: the one chosen, and on focus the list of them all, which
 // typing narrows. Nothing but a value from the list can be chosen.
 // `limits` may say that some are `refused` here, or `warned` of what they would break. Those come
-// last, each with its reason, and one that is refused cannot be chosen.
-function chooser(choices,shown,pick,picture,limits){
-  const input=make('input',{value:words(shown??''),spellcheck:false,autocomplete:'off'});
-  const list=make('ul',{hidden:true});
+// last, each with its reason, and one that is refused cannot be chosen. Others may be `noted`.
+// With `address`, any https address can be given too: it says the same of one, once it is checked,
+// and `turnedDown` hears why one that was typed and left cannot be used.
+function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDown}={}){
+  const input=make('input',{value:name(shown??''),spellcheck:false,autocomplete:'off'});
+  // A list that scrolls would be a stop of its own for Tab, and be gone once it was reached.
+  const list=make('ul',{hidden:true,tabIndex:-1});
   // The picture lies inside the field, so pressing it opens the list as the words do.
   const box=make('span',{className:'chooser'},...(picture?[picture(shown)]:[]),input,list);
   input.setAttribute('role','combobox');
   input.setAttribute('aria-autocomplete','list');
   input.setAttribute('aria-expanded','false');
   list.setAttribute('role','listbox');
-  let found=[],at=-1,refused={},warned={};
+  let found=[],at=-1,refused={},warned={},noted={},soon;
+  const checked={},given=text=>address && /^[a-z]+:\/\/./i.test(text.trim())?text.trim():null;
+  const check=url=>checked[url]?.done??(checked[url]={refused:'Checking this address…',done:address(url).then(said=>(checked[url]={...said,done:Promise.resolve(said)}))}).done;
   const mark=()=>[...list.children].forEach((item,k)=>{
     item.classList.toggle('at',k===at);
     if(k===at)item.scrollIntoView({block:'nearest'});
@@ -154,15 +161,19 @@ function chooser(choices,shown,pick,picture,limits){
   const rank=(name,text)=>name===text?0:name.startsWith(text)?1:2;
   const open=text=>{
     const terms=text.toLowerCase().split(/\s+/).filter(Boolean);
-    found=choices.filter(choice=>terms.every(term=>words(choice).toLowerCase().includes(term)));
-    if(terms.length)found.sort((a,b)=>rank(words(a).toLowerCase(),terms.join(' '))-rank(words(b).toLowerCase(),terms.join(' ')));
-    const standing=choice=>refused[choice]?2:warned[choice]?1:0;
+    const url=given(text),of=choice=>checked[choice]??{refused:refused[choice],warned:warned[choice],noted:noted[choice]};
+    found=url?[url]:choices.filter(choice=>terms.every(term=>name(choice).toLowerCase().includes(term)));
+    if(terms.length)found.sort((a,b)=>rank(name(a).toLowerCase(),terms.join(' '))-rank(name(b).toLowerCase(),terms.join(' ')));
+    clearTimeout(soon);
+    // An address is checked once it has stopped changing.
+    if(url && !checked[url])soon=setTimeout(()=>check(url).then(()=>{if(!list.hidden && given(input.value)===url)open(url);}),400);
+    const standing=choice=>of(choice).refused?2:of(choice).warned?1:0;
     found=[0,1,2].flatMap(kind=>found.filter(choice=>standing(choice)===kind));
     list.replaceChildren(...found.map(choice=>{
-      const reason=refused[choice]??warned[choice];
+      const {refused:no,warned:but,noted:also}=of(choice),reason=no??but??also;
       const item=make('li',{className:['','warned','refused'][standing(choice)]},...(picture?[picture(choice)]:[]),
-        make('span',{},words(choice),...(reason?[make('small',{textContent:readable(reason.replace(`${choice} `,''))})]:[])));
-      if(refused[choice])item.setAttribute('aria-disabled','true');
+        make('span',{},name(choice),...(reason?[make('small',{textContent:readable(reason.replace(`${choice} `,''))})]:[])));
+      if(no)item.setAttribute('aria-disabled','true');
       item.setAttribute('role','option');
       item.setAttribute('aria-selected',String(choice===shown));
       // The press chooses before the field can lose its focus.
@@ -170,6 +181,7 @@ function chooser(choices,shown,pick,picture,limits){
       return item;
     }));
     if(!found.length)list.append(make('li',{className:'none',textContent:'Nothing by that name'}));
+    if(address && !url)list.append(make('li',{className:'none',textContent:'Or paste the https address of a MIDI file'}));
     at=terms.length?0:found.indexOf(shown);
     list.hidden=false;
     input.setAttribute('aria-expanded','true');
@@ -179,10 +191,20 @@ function chooser(choices,shown,pick,picture,limits){
   const close=()=>{
     list.hidden=true;
     input.setAttribute('aria-expanded','false');
-    input.value=words(shown??'');
+    input.value=name(shown??'');
+  };
+  // An address that is typed and then left, or entered, is taken once it has been checked.
+  const take=async url=>{
+    close();
+    if(url===shown)return;
+    input.value=url;
+    const said=await check(url);
+    if(!input.isConnected || input.value!==url)return;
+    if(said.refused)turnedDown(said.refused);
+    else choose(url);
   };
   const choose=choice=>{
-    if(refused[choice])return;
+    if((checked[choice]??{refused:refused[choice]}).refused)return;
     const changed=choice!==shown;
     shown=choice;
     close();
@@ -193,13 +215,17 @@ function chooser(choices,shown,pick,picture,limits){
     open('');
     const said=await limits?.().catch(()=>null);
     if(!said || said.error)return;
-    ({refused,warned}=said);
+    ({refused={},warned={},noted={}}=said);
     // The list is put in its new order, unless it was closed or something in it is being chosen.
-    if(!list.hidden)open(input.value===words(shown??'')?'':input.value);
+    if(!list.hidden)open(input.value===name(shown??'')?'':input.value);
   };
   input.onpointerup=()=>{if(list.hidden)open('');};
   input.oninput=()=>open(input.value);
-  input.onblur=close;
+  input.onblur=()=>{
+    const url=!list.hidden && given(input.value);
+    if(url)take(url);
+    else if(!list.hidden)close();
+  };
   input.onkeydown=event=>{
     const {key}=event;
     if(key==='ArrowDown'||key==='ArrowUp'){
@@ -209,7 +235,8 @@ function chooser(choices,shown,pick,picture,limits){
       mark();
     }else if(key==='Enter'&&!list.hidden){
       event.preventDefault();
-      if(found[at]!==undefined)choose(found[at]);
+      if(given(input.value))take(given(input.value));
+      else if(found[at]!==undefined)choose(found[at]);
     }else if(key==='Escape'&&!list.hidden){
       event.preventDefault();
       close();
@@ -242,7 +269,8 @@ const indexOf=({s,k})=>editing.document.sections.slice(0,s).reduce((sum,{sequenc
 // a line holds the focus for it.
 function focusLine({s,k}){
   const line=[...editor.querySelectorAll('.section,.move')].find(({where})=>where.s===s && where.k===k);
-  if(!line)return;
+  // Where it is gone, its section or the last one stands for it.
+  if(!line)return k===undefined?focusLine({s:editing.document.sections.length-1}):focusLine({s});
   line.querySelector('.grip').focus({preventScroll:true});
   (k===undefined?line.firstChild:line).scrollIntoView({block:'nearest'});
 }
@@ -322,10 +350,11 @@ function offerEditing(){
   editButton.hidden=!opened || Boolean(editing);
   frame.contentWindow.dancescore?.offerKeys(editing?LIST_KEYS:opened?EDIT_KEYS:[]);
 }
-// Text being typed has the browser's own undo until it is taken.
-let typing=false;
-editor.addEventListener('input',()=>{typing=true;});
-for(const kind of ['change','focusin','focusout'])editor.addEventListener(kind,()=>{typing=false;});
+// Text being typed has the browser's own undo, until it is taken or is back to what it was. The
+// browser would go on to undo what was typed in other fields.
+let typing=false,untyped='';
+editor.addEventListener('input',({target})=>{typing=target.value!==untyped;});
+for(const kind of ['change','focusin','focusout'])editor.addEventListener(kind,({target})=>{typing=false;untyped=target.value;});
 // Saving and undoing work wherever the focus is.
 function wholeDanceKeys(event){
   const key=event.key.toLowerCase();
@@ -398,7 +427,8 @@ function lift(kind,from,handle,event){
     gap.remove();
     item.classList.remove('lifted');
     for(const name of ['left','width','top'])item.style[name]='';
-    if(keep)place(kind,from,to);
+    // Moved or only pressed, its line has the keys.
+    focusLine(keep && place(kind,from,to) || from);
     if(kind==='section')editor.querySelectorAll('.section')[keep?s:from.s].scrollIntoView({block:'nearest'});
   };
   const cancel=event=>{
@@ -549,6 +579,68 @@ function setIn(document,key,value){
   delete document.sections;
   document.sections=sections;
 }
+// How a tune goes with the dance. It fits when it lasts a whole number of rounds, or a round a
+// whole number of times through it. Any other comes apart from the dance as the two go round.
+async function measure(url,given){
+  const {document:dance,allowed,round}=editing;
+  const tune=readTune(await bytesOf(url),dance.tempo??allowed.fields.tempo.default),lead=given??tune.lead,lasts=periodOf(tune,lead);
+  const goes=(long,short)=>{const times=long/short;return times>.99 && Math.abs(times-Math.round(times))<.01?Math.round(times):0;};
+  const counts=`${+lasts.toFixed(2)} counts`,rounds=goes(lasts,round),laps=goes(round,lasts);
+  return {marked:tune.lead,lead,...rounds===1?{noted:counts}
+    :rounds?{noted:`${counts}, ${rounds} rounds`}
+    :laps?{noted:`${counts}, ${laps}× per round`}
+    :{warned:`${counts}, round is ${round}`}};
+}
+const whyNot=error=>error instanceof TypeError?'This could not be loaded. Check the address, and that its server lets other sites read it (CORS).'
+  :error.name==='TimeoutError'?'This took too long to load.'
+  :error instanceof RangeError?'This is not a MIDI file.'
+  :/^HTTP/.test(error.message)?`This could not be loaded (${error.message}).`
+  :`This cannot be played: ${error.message}.`;
+const checkTune=async url=>!/^https:\/\/[^\s/]+\/\S+$/.test(url)?{refused:'Use an address that begins with https://.'}
+  :measure(url).catch(error=>({refused:whyNot(error)}));
+// The dance's tune: the address of a MIDI file, chosen from the library by its title or pasted.
+function tuneField(){
+  const {document:dance,allowed,tunes}=editing,box=make('div',{className:'tune'});
+  const said=make('small',{className:'tune-said',role:'status'}),beats=make('div');
+  // A tune from elsewhere may not say where count one falls, or be wrong about it.
+  const drawBeats=marked=>{
+    if(beats.contains(document.activeElement))return;
+    beats.replaceChildren();
+    if(marked===undefined || tunes[dance.tune])return;
+    beats.append(setting('Lead-in beats',{...allowed.fields['lead-in'],default:marked},dance['lead-in'],value=>{setField('lead-in',value);changed();}));
+    beats.firstChild.dataset.key='lead-in';
+  };
+  const name=url=>url?tunes[url]?.title??url:'No tune';
+  const known=Object.keys(tunes).sort((a,b)=>name(a).localeCompare(name(b)));
+  const pick=chooser(['',...known],dance.tune??'',url=>{
+    setField('tune',url||undefined);
+    // The beats before count one belong to the tune they were given for.
+    setField('lead-in',undefined);
+    changed();
+  },{name,address:checkTune,
+    limits:async()=>{
+      const all=await Promise.all(known.map(async url=>[url,await checkTune(url)]));
+      const by=kind=>Object.fromEntries(all.filter(([,said])=>said[kind]).map(([url,said])=>[url,said[kind]]));
+      return {refused:by('refused'),warned:by('warned'),noted:by('noted')};
+    },
+    turnedDown:why=>{
+      said.className='tune-said off';
+      said.textContent=`${why} The dance keeps the tune it had.`;
+    }});
+  let telling=0;
+  box.tell=async()=>{
+    const turn=++telling,tune=dance.tune;
+    const {refused,warned,noted,lead,marked}=tune?await measure(tune,dance['lead-in']).catch(error=>({refused:whyNot(error)})):{};
+    if(turn!==telling)return;
+    said.className='tune-said'+(refused||warned?' off':'');
+    said.textContent=[refused??warned??noted??'',lead && tunes[tune]?`${lead}-beat lead-in`:''].filter(Boolean).join(', ');
+    drawBeats(marked);
+  };
+  const line=row('Tune',pick);
+  line.dataset.key='tune';
+  box.append(line,said,beats);
+  return box;
+}
 // What is written about the dance: free text, any of it left out when empty.
 function about(){
   const names={url:'Link'},{document:dance,allowed}=editing;
@@ -637,7 +729,10 @@ function drawEditor(){
         // A different figure starts from its own defaults.
         steps[k]=value;
         edited({rebuild:true,at});
-      },iconOf,()=>ask({edit:{do:'choices',document:dance,files:editing.files,place:[s,k]}}));
+      },{picture:iconOf,limits:()=>{
+        const turn=++choosing;
+        return ask({edit:{do:'choices',document:dance,files:editing.files,place:[s,k]}},()=>turn!==choosing);
+      }});
       pick.querySelector('input').setAttribute('aria-label','Move');
       pick.title=known?.description??'';
       // At rest a move is one line: its name, whatever it changes, and its counts.
@@ -693,7 +788,7 @@ function drawEditor(){
   }});
   // What the compiler says stays in view at the foot of the editor, and moves nothing.
   const said=make('p',{id:'editor-error',role:'status'});
-  editor.replaceChildren(top,title,settings,about(),
+  editor.replaceChildren(top,title,tuneField(),settings,about(),
     make('h2',{textContent:'Sections'}),...sections,make('div',{className:'add'},addSection),said);
   say(editing.said);
   watch(editor.classList.contains('watching'));
@@ -703,6 +798,8 @@ function drawEditor(){
   // The focus stays on the line it was in, and otherwise at the settings.
   if(line)focusLine(line);
   else if(focused)editor.querySelector('.settings summary').focus({preventScroll:true});
+  // On a phone that shows the dance, the lines are out of sight.
+  if(focused && !editor.contains(document.activeElement))editor.focus({preventScroll:true});
   showLengths();
 }
 // A problem is said where it is: under the value, the move or the setting it is about, or after
@@ -714,7 +811,7 @@ function complain(node,text,kind=''){
 // Moves that would finish the round, each a press away.
 async function offerWays(id){
   const was=editing,{document:dance,files}=was;
-  const {ways=[]}=await ask({edit:{do:'finishes',document:dance,files}}).catch(()=>({}));
+  const {ways=[]}=await ask({edit:{do:'finishes',document:dance,files}},()=>id!==previewing).catch(()=>({}));
   const problem=placeOf(['end'])?.querySelector('.problem');
   if(id!==previewing || editing!==was || !problem)return;
   problem.append(make('span',{className:'ways'},
@@ -778,6 +875,8 @@ function showLengths(){
     }
     sections[s].textContent=`${count-start} counts`;
   });
+  editing.round=count;
+  editor.querySelector('.tune').tell();
 }
 // The count at which the move being worked on begins in the first round.
 function countOfMove(){
@@ -795,7 +894,7 @@ async function written(){
 async function preview(){
   const id=++previewing,was=editing,count=was.document.sections.reduce((sum,{sequence})=>sum+sequence.length,0);
   const text=await written(),files={...was.files,[was.name]:text};
-  const result=await ask({edit:{do:'preview',files}});
+  const result=await ask({edit:{do:'preview',files}},()=>id!==previewing);
   if(id!==previewing || editing!==was)return;
   // A dance that cannot be danced says why, and the player keeps the last one that could.
   // One that only fails to end where it must is shown anyway, as a single round.
@@ -849,13 +948,13 @@ async function startEditing(files,name,copy=false){
     editButton.hidden=!opened;
     return void($('notice').textContent=read.error);
   }
-  const dance=read.document;
+  const dance=read.document,known=await tunes().catch(()=>({}));
   // A dance written as one run of figures is edited as one section.
   if(!dance.sections){
     dance.sections=[{label:'A',sequence:dance.sequence}];
     delete dance.sequence;
   }
-  editing={document:dance,head:read.head,allowed:read.allowed,files,name,copy,before,saved:null,at:null,dirty:false,past:[],future:[],written:JSON.stringify(dance),good:null,said:{},settings:name==='new-dance.dance.yaml'};
+  editing={document:dance,tunes:known,head:read.head,allowed:read.allowed,files,name,copy,before,saved:null,at:null,dirty:false,past:[],future:[],written:JSON.stringify(dance),good:null,said:{},settings:name==='new-dance.dance.yaml'};
   if(copy)linkEditing(true);
   offerEditing();
   editor.hidden=false;
@@ -866,6 +965,8 @@ async function startEditing(files,name,copy=false){
 function stopEditing(){
   if(editing?.dirty && !confirm('Close without saving? Your changes will be lost.'))return false;
   clearTimeout(previewSoon);
+  previewing++;
+  choosing++;
   editing=null;
   linkEditing(false);
   editor.classList.remove('watching');

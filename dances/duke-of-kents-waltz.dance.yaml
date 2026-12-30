@@ -4,14 +4,11 @@ title: The Duke of Kent's Waltz
 formation: duple-minor-proper
 tempo: 126
 counts-per-bar: 3
-music:
-  file: duke-of-kents-waltz.mid
-  lead-in: 12
+tune: https://hnakrapunt.github.io/dancescore/tunes/duke-of-kents-waltz.mid
 source:
   url: http://dominiondance.com/dance-terms-and-tips/duke-of-kents-waltz/
   author: Cahusac, 1801
   interpreter: Old Dominion Dance
-  tune: The Duke of Kent's Waltz
   notes: >-
     The ones take two hands for two slow slips down the middle and two back, then cast. In
     each change the lady turns under the joined hands.

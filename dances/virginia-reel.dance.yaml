@@ -5,13 +5,10 @@ formation: longways-proper
 couples: 4
 repeats: couples
 tempo: 120
-music:
-  file: virginia-reel.mid
-  lead-in: 4
+tune: https://hnakrapunt.github.io/dancescore/tunes/virginia-reel.mid
 source:
   url: https://socalfolkdance.org/syllabi/syllabus_instructor_oakes_2018/Virginia_Reel_American.pdf
   interpreter: Dick Oakes, as danced by American folk dance groups
-  tune: Turkey in the Straw
   notes: >-
     The American descendant of Sir Roger de Coverley, in the version where every couple dances
     the opening figures. The head couple reels at four counts a turn and finishes at the foot,

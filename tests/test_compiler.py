@@ -256,7 +256,6 @@ def test_mixers_progress_without_reset(name, couples):
 
 def test_doubles_changes_corner_turns_and_claps():
     doubles = compile_file(DANCES / "doubles-and-changes.dance.yaml").data
-    assert doubles["source"]["tune"] == "Harper's Welcome"
     frames = {f["count"]: f for f in doubles["frames"]}
     home = [p[:2] for p in frames[0]["poses"][:4]]
     for count in [16, 36, 40]:

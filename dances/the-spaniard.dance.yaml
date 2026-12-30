@@ -3,14 +3,11 @@ format: dancescore/0.1
 title: The Spaniard
 formation: duple-minor-proper
 tempo: 112
-music:
-  file: the-spaniard.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/the-spaniard.mid
 source:
   url: http://dominiondance.com/dance-terms-and-tips/the-spaniard/
   author: Charles and Samuel Thompson, 1777
   interpreter: Old Dominion Dance, after The Apted Book of Country Dances
-  tune: The Spaniard
   notes: The ones skip back up the middle before they cast. The circles are slipped.
 sections:
   - label: A1

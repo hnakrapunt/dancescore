@@ -4,14 +4,11 @@ title: Grimstock
 formation: three-couple-set
 repeats: 1
 tempo: 112
-music:
-  file: grimstock.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/grimstock.mid
 source:
   url: https://www.upadouble.info/dance.php?id=Grimstock
   author: John Playford, 1651
   interpreter: Cecil Sharp, The Country Dance Book, Part 2
-  tune: Grimstock
   notes: >-
     Three parts, each with its own hey. In the second hey partners take both hands and slip
     whenever they meet in the middle. In the third the ones cross by the left, the lines

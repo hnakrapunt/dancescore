@@ -5,14 +5,11 @@ formation: circle
 couples: 6
 repeats: 3
 tempo: 112
-music:
-  file: i-care-not-for-these-ladies.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/i-care-not-for-these-ladies.mid
 source:
   url: http://dominiondance.com/dance-terms-and-tips/i-care-not-for-these-ladies/
   author: Kitty Creelman Skrobela, 1969
   interpreter: Old Dominion Dance
-  tune: I Care Not for These Ladies
   notes: >-
     The tune is a song by Thomas Campion. The dance has three verses: the circles the first
     time, siding with your partner in their place the second, and arming right and left

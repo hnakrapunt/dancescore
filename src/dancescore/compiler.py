@@ -1,6 +1,5 @@
 """Expand figures into one explicit, sampled choreography and cue timeline."""
 
-import base64
 import itertools
 import re
 from bisect import bisect_left
@@ -73,36 +72,10 @@ def taking_part(in_place, frames):
 
 def compile_file(path, samples=8):
     path = Path(path).resolve()
-    return compile_source(path, load_yaml, samples, Path.read_bytes)
+    return compile_source(path, load_yaml, samples)
 
 
-def own_music(document, path, read):
-    """The tune a dance brings for the player: a MIDI file beside the dance, carried in the
-    compiled dance, or the address of one for the player to fetch. Where files cannot be
-    read, as for a dance opened alone in a browser, a file is left out."""
-    music = document.get("music")
-    if not music:
-        return None
-    if ("file" in music) == ("url" in music):
-        raise DanceError("music: give a file or a url")
-    lead = {"lead-in": music.get("lead-in", 0)}
-    if "url" in music:
-        return {"name": music["url"].rstrip("/").rsplit("/", 1)[-1], "url": music["url"], **lead}
-    name = music["file"]
-    if Path(name).name != name:
-        raise DanceError("music.file: name a MIDI file beside the dance")
-    try:
-        data = read and read(path.parent / name)
-    except OSError as exc:
-        raise DanceError(f"music.file: cannot read {name}") from exc
-    if not data:
-        return None
-    if data[:4] != b"MThd":
-        raise DanceError(f"music.file: {name} is not a MIDI file")
-    return {"name": name, "data": base64.b64encode(data).decode(), **lead}
-
-
-def compile_source(path, loader, samples=8, read=None, draft=False):
+def compile_source(path, loader, samples=8, draft=False):
     document = loader(path)
     if not isinstance(document, dict):
         raise DanceError(f"{path}:1:1: Expected a dance mapping")
@@ -133,12 +106,9 @@ def compile_source(path, loader, samples=8, read=None, draft=False):
         raise DanceError(f"{path}:{line}:{col}: {error.message}", trail)
     try:
         result = compile_document(document, library, samples, draft=draft)
-        music = own_music(document, path, read)
-        return Compiled(
-            {**result.data, **({"music": music} if music else {})},
-            result.warnings,
-            result.unfinished,
-        )
+        # The app has the tunes of its library, and the player fetches any other.
+        tune = {key: document[key] for key in ("tune", "lead-in") if key in document}
+        return Compiled({**result.data, **tune}, result.warnings, result.unfinished)
     except DanceError as exc:
         line, col = location(document, exc.at)
         raise DanceError(f"{path}:{line}:{col}: {exc}", exc.at) from exc

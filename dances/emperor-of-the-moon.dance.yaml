@@ -3,14 +3,11 @@ format: dancescore/0.1
 title: The Emperor of the Moon
 formation: duple-minor-proper
 tempo: 108
-music:
-  file: emperor-of-the-moon.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/emperor-of-the-moon.mid
 source:
   url: https://www-ssrl.slac.stanford.edu/~winston/mydances/emperor_of_the_moon.txt
   author: Henry Playford, 1690
   interpreter: Andrew Shaw, 2006
-  tune: The Emperor of the Moon
   notes: >-
     Everyone finishes the turn single facing their neighbor. In the first B the twos, now
     above, cross, cast and dance the half figure eight; in the second the ones do the same.

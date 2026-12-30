@@ -56,6 +56,7 @@ def _player():
         "__PALETTE__": json.dumps(PALETTE),
         "__GIFENC__": templates.joinpath("gifenc.js").read_text(),
         "__EXPORT__": templates.joinpath("export.js").read_text(),
+        "__TUNE__": templates.joinpath("tune.js").read_text(),
         "__MUSIC__": templates.joinpath("music.js").read_text(),
     }
     return re.sub(

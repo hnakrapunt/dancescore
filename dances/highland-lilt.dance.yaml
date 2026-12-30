@@ -3,14 +3,11 @@ format: dancescore/0.1
 title: Highland Lilt
 formation: duple-minor-proper
 tempo: 120
-music:
-  file: highland-lilt.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/highland-lilt.mid
 source:
   url: https://www.upadouble.info/dance.php?id=HighlandLilt
   author: John and William Neal, 1726
   interpreter: Rich Jackson and George Fogg, 1990
-  tune: Highland Lilt
   notes: >-
     A triple minor dance of 1726, danced today as a duple minor. Each strain is played
     twice. The ones' lead through the couples below is given as a lead down the middle

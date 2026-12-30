@@ -49,7 +49,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
      take turns: the editor covers the player, or folds to its bar above it. */
   #work{flex:1;min-height:0;display:flex}
   #work:not(:has(iframe:not([hidden]))){display:none}
-  #editor{flex:none;width:min(380px,42vw);box-sizing:border-box;overflow:auto;padding:10px 12px 24px;
+  #editor{flex:none;width:min(380px,42vw);box-sizing:border-box;overflow:hidden auto;padding:10px 12px 24px;
     background:var(--card);border-right:1px solid var(--edge);font:14px/1.35 var(--text)}
   #editor[hidden]{display:none}
   #editor:focus{outline:none}
@@ -153,6 +153,9 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .section>.add button{border-color:transparent;padding:3px 8px 3px 26px}
   #editor .section>.add button:hover{text-decoration:underline}
   #editor .settings{margin:6px 0 0}
+  #editor .tune-said{display:block;margin:-1px 30px 6px 112px;font-size:12px;line-height:1.35;color:var(--muted)}
+  #editor .tune-said:empty{display:none}
+  #editor .tune-said.off{color:var(--amber)}
   #editor .settings summary{cursor:pointer;font-size:12px;line-height:1.4;color:var(--muted)}
   #editor .settings .gist{margin-left:8px;font-size:13px;color:var(--ink)}
   #editor .settings[open] .gist{display:none}
@@ -163,6 +166,8 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .chooser ul{position:absolute;z-index:3;left:0;width:max(100%,min(300px,72vw));box-sizing:border-box;top:calc(100% + 2px);margin:0;padding:4px;list-style:none;
     max-height:min(260px,40dvh);overflow:auto;background:var(--card);border:1px solid var(--edge);border-radius:6px;
     box-shadow:0 6px 18px rgb(0 0 0/.22)}
+  /* A list never reaches past the editor, which would slide sideways to show it. */
+  #editor .row>.chooser ul{left:auto;right:0}
   #editor .values .chooser ul{width:100%}
   #editor .chooser ul[hidden]{display:none}
   #editor .chooser li{padding:6px 8px;border-radius:4px;cursor:pointer}
@@ -357,6 +362,30 @@ const scorePath=slug=>libraryPath+encodeURIComponent(slug);
 // Where the library lives: the site's root, or this file with nothing after its name.
 const libraryAddress=new URL(hosted?libraryPath:location.pathname,location.href).href;
 let catalog=embedded?.scores;
+// The library of tunes: the title and file of each, by its address.
+let tuneLibrary;
+function tunes(){
+  tuneLibrary??=embedded?Promise.resolve(embedded.tunes)
+    :fetch('tunes/index.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)}).then(response=>{
+      if(!response.ok)throw Error(`HTTP ${response.status}`);
+      return response.json();
+    }).catch(error=>{tuneLibrary=null;throw error;});
+  return tuneLibrary;
+}
+// The bytes of a tune, kept once read: the app's own copy of one in its library.
+const tuneBytes=new Map();
+function bytesOf(url){
+  if(!tuneBytes.has(url))tuneBytes.set(url,tunes().catch(()=>({})).then(({[url]:known})=>
+    known?.data?Uint8Array.from(atob(known.data),letter=>letter.charCodeAt(0))
+      :fetchTune(known?'tunes/'+encodeURIComponent(known.file):url))
+    .catch(error=>{tuneBytes.delete(url);throw error;}));
+  return tuneBytes.get(url);
+}
+// A dance's tune as the player takes it, if it is one of the library's.
+async function musicOf({tune,'lead-in':lead}){
+  const known=tune && (await tunes())[tune];
+  return known && {title:known.title,'lead-in':lead,data:await bytesOf(tune)};
+}
 const loading=$('loading');
 loading.oncancel=e=>e.preventDefault();
 // The player is one fixed page for every dance. The website fetches it once.
@@ -434,14 +463,25 @@ async function compile(files,name) {
   return ask(files);
 }
 // One request at a time: a selection of files to compile, or a dance to read or write for editing.
-async function ask(message) {
-  pending = pending.catch(()=>{}).then(startCompiler).then(worker=>new Promise((resolve,reject)=>{
+// One that is `stale`, because something newer was asked for, is not begun, and is stopped if it
+// has been at work for longer than it takes to start again.
+const STALE={error:'Something newer was asked for.'};
+async function ask(message,stale=()=>false) {
+  pending = pending.catch(()=>{}).then(startCompiler).then(worker=>stale()?STALE:new Promise((resolve,reject)=>{
     // A library's own movements could keep the compiler busy for good, so it is stopped in the end.
-    let limit;
-    const answer=settle=>value=>{clearTimeout(limit);settle(value);};
+    let limit,watch;
+    const answer=settle=>value=>{clearTimeout(limit);clearInterval(watch);settle(value);};
     worker.onmessage = ({data})=>{
       if(!data.working)return answer(resolve)(data);
+      const began=performance.now();
+      watch=setInterval(()=>{
+        if(!stale() || performance.now()-began<3000)return;
+        worker.terminate();
+        compiler=null;
+        answer(resolve)(STALE);
+      },250);
       limit=setTimeout(()=>{
+        clearInterval(watch);
         worker.terminate();
         compiler=null;
         resolve({error:`Stopped after ${PATIENCE} minutes. The dance or its library takes too long to work out.`});
@@ -516,12 +556,17 @@ async function revealFloor() {
 // `files` gives the dance's own files by name, `file` among them being its spec: for the player
 // to offer as a download, and for the editor to start a copy from.
 let opened=null;
+let showing=0;
 async function display(result, name, files, file=name) {
   if (result.error) {
     $('notice').textContent = result.error;
     return;
   }
+  const turn=++showing,dance=result.dance;
+  // Without the library of tunes, the player fetches the tune by its address.
+  if(dance.tune)dance.music??=await musicOf(dance).catch(()=>undefined);
   const page=await loadPlayer();
+  if(turn!==showing)return;
   // A dance being edited has its notes in the editor.
   $('notice').textContent = editing ? '' : result.warnings.join('\n');
   $('name').textContent = name;
@@ -595,20 +640,17 @@ async function linkDance(name, selection, id) {
     if(id===generation)$('notice').textContent+=' This browser could not save a bookmark for this dance.';
   }
 }
-// A library dance's own files as the website serves them: its spec and figure libraries as
-// text, and its tune as base64, which is how a selection of files carries one.
+// A library dance's own files as the website serves them: its spec and figure libraries.
 async function libraryFiles(slug){
   catalog??=await (await fetch('dances/index.json',{signal:AbortSignal.timeout(10000)})).json();
-  const {files,music}=catalog[slug];
+  const {files}=catalog[slug];
   const read=async name=>{
     const response=await fetch('dances/'+encodeURIComponent(name),{signal:AbortSignal.timeout(15000)});
     if(!response.ok)throw Error(`Could not load ${name} (HTTP ${response.status}).`);
     return response;
   };
   const texts=await Promise.all(files.map(async name=>[name,await (await read(name)).text()]));
-  const tune=music?[[music,new Uint8Array(await (await read(music)).arrayBuffer()).toBase64?.()
-    ??btoa(String.fromCharCode(...new Uint8Array(await (await read(music)).arrayBuffer())))]]:[];
-  return Object.fromEntries([...texts,...tune]);
+  return Object.fromEntries(texts);
 }
 async function fetchYaml(url){
   const response=await fetch(url,{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',
@@ -647,7 +689,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
         result=await response.json();
       }else{
         if(!Object.hasOwn(catalog,value))throw unknown;
-        sources=Object.fromEntries([...catalog[value].files,...[catalog[value].music].filter(Boolean)].map(file=>[file,embedded.files[file]]));
+        sources=Object.fromEntries(catalog[value].files.map(file=>[file,embedded.files[file]]));
       }
     }else{
       url=URL.parse(value);

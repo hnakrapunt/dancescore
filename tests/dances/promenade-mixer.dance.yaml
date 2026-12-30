@@ -8,7 +8,6 @@ repeats: 6
 tempo: 116
 source:
   url: "https://example.org/promenade-mixer"
-  tune: Hall Promenade
   aliases:
     - Round the Hall
     - Progressive Hall Promenade

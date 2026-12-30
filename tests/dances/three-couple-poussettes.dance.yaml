@@ -8,7 +8,6 @@ counts-per-bar: 3
 tempo: 108
 source:
   interpreter: The Test Assembly
-  tune: Three-Couple Poussettes
   notes: Slip jig. Each couple leads once. The first couple finishes at the bottom, leaving the order 2, 3, 1.
 sections:
   - label: A1

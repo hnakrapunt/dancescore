@@ -7,7 +7,6 @@ tempo: 112
 source:
   author: A. Caller, 1776
   interpreter: The Test Assembly
-  tune: Claps and Turns
   notes: Made up for the tests.
 sections:
   - label: A1

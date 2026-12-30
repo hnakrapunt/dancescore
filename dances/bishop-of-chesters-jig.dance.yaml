@@ -4,14 +4,11 @@ title: The Bishop of Chester's Jig
 formation: duple-minor-proper
 tempo: 120
 counts-per-bar: 3
-music:
-  file: bishop-of-chesters-jig.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/bishop-of-chesters-jig.mid
 source:
   url: https://www.upadouble.info/dance.php?id=TheFitsComeOnMeNow
   author: Henry Playford, 1686
   interpreter: Cecil Sharp, The Country Dance Book, Part 4
-  tune: The Bishop of Chester's Jig
   aliases:
     - The Fit's Come on Me Now
   notes: >-

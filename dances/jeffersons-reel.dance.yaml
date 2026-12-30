@@ -4,9 +4,7 @@ title: Jefferson's Reel
 formation: duple-minor-proper
 couples: 4
 tempo: 120
-music:
-  file: jeffersons-reel.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/jeffersons-reel.mid
 source:
   url: https://www.lloydshaw.org/uploads/3/4/2/3/3423313/jeffersons_reel.pdf
   interpreter: Lloyd Shaw Foundation, as danced at the Twelfth Night English Country Dance

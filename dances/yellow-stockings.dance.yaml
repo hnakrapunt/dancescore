@@ -4,14 +4,11 @@ title: Yellow Stockings
 formation: duple-minor-proper
 tempo: 110
 counts-per-bar: 3
-music:
-  file: yellow-stockings.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/yellow-stockings.mid
 source:
   url: http://dominiondance.com/dance-terms-and-tips/yellow-stockings/
   author: John and William Neal, 1726
   interpreter: Rich Jackson and George Fogg
-  tune: Yellow Stockings
   notes: Slip jig. Each diagonal takes two hands for two turns.
 sections:
   - label: A1

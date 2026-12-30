@@ -7,7 +7,6 @@ tempo: 100
 source:
   url: "https://example.org/doubles-and-changes"
   interpreter: The Test Assembly
-  tune: "Harper's Welcome"
   aliases:
     - "The Harper's Welcome"
   notes: Made up for the tests.

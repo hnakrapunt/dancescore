@@ -4,13 +4,10 @@ title: March of the Three Kings
 formation: duple-minor-proper
 tempo: 108
 counts-per-bar: 3
-music:
-  file: march-of-the-three-kings.mid
-  lead-in: 12
+tune: https://hnakrapunt.github.io/dancescore/tunes/march-of-the-three-kings.mid
 source:
   url: http://dominiondance.com/dance-terms-and-tips/carolans-welcome/
   interpreter: Old Dominion Dance
-  tune: O'Carolan's Welcome
   aliases:
     - Carolan's Welcome
   notes: A waltz-time dance, one step to a beat. The source gives no counts. This timing gives each double and each pair of changes four bars, then eight bars for the final half poussette.

@@ -1,0 +1,7 @@
+# For the tests: a tune as long as a round of Orchard Lane, and one that is not.
+format: dancescore-tunes/0.1
+tunes:
+  - title: Orchard Air
+    url: https://example.org/dancescore/tunes/orchard-air.mid
+  - title: The Long Way
+    url: https://example.org/dancescore/tunes/the-long-way.mid

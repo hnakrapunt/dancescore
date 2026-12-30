@@ -124,20 +124,54 @@ def plan(places):
 
 
 def prepare(path):
-    """A dance made ready to publish: what is wrong with it, the text of its YAML files, the
-    name of its tune if it has one, and the answer the compiler gives for it, compiled once
-    from that text as it is in the browser."""
+    """A dance made ready to publish: what is wrong with it, the text of its YAML files, and
+    the answer the compiler gives for it, compiled once from that text as it is in the browser."""
     document = load_yaml(path)
     filenames = [path.name, *document.get("libraries", [])]
     for filename in filenames:
         if Path(filename).name != filename or not filename.endswith((".yaml", ".yml")):
             raise ValueError(f"Expected a sibling YAML file for {path.name}")
     texts = {filename: (path.parent / filename).read_text() for filename in filenames}
-    tune = document.get("music", {}).get("file")
-    selection = dict(texts)
-    if tune:
-        selection[tune] = base64.b64encode((path.parent / tune).read_bytes()).decode()
-    return problems(path), texts, tune, open_selection(selection)
+    return problems(path), texts, open_selection(texts)
+
+
+def tune_library(folder):
+    """The library of tunes by address: the title of each and its file."""
+    path = folder / "tunes.yaml"
+    if not path.exists():
+        return {}
+    tunes = {}
+    for tune in load_yaml(path)["tunes"]:
+        if set(tune) != {"title", "url"} or tune["url"] in tunes:
+            raise ValueError(f"{path}: give each tune one title and url: {dict(tune)}")
+        file = tune["url"].rsplit("/", 1)[-1]
+        data = (folder / file).read_bytes()
+        if not tune["url"].startswith("https://") or data[:4] != b"MThd":
+            raise ValueError(f"{path}: {tune['url']} is not the https address of a MIDI file")
+        if b"\xff\x06\x09Count one" not in data:
+            raise ValueError(f"{path}: mark count one in {file} with tools/mark_tune.mjs")
+        tunes[tune["url"]] = {"title": tune["title"], "file": file}
+    if unlisted := {file.name for file in folder.glob("*.mid")} - {
+        tune["file"] for tune in tunes.values()
+    }:
+        raise ValueError(f"{path}: not listed: {', '.join(sorted(unlisted))}")
+    return tunes
+
+
+def music(tunes, folder, dance):
+    """The library tune a dance is played with, as the player takes it, or None."""
+    url = dance.get("tune")
+    if url not in tunes:
+        # An address among the library's own must be one of them.
+        if url and url.rsplit("/", 1)[0] in {known.rsplit("/", 1)[0] for known in tunes}:
+            raise ValueError(f"{dance['title']}: not in the library of tunes: {url}")
+        return None
+    tune = tunes[url]
+    return {
+        "title": tune["title"],
+        **({"lead-in": dance["lead-in"]} if "lead-in" in dance else {}),
+        "data": encode((folder / tune["file"]).read_bytes()),
+    }
 
 
 def publish(worker, library, out, base="", browser=None):
@@ -151,6 +185,11 @@ def publish(worker, library, out, base="", browser=None):
     dances.mkdir(parents=True)
     compiled.mkdir()
     shutil.copytree(ROOT / "schemas", site / "schemas")
+    tunes = tune_library(library / "tunes")
+    (site / "tunes").mkdir()
+    for tune in tunes.values():
+        shutil.copy(library / "tunes" / tune["file"], site / "tunes")
+    (site / "tunes/index.json").write_text(json.dumps(tunes, indent=2, ensure_ascii=False) + "\n")
     catalog = {}
     sources = {}
     compiled_dances = {}
@@ -163,24 +202,22 @@ def publish(worker, library, out, base="", browser=None):
     wrong = [f"{path.name}: {problem}" for path, made in zip(paths, ready) for problem in made[0]]
     if wrong:
         raise ValueError("\n".join(wrong))
-    for path, (_, texts, tune, answer) in zip(paths, ready):
+    for path, (_, texts, answer) in zip(paths, ready):
         filenames = list(texts)
         sources.update(texts)
         for filename in filenames:
             (dances / filename).write_text(texts[filename])
-        # A dance's own tune travels with it as base64 text, since the selection holds text.
-        if tune:
-            sources[tune] = base64.b64encode((path.parent / tune).read_bytes()).decode()
-            (dances / tune).write_bytes((path.parent / tune).read_bytes())
-            filenames = [*filenames, tune]
         slug = path.name.removesuffix(".dance.yaml")
-        if slug.lower() in {"index", "dancescore"}:
+        if slug.lower() in {"index", "dancescore", "tunes"}:
             raise ValueError(f"Reserved library filename: {path.name}")
         # The website opens a library dance from this ready-made answer, the same one the
         # compiler gives in the browser, so a visitor need not fetch and start the compiler.
         if "error" in answer:
             raise ValueError(f"{path.name}: {answer['error']}")
         dance = answer["dance"]
+        # Its tune comes with it, so the player has it from the start.
+        if tune := music(tunes, library / "tunes", dance):
+            dance["music"] = tune
         (compiled / f"{slug}.json").write_text(
             json.dumps(answer, separators=(",", ":"), ensure_ascii=False)
         )
@@ -195,10 +232,9 @@ def publish(worker, library, out, base="", browser=None):
             "label": dance["listing"]["label"],
             "plan": plan(dance["listing"]["plan"]),
             "aliases": dance["source"].get("aliases", []),
-            "tune": dance["source"].get("tune", ""),
+            "tune": tune["title"] if tune else "",
             "author": dance["source"].get("author", ""),
-            "files": [name for name in filenames if name != tune],
-            **({"music": tune} if tune else {}),
+            "files": filenames,
         }
 
     # One still stands for each dance, in the library's cards and in link previews alike.
@@ -212,11 +248,18 @@ def publish(worker, library, out, base="", browser=None):
             preview_image(browser, site, slug, compiled_dances[slug], count)
 
     shell = styled_template("app.html").replace(
-        "/* __EDITOR__ */", (TEMPLATES / "editor.js").read_text(), 1
+        "/* __EDITOR__ */",
+        (TEMPLATES / "tune.js").read_text() + (TEMPLATES / "editor.js").read_text(),
+        1,
     )
     player = player_page()
     # One id for everything a visitor runs. The site publishes it so open pages can tell they are old.
     version = hashlib.sha256(worker + shell.encode() + player.encode()).hexdigest()[:16]
+
+    carried = {
+        url: {**tune, "data": encode((library / "tunes" / tune["file"]).read_bytes())}
+        for url, tune in tunes.items()
+    }
 
     def page(compiler):
         # The offline file carries the player and library. The website names where to fetch them.
@@ -226,7 +269,11 @@ def publish(worker, library, out, base="", browser=None):
             else f' data-src="compiler.gz?v={version}" data-player="player.html?v={version}"'
             f' data-build="{version}"'
         )
-        data = embedded_json({"scores": catalog, "files": sources}) if compiler else "null"
+        data = (
+            embedded_json({"scores": catalog, "files": sources, "tunes": carried})
+            if compiler
+            else "null"
+        )
         embedded = (
             f'<script id="player-page" type="application/json">{embedded_json(player)}</script>'
             if compiler

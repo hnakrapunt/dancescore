@@ -17,7 +17,7 @@ from .schema import dance_schema
 from .suggest import choices, finishes
 
 # The parts of a dance an editor sets with a single control.
-FIELDS = ("title", "formation", "couples", "repeats", "tempo", "counts-per-bar")
+FIELDS = ("title", "formation", "couples", "repeats", "tempo", "counts-per-bar", "lead-in")
 
 
 def parts(schema):

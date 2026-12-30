@@ -3,14 +3,11 @@ format: dancescore/0.1
 title: The Comical Fellow
 formation: duple-minor-proper
 tempo: 112
-music:
-  file: comical-fellow.mid
-  lead-in: 2
+tune: https://hnakrapunt.github.io/dancescore/tunes/comical-fellow.mid
 source:
   url: http://dominiondance.com/dance-terms-and-tips/comical-fellow/
   author: Charles and Samuel Thompson, 1776
   interpreter: Old Dominion Dance
-  tune: The Comical Fellow
   notes: Both corners advance together. Clap your own hands four times before each half turn.
 sections:
   - label: A1

@@ -1,0 +1,50 @@
+# The library of tunes. The site serves each from the MIDI file beside this one that its address
+# ends with, which marks where count one falls. Mark a new one with tools/mark_tune.mjs.
+format: dancescore-tunes/0.1
+tunes:
+  - title: The Bishop of Chester's Jig
+    url: https://hnakrapunt.github.io/dancescore/tunes/bishop-of-chesters-jig.mid
+  - title: The Comical Fellow
+    url: https://hnakrapunt.github.io/dancescore/tunes/comical-fellow.mid
+  - title: The Duke of Kent's Waltz
+    url: https://hnakrapunt.github.io/dancescore/tunes/duke-of-kents-waltz.mid
+  - title: The Emperor of the Moon
+    url: https://hnakrapunt.github.io/dancescore/tunes/emperor-of-the-moon.mid
+  - title: Gay Gordons
+    url: https://hnakrapunt.github.io/dancescore/tunes/gay-gordons.mid
+  - title: Grimstock
+    url: https://hnakrapunt.github.io/dancescore/tunes/grimstock.mid
+  - title: Highland Lilt
+    url: https://hnakrapunt.github.io/dancescore/tunes/highland-lilt.mid
+  - title: Hole in the Wall
+    url: https://hnakrapunt.github.io/dancescore/tunes/hole-in-the-wall.mid
+  - title: I Care Not for These Ladies
+    url: https://hnakrapunt.github.io/dancescore/tunes/i-care-not-for-these-ladies.mid
+  - title: Jefferson's Reel
+    url: https://hnakrapunt.github.io/dancescore/tunes/jeffersons-reel.mid
+  - title: The Juice of Barley
+    url: https://hnakrapunt.github.io/dancescore/tunes/juice-of-barley.mid
+  - title: King of Poland
+    url: https://hnakrapunt.github.io/dancescore/tunes/king-of-poland.mid
+  - title: My Lord Byron's Maggot
+    url: https://hnakrapunt.github.io/dancescore/tunes/lord-byrons-maggot.mid
+  - title: O'Carolan's Welcome
+    url: https://hnakrapunt.github.io/dancescore/tunes/march-of-the-three-kings.mid
+  - title: Mr. Beveridge's Maggot
+    url: https://hnakrapunt.github.io/dancescore/tunes/mr-beveridges-maggot.mid
+  - title: The Physical Snob
+    url: https://hnakrapunt.github.io/dancescore/tunes/physical-snob.mid
+  - title: Prince William of Gloucester's Waltz
+    url: https://hnakrapunt.github.io/dancescore/tunes/prince-william-of-gloucesters-waltz.mid
+  - title: Spanish Waltz
+    url: https://hnakrapunt.github.io/dancescore/tunes/spanish-waltz.mid
+  - title: The Spaniard
+    url: https://hnakrapunt.github.io/dancescore/tunes/the-spaniard.mid
+  - title: Branle de l'Official
+    url: https://hnakrapunt.github.io/dancescore/tunes/toss-the-duchess.mid
+  - title: Turkey in the Straw
+    url: https://hnakrapunt.github.io/dancescore/tunes/virginia-reel.mid
+  - title: Waves of Tory
+    url: https://hnakrapunt.github.io/dancescore/tunes/waves-of-tory.mid
+  - title: Yellow Stockings
+    url: https://hnakrapunt.github.io/dancescore/tunes/yellow-stockings.mid
