@@ -1381,7 +1381,11 @@ movements:
         else -side * 180 * ease(spot - 2 * couples + 1)
     dancers:
       - at: (side * wide, top + 160 * max(0, min(spot, couples - 1, 2 * couples - 1 - spot)))
-        facing: blend_angle(way, angle_to(here, now('partner')), max(0, 20 * u - 19))
+        # A couple waiting to set off, or home again, faces across the set. They turn out of
+        # that over their first half change and back into it over their last.
+        facing: >-
+          blend_angle(way, angle_to(here, now('partner')),
+          ease(max(0, 1 - 2 * gone, 2 * gone - 4 * couples + 1)))
     hands:
       - with: partner
         when: side < 0 and passing and diving
