@@ -459,7 +459,6 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
             "tempo": tempo,
             "counts-per-bar": document.get("counts-per-bar", 2),
             "cycle-counts": cycle,
-            "count-step": library.count_step,
             "duration-counts": cycle * repeats,
             "preroll-counts": preroll,
             "libraries": library.ids,

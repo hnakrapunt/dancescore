@@ -2699,6 +2699,13 @@ def test_hands_held_up_are_drawn_over_the_dancers(tmp_path):
             browser.close()
 
 
+def choose(field, words):
+    """Pick from a list of choices by typing, as a user would."""
+    field.click()
+    field.page.keyboard.type(words)
+    field.page.keyboard.press("Enter")
+
+
 def editing_page(browser, built, hosted):
     """The built app, on the website or as the offline file, saving by download."""
     base = "https://example.org/dancescore/"
@@ -2732,13 +2739,27 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(length).to_have_text("16 counts")
 
             # A move is one of the figures its formation can dance, and nothing else.
-            names = moves.nth(1).get_by_label("Move").locator("option").all_text_contents()
+            move = moves.nth(1).get_by_label("Move", exact=True)
+            move.focus()
+            names = moves.nth(1).get_by_role("option").all_text_contents()
             assert "circle right" in names and "reel the set" not in names
+            # Typing narrows the list to the names with those words, and plays nothing.
+            page.keyboard.type("two hand")
+            found = moves.nth(1).get_by_role("option").all_text_contents()
+            assert found and all("two" in name and "hand" in name for name in found)
+            expect(player.locator("#play")).to_have_accessible_name("Play")
+            # Only a figure from the list can be chosen: anything else leaves the move as it was.
+            page.keyboard.type(" zzz")
+            expect(moves.nth(1).get_by_role("option")).to_have_count(0)
+            page.keyboard.press("Enter")
+            page.keyboard.press("Escape")
+            expect(move).to_have_value("circle right")
             # Its parameters offer the library's values, and the preview follows each change.
             moves.nth(1).get_by_label("counts").fill("12")
             moves.nth(1).get_by_label("counts").press("Tab")
             expect(length).to_have_text("20 counts")
-            assert moves.nth(1).get_by_label("turns").locator("option").all_text_contents() == [
+            moves.nth(1).get_by_label("turns").focus()
+            assert moves.nth(1).get_by_role("option").all_text_contents() == [
                 "0.25",
                 "0.5",
                 "0.75",
@@ -2755,10 +2776,14 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(player.locator("#meta")).to_contain_text("240 counts/min")
 
             # A dance that does not yet end where it began is still shown, with what it lacks.
-            moves.nth(1).get_by_label("turns").select_option(label="0.5")
+            title_at = editor.get_by_label("Title").bounding_box()
+            choose(moves.nth(1).get_by_label("turns"), "0.5")
             expect(editor.locator("#editor-error")).to_contain_text("starting places")
+            # What the compiler says is at the foot of the editor, and nothing is pushed down.
+            assert editor.get_by_label("Title").bounding_box() == title_at
+            expect(page.locator("#notice")).to_be_empty()
             expect(player.locator("#meta")).to_contain_text("20 counts")
-            moves.nth(1).get_by_label("turns").select_option(label="1")
+            choose(moves.nth(1).get_by_label("turns"), "1")
             expect(editor.locator("#editor-error")).to_be_empty()
 
             editor.get_by_label("Title").fill("Garden Gate")
@@ -2767,15 +2792,36 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             editor.get_by_role("button", name="Add move").click()
             expect(moves).to_have_count(3)
             expect(length).to_have_text("24 counts")
+
+            # The arrow keys on a move's grip put it a place up or down, and the grip keeps focus.
+            def named(k):
+                return moves.nth(k).get_by_label("Move", exact=True)
+
+            moves.nth(2).locator(".grip").focus()
+            page.keyboard.press("ArrowUp")
+            for k, name in enumerate(["circle left", "wait", "circle right"]):
+                expect(named(k)).to_have_value(name)
+            expect(moves.nth(1).locator(".grip")).to_be_focused()
+            # Dragging by the grip drops a move where the line shows: here, after the last.
+            grip, last = moves.nth(0).locator(".grip").bounding_box(), moves.nth(2).bounding_box()
+            page.mouse.move(grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2)
+            page.mouse.down()
+            page.mouse.move(grip["x"] + 40, last["y"] + last["height"] - 4, steps=8)
+            expect(editor.locator(".drop")).to_have_count(1)
+            page.mouse.up()
+            for k, name in enumerate(["wait", "circle right", "circle left"]):
+                expect(named(k)).to_have_value(name)
+            expect(editor.locator(".drop")).to_have_count(0)
+            expect(length).to_have_text("24 counts")
             with page.expect_download() as download:
                 editor.get_by_role("button", name="Save").click()
             assert download.value.suggested_filename == "garden-gate.dance.yaml"
             saved = parse_yaml(Path(download.value.path()).read_text(), "saved")
             assert saved["title"] == "Garden Gate" and saved["tempo"] == 240
             assert saved["sections"][0]["sequence"] == [
-                "circle-left",
-                {"circle-right": {"counts": 12}},
                 "wait",
+                {"circle-right": {"counts": 12}},
+                "circle-left",
             ]
         finally:
             browser.close()
@@ -2801,7 +2847,7 @@ def test_a_library_dance_is_edited_as_a_copy(built, hosted):
             expect(editor.get_by_label("Title")).to_have_value("Orchard Lane")
             expect(editor.get_by_label("Couples", exact=True)).to_have_value("6")
             # Working on a move shows it in the player.
-            editor.locator(".move").nth(2).get_by_label("Move").focus()
+            editor.locator(".move").nth(2).get_by_label("Move", exact=True).focus()
             expect(player.locator("#figure")).to_contain_text("changes", ignore_case=True)
             editor.get_by_label("Couples", exact=True).fill("8")
             editor.get_by_label("Couples", exact=True).press("Tab")

@@ -89,7 +89,8 @@ def say(template, params):
 
 # The libraries every dance has: the movements, and the figures that dance them.
 BUILTIN = ("movements", "formations", "english-country")
-CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16}
+# A call may be timed to a quarter of a count.
+CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16, "multipleOf": 0.25}
 # Where and when a figure may be danced. An alias inherits these with everything else.
 RULES = {
     "formations": {
@@ -295,10 +296,6 @@ LIBRARY_SCHEMA = {
     "properties": {
         "format": {"const": "dancescore-library/0.1"},
         "id": {"type": "string"},
-        "count-step": {
-            "enum": [0.25, 0.5, 1],
-            "description": "Required increment for dancing counts.",
-        },
         "figures": {
             "type": "object",
             "minProperties": 1,
@@ -358,7 +355,6 @@ class Library:
         self.figures = {}
         self.lineage = {}
         self.ids = []
-        increments = []
         self.formations = {}
         geometry = {"constants": {}, "functions": {}, "movements": {}}
         own = 0
@@ -370,8 +366,6 @@ class Library:
             if data["id"] in self.ids:
                 raise DanceError(f"Duplicate library id: {data['id']}")
             self.ids.append(data["id"])
-            if "count-step" in data:
-                increments.append(data["count-step"])
             for kind, known in geometry.items():
                 for name, definition in data.get(kind, {}).items():
                     if name in known:
@@ -398,19 +392,11 @@ class Library:
         self.movements, self.constants, self.context = (
             compile_movements(**geometry) if own else builtin_movements()
         )
-        # The supported increments nest, so the largest satisfies every library.
-        self.count_step = max(increments)
-        self.call_lead = {**CALL_LEAD, "multipleOf": self.count_step}
-        self.steps = {
-            "type": "number",
-            "minimum": self.count_step,
-            "multipleOf": self.count_step,
-            "maximum": 256,
-        }
+        self.call_lead = CALL_LEAD
+        # Dancing is counted in whole counts.
+        self.steps = {"type": "number", "minimum": 1, "multipleOf": 1, "maximum": 256}
         # A figure can take longer in a longer set, so its counts can depend on the set's size.
-        self.counts = sized(
-            self.steps, f"Dancing counts in increments of {self.count_step:g}, or a formula"
-        )
+        self.counts = sized(self.steps, "Whole dancing counts, or a formula")
         for name in self.raw:
             self._resolve(name, [])
         for name, figure in self.figures.items():

@@ -90,7 +90,7 @@ Defaults:
 
 The compiler prepares `repeats` rounds. The timeline always shows one form, and **Loop** decides whether playback continues.
 
-Fractions of a count: the English country library sets `count-step: 0.25` for figure and section lengths and call leads. A library can set `count-step: 0.5` or `1` at its top level to require half or whole counts, and the largest step declared applies across the dance. Movement stays smooth either way. Pausing holds the start of the current count.
+Figure and section lengths are whole counts. A call's `lead` may be timed to a quarter of a count. Movement is smooth between counts, and pausing holds the start of the current count.
 
 ### Progression
 

@@ -1,6 +1,5 @@
 format: dancescore-library/0.1
 id: english-country/1
-count-step: 0.25
 figures:
   cast-down-and-return:
     description: Top couple casts down and leads back up the middle.

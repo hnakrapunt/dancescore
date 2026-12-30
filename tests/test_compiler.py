@@ -436,32 +436,20 @@ def test_adjacent_turns_keep_separate_tracks(turns):
     assert min(p[1] for f in frames for p in f["poses"][2:]) >= 115
 
 
-@pytest.mark.parametrize("step", [0.25, 0.5, 1])
-def test_library_grid_controls_validation_and_playback(tmp_path, step):
-    path = tmp_path / "style.yaml"
-    path.write_text(f"""format: dancescore-library/0.1
-id: style/1
-count-step: {step}
-figures:
-  pause: {{extends: wait}}
-""")
-    library = Library([path])
+def test_dancing_is_counted_in_whole_counts_and_calls_are_timed_to_a_quarter():
+    library = Library()
     validator = Draft7Validator(dance_schema(library))
-    dance = {"format": "dancescore/0.1", "title": "Grid", "sequence": ["pause"]}
-    assert compile_document(dance, library).data["count-step"] == step
-    for duration in (0.125, 0.25, 0.5, 1):
-        expected = duration % step == 0
-        dance["sequence"] = [{"pause": {"counts": duration}}]
-        assert validator.is_valid(dance) == expected
-        if not expected:
+    dance = {"format": "dancescore/0.1", "title": "Grid", "sequence": ["wait"]}
+    for duration in (0.25, 0.5, 1, 1.5, 2):
+        whole = duration % 1 == 0
+        dance["sequence"] = [{"wait": {"counts": duration}}]
+        assert validator.is_valid(dance) == whole
+        if not whole:
             with pytest.raises(DanceError):
                 compile_document(dance, library)
-        lead = 2 + duration
-        assert validator.is_valid({**dance, "sequence": [{"pause": {"lead": lead}}]}) == expected
-        assert (
-            validator.is_valid({**dance, "sequence": ["pause"], "calling": {"lead": lead}})
-            == expected
-        )
+    for lead in (2, 2.25, 2.5):
+        assert validator.is_valid({**dance, "sequence": [{"circle-left": {"lead": lead}}]})
+    assert not validator.is_valid({**dance, "sequence": [{"circle-left": {"lead": 2.1}}]})
 
 
 def test_schema_and_compiler_agree_on_every_identifier():

@@ -9,12 +9,6 @@ properties:
     const: dancescore-library/0.1
   id:
     type: string
-  count-step:
-    enum:
-      - 0.25
-      - 0.5
-      - 1
-    description: Required increment for dancing counts.
   figures:
     type: object
     minProperties: 1

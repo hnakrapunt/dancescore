@@ -53,8 +53,8 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:-10px;z-index:1;margin:-10px -12px 0;
     padding:8px 12px;background:var(--card);border-bottom:1px solid var(--edge)}
   #editor .bar b{flex:1;font:700 15px var(--text)}
-  #editor label{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:8px;margin:5px 0}
-  #editor label>span{color:var(--muted);font-size:13px}
+  #editor .row{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:8px;margin:5px 0}
+  #editor .row>span:first-child{color:var(--muted);font-size:13px}
   #editor input,#editor select{min-width:0;width:100%;box-sizing:border-box;padding:6px 7px;border-radius:5px;
     background:var(--bg);color:inherit;border:1px solid var(--edge);font:14px var(--text)}
   #editor input:disabled{opacity:.55}
@@ -63,18 +63,42 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor button.icon{flex:none;width:28px;height:28px;padding:0;background:transparent;color:var(--muted);font-size:15px;line-height:1}
   #editor button.icon:hover{color:var(--accent)}
   #editor button:disabled{opacity:.35;cursor:default}
+  /* A grip drags its move or section to a new place. The line shows where it would go. */
+  #editor button.grip{flex:none;width:22px;height:28px;padding:0;background:transparent;color:var(--muted);
+    font-size:16px;line-height:1;cursor:grab;touch-action:none}
+  #editor button.grip:hover,#editor button.grip:focus-visible{color:var(--accent)}
+  #editor .dragging{opacity:.45}
+  #editor .drop{position:relative;height:0}
+  #editor .drop::after{content:'';position:absolute;left:0;right:0;top:1px;border-top:3px solid var(--accent);border-radius:2px}
   #editor .section{margin:10px 0;padding:8px;border:1px solid var(--edge);border-radius:8px;background:var(--bg)}
   #editor .section>header{display:flex;gap:4px;align-items:center;padding:0;border:0;background:none}
   #editor .section>header input{flex:1;font-weight:700;background:var(--card)}
   #editor .section>header small{flex:none;color:var(--muted);white-space:nowrap}
   #editor .move{margin:6px 0 0;padding:6px;border-radius:6px;background:var(--card);border:1px solid transparent}
   #editor .move.at{border-color:var(--accent)}
-  #editor .move>div{display:flex;gap:4px;align-items:center}
-  #editor .move>div select{flex:1;font-weight:650}
-  #editor .move label{grid-template-columns:88px 1fr;margin:4px 0 0}
+  #editor .move>div:first-child{display:flex;gap:4px;align-items:center}
+  #editor .move>div:first-child .chooser{flex:1}
+  #editor .move>div:first-child .chooser input{font-weight:650}
+  #editor .move.wrong{border-color:var(--amber)}
+  #editor .move .row{grid-template-columns:88px 1fr;margin:4px 0 0}
   #editor .move input,#editor .move select{background:var(--bg)}
   #editor .add{display:flex;gap:6px;margin-top:8px}
-  #editor-error{flex-basis:100%;margin:0;color:var(--amber);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+  /* A list of choices opens under its field, over what is below, and scrolls if it is long. */
+  #editor .chooser{position:relative;display:block;min-width:0}
+  #editor .chooser ul{position:absolute;z-index:3;left:0;right:0;top:calc(100% + 2px);margin:0;padding:4px;list-style:none;
+    max-height:min(260px,40dvh);overflow:auto;background:var(--card);border:1px solid var(--edge);border-radius:6px;
+    box-shadow:0 6px 18px rgb(0 0 0/.22)}
+  #editor .chooser ul[hidden]{display:none}
+  #editor .chooser li{padding:6px 8px;border-radius:4px;cursor:pointer}
+  #editor .chooser li[aria-selected=true]{font-weight:700}
+  #editor .chooser li.at,#editor .chooser li:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+  #editor .chooser li.none{color:var(--muted);cursor:default;background:none}
+  /* What the compiler says sits at the foot of the editor, over the form, and moves nothing. */
+  #editor-error{position:sticky;bottom:-24px;z-index:2;margin:12px -12px -24px;padding:9px 12px;
+    background:var(--card);border-top:1px solid var(--edge);
+    max-height:30%;overflow:auto;
+    color:var(--amber);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+  #editor-error.note{color:var(--muted)}
   #editor-error:empty{display:none}
   /* The library is one page that scrolls, in a column narrow enough to read down. */
   main {flex:1;min-height:0;overflow:auto;text-align:center;padding:20px 20px 32px;box-sizing:border-box;
@@ -390,7 +414,8 @@ async function display(result, name, files, file=name) {
     return;
   }
   const page=await loadPlayer();
-  $('notice').textContent = result.warnings.join('\n');
+  // A dance being edited has its notes in the editor.
+  $('notice').textContent = editing ? '' : result.warnings.join('\n');
   $('name').textContent = name;
   reconnect.hidden = true;
   // Keep the file handlers alive when replacing the current frame document.
@@ -771,6 +796,8 @@ function acceptDrop(doc) {
 acceptDrop(document);
 // A key pressed while the focus is out here still works the player.
 document.addEventListener('keydown',event=>{
+  // Keys typed into the editor are the editor's.
+  if(event.target.closest?.('#editor'))return;
   if(!frame.hidden && frame.contentWindow.dancescore?.pressed(event))event.preventDefault();
 });
 frame.onload=()=>{
