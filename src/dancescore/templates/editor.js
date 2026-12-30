@@ -233,9 +233,122 @@ function place(kind,from,to){
   // Neither section is the length it was said to be.
   delete source.counts;
   delete target.counts;
-  const at=sections.slice(0,to.s).reduce((sum,section)=>sum+section.sequence.length,0)+to.k;
-  changed({rebuild:true,at});
+  changed({rebuild:true,at:indexOf(to)});
   return to;
+}
+// Where a move stands among all the moves of the dance.
+const indexOf=({s,k})=>editing.document.sections.slice(0,s).reduce((sum,{sequence})=>sum+sequence.length,k);
+// The list is worked from the keyboard by its lines, a section's heading or a move. The grip of
+// a line holds the focus for it.
+function focusLine({s,k}){
+  const line=[...editor.querySelectorAll('.section,.move')].find(({where})=>where.s===s && where.k===k);
+  if(!line)return;
+  line.querySelector('.grip').focus({preventScroll:true});
+  (k===undefined?line.firstChild:line).scrollIntoView({block:'nearest'});
+}
+// To the list from elsewhere: the move being worked on, or the first.
+function focusList(){
+  if(editor.classList.contains('watching'))watch(false);
+  focusLine(editor.querySelector('.move.at')?.where??{s:0,k:0});
+}
+function addMove(to){
+  const names=figuresFor(formationOf()),section=editing.document.sections[to.s];
+  section.sequence.splice(to.k,0,names.includes('wait')?'wait':names[0]);
+  delete section.counts;
+  changed({rebuild:true,at:indexOf(to)});
+  // What to add is chosen at once.
+  editor.querySelector('.move.at .chooser input').focus();
+}
+// A dance keeps at least one section, and a section one move.
+function removeLine({s,k}){
+  const {sections}=editing.document,from=k===undefined?sections:sections[s].sequence;
+  if(from.length===1)return;
+  // The move being worked on stays open, unless it is what goes.
+  const {at}=editing,first=indexOf({s,k:k??0}),after=first+(k===undefined?sections[s].sequence.length:1);
+  const still=at===null || at<first?at:at<after?null:at-(after-first);
+  from.splice(k??s,1);
+  if(k!==undefined)delete sections[s].counts;
+  changed({rebuild:true,at:still});
+  focusLine(k===undefined?{s:Math.min(s,from.length-1)}:{s,k:Math.min(k,from.length-1)});
+}
+// One place up or down. A move goes on into the next section.
+function shift({s,k},way){
+  const {sections}=editing.document,next=sections[s+way];
+  const to=k!==undefined && sections[s].sequence[k+way]?{s,k:k+way}
+    :!next?null
+    :k===undefined?{s:s+way}
+    :{s:s+way,k:way<0?next.sequence.length:0};
+  if(to && place(k===undefined?'section':'move',{s,k},to))focusLine(to);
+}
+function lineKeys(event){
+  const {key,target,altKey}=event;
+  if(event.ctrlKey || event.metaKey || !target.matches('.grip'))return;
+  const line=target.closest('.move,.section'),{where}=line,{s,k}=where;
+  const way={ArrowUp:-1,ArrowDown:1}[key];
+  const step=()=>{
+    const lines=[...editor.querySelectorAll('.section,.move')],to=lines[lines.indexOf(line)+way]?.where;
+    if(!to)return;
+    focusLine(to);
+    // The player follows along the moves.
+    if(to.k!==undefined)showMove(indexOf(to));
+  };
+  const run=way?(altKey?()=>shift(where,way):step)
+    :altKey?null
+    :key==='Enter'?()=>line.querySelector('input').focus()
+    :key==='a' || key==='A'?()=>addMove({s,k:k===undefined?0:k+1})
+    :key==='Delete' || key==='Backspace'?()=>removeLine(where):null;
+  if(!run)return;
+  event.preventDefault();
+  run();
+}
+const APPLE=/Mac|iPhone|iPad/.test(navigator.platform),withKey=key=>APPLE?`⌘${key}`:`Ctrl+${key}`;
+const ALT=APPLE?'⌥':'Alt+';
+const EDIT_KEYS=[{keys:['e'],shown:'E',does:'Edit a copy',run:()=>editButton.click()}];
+const LIST_KEYS=[
+  {keys:['e'],shown:'E',does:'Go to the list of moves',run:()=>focusList()},
+  {shown:'↑ ↓ in the list',does:'Go along the moves'},
+  {shown:'Enter in the list',does:'Open a move, or rename a section'},
+  {shown:'A in the list',does:'Add a move below'},
+  {shown:'Delete in the list',does:'Remove a move or a section'},
+  {shown:`${ALT}↑ ${ALT}↓ in the list`,does:'Move it up or down'},
+  {shown:'Esc in the list',does:'Close the open move'},
+  {shown:withKey('Z'),does:`Undo, or redo with ${APPLE?'⇧⌘Z':'Ctrl+Shift+Z'}`},
+  {shown:withKey('S'),does:'Save file'},
+];
+// Whether an open dance can be edited, or is being, and the keys that go with it.
+function offerEditing(){
+  editButton.hidden=!opened || Boolean(editing);
+  frame.contentWindow.dancescore?.offerKeys(editing?LIST_KEYS:opened?EDIT_KEYS:[]);
+}
+// Text being typed has the browser's own undo until it is taken.
+let typing=false;
+editor.addEventListener('input',()=>{typing=true;});
+for(const kind of ['change','focusin','focusout'])editor.addEventListener(kind,()=>{typing=false;});
+// Saving and undoing work wherever the focus is.
+function wholeDanceKeys(event){
+  const key=event.key.toLowerCase();
+  if(!editing || loading.open || event.altKey || !(event.ctrlKey || event.metaKey))return;
+  const back=key==='z' && !event.shiftKey,again=key==='z' && event.shiftKey || key==='y' && event.ctrlKey;
+  if(key!=='s' && !((back || again) && !typing))return;
+  event.preventDefault();
+  if(key!=='s')return undo(back?'past':'future');
+  // What was being typed is taken, and saved with the rest.
+  const field=document.activeElement;
+  if(editor.contains(field) && field.matches('input,textarea,select')){
+    field.blur();
+    (field.closest('.move')?.querySelector('.grip')??field).focus();
+  }
+  if(!event.repeat)saveDance();
+}
+document.addEventListener('keydown',wholeDanceKeys,true);
+// Back to how the dance was before a change, or on again.
+function undo(from){
+  const was=editing[from].pop();
+  if(!was)return;
+  editing[from==='past'?'future':'past'].push(editing.written);
+  editing.written=was;
+  editing.document=JSON.parse(was);
+  changed({rebuild:true,at:null});
 }
 // A grip lifts its move or section to follow the pointer. One gap, the size of what was lifted,
 // shows where it will land, and is its own place until it has passed a neighbor.
@@ -304,23 +417,9 @@ function lift(kind,from,handle,event){
   addEventListener('keydown',cancel,true);
   step();
 }
-function grip(kind,from){
-  const handle=make('button',{className:'grip',textContent:'⠿',title:'Drag to reorder'});
-  handle.setAttribute('aria-label',`Reorder ${kind}: drag, or use the up and down arrows`);
-  handle.onkeydown=event=>{
-    const {key}=event;
-    if(key!=='ArrowUp' && key!=='ArrowDown')return;
-    event.preventDefault();
-    const {sections}=editing.document,up=key==='ArrowUp',{s,k}=from;
-    const next=s+(up?-1:1),within=k+(up?-1:1);
-    const to=kind==='move' && sections[s].sequence[within]?{s,k:within}
-      :!sections[next]?null
-      :kind==='section'?{s:next}
-      :{s:next,k:up?sections[next].sequence.length:0};
-    // The grip keeps the focus, to move again.
-    if(to && place(kind,from,to))[...editor.querySelectorAll('.'+kind)]
-      .find(({where})=>where.s===to.s && where.k===to.k)?.querySelector('.grip').focus();
-  };
+function grip(kind,from,name){
+  const handle=make('button',{className:'grip',textContent:'⠿',title:`Drag to reorder, or press ${ALT}↑ or ${ALT}↓`});
+  handle.setAttribute('aria-label',`${name}: ${kind}. Enter opens it, and ${APPLE?'Option':'Alt'} with an arrow key moves it.`);
   handle.onpointerdown=event=>{
     if(event.button)return;
     event.preventDefault();
@@ -388,7 +487,11 @@ function fold(){
 }
 // Escape folds it, once any open list has closed, and so does a press anywhere else in the editor.
 editor.addEventListener('keydown',event=>{
-  if(event.key==='Escape' && !event.defaultPrevented)fold();
+  if(!editing || event.defaultPrevented)return;
+  if(event.key!=='Escape')return lineKeys(event);
+  // From the name of a section, back to its line.
+  if(event.target.matches('.section>header input'))focusLine(event.target.closest('.section').where);
+  fold();
 });
 editor.addEventListener('click',({target})=>{
   if(editing && target.isConnected && !target.closest('.move,button'))fold();
@@ -407,6 +510,12 @@ function figuresFor(formation){
 }
 const formationOf=()=>editing.document.formation??editing.allowed.fields.formation.default;
 function changed({rebuild=false,at}={}){
+  const now=JSON.stringify(editing.document);
+  if(now!==editing.written){
+    editing.past.push(editing.written);
+    editing.future=[];
+    editing.written=now;
+  }
   editing.dirty=true;
   tellKept();
   if(at!==undefined)editing.at=at;
@@ -454,11 +563,12 @@ function about(){
 }
 function drawEditor(){
   const {document:dance,allowed}=editing,formation=allowed.formations[formationOf()];
-  const scroll=editor.scrollTop;
+  const scroll=editor.scrollTop,focused=editor.contains(document.activeElement)?document.activeElement:null;
+  const line=focused?.closest('.move,.section')?.where;
   const top=make('div',{className:'bar'},
     make('div',{className:'whose'},make('b',{textContent:editing.copy?'Editing a copy':'New dance'}),make('small',{id:'kept',role:'status'})),
     make('button',{className:'plain switch',onclick:()=>watch(!editor.classList.contains('watching'))}),
-    make('button',{textContent:'Save file',onclick:saveDance}),
+    make('button',{textContent:'Save file',title:withKey('S'),onclick:saveDance}),
     make('button',{className:'plain',textContent:'Close',onclick:closeEditor}));
   const fields=allowed.fields;
   const size=formation.units==='threes'?'Lines of three':'Couples';
@@ -509,8 +619,8 @@ function drawEditor(){
       else label.value=section.label;
       changed();
     };
-    const head=make('header',{},grip('section',{s}),label,make('small',{}),
-      make('button',{className:'icon',textContent:'×',title:'Remove section',disabled:dance.sections.length===1,onclick:()=>{dance.sections.splice(s,1);changed({rebuild:true});}}));
+    const head=make('header',{},grip('section',{s},section.label),label,make('small',{}),
+      make('button',{className:'icon',textContent:'×',title:'Remove section',disabled:dance.sections.length===1,onclick:()=>removeLine({s})}));
     const moves=steps.map((step,k)=>{
       const at=index++,figure=figureOf(step),changes=changesOf(step),known=allowed.figures[figure];
       const pick=chooser(names,figure,value=>{
@@ -524,9 +634,9 @@ function drawEditor(){
       const changesLine=make('span',{className:'changes'});
       const tell=()=>{changesLine.textContent=changesLine.title=inShort(figure,changesOf(steps[k]));};
       tell();
-      const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{},grip('move',{s,k}),pick,changesLine,make('span',{className:'length',title:'Counts'}),
+      const move=make('div',{className:'move'+(at===editing.at?' at':'')},make('div',{},grip('move',{s,k},words(figure)),pick,changesLine,make('span',{className:'length',title:'Counts'}),
         make('button',{className:'icon fold',textContent:'⌃',title:'Fold (Esc)',ariaLabel:'Fold move',onclick:()=>fold()}),
-        make('button',{className:'icon',textContent:'×',title:'Remove move',disabled:steps.length===1,onclick:()=>{steps.splice(k,1);edited({rebuild:true});}})));
+        make('button',{className:'icon',textContent:'×',title:'Remove move',disabled:steps.length===1,onclick:()=>removeLine({s,k})})));
       const values=make('div',{className:'values'});
       move.append(values);
       for(const [key,how] of Object.entries(known?.parameters??{})){
@@ -562,12 +672,7 @@ function drawEditor(){
       move.where={s,k};
       return move;
     });
-    const add=make('button',{className:'plain',textContent:'Add move',onclick:()=>{
-      steps.push(names.includes('wait')?'wait':names[0]);
-      edited({rebuild:true,at:dance.sections.slice(0,s+1).reduce((sum,{sequence})=>sum+sequence.length,0)-1});
-      // What to add is chosen at once.
-      editor.querySelector('.move.at .chooser input').focus();
-    }});
+    const add=make('button',{className:'plain',textContent:'Add move',onclick:()=>addMove({s,k:steps.length})});
     return Object.assign(make('div',{className:'section'},head,...moves,make('div',{className:'add'},add)),{where:{s}});
   });
   const addSection=make('button',{className:'plain',textContent:'Add section',onclick:()=>{
@@ -583,6 +688,9 @@ function drawEditor(){
   tellKept();
   editor.scrollTop=scroll;
   editor.onscroll=pointOut;
+  // The focus stays on the line it was in, and otherwise at the settings.
+  if(line)focusLine(line);
+  else if(focused)editor.querySelector('.settings summary').focus({preventScroll:true});
   showLengths();
 }
 // A problem is said where it is: under the value, the move or the setting it is about, or after
@@ -660,12 +768,12 @@ function showLengths(){
   });
 }
 // The count at which the move being worked on begins in the first round.
-function countOfMove(){
-  const {good,at}=editing;
+function countOfMove(at=editing.at){
+  const {good}=editing;
   return good?.events.find(({round,move})=>round===1 && move===at)?.start??null;
 }
-function showMove(){
-  const count=countOfMove();
+function showMove(at){
+  const count=countOfMove(at);
   if(count!==null)frame.contentWindow.dancescore?.seek(count);
 }
 async function written(){
@@ -735,20 +843,23 @@ async function startEditing(files,name,copy=false){
     dance.sections=[{label:'A',sequence:dance.sequence}];
     delete dance.sequence;
   }
-  editing={document:dance,head:read.head,allowed:read.allowed,files,name,copy,before,saved:null,at:null,dirty:false,good:null,said:{},settings:name==='new-dance.dance.yaml'};
-  editButton.hidden=true;
+  editing={document:dance,head:read.head,allowed:read.allowed,files,name,copy,before,saved:null,at:null,dirty:false,past:[],future:[],written:JSON.stringify(dance),good:null,said:{},settings:name==='new-dance.dance.yaml'};
+  if(copy)linkEditing(true);
+  offerEditing();
   editor.hidden=false;
   drawEditor();
+  focusList();
   await preview();
 }
 function stopEditing(){
   if(editing?.dirty && !confirm('Close without saving? Your changes will be lost.'))return false;
   clearTimeout(previewSoon);
   editing=null;
+  linkEditing(false);
   editor.classList.remove('watching');
   editor.hidden=true;
   editor.replaceChildren();
-  editButton.hidden=!opened;
+  offerEditing();
   return true;
 }
 // Closing shows what was last saved or, with nothing saved, the dance that was copied. A new
@@ -783,10 +894,12 @@ async function saveDance(){
     if(error.name!=='AbortError')say({text:'Could not save the dance.',wrong:true});
   }
 }
-editButton.onclick=async()=>{
+async function editCopy(){
   const {files,file}=opened;
-  startEditing({...await files()},file,true);
-};
+  await startEditing({...await files()},file,true);
+}
+editButton.onclick=editCopy;
+editButton.setAttribute('aria-keyshortcuts','E');
 $('new').onclick=async()=>{
   const id=++generation;
   startLoading();
@@ -796,5 +909,6 @@ $('new').onclick=async()=>{
   }finally{
     if(id===generation)stopLoading();
   }
+  if(editing)focusList();
 };
 addEventListener('beforeunload',event=>{if(editing?.dirty)event.preventDefault();});

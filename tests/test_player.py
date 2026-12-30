@@ -2154,7 +2154,9 @@ def test_keyboard_works_the_library_and_the_player(built):
             # The keys are listed, and the list keeps the keyboard while it is open.
             page.keyboard.press("?")
             expect(player.locator("#keys")).to_be_visible()
-            expect(player.locator("#keys dt")).to_have_count(frame.evaluate("shortcuts.length"))
+            expect(player.locator("#keys dt")).to_have_count(
+                frame.evaluate("shortcuts.length + offered.length")
+            )
             page.keyboard.press("p")
             expect(paths).to_have_attribute("aria-pressed", "true")
             page.keyboard.press("Escape")
@@ -2888,12 +2890,12 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             expect(length).to_have_text("24 counts")
             wait.get_by_label("Set by").select_option("per couple")
 
-            # The arrow keys on a move's grip put it a place up or down, and the grip keeps focus.
+            # Alt with an arrow key puts a move a place up or down, and its line keeps the focus.
             def named(k):
                 return moves.nth(k).get_by_label("Move", exact=True)
 
             moves.nth(2).locator(".grip").focus()
-            page.keyboard.press("ArrowUp")
+            page.keyboard.press("Alt+ArrowUp")
             for k, name in enumerate(["circle left", "wait", "circle right"]):
                 expect(named(k)).to_have_value(name)
             expect(moves.nth(1).locator(".grip")).to_be_focused()
@@ -2957,9 +2959,9 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             page.mouse.up()
             expect(sections.nth(0).get_by_label("Section name")).to_have_value("New section")
             sections.nth(1).locator(".move .grip").first.focus()
-            page.keyboard.press("ArrowUp")
+            page.keyboard.press("Alt+ArrowUp")
             expect(sections.nth(0).locator(".move")).to_have_count(2)
-            page.keyboard.press("ArrowDown")
+            page.keyboard.press("Alt+ArrowDown")
             expect(sections.nth(0).locator(".move")).to_have_count(1)
             with page.expect_download() as download:
                 editor.get_by_role("button", name="Save file").click()
@@ -2977,6 +2979,132 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
                 {"circle-right": {"counts": 12}},
                 "circle-left",
             ]
+        finally:
+            browser.close()
+
+
+def test_a_dance_is_edited_from_the_keyboard(built):
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted=False)
+            page.goto(page.url + "?score=orchard-lane")
+            player, editor = page.frame_locator("#player"), page.locator("#editor")
+            press = page.keyboard.press
+            expect(player.locator("h1")).to_have_text("Orchard Lane", timeout=20000)
+            expect(page.locator("#loading")).to_be_hidden()
+            press("e")
+            moves = editor.locator(".move")
+            expect(moves).to_have_count(4, timeout=90000)
+            page.wait_for_function("() => editing.shown")
+
+            def on(k):
+                expect(moves.nth(k).locator(".grip")).to_be_focused()
+
+            def names():
+                return [
+                    field.input_value() for field in moves.get_by_label("Move", exact=True).all()
+                ]
+
+            # The arrows go along the lines, headings too, and the player follows.
+            on(0)
+            press("ArrowDown")
+            on(1)
+            press("ArrowDown")
+            expect(editor.locator(".section>header .grip").nth(1)).to_be_focused()
+            press("ArrowDown")
+            on(2)
+            expect(player.locator("#figure")).to_contain_text("changes", ignore_case=True)
+            assert page.evaluate("() => editing.at") is None
+            # Keys the list has no use for work the player.
+            press("k")
+            expect(player.get_by_role("button", name="Pause")).to_be_visible()
+            press("k")
+            # Enter opens a move at its name, and Escape closes the list and then the move.
+            press("Enter")
+            expect(moves.nth(2).get_by_role("listbox")).to_be_visible()
+            press("Escape")
+            press("Escape")
+            on(2)
+            expect(editor.locator(".move.at")).to_have_count(0)
+
+            # A move is added below, chosen by typing, moved, removed, and all of it undone.
+            before = names()
+            press("a")
+            expect(moves).to_have_count(5)
+            page.keyboard.type("partner set")
+            press("Enter")
+            on(3)
+            assert names() == [*before[:3], "partner set", *before[3:]]
+            press("Alt+ArrowUp")
+            on(2)
+            added = names()
+            assert added == [*before[:2], "partner set", *before[2:]]
+            press("Delete")
+            on(2)
+            assert names() == before
+            press("ControlOrMeta+z")
+            assert names() == added
+            press("ControlOrMeta+Shift+z")
+            assert names() == before
+            for _ in range(4):
+                press("ControlOrMeta+z")
+            assert names() == before
+
+            # Removing a move leaves another one open.
+            moves.nth(2).locator(".length").click()
+            moves.nth(0).locator(".grip").focus()
+            press("Delete")
+            expect(moves.nth(1)).to_have_class("move at")
+            press("ControlOrMeta+z")
+            assert names() == before
+
+            # What is still being typed is saved with the rest.
+            editor.get_by_label("Title", exact=True).fill("Orchard Row")
+            with page.expect_download() as download:
+                press("ControlOrMeta+s")
+            assert download.value.suggested_filename == "orchard-row.dance.yaml"
+            # The player lists the editor's keys with its own, and E goes back to the list.
+            moves.nth(1).locator(".grip").focus()
+            press("?")
+            expect(player.locator("#keys")).to_contain_text("Remove a move or a section")
+            press("Escape")
+            expect(player.locator("#keys")).to_be_hidden()
+            press("e")
+            on(0)
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("hosted", [True, False], ids=["website", "offline app"])
+def test_a_link_opens_the_editor_on_a_copy_of_its_dance(built, hosted):
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted)
+            address = page.url.split("?")[0] + (
+                "orchard-lane?edit=1&speed=0.5"
+                if hosted
+                else "?score=orchard-lane&edit=1&speed=0.5"
+            )
+            page.goto(address)
+            editor = page.locator("#editor")
+            expect(editor.locator(".move")).to_have_count(4, timeout=90000)
+            expect(editor.get_by_label("Title", exact=True)).to_have_value("Orchard Lane")
+            page.wait_for_function("() => editing.shown")
+            assert dict(parse_qsl(urlsplit(page.url).query))["edit"] == "1"
+            assert dict(parse_qsl(urlsplit(page.url).query))["speed"] == "0.5"
+            # Closed, the address is the dance's own again, and the button brings the editor back.
+            editor.get_by_role("button", name="Close").click()
+            expect(editor).to_be_hidden()
+            assert "edit" not in dict(parse_qsl(urlsplit(page.url).query))
+            page.frame_locator("#player").get_by_role("button", name="Edit a copy").click()
+            expect(editor.locator(".move")).to_have_count(4)
+            assert dict(parse_qsl(urlsplit(page.url).query))["edit"] == "1"
         finally:
             browser.close()
 

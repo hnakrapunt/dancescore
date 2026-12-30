@@ -101,7 +101,10 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .move{margin:6px 0 0;padding:6px;border-radius:6px;background:var(--card);border:1px solid transparent}
   #editor .move.at{border-color:var(--accent)}
   /* Brought into view, a move clears the bar above it. */
-  #editor .move{scroll-margin:56px 0 40px}
+  #editor :is(.move,.section>header){scroll-margin:56px 0 40px}
+  /* The line the keys are on. */
+  #editor :is(.move,.section>header):has(>.grip:focus-visible,>div>.grip:focus-visible){outline:2px solid var(--accent);outline-offset:-1px;border-radius:6px}
+  #editor button.grip:focus-visible{outline:none}
   #editor .move>div:first-child{display:flex;gap:4px;align-items:center}
   #editor .move>div:first-child .chooser{flex:1}
   #editor .move>div:first-child .chooser input{font-weight:650}
@@ -535,7 +538,7 @@ async function display(result, name, files, file=name) {
   await loaded;
   opened=files && {files,file};
   if(files)frame.contentWindow.dancescore.offerSpec(async()=>({name:file,text:(await files())[file]}));
-  editButton.hidden=!files || Boolean(editing);
+  offerEditing();
   await revealFloor();
 }
 // Local filenames are opaque browser keys, separate from catalog IDs and remote URLs.
@@ -564,12 +567,24 @@ function savedDance(name, selection) {
 function setSource(key,value){
   const url=new URL(location.href);
   const libraryDance=hosted && key==='score';
-  for(const param of ['score','url','dance'])url.searchParams.delete(param);
+  for(const param of ['score','url','dance','edit'])url.searchParams.delete(param);
   if(hosted)url.pathname=libraryDance?scorePath(value):libraryPath;
   if(!libraryDance)url.searchParams.set(key,value);
   // A dance opened from the library page is a new entry, so Back returns to the library.
   if(location.href.split('#')[0]===libraryAddress && url.href.split('#')[0]!==libraryAddress)history.pushState(null,'',url);
   else history.replaceState(null,'',url);
+}
+// Which dance the address names, whatever else it says.
+function danceAddress(){
+  const query=new URLSearchParams(location.search);
+  return JSON.stringify([location.pathname,...['score','url','dance'].map(key=>query.get(key))]);
+}
+// The address says when a copy is being edited, so a link to it opens the editor too.
+function linkEditing(on){
+  const url=new URL(location.href);
+  if(on)url.searchParams.set('edit','1');
+  else url.searchParams.delete('edit');
+  if(url.href!==location.href)history.replaceState(null,'',url);
 }
 async function linkDance(name, selection, id) {
   try {
@@ -682,9 +697,12 @@ async function setupLibrary(){
   const query=new URLSearchParams(location.search);
   const score=hosted?document.documentElement.dataset.score:query.get('score');
   // The dance does not wait for the library's list.
-  if(score)openScore('score',score,hosted?document.title:undefined);
-  else if(query.has('url'))openScore('url',query.get('url'));
-  else restoreDance(query.get('dance'));
+  const opening=score?openScore('score',score,hosted?document.title:undefined)
+    :query.has('url')?openScore('url',query.get('url'))
+    :restoreDance(query.get('dance'));
+  // A link can go on to edit a copy of its dance, unless another has been opened meanwhile.
+  const asked=danceAddress();
+  if(query.get('edit')==='1')opening.then(()=>{if(opened && !editing && danceAddress()===asked)editCopy();});
   if(!generation)document.documentElement.classList.remove('opening');
   try{
     if(hosted){
@@ -901,8 +919,9 @@ function acceptDrop(doc) {
 acceptDrop(document);
 // A key pressed while the focus is out here still works the player.
 document.addEventListener('keydown',event=>{
-  // Keys typed into the editor are the editor's.
-  if(event.target.closest?.('#editor'))return;
+  // Keys typed into the editor are the editor's. From a line of its list, those the list has no
+  // use for work the player.
+  if(event.defaultPrevented || event.target.closest?.('#editor') && !event.target.matches('.grip'))return;
   if(editing && event.key==='Escape')return fold();
   if(!frame.hidden && frame.contentWindow.dancescore?.pressed(event))event.preventDefault();
 });
@@ -911,6 +930,7 @@ frame.onload=()=>{
   // The player takes the keys, unless they are already going to the editor.
   if(!editor.contains(document.activeElement))frame.contentWindow.focus();
   // While a dance is edited, Escape folds the open move and does not leave for the library.
+  frame.contentWindow.addEventListener('keydown',wholeDanceKeys,true);
   frame.contentWindow.addEventListener('keydown',event=>{
     if(!editing || event.key!=='Escape')return;
     event.stopPropagation();

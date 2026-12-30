@@ -1072,7 +1072,7 @@ function syncLink(){
   if(key===linkedState)return;
   linkedState=key;
   const url=new URL(host.location.href);
-  const source=[...url.searchParams].filter(([key])=>['score','url','dance'].includes(key));
+  const source=[...url.searchParams].filter(([key])=>['score','url','dance','edit'].includes(key));
   url.search=new URLSearchParams([...source,...state]).toString();
   if(url.href!==host.location.href){
     try{host.history.replaceState(null,'',url);}
@@ -1768,8 +1768,13 @@ const shortcuts=[
   {keys:['?'],shown:'?',does:'Show these keys',run:()=>keysDialog.showModal()},
 ];
 const keysDialog=$('keys');
-keysDialog.querySelector('dl').append(...shortcuts.flatMap(({shown,does})=>
-  [Object.assign(document.createElement('dt'),{textContent:shown}),Object.assign(document.createElement('dd'),{textContent:does})]));
+// The page that opened the dance can have keys of its own, which are listed before these.
+let offered=[];
+function listKeys(){
+  keysDialog.querySelector('dl').replaceChildren(...[...offered,...shortcuts].flatMap(({shown,does})=>
+    [Object.assign(document.createElement('dt'),{textContent:shown}),Object.assign(document.createElement('dd'),{textContent:does})]));
+}
+listKeys();
 keysDialog.querySelector('button').onclick=()=>keysDialog.close();
 for(const {keys,on} of shortcuts)if(on)$(on).setAttribute('aria-keyshortcuts',
   keys.map(key=>key===' '?'Space':key.length===1?key.toUpperCase():key).join(' '));
@@ -1783,7 +1788,7 @@ function pressed(event){
     ||target.tagName==='INPUT'&&target.type!=='range')return false;
   // The timeline moves with its own arrow keys while it has the focus.
   if(target===slider&&slider.onkeydown&&/^(Arrow|Home|End|Page)/.test(key))return false;
-  const shortcut=shortcuts.find(({keys})=>keys.includes(key));
+  const shortcut=[...shortcuts,...offered].find(({keys})=>keys?.includes(key));
   if(!shortcut)return false;
   shortcut.run(key);
   return true;
@@ -1906,6 +1911,7 @@ requestAnimationFrame(tick);
 window.dancescore={dance,seek,pressed,get time(){return time;},get move(){return dance.events[activeIndex]?.move;},get ticked(){return ticked;},
   get tune(){return tune;},get sung(){return sung;},get first(){return firstCount;},get voices(){return voices.size;},
   // The page that opened the dance can hand over its spec, which then joins the Save menu.
+  offerKeys(keys){offered=keys;listKeys();},
   offerSpec(read){specOf=read;exportMenu.querySelector('[value=spec]').hidden=false;}};
 __EXPORT__
 </script></body></html>
