@@ -37,7 +37,7 @@ function showBeat(){
 }
 function markMetronome(){
   $('metronome').setAttribute('aria-pressed',metronome);
-  $('metronome').dataset.hint=metronome?'Stop the metronome':'Metronome';
+  $('metronome').dataset.hint=metronome?'Stop the metronome':'Start the metronome';
 }
 markMetronome();
 $('metronome').onclick=()=>{

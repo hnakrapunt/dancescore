@@ -5,8 +5,13 @@ function toggle(){
   if(playing)wakeSound();
   if(playing && stoppingAt===null)stoppingAt=(Math.floor(Math.max(0,time)/cycle)+1)*cycle;
   if(!playing)time=wholeCount(time);
-  $('play').setAttribute('aria-label',playing?'Pause':'Play');
+  markPlay();
   last=null;draw();
+}
+// What a press does now.
+function markPlay(){
+  $('play').setAttribute('aria-label',playing?'Pause':'Play');
+  $('play').dataset.hint=playing?'Pause':'Play';
 }
 $('play').onclick=toggle;
 slider.oninput=()=>{
@@ -29,7 +34,7 @@ function goTo(count){
   seek(count);
   if(!looping && count>=end){
     time=Math.ceil(end);stoppingAt=end;playing=false;
-    $('play').setAttribute('aria-label','Play');
+    markPlay();
     draw();
   }
 }

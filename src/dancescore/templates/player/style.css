@@ -29,8 +29,11 @@ header .title,h1{grid-column:2}
 h1{font:400 clamp(24px,3vw,44px)/1.3 var(--title);margin-block:-.1em;
   overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #meta,.explain{color:var(--muted);font-size:13px}
-/* What it is danced to, by name, is the way to choose another tune. */
-.facts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 6px;margin-top:2px}
+/* What it is danced to, by name, is the way to choose another tune.
+   It has a line of its own at every size, kept for it until the tunes are there to choose from. */
+.facts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:2px}
+#meta{flex-basis:100%}
+#tune-name.awaited{visibility:hidden}
 #tune-name{display:flex;align-items:center;gap:5px;width:auto;max-width:100%;height:28px;margin-block:-4px;padding:0 6px;border:0;border-radius:var(--round);
   background:none;color:var(--accent);font:650 13px var(--text)}
 :is(#tune-name,#tune-clear):hover{background:var(--wash)}
@@ -178,7 +181,8 @@ h2{font-size:12px;font-weight:700}
 .bank.before{grid-area:before;justify-content:flex-end}
 .bank.after{grid-area:after}
 /* A wider gap sets Loop and the view settings apart from the keys that move through the dance. */
-#loop,#next{margin-inline-end:clamp(0px,2vw - 8px,24px)}
+/* A wider space parts sound, moving through the dance, and how it is shown and saved. */
+#metronome,#next{margin-inline-end:clamp(0px,2vw - 8px,24px)}
 #position{display:none;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;
   padding-inline-start:8px;border-inline-start:1px solid color-mix(in srgb,currentColor 35%,transparent)}
 #timeline.show-count #position:not([hidden]){display:block}
@@ -345,8 +349,7 @@ button[hidden],.bank>button[hidden],:is(#tune-name,#tune-clear)[hidden]{display:
   #meta{font-size:11px}
   .controls{gap:2px 0;padding:14px 10px 10px;--key:44px}
   .bank{gap:0}
-  .bank.before{justify-content:space-between}
-  #loop,#next,#play{margin:0}
+  #metronome,#next,#play{margin:0}
 }
 @media(max-width:350px){
   h1{font-size:18px;-webkit-line-clamp:3}

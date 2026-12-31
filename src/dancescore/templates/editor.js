@@ -758,7 +758,7 @@ function drawEditor(){
     make('button',{id:'undo',className:'icon',hint:`Undo (${withKey('Z')})`,ariaLabel:'Undo',onclick:()=>undo('past')},icon('undo')),
     make('button',{id:'redo',className:'icon',hint:`Redo (${REDO})`,ariaLabel:'Redo',onclick:()=>undo('future')},icon('redo')),
     make('button',{className:'plain switch',onclick:()=>watch(!editor.classList.contains('watching'))}),
-    make('button',{textContent:'Save file',hint:withKey('S'),onclick:saveDance}),
+    make('button',{textContent:'Save',ariaLabel:'Save file',hint:`Save file (${withKey('S')})`,onclick:saveDance}),
     make('button',{className:'plain',textContent:'Close',onclick:closeEditor}));
   const fields=allowed.fields;
   const size=formation.units==='threes'?'Lines of three':'Couples';
@@ -1041,7 +1041,7 @@ function tellKept(){
 function watch(on){
   editor.classList.toggle('watching',on);
   const button=editor.querySelector('.switch');
-  if(button)button.textContent=on?'Back to moves':'Preview';
+  if(button)button.textContent=on?'Moves':'Preview';
   // The move gone to in the player is there to be worked on.
   if(!on)editor.querySelector('.move.at')?.scrollIntoView({block:'nearest'});
   if(!on && button?.offsetParent)frame.contentDocument?.querySelector('#play[aria-label="Pause"]')?.click();

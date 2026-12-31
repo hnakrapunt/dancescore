@@ -84,12 +84,11 @@
       <svg viewBox="0 0 24 24"><path d="M9 17.5V5l10-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>
         <path class="off cut" d="M4 4l16 16"/><path class="off" d="M4 4l16 16"/></svg>
     </button>
-    <button id="metronome" data-caption="Beat" aria-label="Metronome" aria-pressed="false" data-hint="Metronome">
-      <svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5Z"/><path d="M12 17L17.5 6"/><circle cx="16.2" cy="8.6" r="1.6" fill="currentColor"/>
-        <path class="off cut" d="M4 4l16 16"/><path class="off" d="M4 4l16 16"/></svg>
+    <button id="tune" hidden data-caption="Tune" aria-label="Choose a tune" data-hint="Choose a tune" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><path d="M3 6h9M3 11h9M3 16h5"/><path d="M15.5 17.5V6l5 2.5"/><circle cx="13" cy="17.5" r="2.5"/></svg>
     </button>
-    <button id="loop" data-caption="Loop" aria-label="Loop dance" aria-pressed="false" data-hint="Loop dance">
-      <svg viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3"/>
+    <button id="metronome" data-caption="Beat" aria-label="Metronome" aria-pressed="false" data-hint="Start the metronome">
+      <svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5Z"/><path d="M12 17L17.5 6"/><circle cx="16.2" cy="8.6" r="1.6" fill="currentColor"/>
         <path class="off cut" d="M4 4l16 16"/><path class="off" d="M4 4l16 16"/></svg>
     </button>
     <button id="restart" data-caption="Restart" aria-label="Restart" data-hint="Restart">
@@ -99,7 +98,7 @@
       <svg viewBox="0 0 24 24"><path d="M5 5v14"/><path fill="currentColor" d="M18 5L8 12l10 7Z"/></svg>
     </button>
   </div>
-  <button id="play" aria-label="Play" data-hint="Play or pause (Space) · ? shows all keys">
+  <button id="play" aria-label="Play" data-hint="Play">
     <svg viewBox="0 0 24 24"><path class="play" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/>
     <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
   </button>
@@ -107,13 +106,14 @@
     <button id="next" data-caption="Next" aria-label="Next move" data-hint="Next move">
       <svg viewBox="0 0 24 24"><path d="M19 5v14"/><path fill="currentColor" d="M6 5l10 7-10 7Z"/></svg>
     </button>
-    <button id="paths" data-caption="Paths" aria-label="Dancer paths" data-hint="Dancer paths" aria-pressed="true">
+    <button id="loop" data-caption="Loop" aria-label="Loop dance" aria-pressed="false" data-hint="Loop dance">
+      <svg viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3"/>
+        <path class="off cut" d="M4 4l16 16"/><path class="off" d="M4 4l16 16"/></svg>
+    </button>
+    <button id="paths" data-caption="Paths" aria-label="Dancer paths" data-hint="Hide paths" aria-pressed="true">
       <svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/>
         <path stroke-dasharray="2 3" d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9"/>
         <path class="off cut" d="M4 4l16 16"/><path class="off" d="M4 4l16 16"/></svg>
-    </button>
-    <button id="tune" hidden data-caption="Tune" aria-label="Choose a tune" data-hint="Choose a tune" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24"><path d="M3 6h9M3 11h9M3 16h5"/><path d="M15.5 17.5V6l5 2.5"/><circle cx="13" cy="17.5" r="2.5"/></svg>
     </button>
     <button id="speed" data-caption="Speed" aria-label="Playback speed" data-hint="Playback speed" aria-haspopup="menu"
       aria-expanded="false" popovertarget="speed-menu"><span>1×</span></button>

@@ -29,6 +29,7 @@ const shootCounts=.4,shootSpeed=480,tipCounts=.2,armCounts=.375,settleCounts=.5,
 const moversOf=index=>new Set(dance.events[index].dancing);
 function updatePaths(){
   $('paths').setAttribute('aria-pressed',pathsVisible);
+  $('paths').dataset.hint=pathsVisible?'Hide paths':'Show paths';
   tracks.style.display=ghosts.style.display=pathsVisible?'':'none';
 }
 updatePaths();

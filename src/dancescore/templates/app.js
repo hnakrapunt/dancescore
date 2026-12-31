@@ -268,6 +268,8 @@ async function display(result, name, files, file=name) {
   const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
   // The player reads its dance from the frame. No page is ever assembled from a dance's text.
   frame.dance = result.dance;
+  // The player keeps a line for the tune, which comes a little later than the dance.
+  frame.dataset.tunes = editing ? '' : 'coming';
   frame.srcdoc = page;
   await loaded;
   opened=files && {files,file};

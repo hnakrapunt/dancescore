@@ -19,7 +19,7 @@ function tick(now){
       }else{
         time=Math.ceil(stoppingAt);
         playing=false;
-        $('play').setAttribute('aria-label','Play');
+        markPlay();
       }
     }
     draw();

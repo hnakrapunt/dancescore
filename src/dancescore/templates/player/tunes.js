@@ -5,6 +5,9 @@ const tuneKey=$('tune'),tuneDialog=/** @type {HTMLDialogElement} */($('tunes')),
 let shelf=null;
 const tuneByName=$('tune-name');
 tuneByName.onclick=()=>tuneKey.click();
+const awaited=/** @type {HTMLElement|null} */(window.frameElement)?.dataset.tunes==='coming';
+tuneByName.classList.toggle('awaited',awaited);
+tuneByName.hidden=!awaited;
 // Clearing a tune that was chosen leaves the dance its default one, if it has one.
 const clears=[$('tune-clear'),$('tune-reset')];
 for(const clear of clears)clear.onclick=async()=>{
@@ -34,6 +37,7 @@ async function chooseTune(url){
 function markTuneKey(){
   tuneKey.toggleAttribute('data-changed',playedUrl!==ownUrl);
   tuneByName.hidden=tuneKey.hidden;
+  tuneByName.classList.remove('awaited');
   for(const clear of clears){
     clear.hidden=tuneKey.hidden || playedUrl===ownUrl;
     clear.dataset.hint=ownUrl?'Back to the default tune':'Clear tune';

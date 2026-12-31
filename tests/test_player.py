@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # The tests have dances of their own, so the published library can change freely.
 DANCES = Path(__file__).parent / "dances"
 # Every control in the playback bar but Play, in order.
-KEYS = ["#loop", "#restart", "#previous", "#next", "#paths", "#speed", "#export"]
+KEYS = ["#restart", "#previous", "#next", "#loop", "#paths", "#speed", "#export"]
 
 
 @pytest.fixture(scope="session")
@@ -132,8 +132,10 @@ def test_offline_app(built):
             # A dance opens paused before its first beat, and shows the beats that lead in to it.
             expect(player.locator("#lead-in-beats")).to_be_visible()
             expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml$"))
+            expect(player.locator("#play")).to_have_attribute("data-hint", "Play")
             player.locator("#play").click()
             expect(player.locator("#play")).to_have_accessible_name("Pause")
+            expect(player.locator("#play")).to_have_attribute("data-hint", "Pause")
             page.set_input_files("#files", DANCES / "custom.dance.yaml")
             expect(page.locator("#notice")).to_contain_text("Select local.figures.yaml")
             expect(player.locator("h1")).to_have_text("Back Where We Started")
@@ -1644,10 +1646,10 @@ def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
                 return page.locator(key).evaluate("el => getComputedStyle(el, '::after').content")
 
             assert [caption(key) for key in KEYS] == [
-                '"Loop"',
                 '"Restart"',
                 '"Back"',
                 '"Next"',
+                '"Loop"',
                 '"Paths"',
                 '"Speed"',
                 '"Save"',
@@ -1851,7 +1853,7 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
                     [data, name, lead],
                 )
                 expect(music).to_have_attribute("aria-pressed", "true")
-                expect(music).to_have_attribute("data-hint", f"Music: {name}")
+                expect(music).to_have_attribute("data-hint", f"Mute {name}")
 
             # A dance without a tune has nothing to mute.
             expect(music).to_be_disabled()
@@ -1914,7 +1916,7 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             page.keyboard.press("u")
             expect(music).to_have_attribute("aria-pressed", "false")
             assert page.evaluate("[dancescore.first, dancescore.time]") == [lead_in, lead_in]
-            expect(music).to_have_attribute("data-hint", "Music, muted: short.mid")
+            expect(music).to_have_attribute("data-hint", "Unmute short.mid")
             page.keyboard.press("u")
             expect(music).to_have_attribute("aria-pressed", "true")
             assert page.evaluate("dancescore.first") == -6
@@ -2688,7 +2690,7 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
             page.goto((tmp_path / "index.html").as_uri())
             music = page.locator("#music")
             expect(music).to_have_attribute("aria-pressed", "true")
-            expect(music).to_have_attribute("data-hint", "Music: Practice")
+            expect(music).to_have_attribute("data-hint", "Mute Practice")
             # Its two lead-in beats sound before count one.
             assert page.evaluate("[lead, dancescore.first, dancescore.tune.notes.length]") == [
                 2,
@@ -2702,7 +2704,7 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
             page.keyboard.press("u")
             expect(music).to_have_attribute("aria-pressed", "false")
             page.reload()
-            expect(music).to_have_attribute("data-hint", "Music, muted: Practice")
+            expect(music).to_have_attribute("data-hint", "Unmute Practice")
             assert page.evaluate("dancescore.first") == -2
             page.keyboard.press("u")
             expect(music).to_have_attribute("aria-pressed", "true")
@@ -2719,7 +2721,7 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
             context.route("https://tunes.example/**", serve)
             write_player(fetched, tmp_path)
             page.goto((tmp_path / "index.html").as_uri())
-            expect(music).to_have_attribute("data-hint", "Music: reel.mid")
+            expect(music).to_have_attribute("data-hint", "Mute reel.mid")
             assert page.evaluate("[lead, dancescore.tune.notes.length]") == [2, 4]
             assert asked == ["https://tunes.example/reel.mid"]
             page.reload()
@@ -3259,6 +3261,52 @@ def test_another_dance_is_chosen_over_the_one_that_is_playing(built, hosted):
             browser.close()
 
 
+def test_what_belongs_together_stays_together_at_every_size(built):
+    """The music goes with its tune, the keys are even about Play, the tune has a line
+    of its own, and the header does not grow as the tunes arrive."""
+    from playwright.sync_api import expect, sync_playwright
+
+    boxes = """ids => ids.map(id => {
+        const {x, y, width, height} = $(id).getBoundingClientRect();
+        return {x: x + width / 2, top: y, bottom: y + height};
+    })"""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted=True)
+            root = page.url
+            for width, height in ((1600, 900), (1000, 700), (700, 700), (540, 700), (390, 760)):
+                page.set_viewport_size({"width": width, "height": height})
+                for dance in ("orchard-lane", "facing-fours"):
+                    page.goto(root + dance)
+                    player = page.frame_locator("#player")
+                    expect(player.locator("#tune-name")).to_be_visible(timeout=90000)
+                    frame = page.frames[1]
+                    details, tune = frame.evaluate(boxes, ["meta", "tune-name"])
+                    assert tune["top"] >= details["bottom"] - 6
+                    assert tune["x"] == pytest.approx(details["x"], abs=1)
+                    header = "document.querySelector('header').offsetHeight"
+                    known = frame.evaluate(header)
+                    frame.evaluate("$('tune-name').classList.add('awaited')")
+                    assert frame.evaluate(header) == known
+                if width > 520:
+                    # The groups differ, but the keys beside Play and at the ends are as far off.
+                    play, *keys = frame.evaluate(
+                        boxes, ["play", "previous", "next", "music", "export"]
+                    )
+                    for before, after in (keys[:2], keys[2:]):
+                        assert play["x"] - before["x"] == pytest.approx(
+                            after["x"] - play["x"], abs=1
+                        )
+                else:
+                    player.locator("#more").click()
+                    music, tune, beat = frame.evaluate(boxes, ["music", "tune", "metronome"])
+                    assert music["top"] == tune["top"] == beat["top"]
+                    assert music["x"] < tune["x"] < beat["x"]
+        finally:
+            browser.close()
+
+
 def test_the_library_says_which_dances_have_a_tune(built):
     from playwright.sync_api import expect, sync_playwright
 
@@ -3340,11 +3388,11 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
             expect(items).to_have_count(1)
             search.press("Enter")
             expect(dialog).to_be_hidden()
-            expect(music).to_have_attribute("data-hint", "Music: The Long Way")
+            expect(music).to_have_attribute("data-hint", "Mute The Long Way")
             assert linked() == "the-long-way"
             # The link opens the dance with that tune, and with any other settings it has.
             page.goto(page.url + "&speed=2")
-            expect(music).to_have_attribute("data-hint", "Music: The Long Way", timeout=90000)
+            expect(music).to_have_attribute("data-hint", "Mute The Long Way", timeout=90000)
             expect(player.locator("#speed")).to_have_text("2×")
             assert linked() == "the-long-way"
             # Choosing a tune turns muted music on, and the dance's own leaves the link.
@@ -3353,7 +3401,7 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
             page.keyboard.press("c")
             items.filter(has_text="Orchard Air").click()
             expect(music).to_have_attribute("aria-pressed", "true")
-            expect(music).to_have_attribute("data-hint", "Music: Orchard Air")
+            expect(music).to_have_attribute("data-hint", "Mute Orchard Air")
             # The header names the tune, which opens the list, and clears it in one press.
             named = player.locator("#tune-name")
             expect(named).to_have_text("Orchard Air")
@@ -3385,10 +3433,10 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
                 expect(music).to_be_disabled()
             search.fill("https://tunes.example/reel.mid")
             search.press("Enter")
-            expect(music).to_have_attribute("data-hint", "Music: reel.mid")
+            expect(music).to_have_attribute("data-hint", "Mute reel.mid")
             assert linked() == "https://tunes.example/reel.mid"
             page.reload()
-            expect(music).to_have_attribute("data-hint", "Music: reel.mid", timeout=90000)
+            expect(music).to_have_attribute("data-hint", "Mute reel.mid", timeout=90000)
             # A link to a tune that is not there says so, and the dance opens all the same.
             page.goto(address + ("?" if hosted else "&") + "tune=nothing")
             expect(player.locator("#export-status")).to_have_text(
@@ -3396,7 +3444,7 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
             )
             # A dance being edited has its own tune, which is set in the editor.
             page.goto(address + ("?" if hosted else "&") + "tune=orchard-air")
-            expect(music).to_have_attribute("data-hint", "Music: Orchard Air", timeout=90000)
+            expect(music).to_have_attribute("data-hint", "Mute Orchard Air", timeout=90000)
             page.keyboard.press("e")
             expect(page.locator("#editor").get_by_label("Tune", exact=True)).to_have_value(
                 "", timeout=90000
@@ -3461,7 +3509,7 @@ def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
             expect(tune).to_have_value("The Long Way")
             expect(said).to_contain_text("40 counts, round is 32")
             expect(said).to_have_class("tune-said off")
-            expect(player.locator("#music")).to_have_attribute("data-hint", "Music: The Long Way")
+            expect(player.locator("#music")).to_have_attribute("data-hint", "Mute The Long Way")
             # It goes with the length of the dance as that changes.
             editor.locator(".move .length").first.click()
             counts = editor.locator(".move.at").get_by_label("counts", exact=True)
@@ -3505,7 +3553,7 @@ def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
             beats.fill("2")
             beats.press("Tab")
             expect(said).to_contain_text("64 counts")
-            expect(player.locator("#music")).to_have_attribute("data-hint", "Music: reel.mid")
+            expect(player.locator("#music")).to_have_attribute("data-hint", "Mute reel.mid")
             with page.expect_download() as download:
                 editor.get_by_role("button", name="Save file").click()
             saved = parse_yaml(Path(download.value.path()).read_text(), "saved")
@@ -3882,7 +3930,7 @@ def test_a_library_dance_is_edited_as_a_copy(built, hosted):
             editor.get_by_role("button", name="Preview").click()
             expect(player.locator("#play")).to_be_visible()
             expect(editor.locator(".move").first).to_be_hidden()
-            editor.get_by_role("button", name="Back to moves").click()
+            editor.get_by_role("button", name="Moves", exact=True).click()
             expect(editor.locator(".move").first).to_be_visible()
         finally:
             browser.close()
