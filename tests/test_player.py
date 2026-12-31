@@ -1725,12 +1725,14 @@ def midi(
     volumes=(),
     markers=(),
     bends=(),
+    reach=None,
 ):
     """A one-track MIDI file of (start tick, length in ticks, pitch, channel) notes.
 
     An upbeat is that many ticks in a short bar of its own before the first whole bar.
     Volumes are (tick, channel, setting) changes of a channel's volume. Markers
-    are (tick, name). Bends are (tick, channel, setting) moves of a channel's pitch wheel.
+    are (tick, name). Bends are (tick, channel, setting) moves of a channel's pitch wheel,
+    and `reach` sets how many semitones the first channel's goes.
     """
 
     def varlen(value):
@@ -1751,6 +1753,12 @@ def midi(
             *(
                 (tick, -1, b"\xff\x06" + bytes([len(name)]) + name.encode())
                 for tick, name in markers
+            ),
+            *(
+                # Which setting it is comes before its value.
+                (0, order, bytes([0xB0, *setting]))
+                for order, setting in ((-1, (101, 0)), (-1, (100, 0)), (-0.5, (6, reach)))
+                if reach
             ),
             *(
                 (tick, 0.5, bytes([0xE0 | channel, setting & 127, setting >> 7]))
@@ -1931,15 +1939,18 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
                     pick_ups = page.evaluate("sang.filter(([start]) => start === 3.5).length")
                     assert pick_ups == goes_on, (loops, start)
 
-            # A pitch wheel slides the notes of its own channel, by two semitones at its full reach.
-            give(
-                "slide.mid",
-                [(0, 96, 60, 0), (0, 96, 48, 1), (96, 96, 62, 0)],
-                bends=[(0, 0, 0), (24, 0, 4096), (48, 0, 8192)],
-            )
-            assert page.evaluate(
-                "tune.notes.map(({pitch, bends}) => [pitch, bends.map(({at, by}) => [at, by])])"
-            ) == [[60, [[0, -2], [0.25, -1], [0.5, 0]]], [48, []], [62, []]]
+            # A pitch wheel slides the notes of its own channel, by two semitones at its full
+            # reach unless the file sets another.
+            for reach, low in ((None, -2), (12, -12)):
+                give(
+                    "slide.mid",
+                    [(0, 96, 60, 0), (0, 96, 48, 1), (96, 96, 62, 0)],
+                    bends=[(0, 0, 0), (24, 0, 4096), (48, 0, 8192)],
+                    reach=reach,
+                )
+                assert page.evaluate(
+                    "tune.notes.map(({pitch, bends}) => [pitch, bends.map(({at, by}) => [at, by])])"
+                ) == [[60, [[0, low], [0.25, low / 2], [0.5, 0]]], [48, []], [62, []]]
 
             # A longer tune is cut off where the dance ends.
             last = counts - 1
