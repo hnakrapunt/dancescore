@@ -25,7 +25,7 @@ It supports two-couple sets, progressive duple-minor longways sets, three-couple
 
 Open the [dance library](https://hnakrapunt.github.io/dancescore/), search, and pick a dance.
 
-- **Your own dance:** use **Open file**, drop a `.dance.yaml` on the page, or paste a link to a dance spec into **Open URL**. Your file is compiled in your browser and stays on your device. A link must be public HTTPS on a server that allows cross-origin reads, and it becomes part of the address, so keep secrets out of it.
+- **Your own dance:** use **Open file**, drop a `.dance.yaml` on the page, or paste a link to a dance spec into the search. Your file is compiled in your browser and stays on your device. A link must be public HTTPS on a server that allows cross-origin reads, and it becomes part of the address, so keep secrets out of it.
 - **Edit:** **New dance** starts one, and **Edit a copy** on an open dance starts from that one, which stays as it is. The editor offers only figures that can be danced from where the dancers stand, shows the dance as you change it, and saves it as a file on your device.
 - **Share:** copy the address. It carries the speed, looping, paths and focus you chose. While you edit a copy of a dance, the address opens the editor on a fresh copy of the original, without your changes.
 - **Save:** a dance saves as a looping GIF or an MP4 video. Either is the same picture, whatever the player is showing: the whole set and the whole dance, with paths, dark, at double speed.

@@ -122,7 +122,7 @@ def test_offline_app(built):
                 const fonts=el.ownerDocument.fonts;
                 await fonts.ready;
                 const loaded=[...fonts].filter(face=>face.status==='loaded');
-                return ['Alegreya','Atkinson Hyperlegible Next'].every(
+                return ['IM Fell Double Pica','Atkinson Hyperlegible Next'].every(
                     family=>loaded.some(face=>face.family.includes(family))
                 );
             }""")
@@ -603,9 +603,10 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 # The upcoming move always sits directly below the current one.
                 assert cue[1] == movement[1]
                 assert cue[0] == pytest.approx(movement[0] + movement[3], abs=1)
-                surface = page.evaluate("""['.instructions', '.controls', 'body'].map(
+                surface = page.evaluate("""['header', '.controls', '.instructions'].map(
                     selector => getComputedStyle(document.querySelector(selector)).backgroundColor)""")
-                assert surface[0] == surface[1] == "rgba(0, 0, 0, 0)"
+                # The floor and its moves are one ground, between the bars above and below.
+                assert surface[0] == surface[1] != surface[2] == "rgba(0, 0, 0, 0)"
                 centered = not side_by_side and width <= 960
                 assert (
                     page.locator(".instructions").evaluate("el => getComputedStyle(el).textAlign")
@@ -2306,8 +2307,8 @@ def test_hosted_library_url_and_local_selection(built):
             assert "/dancescore/compiled/custom.json" in fetched
             assert "/dancescore/compiler.gz" not in fetched
             player.locator("#browse").click()
-            page.locator("#address").fill(remote)
-            page.get_by_role("button", name="Open URL").click()
+            page.locator("#filter").fill(remote)
+            page.get_by_role("button", name="Open link").click()
             expect(player.locator("h1")).to_have_text("Lantern Ring", timeout=20000)
             expect(page).to_have_title("Lantern Ring")
             assert "/dancescore/compiler.gz" in fetched
@@ -2318,8 +2319,8 @@ def test_hosted_library_url_and_local_selection(built):
             page.reload()
             expect(player.locator("h1")).to_have_text("Lantern Ring", timeout=20000)
             player.locator("#browse").click()
-            page.locator("#address").fill("file:///tmp/secret.yaml")
-            page.get_by_role("button", name="Open URL").click()
+            page.locator("#filter").fill("file:///tmp/secret.yaml")
+            page.get_by_role("button", name="Open link").click()
             expect(page.locator("#notice")).to_contain_text("HTTPS")
             expect(page.locator("#library")).to_be_visible()
             page.set_input_files("#files", DANCES / "practice.dance.yaml")
@@ -2353,10 +2354,10 @@ def test_text_from_a_dance_is_shown_as_text(tmp_path):
             page.locator("#info").click()
             source = page.locator("#notes .source")
             expect(source).to_have_text(
-                f"Source ↗ · Author · {markup} · Also called One, {markup} · javascript:window.bad=1"
+                f"Sourceexample.org ↗Author{markup}Also calledOne, {markup}Notesjavascript:window.bad=1"
             )
             # Only the web address is a link, and nothing from the dance became an element.
-            expect(source.locator("*")).to_have_count(1)
+            expect(source.locator("*:not(dt, dd)")).to_have_count(1)
             expect(source.locator("a")).to_have_attribute(
                 "href", "https://example.org/dance?a=1&b=2"
             )
@@ -2746,6 +2747,15 @@ def test_a_new_dance_is_written_in_the_editor_and_previewed_as_it_changes(built,
             move.focus()
             names = moves.nth(1).locator("li[role=option]").all_text_contents()
             assert "circle right" in names and "reel the set" not in names
+            # The whole list is in the editor, on a wide screen as on a phone.
+            for width in (1280, 800, 390):
+                page.set_viewport_size({"width": width, "height": 800})
+                assert editor.evaluate("""editor => {
+                    const list=editor.querySelector('.chooser ul:not([hidden])').getBoundingClientRect();
+                    const {left,right}=editor.getBoundingClientRect();
+                    return list.left>=left && list.right<=right && editor.scrollWidth<=editor.clientWidth;
+                }"""), width
+            page.set_viewport_size({"width": 1280, "height": 720})
             # One that cannot be danced from where the dancers stand says why, and comes last.
             warned = moves.nth(1).locator("li.warned")
             expect(warned.filter(has_text="line up and back")).to_have_count(1)

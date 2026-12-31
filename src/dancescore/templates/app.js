@@ -409,7 +409,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
 function setGlyph(plan){
   const mark={
     men:(x,y)=>`<rect x="${x-2.6}" y="${y-2.6}" width="5.2" height="5.2" rx=".8"/>`,
-    women:(x,y)=>`<circle cx="${x}" cy="${y}" r="2.9" fill="var(--amber)"/>`,
+    women:(x,y)=>`<circle cx="${x}" cy="${y}" r="2.9"/>`,
   };
   const marks=plan.map(([role,x,y])=>mark[role](x,y)).join('');
   return `<svg class="plan" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">${marks}</svg>`;
@@ -419,9 +419,14 @@ async function setupLibrary(){
   $('browse').onclick=()=>location.assign(libraryAddress);
   // Back and forward move between the library and a dance like any two pages.
   onpopstate=()=>location.reload();
-  $('remote').onsubmit=event=>{
+  // What is typed into the search is a link when it has a scheme.
+  const link=()=>{
+    const typed=$('filter').value.trim();
+    return /^[a-z]+:\/\//i.test(typed)?typed:null;
+  };
+  $('search').onsubmit=event=>{
     event.preventDefault();
-    openScore('url',$('address').value.trim());
+    if(link())openScore('url',link());
   };
   const query=new URLSearchParams(location.search);
   const score=hosted?document.documentElement.dataset.score:query.get('score');
@@ -441,7 +446,7 @@ async function setupLibrary(){
     }
   }catch{
     $('status').textContent=message('app.library-failed');
-    $('filter').hidden=true;
+    $('filter').oninput=()=>{$('go').hidden=!link();};
     return;
   }
   // Dances are grouped by the shape of the set, and sorted by title without a leading article.
@@ -458,7 +463,7 @@ async function setupLibrary(){
     name.textContent=entry.title;
     play.setAttribute('aria-label',entry.title);
     const detail=document.createElement('small');
-    detail.textContent=[label,`${entry.couples} ${entry.units}`,entry.author||(entry.tune!==entry.title && entry.tune)].filter(Boolean).join(' · ');
+    detail.textContent=[label,`${entry.couples} ${entry.units}`,entry.author||(entry.tune!==entry.title && entry.tune)].filter(Boolean).join(', ');
     const words=document.createElement('span');
     words.append(name,detail);
     // A wide page shows each dance as a card with a still of its defining moment.
@@ -508,7 +513,8 @@ async function setupLibrary(){
       for(let row=/** @type {HTMLElement} */(heading.nextElementSibling);row && row.tagName==='DIV';row=/** @type {HTMLElement} */(row.nextElementSibling))shown||=!row.hidden;
       heading.hidden=!shown;
     }
-    $('status').textContent=rows.some(row=>!row.hidden)?'':message('app.no-matches');
+    $('go').hidden=!link();
+    $('status').textContent=link()||rows.some(row=>!row.hidden)?'':message('app.no-matches');
     pick(rows.find(row=>!row.hidden));
   }
   // One dance is picked for the keyboard: the first match, until the arrows move it.
@@ -539,7 +545,7 @@ async function setupLibrary(){
       if(typing&&target!==filter)return;
       event.preventDefault();
       movePick(key);
-    }else if(key==='Enter'&&(target===filter||target===document.body)){
+    }else if(key==='Enter'&&!link()&&(target===filter||target===document.body)){
       event.preventDefault();
       $('scores').querySelector('.picked a')?.click();
     }else if(key==='Escape'&&filter.value){

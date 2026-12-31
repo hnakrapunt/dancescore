@@ -26,9 +26,11 @@ def theme_css():
 
     css = re.sub(r"fonts/([\w-]+\.woff2)", embed_font, templates.joinpath("theme.css").read_text())
     licenses = "\n\n".join(
-        fonts.joinpath(name).read_text() for name in ("alegreya-OFL.txt", "atkinson-OFL.txt")
+        fonts.joinpath(name).read_text() for name in ("fell-OFL.txt", "atkinson-OFL.txt")
     )
-    return f"/*\n{licenses}\n*/\n{css}"
+    # The first two couples' colors, for the dancers of the emblem.
+    couples = "".join(f"--couple-{n}:{color};" for n, color in enumerate(PALETTE[:2], 1))
+    return f"/*\n{licenses}\n*/\n{css}\n:root{{{couples}}}\n"
 
 
 def styled_template(name):

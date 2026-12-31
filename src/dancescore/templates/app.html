@@ -23,15 +23,18 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   a:focus-visible {outline:none;text-decoration:underline;text-underline-offset:.18em}
   body {margin:0;height:100dvh;display:flex;flex-direction:column}
   header {display:flex;align-items:center;gap:12px;padding:6px clamp(12px,3vw,54px);
-    background:var(--card);border-bottom:3px double var(--edge)}
+    background:var(--card);border-bottom:1px solid var(--edge)}
   header[hidden]{display:none}
   /* Nothing of the library shows while a dance is on its way. */
   .opening body>header,.opening body>main{visibility:hidden}
   #file-tools{display:flex;gap:4px}
   #name {flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.8;font-size:12px}
-  button {font:inherit;font-weight:700;border:0;padding:9px 13px;border-radius:5px;cursor:pointer;
+  button {font:inherit;font-weight:700;border:0;padding:9px 14px;border-radius:var(--round);cursor:pointer;
     background:var(--accent);color:var(--bg)}
-  button:hover{filter:brightness(1.12)}
+  button:hover{background:color-mix(in srgb,var(--accent) 86%,var(--bg))}
+  /* The second of two things to do. */
+  button.plain{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--edge)}
+  button.plain:hover{background:var(--wash);box-shadow:inset 0 0 0 1px var(--accent)}
   #browse,#reconnect,#edit{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
     padding:0;color:var(--accent);background:transparent}
   header button:hover{background:color-mix(in srgb,var(--accent) 13%,transparent)!important}
@@ -61,7 +64,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
     #editor.watching{bottom:auto;height:var(--bar);padding-bottom:0;overflow:hidden}
     #editor.watching>:not(.bar){display:none}
   }
-  #editor h2{font:700 12px var(--text);letter-spacing:.02em;color:var(--muted);margin:16px 0 6px}
+  #editor h2{font:400 22px/1.2 var(--title);margin:18px 0 8px}
   #editor .bar{display:flex;gap:6px;align-items:center;box-sizing:border-box;height:53px;position:sticky;top:-10px;z-index:1;margin:-10px -12px 0;
     padding:8px 12px;background:var(--card);border-bottom:1px solid var(--edge)}
   #editor .whose{flex:1;min-width:0}
@@ -80,11 +83,10 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .row>span:first-child::first-letter{text-transform:uppercase}
   #editor .row>span:first-child{color:var(--muted);font-size:13px}
   #editor textarea{resize:vertical;field-sizing:content;min-height:52px;max-height:40dvh}
-  #editor input,#editor textarea{min-width:0;width:100%;box-sizing:border-box;padding:6px 7px;border-radius:5px;
+  #editor input,#editor textarea{min-width:0;width:100%;box-sizing:border-box;padding:6px 7px;border-radius:var(--round);
     background:var(--bg);color:inherit;border:1px solid var(--edge);font:14px var(--text)}
   #editor input:disabled{opacity:.55}
   #editor button{padding:6px 10px;font-size:13px}
-  #editor button.plain{background:transparent;color:var(--accent);border:1px solid var(--edge)}
   #editor button.icon{flex:none;width:28px;height:28px;padding:0;background:transparent;color:var(--muted)}
   #editor .glyph{display:block;flex:none;width:18px;height:18px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;
     stroke-linecap:round;stroke-linejoin:round}
@@ -105,14 +107,15 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor button.grip:hover,#editor button.grip:focus-visible{color:var(--accent)}
   #editor .lifted{box-sizing:border-box;position:fixed;z-index:5;margin:0;cursor:grabbing;box-shadow:0 8px 22px rgb(0 0 0/.3);border-color:var(--accent)}
   #editor .lifted .grip{cursor:grabbing}
-  #editor .gap{box-sizing:border-box;border:2px dashed var(--accent);border-radius:8px;
+  #editor .gap{box-sizing:border-box;border:2px dashed var(--accent);border-radius:var(--round);
     background:color-mix(in srgb,var(--accent) 9%,transparent)}
-  #editor .section{margin:8px 0;padding:4px 6px;border:1px solid var(--edge);border-radius:8px;background:var(--bg)}
-  #editor .section>header{display:flex;gap:4px;align-items:center;padding:0;border:0;background:none}
-  #editor .section>header input{flex:1;font-weight:700;background:var(--card)}
+  /* A section is ruled off from the one before. Its moves are lines under its name. */
+  #editor .section{margin:0 -12px;padding:8px 12px 10px;border-top:1px solid var(--edge);background:var(--card)}
+  #editor .section>header{display:flex;gap:4px;align-items:center;padding:0 7px;border:0;background:none}
+  #editor .section>header input{flex:1;font-size:17px;font-weight:750}
   #editor .section>header small{flex:none;color:var(--muted);white-space:nowrap}
-  #editor .move{margin:6px 0 0;padding:6px;border-radius:6px;background:var(--card);border:1px solid transparent}
-  #editor .move.at{border-color:var(--accent)}
+  #editor .move{margin:6px 0 0;padding:6px;border-radius:var(--round);background:var(--card);border:1px solid transparent}
+  #editor .move.at{border-color:var(--edge);background:color-mix(in srgb,var(--bg) 55%,var(--card))}
   /* Brought into view, a move clears the bar above it. */
   #editor :is(.move,.section>header){scroll-margin:56px 0 40px}
   /* The line the keys are on. */
@@ -141,11 +144,13 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .varying>:is(.plus,small){grid-column:1/-1}
   #editor .varying .plus{display:grid;grid-template-columns:auto 64px 1fr;gap:6px;align-items:center;color:var(--muted);font-size:13px}
   #editor .varying small{color:var(--muted);line-height:1.35}
-  /* What folds away has a frame like a section's, so what is in it is seen to be. */
-  #editor details{margin:8px 0;padding:0 10px;border:1px solid var(--edge);border-radius:8px}
-  #editor details[open]{padding-bottom:6px}
-  #editor summary{display:grid;grid-template-columns:18px 1fr;gap:0 6px;align-items:center;margin:0 -10px;padding:8px 10px;
-    border-radius:7px;cursor:pointer;list-style:none}
+  /* What folds away is ruled off like a section. */
+  #editor details{margin:0 -12px;padding:0 12px;border-top:1px solid var(--edge)}
+  #editor details[open]{padding-bottom:8px}
+  #editor :not(details)+details{margin-top:12px}
+  #editor details+h2{margin:0 -12px;padding:14px 12px 8px;border-top:1px solid var(--edge)}
+  #editor summary{display:grid;grid-template-columns:18px 1fr;gap:0 6px;align-items:center;margin:0 -12px;padding:10px 12px;
+    cursor:pointer;list-style:none}
   #editor summary::-webkit-details-marker{display:none}
   #editor summary b{font-size:14px}
   #editor summary .glyph{color:var(--muted);rotate:-90deg}
@@ -161,8 +166,8 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .move .row>:is(input,.chooser,.varying){grid-column:1/-1}
   #editor .move .row:has(.varying){grid-column:1/-1}
   /* At rest a move is a single line. A value with a problem shows even so. */
-  #editor .move:not(.at){cursor:pointer;margin-top:2px;padding:1px 6px}
-  #editor .move:not(.at):hover{border-color:var(--edge)}
+  #editor .move:not(.at){cursor:pointer;margin-top:0;padding:1px 6px}
+  #editor .move:not(.at):hover{background:color-mix(in srgb,var(--accent) 9%,var(--card))}
   #editor .move:not(.at) .row:not(.wrong){display:none}
   /* What is changed follows the name, and goes under it only where the line is too short. */
   #editor .named{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}
@@ -180,21 +185,24 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .tune-said.off{color:var(--amber)}
   #editor .gist{grid-column:2;overflow:hidden;font-size:12px;line-height:1.35;color:var(--muted);text-overflow:ellipsis;white-space:nowrap}
   #editor .settings[open] .gist{display:none}
-  #editor .move input{background:var(--bg)}
+  #editor .move input{background:var(--card)}
   /* Adding is the last line of what it adds to: its mark is under the icons of the moves, or the grips. */
   #editor .add{display:flex;gap:6px;margin-top:8px}
-  #editor .add>button{flex:1;display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--edge);border-radius:8px;
+  #editor .add>button{flex:1;display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--edge);border-radius:var(--round);
     background:transparent;color:var(--accent);font-weight:650;text-align:left}
   #editor .add .glyph{margin:0}
   #editor .section>.add{margin-top:2px}
-  #editor .section>.add>button{padding:5px 8px 5px 43px;border-color:transparent;border-radius:6px}
+  #editor .section>.add>button{padding:5px 8px 5px 43px;border-color:transparent}
   /* A list of choices opens under its field, over what is below, and scrolls if it is long. */
   #editor .chooser{position:relative;display:block;min-width:0}
   #editor .chooser ul{position:absolute;z-index:3;left:0;width:max(100%,min(300px,72vw));box-sizing:border-box;top:calc(100% + 2px);margin:0;padding:4px;list-style:none;
-    max-height:min(260px,40dvh);overflow:auto;background:var(--card);border:1px solid var(--edge);border-radius:6px;
+    max-height:min(300px,44dvh);overflow:auto;background:var(--card);border:1px solid var(--edge);border-radius:6px;
     box-shadow:0 6px 18px rgb(0 0 0/.22)}
   /* A list never reaches past the editor, which would slide sideways to show it. */
-  #editor :is(.row,.named)>.chooser ul{left:auto;right:0}
+  #editor .row>.chooser ul{left:auto;right:0}
+  /* That of a move is as wide as its line: from the grip, before the name, to the last button. */
+  #editor .named>.chooser ul{left:-26px;width:calc(100% + 26px + var(--after))}
+  #editor .move{--after:86px}
   #editor :is(.values,.varying) .chooser ul{width:100%}
   #editor .chooser ul[hidden]{display:none}
   #editor .chooser li{padding:6px 8px;border-radius:4px;cursor:pointer}
@@ -217,8 +225,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #editor .ways{display:flex;flex-direction:column;gap:3px;margin-top:8px}
   #editor .ways b{color:var(--ink);font-size:13px}
   #editor .ways button{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;width:100%;padding:4px 8px;text-align:left;
-    background:var(--card);color:var(--ink);font-weight:600}
-  #editor .ways button:hover{border-color:var(--accent);text-decoration:none}
+    color:var(--ink);font-weight:600}
   #editor .ways button>span{display:flex;gap:7px;align-items:center}
   #editor .ways .move-icon{width:20px;height:20px}
   #editor .ways small{margin-left:auto;color:var(--muted);font-weight:400;font-size:13px}
@@ -235,63 +242,59 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
     color:var(--amber);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
   #editor-error.note{color:var(--muted)}
   #editor-error:empty{display:none}
-  /* The library is one page that scrolls, in a column narrow enough to read down. */
-  main {flex:1;min-height:0;overflow:auto;text-align:center;padding:20px 20px 32px;box-sizing:border-box;
-    --column:min(520px,100%)}
-  #welcome>*{width:var(--column);margin-inline:auto;box-sizing:border-box}
-  #library{margin-top:4px;text-align:left}
+  /* The library is one page that scrolls. Everything on it keeps to the same two edges. */
+  main {flex:1;min-height:0;overflow:auto;padding:12px clamp(18px,4vw,48px) 48px;box-sizing:border-box}
+  #welcome>*{max-width:1120px;margin-inline:auto;box-sizing:border-box}
   /* The search stays in reach while the list scrolls under it. */
-  #search{position:sticky;top:-20px;z-index:1;padding:6px 0 10px;background:var(--bg)}
-  #filter{display:block;width:100%;box-sizing:border-box}
-  #status{font-size:13px;margin:6px 0;text-align:center}
+  #search{position:sticky;top:-12px;z-index:1;display:flex;gap:8px;padding:12px 0;background:var(--bg)}
+  #filter{flex:1;min-width:0;box-sizing:border-box;height:46px;padding:0 14px;border-radius:var(--round);background:var(--card);
+    color:inherit;border:1px solid var(--edge);font:16px var(--text)}
+  #filter::placeholder{color:var(--muted);opacity:1}
+  #filter::-webkit-search-cancel-button{filter:grayscale(1)}
+  #filter:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+  #search button{flex:none}
+  #search button[hidden]{display:none}
+  /* A link being opened has the row to itself. */
+  #go:not([hidden])~button{display:none}
+  @media(max-width:440px){#search{gap:6px}#filter{padding:0 10px}}
+  #status{margin:6px 0;color:var(--muted)}
   #status:empty{display:none}
   #scores [hidden]{display:none}
-  #library h3{margin:18px 0 0;padding:0 0 5px;font:700 12px var(--text);letter-spacing:.02em;color:var(--muted);
-    border-bottom:1px solid var(--edge)}
-  #scores div,#remote{display:flex;align-items:center;gap:6px}
-  #scores div{border-bottom:1px solid var(--edge)}
+  #library h3{margin:16px 0 4px;font:400 25px/1.2 var(--title)}
+  #scores div{display:flex;align-items:center;gap:6px;border-top:1px solid var(--edge)}
   #scores div:hover{background:var(--wash)}
   /* The dance the keyboard has picked, where there is a keyboard. */
-  @media(hover:hover) and (pointer:fine){#scores div.picked{outline:2px solid var(--accent);outline-offset:-2px}}
+  @media(hover:hover) and (pointer:fine){#scores div.picked{outline:2px solid var(--accent);outline-offset:2px}}
   #scores a{color:inherit;text-decoration:none}
-  #scores a:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:9px 6px}
-  #scores .plan{flex:none;width:34px;height:34px;color:var(--accent)}
+  #scores a:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:10px 0}
+  #scores .plan{flex:none;width:34px;height:34px;color:var(--muted)}
   #scores .thumb{display:none}
-  #scores b{display:block;font:700 21px/1.14 var(--display);overflow-wrap:anywhere}
-  #scores small{display:block;font:13px/1.3 var(--text);color:var(--muted);margin-top:2px}
+  #scores b{display:block;font:700 17px/1.2 var(--text);letter-spacing:-.01em;overflow-wrap:anywhere}
+  #scores small{display:block;font:14px/1.3 var(--text);color:var(--muted);margin-top:2px}
   #scores a:first-child:hover b,#scores a:first-child:focus-visible b{text-decoration:underline;text-underline-offset:.16em}
-  #scores a[download]{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--accent)}
-  #scores a[download]:hover{background:color-mix(in srgb,var(--accent) 13%,transparent)}
-  #scores a[download]{order:1}
-  #scores a.figures{order:0;width:auto;padding:0 8px;border-radius:20px;font:700 12px var(--text)}
+  #scores a[download]{order:1;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--muted)}
+  #scores a[download]:hover{color:var(--accent);background:var(--wash)}
+  #scores a.figures{order:0;width:auto;padding:0 8px;border-radius:20px;font:650 12px var(--text)}
   #scores a[download] svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  /* One rule for width: where two cards fit side by side, the rows become cards. */
-  /* A card clips its corners without becoming a scroller, which would swallow the wheel. */
+  /* One rule for width: where two stills fit side by side, each dance shows its own, on a floor
+     with the name below. */
   @media(min-width:720px){
-    #welcome>#library{width:min(1080px,100%)}
-    #filter,#status{max-width:520px;margin-inline:auto}
-    #scores{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:0 16px}
-    #scores h3{grid-column:1/-1;margin-bottom:14px}
-    #scores div{position:relative;flex-direction:column;align-items:stretch;gap:0;margin-bottom:16px;
-      border:1px solid var(--edge);border-radius:8px;background:var(--card);overflow:clip}
-    #scores div:hover{background:var(--card);border-color:var(--accent)}
+    #scores{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:20px}
+    #library h3{grid-column:1/-1;margin:14px 0 -6px;font-size:30px}
+    #scores div{position:relative;flex-direction:column;align-items:stretch;gap:0;border:0}
+    #scores div:hover{background:none}
+    #scores div.picked{border-radius:var(--round)}
     #scores a:first-child{flex-direction:column;align-items:stretch;gap:0;padding:0}
     #scores .plan{display:none}
-    #scores .thumb{display:block;position:relative;aspect-ratio:4/3;
-      border-bottom:1px solid var(--edge);background:var(--bg)}
+    #scores .thumb{display:block;position:relative;aspect-ratio:4/3;border-radius:var(--round);background:var(--card)}
+    #scores div:hover .thumb{box-shadow:inset 0 0 0 1px var(--accent)}
     #scores .thumb svg{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
-    #scores .thumb+svg+span{padding:10px 44px 12px 12px}
-    #scores b{font-size:19px}
-    #scores a[download]{position:absolute;right:2px;bottom:4px}
+    #scores .thumb+svg+span{padding:9px 44px 8px 4px}
+    #scores a[download]{position:absolute;right:0;bottom:8px}
     #scores a.figures{right:40px;height:40px}
   }
-  #remote{margin-block:12px 0}
-  #remote button{flex:none;padding:0 12px;white-space:nowrap}
-  #library input,#remote input{flex:1;min-width:0;padding:10px;border-radius:5px;background:var(--card);color:inherit;
-    border:1px solid var(--edge);font:16px var(--text)}
-  #remote button{height:40px}
-  #welcome #hint{margin:8px auto;font-size:13px}
-  h1,dialog h2 {letter-spacing:-.02em;font:740 clamp(30px,5vw,46px)/1.04 var(--display);margin:0}
+  #welcome #hint{margin-block:8px;font-size:14px}
+  h1,dialog h2 {font:400 clamp(32px,5vw,50px)/1.08 var(--title);margin:0}
   p {line-height:1.55;opacity:.8;text-wrap:balance;overflow-wrap:anywhere}
   #notice {margin:10px clamp(12px,3vw,54px);white-space:pre-wrap;overflow-wrap:anywhere;max-height:18dvh;overflow:auto;
     color:var(--amber);font-size:13px;line-height:1.5}
@@ -304,7 +307,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #loading.revealing{overflow:hidden}
   #loading-name {position:relative;max-width:min(86vw,680px);text-wrap:balance;overflow-wrap:anywhere}
   #loading-name span {display:inline-block}
-  #loading-title {margin:10px 0 0;font-size:12px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  #loading-title {margin:10px 0 0;font-size:15px;color:var(--muted)}
   #requested {display:block;color:var(--accent);overflow-wrap:anywhere;font-size:16px;margin:12px 0 6px}
   #requested:empty {display:none}
   .emblem {display:block;width:clamp(80px,21dvh,174px);margin:0 auto 16px;color:var(--accent)}
@@ -331,15 +334,14 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   <h1 id="welcome-title" hidden>Locate your dance</h1>
   <span id="requested"></span>
   <p id="hint" hidden><!-- message app.drop-hint --></p>
-  <!-- Your own dance opens from the top of the page, before the list. -->
-  <form id="remote">
-    <input type="url" required id="address" placeholder="https://… link to a dance spec" aria-label="Link to a dance spec" autocomplete="off">
-    <button>Open URL</button>
-    <button type="button" id="choose">Open file</button>
-    <button type="button" id="new">New dance</button>
-  </form>
   <section id="library">
-    <div id="search"><input id="filter" type="search" placeholder="Search dances, tunes or formations" aria-label="Search dances" autocomplete="off"></div>
+    <!-- One field finds a dance here, or opens one from a link. -->
+    <form id="search">
+      <input id="filter" type="search" placeholder="Search or paste link" aria-label="Search dances, or paste a link to a dance spec" autocomplete="off" spellcheck="false">
+      <button id="go" hidden>Open link</button>
+      <button type="button" class="plain" id="choose">Open file</button>
+      <button type="button" id="new">New dance</button>
+    </form>
     <div id="status" role="status"><!-- message app.library-loading --></div>
     <div id="scores"></div>
   </section>

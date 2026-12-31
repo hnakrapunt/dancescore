@@ -51,7 +51,7 @@ function showIdle(index){
     const strength=level(before,i)+(level(now,i)-level(before,i))*settled;
     const wash=color=>strength<1?`color-mix(in srgb,${color} ${Math.round(100*strength)}%,var(--bg))`:'';
     body.style.fill=wash(inks[i]);
-    body.style.stroke=wash('light-dark(#352633,#eadbc9)');
+    body.style.stroke=wash('light-dark(#1d2b2a,#e6ece0)');
     label.style.opacity=strength<1?(.35+.65*strength).toFixed(2):'';
     // A dancer at full strength carries no styling of its own.
     for(const node of [body,label])if(!node.getAttribute('style'))node.removeAttribute('style');
@@ -112,5 +112,5 @@ function showSet(round){
   });
   const units=(group?`${group.size/unitSize} of `:'')+dance.dancers.length/unitSize;
   $('meta').textContent=[dance.formation.replaceAll('-',' '),`${units} ${unitName}`,
-    Number.isInteger(cycle)?cycle+' counts':'',dance.tempo+' counts/min'].filter(Boolean).join(' · ');
+    Number.isInteger(cycle)?cycle+' counts':'',dance.tempo+' counts/min'].filter(Boolean).join(', ');
 }
