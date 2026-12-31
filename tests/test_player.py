@@ -3229,6 +3229,23 @@ def test_another_dance_is_chosen_over_the_one_that_is_playing(built, hosted):
             page.wait_for_timeout(300)
             assert frame.evaluate(clock) == stopped
 
+            # Tab goes round the box, and a link that does not work can be put right in it.
+            page.route("https://dances.example/**", lambda route: route.fulfill(status=404))
+            page.keyboard.press("/")
+            for _ in range(3):
+                page.keyboard.press("Tab")
+            expect(search).to_be_focused()
+            for link, why in (
+                ("http://dances.example/a.yaml", "HTTPS"),
+                ("https://dances.example/a.yaml", "HTTP 404"),
+            ):
+                search.fill(link)
+                page.keyboard.press("Enter")
+                expect(switcher.locator("#switcher-said")).to_contain_text(why)
+                expect(search).to_have_value(link)
+            expect(page.locator("#notice")).to_be_empty()
+            page.keyboard.press("Escape")
+
             # Another takes its place, and Back returns.
             page.keyboard.press("/")
             page.keyboard.type("eights")

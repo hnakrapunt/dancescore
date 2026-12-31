@@ -42,7 +42,15 @@ function listPicker(dialog,{draw,pick}){
   /** @type {HTMLElement} */(dialog.querySelector('[aria-label=Close]')).onclick=()=>dialog.close();
   dialog.onkeydown=event=>{
     const {key,target}=event;
-    if(event.isComposing || /** @type {Element} */(target).matches('button,a:not([role])'))return;
+    if(event.isComposing)return;
+    // Tab goes round what is in the box, and not out to the page under it.
+    if(key==='Tab'){
+      const stops=/** @type {HTMLElement[]} */([...dialog.querySelectorAll('input,button,a:not([role])')]).filter(stop=>stop.checkVisibility());
+      const from=stops.indexOf(/** @type {HTMLElement} */(target)),way=event.shiftKey?-1:1;
+      event.preventDefault();
+      return stops[(Math.max(from,way<0?0:-1)+way+stops.length)%stops.length].focus();
+    }
+    if(/** @type {Element} */(target).matches('button,a:not([role])'))return;
     // Typing goes to the search from anywhere in the box.
     if(target!==search && key.length===1 && !event.metaKey && !event.ctrlKey)return search.focus();
     if(key==='Enter'){if(marked)pick(marked);}
@@ -52,6 +60,8 @@ function listPicker(dialog,{draw,pick}){
     }else return;
     event.preventDefault();
   };
+  // Turning a phone or a new size of window keeps the mark in view.
+  new ResizeObserver(()=>marked?.scrollIntoView({block:'nearest'})).observe(list);
   return {
     typed:()=>search.value.trim(),
     words:()=>plain(search.value).split(/\s+/).filter(Boolean),

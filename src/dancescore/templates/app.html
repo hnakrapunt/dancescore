@@ -313,6 +313,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #switcher .played{flex:none;display:flex}
   #switcher .played svg{width:17px;height:17px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   #to-library{padding:12px 20px 13px;border-top:1px solid var(--edge);color:var(--accent);font-weight:600;text-decoration:none}
+  @media(max-height:400px){#to-library{padding-block:7px}}
   #to-library:hover{text-decoration:underline;text-underline-offset:.16em}
   #to-library:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
   /* What to do with changes that are in no file yet, before they would be left behind. */
@@ -390,6 +391,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
 <dialog id="switcher" class="picker" aria-label="Choose a dance">
   <h2>Dances<button aria-label="Close" data-hint="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
   <input role="combobox" aria-expanded="true" aria-controls="switcher-list" aria-autocomplete="list" aria-label="Search dances, or paste a link to a dance spec" placeholder="Search or paste link" autocomplete="off" spellcheck="false">
+  <p id="switcher-said" role="status"></p>
   <div id="switcher-list" role="listbox" aria-label="Dances" tabindex="-1"></div>
   <a id="to-library">Go to library page</a>
 </dialog>

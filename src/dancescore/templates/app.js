@@ -362,6 +362,12 @@ async function fetchYaml(url){
     text+=decoder.decode(value,{stream:true});
   }
 }
+function linked(address){
+  const url=URL.parse(address);
+  if(!url || url.protocol!=='https:' || url.username || url.password)throw Error(message('app.not-https'));
+  return url;
+}
+const whyUnopened=error=>error instanceof TypeError?message('app.blocked'):error.message;
 // A library dance shows its title at once: the page's own when it opens on that dance.
 async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
   const id=++generation;
@@ -383,9 +389,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
         sources=Object.fromEntries(catalog[value].files.map(file=>[file,embedded.files[file]]));
       }
     }else{
-      url=URL.parse(value);
-      if(!url || url.protocol!=='https:' || url.username || url.password)
-        throw Error(message('app.not-https'));
+      url=linked(value);
       startCompiler();
       name=url.pathname.split('/').pop()||'remote.dance.yaml';
       sources={[name]:await fetchYaml(url)};
@@ -403,9 +407,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
     if(!result.error)setSource(key,value,!frame.hidden);
     await display(result,name,async()=>sources??=await libraryFiles(value));
   }catch(error){
-    if(id===generation)$('notice').textContent=error instanceof TypeError
-      ?message('app.blocked')
-      :error.message;
+    if(id===generation)$('notice').textContent=whyUnopened(error);
   }finally{
     if(id===generation)stopLoading();
   }
@@ -466,6 +468,8 @@ function linkRow(address){
   return row;
 }
 function drawDances(){
+  $('switcher-said').textContent='';
+  going++;
   const typed=dancePicker.typed(),words=dancePicker.words();
   if(typed.includes('://'))return dancePicker.fill([['',[linkRow(typed)]]],undefined,'');
   if(!catalog)return dancePicker.fill([],undefined,message('app.library-failed'));
@@ -475,8 +479,19 @@ function drawDances(){
   const rows=groups.flatMap(([,rows])=>rows),starts=({dataset})=>plain(catalog[dataset.slug].title).startsWith(words.join(' '));
   dancePicker.fill(groups.filter(([,rows])=>rows.length),words.length?rows.find(starts):rows.find(isOpen),message('app.no-matches'));
 }
+// Typing or closing the list gives up on a link that is still being looked at.
+let going=0;
 async function goTo(row){
-  const {slug,url}=row.dataset;
+  const {slug,url}=row.dataset,turn=++going;
+  // A link that does not work says why here, where it can be put right.
+  if(url)try{
+    $('switcher-said').textContent=message('tune.checking');
+    await fetchYaml(linked(url));
+    if(turn!==going)return;
+  }catch(error){
+    if(turn===going)$('switcher-said').textContent=whyUnopened(error);
+    return;
+  }
   switcher.close();
   if(slug && isOpen(row) || !await mayLeave())return;
   stopEditing();
@@ -484,7 +499,12 @@ async function goTo(row){
   else openScore('url',url);
 }
 // The player has the keys again, unless they were the editor's.
-switcher.onclose=()=>{if(!leaving.open && !editor.contains(document.activeElement))frame.contentWindow.focus();};
+switcher.onclose=()=>{
+  // Word that it closed comes a little late, when it can already be open again.
+  if(switcher.open)return;
+  going++;
+  if(!leaving.open && !editor.contains(document.activeElement))frame.contentWindow.focus();
+};
 $('browse').onclick=()=>dancePicker.open();
 Object.assign($('to-library'),{href:libraryAddress});
 $('to-library').onclick=async event=>{
@@ -744,7 +764,9 @@ document.addEventListener('keydown',event=>{
 frame.onload=()=>{
   const doc=frame.contentDocument;
   // The player takes the keys, unless they are already going to the editor.
-  if(!editor.contains(document.activeElement))frame.contentWindow.focus();
+  // A list opened while the dance was on its way keeps them, and now marks this dance.
+  if(switcher.open)drawDances();
+  else if(!editor.contains(document.activeElement))frame.contentWindow.focus();
   // While a dance is edited, Escape folds the open move wherever the focus is.
   frame.contentWindow.addEventListener('keydown',wholeDanceKeys,true);
   frame.contentWindow.addEventListener('keydown',event=>{

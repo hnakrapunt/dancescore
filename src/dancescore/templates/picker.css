@@ -17,7 +17,7 @@
 .picker [role=status]:empty{display:none}
 .picker [role=listbox]{flex:1;min-height:0;outline:none;overflow:auto;padding:0 8px 10px;border-top:1px solid var(--edge)}
 .picker [role=option]{display:flex;align-items:center;gap:12px;min-height:44px;box-sizing:border-box;padding:6px 12px;scroll-margin:36px 0 4px;cursor:pointer;
-  border-radius:var(--round);color:inherit;text-decoration:none;font:16px/1.25 var(--text)}
+  border-radius:var(--round);color:inherit;text-decoration:none;font:16px/1.25 var(--text);overflow-wrap:anywhere}
 .picker [role=option]>small{margin-left:auto;max-width:55%;color:var(--muted);font-size:13px;text-align:right}
 .picker .at{background:var(--wash)}
 .picker [aria-selected="true"]{color:var(--accent);font-weight:700}
@@ -27,3 +27,11 @@
   color:var(--muted);font:600 13px/1.3 var(--text)}
 .picker h3:first-child{margin-top:0;border-top:0}
 .picker [role=listbox] p{padding:12px;color:var(--muted)}
+/* A short screen gives the list all the height there is. */
+@media(max-height:400px){
+  .picker[open]{height:96dvh;max-height:96dvh}
+  .picker h2{padding-block:0}
+  .picker input{margin-block:0 6px;padding-block:6px}
+  .picker h3{position:static}
+  .picker [role=option]{scroll-margin:4px}
+}
