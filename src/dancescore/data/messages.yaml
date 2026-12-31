@@ -122,7 +122,8 @@ app:
 editor:
   opening: Opening the editor…
   failed: Could not open the editor in this browser.
-  discard: Close without saving? Your changes will be lost.
+  leave: "Save your changes to {title}?"
+  leave-loss: They will be lost if you leave without saving.
   save-failed: Could not save the dance.
   not-saved: Not saved yet
   saved: "Saved as {name}"

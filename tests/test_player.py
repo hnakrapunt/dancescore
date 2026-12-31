@@ -3467,12 +3467,12 @@ def test_a_library_dance_is_edited_as_a_copy(built, hosted):
             expect(strange.first).to_contain_text("Not danced in circle")
             choose(editor.get_by_label("Formation", exact=True), "duple minor improper")
             # Closing without saving goes back to what was saved, or to the dance that was copied.
-            page.on("dialog", lambda dialog: dialog.accept())
             editor.get_by_label("Title", exact=True).fill("Something else")
             editor.get_by_label("Title", exact=True).press("Tab")
             expect(player.locator("h1")).to_have_text("Something else")
             expect(editor.locator("#kept")).to_have_text("Not saved yet")
             editor.get_by_role("button", name="Close").click()
+            page.get_by_role("button", name="Don’t save").click()
             expect(editor).to_be_hidden()
             expect(player.locator("h1")).to_have_text("Orchard Lane")
             expect(player.locator("#meta")).to_contain_text("8 couples")
@@ -3581,5 +3581,93 @@ def test_a_library_that_never_finishes_is_stopped_and_the_next_dance_opens(built
             page.set_input_files("#files", DANCES / "practice.dance.yaml")
             player = page.frame_locator("#player")
             expect(player.locator("#cue")).to_have_text("Circle left", timeout=30000)
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("hosted", [True, False], ids=["website", "offline app"])
+def test_changes_are_asked_about_in_the_app_before_they_are_left(built, hosted):
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted)
+            asked_by_browser = []
+            page.on("dialog", lambda dialog: (asked_by_browser.append(dialog), dialog.accept()))
+            editor, player = page.locator("#editor"), page.frame_locator("#player")
+            ask, title = page.locator("#leave"), editor.get_by_label("Title", exact=True)
+
+            def edit_a_copy(change=None):
+                page.locator("#scores a", has_text="Orchard Lane").first.click()
+                player.get_by_role("button", name="Edit a copy").click(timeout=20000)
+                expect(editor.locator(".move")).to_have_count(4, timeout=90000)
+                if change:
+                    title.fill(change)
+                    title.press("Tab")
+                    expect(player.locator("h1")).to_have_text(change)
+
+            def answer(name):
+                expect(ask).to_be_visible()
+                ask.get_by_role("button", name=name).click()
+                expect(ask).to_be_hidden()
+
+            # Each way out asks, and goes nowhere if told to keep editing.
+            edit_a_copy("Mine")
+            ways = [
+                lambda: editor.get_by_role("button", name="Close").click(),
+                lambda: player.locator("#browse").click(),
+                lambda: page.go_back(),
+                lambda: page.go_back(),
+                lambda: page.set_input_files("#files", DANCES / "practice.dance.yaml"),
+            ]
+            for leave in ways:
+                leave()
+                expect(ask.locator("h2")).to_have_text("Save your changes to Mine?")
+                answer("Keep editing")
+                expect(title).to_have_value("Mine")
+            # Escape is no way to lose anything, and is not the editor's while it asks.
+            player.locator("#browse").click()
+            expect(ask).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(ask).to_be_hidden()
+            expect(title).to_have_value("Mine")
+
+            # Back goes where it would have gone.
+            page.go_back()
+            answer("Don’t save")
+            expect(page.locator("#library")).to_be_visible()
+            expect(editor).to_be_hidden()
+
+            # Saving first leaves with the changes in a file.
+            edit_a_copy("Kept")
+            player.locator("#browse").click()
+            with page.expect_download() as download:
+                answer("Save file")
+            assert "Kept" in Path(download.value.path()).read_text()
+            expect(page.locator("#library")).to_be_visible()
+
+            # With nothing to lose, or once it is saved, one step back is enough and nothing asks.
+            edit_a_copy()
+            page.go_back()
+            expect(page.locator("#library")).to_be_visible()
+            edit_a_copy("Again")
+            with page.expect_download():
+                editor.get_by_role("button", name="Save file").click()
+            expect(editor.locator("#kept")).to_contain_text("Saved as")
+            page.go_back()
+            expect(page.locator("#library")).to_be_visible()
+
+            # A new dance goes back to the library it was begun from.
+            page.get_by_role("button", name="New dance").click()
+            expect(player.locator("h1")).to_have_text("New dance", timeout=90000)
+            expect(page.locator("#loading")).to_be_hidden()
+            title.fill("Fresh")
+            title.press("Tab")
+            page.go_back()
+            answer("Don’t save")
+            expect(page.locator("#library")).to_be_visible()
+            expect(editor).to_be_hidden()
+            assert not asked_by_browser
         finally:
             browser.close()

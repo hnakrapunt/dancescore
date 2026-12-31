@@ -299,6 +299,16 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #notice {margin:10px clamp(12px,3vw,54px);white-space:pre-wrap;overflow-wrap:anywhere;max-height:18dvh;overflow:auto;
     color:var(--amber);font-size:13px;line-height:1.5}
   #notice:empty {display:none}
+  /* What to do with changes that are in no file yet, before they would be left behind. */
+  #leave{box-sizing:border-box;width:min(440px,calc(100vw - 32px));padding:22px 24px 24px;border:1px solid var(--edge);border-radius:6px;
+    background:var(--card);color:var(--ink)}
+  #leave::backdrop{background:var(--dialog-shade)}
+  #leave h2{font-size:28px;text-wrap:balance;overflow-wrap:anywhere}
+  #leave p{margin:8px 0 20px;color:var(--muted);opacity:1}
+  #leave form{display:flex;flex-wrap:wrap;gap:8px}
+  /* The way back is set apart from the two ways out. */
+  #leave [value=stay]{margin-left:auto}
+  :is(#leave,#search) button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #loading {box-sizing:border-box;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;outline:none;
     padding:18px;border:0;color:inherit;text-align:center;overflow:auto;
     background:var(--bg)}
@@ -350,6 +360,15 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   <!-- emblem -->
   <h2 id="loading-name"></h2>
   <p id="loading-title">Loading dance…</p>
+</dialog>
+<dialog id="leave" aria-labelledby="leave-title" aria-describedby="leave-loss">
+  <h2 id="leave-title"></h2>
+  <p id="leave-loss"><!-- message editor.leave-loss --></p>
+  <form method="dialog">
+    <button value="save">Save file</button>
+    <button value="discard" class="plain">Don’t save</button>
+    <button value="stay" class="plain">Keep editing</button>
+  </form>
 </dialog>
 <div id="work">
   <aside id="editor" hidden aria-label="Dance editor" tabindex="-1"></aside>

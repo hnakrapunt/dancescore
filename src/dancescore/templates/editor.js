@@ -432,7 +432,7 @@ for(const kind of /** @type {const} */(['change','focusin','focusout']))editor.a
 // Saving and undoing work wherever the focus is.
 function wholeDanceKeys(event){
   const key=event.key.toLowerCase();
-  if(!editing || loading.open || event.altKey || !(event.ctrlKey || event.metaKey))return;
+  if(!editing || loading.open || leaving.open || event.altKey || !(event.ctrlKey || event.metaKey))return;
   const back=key==='z' && !event.shiftKey,again=key==='z' && event.shiftKey || key==='y' && event.ctrlKey;
   if(key!=='s' && !((back || again) && !typing))return;
   event.preventDefault();
@@ -633,6 +633,7 @@ function changed({rebuild=false,at}={}){
     editing.written=now;
   }
   editing.dirty=true;
+  holdBack();
   tellKept();
   if(at!==undefined)editing.at=at;
   // Until there is a preview of it, the player has the dance as it was, whose moves may be other
@@ -1075,8 +1076,48 @@ async function startEditing(files,name,copy=false){
   focusList();
   await preview();
 }
+// Whether what is being edited can be left: it is in a file, is saved to one now, or is given up.
+const leaving=/** @type {HTMLDialogElement} */($('leave'));
+async function mayLeave(){
+  if(!editing?.dirty)return true;
+  if(leaving.open)return false;
+  $('leave-title').textContent=message('editor.leave',{title:editing.document.title||'this dance'});
+  leaving.returnValue='stay';
+  leaving.showModal();
+  // Word that it closed comes a little late, when it can already be open and asking again.
+  await new Promise(resolve=>{leaving.onclose=()=>{if(!leaving.open)resolve();};});
+  if(leaving.returnValue==='save')await saveDance();
+  return leaving.returnValue==='discard' || !editing?.dirty;
+}
+// The keys in the dialog are its own, and not the editor's or the player's.
+leaving.onkeydown=event=>event.stopPropagation();
+// Back cannot be stopped, so a dance with changes has an entry of its own in the history to go
+// back from, where there is still time to ask.
+let backHeld=false;
+function holdBack(){
+  if(backHeld)return;
+  history.pushState(null,'',location.href);
+  backHeld=true;
+}
+/** Take a step back from that entry, if that is what it was: on past it, once the dance may be left. */
+function wentBack(){
+  if(!backHeld)return false;
+  backHeld=false;
+  if(!editing?.dirty)history.back();
+  else{
+    holdBack();
+    mayLeave().then(may=>{
+      if(!may)return;
+      backHeld=false;
+      const {before}=editing;
+      putAway();
+      // A new dance was begun on the library's own page, and goes back there by itself.
+      if(before)history.go(-2);
+    });
+  }
+  return true;
+}
 function stopEditing(){
-  if(editing?.dirty && !confirm(message('editor.discard')))return false;
   clearTimeout(previewSoon);
   previewing++;
   choosing++;
@@ -1086,14 +1127,16 @@ function stopEditing(){
   editor.hidden=true;
   editor.replaceChildren();
   offerEditing();
-  return true;
 }
 // Closing shows what was last saved or, with nothing saved, the dance that was copied. A new
 // dance never saved leaves nothing to show but the library.
 async function closeEditor(){
+  if(await mayLeave())await putAway();
+}
+async function putAway(){
   const {before,dirty}=editing;
-  if(!stopEditing())return;
-  if(!before)$('browse').click();
+  stopEditing();
+  if(!before)toLibrary();
   else if(dirty)await display({dance:before.dance,warnings:[]},before.name,before.files,before.file);
 }
 async function saveDance(){
@@ -1137,4 +1180,5 @@ $('new').onclick=async()=>{
   }
   if(editing)focusList();
 };
+// Closing the tab, reloading and going to another address are the browser's to ask about.
 addEventListener('beforeunload',event=>{if(editing?.dirty)event.preventDefault();});

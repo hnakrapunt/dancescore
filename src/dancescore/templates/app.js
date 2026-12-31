@@ -24,7 +24,8 @@ async function refreshStaleBuild(){
   try{
     const response=await fetch(libraryPath+'build.txt',{cache:'no-store',signal:AbortSignal.timeout(5000)});
     const latest=response.ok?(await response.text()).trim():'';
-    if(!latest || latest===build || sessionStorage.getItem('dancescore.reloaded')===latest)return;
+    // Nor is a dance taken away from whoever is editing it.
+    if(!latest || latest===build || editing || sessionStorage.getItem('dancescore.reloaded')===latest)return;
     sessionStorage.setItem('dancescore.reloaded',latest);
     // Refresh the cached copy first, for browsers whose reload would reuse it.
     await fetch(location.href,{cache:'reload'});
@@ -38,6 +39,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSta
 const scorePath=slug=>libraryPath+encodeURIComponent(slug);
 // Where the library lives: the site's root, or this file with nothing after its name.
 const libraryAddress=new URL(hosted?libraryPath:location.pathname,location.href).href;
+const toLibrary=()=>location.assign(libraryAddress);
 let catalog=embedded?.scores;
 // The library of tunes: the title and file of each, by its address.
 let tuneLibrary;
@@ -416,9 +418,13 @@ function setGlyph(plan){
 }
 async function setupLibrary(){
   // The library is a page with its own address, and the book goes to it.
-  $('browse').onclick=()=>location.assign(libraryAddress);
+  $('browse').onclick=async()=>{
+    if(!await mayLeave())return;
+    stopEditing();
+    toLibrary();
+  };
   // Back and forward move between the library and a dance like any two pages.
-  onpopstate=()=>location.reload();
+  onpopstate=()=>{if(!wentBack())location.reload();};
   // What is typed into the search is a link when it has a scheme.
   const link=()=>{
     const typed=$('filter').value.trim();
@@ -609,7 +615,8 @@ async function restoreDance(name) {
 async function openFiles(files, handles) {
   if (!files.length) return;
   // A dance opened over the editor takes its place.
-  if(!stopEditing())return;
+  if(!await mayLeave())return;
+  stopEditing();
   const id = ++generation;
   const name=files.find(f=>/\.dance\.ya?ml$/.test(f.name))?.name || files[0].name;
   startLoading();
