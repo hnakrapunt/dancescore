@@ -129,8 +129,8 @@ def test_offline_app(built):
             }""")
             expect(page.locator("header")).to_be_hidden()
             expect(player.locator("#play .play")).to_be_visible()
-            # A dance opens paused where its first call begins, and shows that call's count.
-            expect(player.locator("#beat")).to_be_visible()
+            # A dance opens paused before its first beat, and shows the beats that lead in to it.
+            expect(player.locator("#lead-in-beats")).to_be_visible()
             expect(page).to_have_url(re.compile(r"\?dance=practice\.dance\.yaml$"))
             player.locator("#play").click()
             expect(player.locator("#play")).to_have_accessible_name("Pause")
@@ -248,7 +248,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             expect(play.locator(".play")).to_be_visible()
             play.hover()
             expect(play.locator(".play")).to_be_visible()
-            expect(page.locator("#beat")).to_be_visible()
+            expect(page.locator("#lead-in-beats")).to_be_visible()
             assert play.evaluate("""el => {
                 const style=getComputedStyle(el);
                 return style.webkitTapHighlightColor === 'rgba(0, 0, 0, 0)'
@@ -294,7 +294,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                 )
 
             # The count rides on the upcoming move, and Play stays a play button.
-            assert cue_at(-1.75) == "2"
+            assert cue_at(14.25) == "2"
             expect(badge).to_be_visible()
             expect(play.locator(".play")).to_be_visible()
             assert play.evaluate("el => !el.querySelector('#beat') && !el.dataset.phase")
@@ -303,25 +303,25 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
             assert box["y"] + box["height"] / 2 == pytest.approx(
                 frame["y"] + frame["height"] / 2, abs=1
             )
-            cue_at(-1.05)
+            cue_at(14.95)
             assert opacity(digit) == 1
             # Once the move has begun there is nothing left to count.
-            cue_at(0.8)
+            cue_at(16.8)
             expect(badge).to_be_hidden()
             assert card.get_attribute("data-phase") is None
             page.emulate_media(reduced_motion="no-preference")
             page.evaluate(
                 "new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))"
             )
-            assert cue_at(-1.75) == "2"
+            assert cue_at(14.25) == "2"
             assert card.get_attribute("data-phase") == "ready"
             assert page.locator("#beat").inner_text() == "2"
-            cue_at(-1.05)
+            cue_at(14.95)
             assert 0 < opacity(digit) < 1
-            cue_at(-0.95)
+            cue_at(15.05)
             assert digit.inner_text() == "1"
             assert 0 < opacity(digit) < 1
-            assert cue_at(-0.25) == "1"
+            assert cue_at(15.75) == "1"
             assert card.get_attribute("data-phase") == "set"
             assert page.locator("#beat").inner_text() == "1"
             title = page.locator("#figure")
@@ -594,7 +594,7 @@ def test_player_playback_scrubbing_and_mobile(tmp_path):
                     for selector in ("#cue", "#play svg"):
                         box = page.locator(selector).bounding_box()
                         assert box["x"] + box["width"] / 2 == pytest.approx(width / 2, abs=1)
-                    assert page.locator("#beat").is_visible()
+                    assert page.locator("#lead-in-beats").is_visible()
                     assert page.locator("#play .play").is_visible()
                 if side_by_side or width > 960:
                     # Beside the floor, the moves are on its right, over the keys.
@@ -1887,20 +1887,22 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             assert page.evaluate("heardAt") == [-2, -1]
             page.keyboard.press("Home")
             give("short.mid", [(0, 96, 60, 0), (96, 96, 64, 0)], lead=6)
-            # Its beats light one by one until the first call, which counts the ones left.
+            # Its beats light one by one until the dance starts, through the first call as well,
+            # and are the only countdown.
             beats = page.locator("#lead-in-beats")
             expect(beats.locator("i")).to_have_count(6)
             name = page.locator("#cue")
             page.wait_for_function("!document.getAnimations().length")
             top = name.bounding_box()["y"]
-            called = 0
+            labels = []
             for count in range(-6, 0):
                 page.evaluate(f"dancescore.seek({count})")
                 expect(beats.locator("i.lit")).to_have_count(0 if count == -6 else count + 7)
-                assert beats.is_visible() != page.locator("#beat").is_visible()
+                expect(beats).to_be_visible()
+                expect(page.locator("#beat")).to_be_hidden()
                 assert name.bounding_box()["y"] == pytest.approx(top, abs=1)
-                called += page.locator("#beat").is_visible()
-            assert 0 < called < 6
+                labels.append(page.locator("#lead-in-label").inner_text())
+            assert labels == sorted(labels, reverse=True) and set(labels) == {"Lead-in", "Call now"}
             # The first move's name stays where it is as the dance starts.
             page.evaluate("dancescore.seek(0)")
             expect(beats).to_be_hidden()

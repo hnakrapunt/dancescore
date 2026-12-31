@@ -28,8 +28,8 @@ function callAt(count,index,end){
   const elapsed=current?count-current['action-start']:Infinity;
   return {current,upcoming,elapsed,nextMove,nextStart,speaking:elapsed<0?current:null};
 }
-// The beats of the lead-in, the first of each bar larger, light one by one. They stand where the
-// call's label will, and give way to it: from there the call counts the beats that are left.
+// The beats of the lead-in, the first of each bar larger, light one by one until the dance
+// starts. They are its countdown, so a call made meanwhile has its label beside them and no number.
 const beatRow=$('lead-in-beats');
 function drawLeadIn(){
   const beats=-firstCount,bar=dance['counts-per-bar'];
@@ -72,7 +72,8 @@ function drawCue(){
   card.toggleAttribute('data-called',Boolean(called));
   const cueStatus=called?'Call now':'Next move';
   if($('cue-label').textContent!==cueStatus)$('cue-label').textContent=cueStatus;
-  badge.hidden=!calling;
+  $('lead-in-label').textContent=called?cueStatus:'Lead-in';
+  badge.hidden=!calling || time<0;
   if(!speaking){
     delete card.dataset.phase;
     return upcoming;

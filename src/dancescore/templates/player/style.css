@@ -107,19 +107,22 @@ h2{font-size:12px;font-weight:700}
 .lead-in .earlier{visibility:hidden}
 .lead-in .movement{display:none}
 .lead-in .cue{font-size:1em;padding-top:0}
-/* The beats of the lead-in take the place of the call's label until there is a call. The row has no
+/* The beats of the lead-in stand where the call's label does, which joins them. The row has no
    height of its own, so the name under it is already where it stays when the dance starts. */
 .lead-in-row{display:none;align-items:flex-end;justify-content:var(--cue-align,flex-start);height:0;
   container-type:inline-size;translate:0 calc(-.12em - 5px)}
-.lead-in .cue:not([data-calling-preview]) .lead-in-row{display:flex}
+.lead-in .cue .lead-in-row{display:flex}
+.lead-in .cue .cue-frame .cue-label{visibility:hidden}
+.cue[data-called] .lead-in-row span{color:var(--signal)}
 .lead-in-row>*{flex:none;font:800 var(--label)/1.2 var(--text);letter-spacing:.01em;white-space:nowrap}
-.lead-in-row span{color:var(--muted);margin-inline-end:.9em}
+/* Either label takes the same room, so the beats stay where they are. */
+.lead-in-row span{color:var(--muted);min-width:4.3em;margin-inline-end:.7em}
 /* Beats of a very long lead-in draw closer to stay on one line. */
 .lead-in-row div{--beat:min(.62em,calc((100cqw - 6em)/var(--beats)/2));display:flex;align-items:center;gap:calc(var(--beat)*.8);height:1.2em}
 .lead-in-row i{flex:none;translate:0 .06em;width:var(--beat);height:var(--beat);border-radius:50%;background:color-mix(in srgb,var(--accent) 26%,var(--bg))}
 .lead-in-row i.downbeat{width:calc(var(--beat)*1.5);height:calc(var(--beat)*1.5)}
 .lead-in-row i.downbeat:not(:first-child){margin-inline-start:calc(var(--beat)*.6)}
-.lead-in-row i.lit{background:var(--accent)}
+.lead-in-row i.lit{background:var(--signal)}
 .cue[data-phase="lead"]{--signal:color-mix(in srgb,var(--accent),var(--amber) var(--warmth,0%))}
 .cue[data-phase="ready"]{--signal:color-mix(in srgb,var(--amber),var(--coral) var(--warmth,0%))}
 .cue[data-phase="set"]{--signal:var(--coral)}
