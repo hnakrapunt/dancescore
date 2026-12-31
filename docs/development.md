@@ -31,7 +31,7 @@ DANCESCORE_BROWSER_TESTS=1 mise exec -- uv run pytest
 
 To publish a new dance, add a `*.dance.yaml` file and any sibling figure libraries to `dances/`.
 
-To add a tune to the library, put its MIDI file in `dances/tunes`, list it in `tunes.yaml` there, and mark where count one falls with `node tools/mark_tune.mjs <file.mid> <beats before count one> <tempo of its dance>`. The build fails for a tune without the mark.
+To add a tune to the library, put its MIDI file in `dances/tunes` and run `node tools/mark_tune.mjs <file.mid> "<title>" <beats before count one> <tempo of its dance>`, which writes the title and where count one falls into the file. The build lists every MIDI file in the folder, and fails for one without them. To remove a tune, delete its file.
 
 A tune written with a pick-up also has it at the end, in the last beat or so before the tune comes round to count one, with a MIDI marker named “Pick-up” where it begins. The player plays it only when the tune goes round again. The lead-in holds whatever is to sound the first time.
 

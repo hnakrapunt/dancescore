@@ -27,6 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/dancescore"
 TEMPLATES = SOURCE / "templates"
 CACHE = ROOT / "build/browser"
+# Where the library's tunes are on the web, as the dances give their addresses.
+TUNES = "https://hnakrapunt.github.io/dancescore/tunes/"
 VERSION = "0.29.3"
 PREVIEW_VIEWPORT = {"width": 1200, "height": 630}
 PREVIEW_FRAME = 1102, 532  # what is left of the viewport inside the picture's border
@@ -136,25 +138,16 @@ def prepare(path):
 
 
 def tune_library(folder):
-    """The library of tunes by address: the title of each and its file."""
-    path = folder / "tunes.yaml"
-    if not path.exists():
-        return {}
+    """The library of tunes by address: the title of each, from the MIDI file itself, and its file."""
     tunes = {}
-    for tune in load_yaml(path)["tunes"]:
-        if set(tune) != {"title", "url"} or tune["url"] in tunes:
-            raise ValueError(f"{path}: give each tune one title and url: {dict(tune)}")
-        file = tune["url"].rsplit("/", 1)[-1]
-        data = (folder / file).read_bytes()
-        if not tune["url"].startswith("https://") or data[:4] != b"MThd":
-            raise ValueError(f"{path}: {tune['url']} is not the https address of a MIDI file")
-        if b"\xff\x06\x09Count one" not in data:
-            raise ValueError(f"{path}: mark count one in {file} with tools/mark_tune.mjs")
-        tunes[tune["url"]] = {"title": tune["title"], "file": file}
-    if unlisted := {file.name for file in folder.glob("*.mid")} - {
-        tune["file"] for tune in tunes.values()
-    }:
-        raise ValueError(f"{path}: not listed: {', '.join(sorted(unlisted))}")
+    for path in sorted(folder.glob("*.mid")):
+        data = path.read_bytes()
+        # The first track opens with the file's title, at most 127 bytes of it.
+        title = re.match(rb"MThd\0\0\0\x06.{6}MTrk.{4}\0\xff\x03([\x01-\x7f])", data, re.DOTALL)
+        if not title or b"\xff\x06\x09Count one" not in data:
+            raise ValueError(f"{path}: give it a title and count one with tools/mark_tune.mjs")
+        name = data[title.end() : title.end() + title[1][0]].decode()
+        tunes[TUNES + quote(path.name)] = {"title": name, "file": path.name}
     return tunes
 
 
@@ -163,7 +156,7 @@ def music(tunes, folder, dance):
     url = dance.get("tune")
     if url not in tunes:
         # An address among the library's own must be one of them.
-        if url and url.rsplit("/", 1)[0] in {known.rsplit("/", 1)[0] for known in tunes}:
+        if url and url.startswith(TUNES):
             raise ValueError(f"{dance['title']}: not in the library of tunes: {url}")
         return None
     tune = tunes[url]

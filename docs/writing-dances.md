@@ -89,7 +89,7 @@ sections:
 
   Leave out the `counts` of a section whose length varies.
 - `tempo` is dancing counts per minute. `counts-per-bar` records the mapping to musical bars. A dance has one of each.
-- `tune` is the `https` address of a MIDI file, from the [library of tunes](../dances/tunes/tunes.yaml) or anywhere that lets other sites read it. The player plays one beat of the tune to a count, and a listener can mute it. A tune should last a whole number of rounds, or a round a whole number of times through it. The editor says when it does not.
+- `tune` is the `https` address of a MIDI file, from the [library of tunes](../dances/tunes) or anywhere that lets other sites read it. The player plays one beat of the tune to a count, and a listener can mute it. A tune should last a whole number of rounds, or a round a whole number of times through it. The editor says when it does not.
 - `lead-in` is how many beats of the tune sound before count one. Leave it out when the file says so itself, with a MIDI marker named “Count one” where the dance begins, as those in the library do.
 
 Defaults:
