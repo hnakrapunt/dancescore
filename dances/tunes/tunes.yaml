@@ -4,6 +4,16 @@ format: dancescore-tunes/0.1
 tunes:
   - title: All the Way to Galway
     url: https://hnakrapunt.github.io/dancescore/tunes/all-the-way-to-galway.mid
+  - title: Angeline the Baker
+    url: https://hnakrapunt.github.io/dancescore/tunes/angeline-the-baker.mid
+  - title: Archibald MacDonald of Keppoch
+    url: https://hnakrapunt.github.io/dancescore/tunes/archibald-macdonald-of-keppoch.mid
+  - title: The Arran Boat
+    url: https://hnakrapunt.github.io/dancescore/tunes/arran-boat.mid
+  - title: The Ash Grove
+    url: https://hnakrapunt.github.io/dancescore/tunes/ash-grove.mid
+  - title: Avenging and Bright
+    url: https://hnakrapunt.github.io/dancescore/tunes/avenging-and-bright.mid
   - title: La Bastringue
     url: https://hnakrapunt.github.io/dancescore/tunes/la-bastringue.mid
   - title: Big Liza Jane
@@ -16,6 +26,8 @@ tunes:
     url: https://hnakrapunt.github.io/dancescore/tunes/toss-the-duchess.mid
   - title: Childgrove
     url: https://hnakrapunt.github.io/dancescore/tunes/childgrove.mid
+  - title: The Cliffs of Moher
+    url: https://hnakrapunt.github.io/dancescore/tunes/cliffs-of-moher.mid
   - title: The Comical Fellow
     url: https://hnakrapunt.github.io/dancescore/tunes/comical-fellow.mid
   - title: Dennis Murphy's Polka
@@ -30,6 +42,8 @@ tunes:
     url: https://hnakrapunt.github.io/dancescore/tunes/emperor-of-the-moon.mid
   - title: The Finnish Polka
     url: https://hnakrapunt.github.io/dancescore/tunes/finnish-polka.mid
+  - title: Fly Around My Pretty Little Miss
+    url: https://hnakrapunt.github.io/dancescore/tunes/fly-around-my-pretty-little-miss.mid
   - title: Gallagher's Frolics
     url: https://hnakrapunt.github.io/dancescore/tunes/gallaghers-frolics.mid
   - title: Garfield's Blackberry Blossom
@@ -38,6 +52,14 @@ tunes:
     url: https://hnakrapunt.github.io/dancescore/tunes/gaspe-reel.mid
   - title: Gay Gordons
     url: https://hnakrapunt.github.io/dancescore/tunes/gay-gordons.mid
+  - title: The Gentle Maiden
+    url: https://hnakrapunt.github.io/dancescore/tunes/gentle-maiden.mid
+  - title: The Girl I Left Behind Me
+    url: https://hnakrapunt.github.io/dancescore/tunes/girl-i-left-behind-me.mid
+  - title: God Rest Ye Merry, Gentlemen
+    url: https://hnakrapunt.github.io/dancescore/tunes/god-rest-ye-merry-gentlemen.mid
+  - title: Golden Slippers
+    url: https://hnakrapunt.github.io/dancescore/tunes/golden-slippers.mid
   - title: Grimstock
     url: https://hnakrapunt.github.io/dancescore/tunes/grimstock.mid
   - title: Haste to the Wedding
@@ -48,12 +70,20 @@ tunes:
     url: https://hnakrapunt.github.io/dancescore/tunes/highland-lilt.mid
   - title: Hole in the Wall
     url: https://hnakrapunt.github.io/dancescore/tunes/hole-in-the-wall.mid
+  - title: Home with the Girls in the Morning
+    url: https://hnakrapunt.github.io/dancescore/tunes/home-with-the-girls-in-the-morning.mid
   - title: I Care Not for These Ladies
     url: https://hnakrapunt.github.io/dancescore/tunes/i-care-not-for-these-ladies.mid
+  - title: The Irishman's Heart to the Ladies
+    url: https://hnakrapunt.github.io/dancescore/tunes/irishmans-heart-to-the-ladies.mid
+  - title: It Came upon the Midnight Clear
+    url: https://hnakrapunt.github.io/dancescore/tunes/it-came-upon-the-midnight-clear.mid
   - title: Jacky Tar
     url: https://hnakrapunt.github.io/dancescore/tunes/jacky-tar.mid
   - title: Jefferson's Reel
     url: https://hnakrapunt.github.io/dancescore/tunes/jeffersons-reel.mid
+  - title: Jingle Bells
+    url: https://hnakrapunt.github.io/dancescore/tunes/jingle-bells.mid
   - title: John Kelly's Slide
     url: https://hnakrapunt.github.io/dancescore/tunes/john-kellys-slide.mid
   - title: John Ryan's Polka
@@ -64,16 +94,26 @@ tunes:
     url: https://hnakrapunt.github.io/dancescore/tunes/joys-of-quebec.mid
   - title: The Juice of Barley
     url: https://hnakrapunt.github.io/dancescore/tunes/juice-of-barley.mid
+  - title: Julia Delaney
+    url: https://hnakrapunt.github.io/dancescore/tunes/julia-delaney.mid
   - title: The Kesh Jig
     url: https://hnakrapunt.github.io/dancescore/tunes/kesh-jig.mid
   - title: King of Poland
     url: https://hnakrapunt.github.io/dancescore/tunes/king-of-poland.mid
+  - title: Little Liza Jane
+    url: https://hnakrapunt.github.io/dancescore/tunes/little-liza-jane.mid
   - title: Magpie
     url: https://hnakrapunt.github.io/dancescore/tunes/magpie.mid
+  - title: The Maid Behind the Bar
+    url: https://hnakrapunt.github.io/dancescore/tunes/maid-behind-the-bar.mid
+  - title: The Man of the House
+    url: https://hnakrapunt.github.io/dancescore/tunes/man-of-the-house.mid
   - title: Miss Gayton's Hornpipe
     url: https://hnakrapunt.github.io/dancescore/tunes/miss-gaytons-hornpipe.mid
   - title: Miss Thompson's
     url: https://hnakrapunt.github.io/dancescore/tunes/miss-thompsons.mid
+  - title: Mississippi Sawyer
+    url: https://hnakrapunt.github.io/dancescore/tunes/mississippi-sawyer.mid
   - title: Morrison's Jig
     url: https://hnakrapunt.github.io/dancescore/tunes/morrisons-jig.mid
   - title: Mr. Beveridge's Maggot
@@ -82,6 +122,8 @@ tunes:
     url: https://hnakrapunt.github.io/dancescore/tunes/my-darling-asleep.mid
   - title: My Lord Byron's Maggot
     url: https://hnakrapunt.github.io/dancescore/tunes/lord-byrons-maggot.mid
+  - title: O Little Town of Bethlehem
+    url: https://hnakrapunt.github.io/dancescore/tunes/o-little-town-of-bethlehem.mid
   - title: O'Carolan's Welcome
     url: https://hnakrapunt.github.io/dancescore/tunes/march-of-the-three-kings.mid
   - title: Off She Goes
@@ -90,37 +132,75 @@ tunes:
     url: https://hnakrapunt.github.io/dancescore/tunes/loiseau-bleu.mid
   - title: Old Favorite
     url: https://hnakrapunt.github.io/dancescore/tunes/old-favorite.mid
+  - title: The Old Grey Cat
+    url: https://hnakrapunt.github.io/dancescore/tunes/old-grey-cat.mid
   - title: Old Joe Clark
     url: https://hnakrapunt.github.io/dancescore/tunes/old-joe-clark.mid
   - title: Out on the Ocean
     url: https://hnakrapunt.github.io/dancescore/tunes/out-on-the-ocean.mid
   - title: The Physical Snob
     url: https://hnakrapunt.github.io/dancescore/tunes/physical-snob.mid
+  - title: Planxty Fanny Power
+    url: https://hnakrapunt.github.io/dancescore/tunes/planxty-fanny-power.mid
   - title: Prince William of Gloucester's Waltz
     url: https://hnakrapunt.github.io/dancescore/tunes/prince-william-of-gloucesters-waltz.mid
   - title: Prohibition Reel
     url: https://hnakrapunt.github.io/dancescore/tunes/prohibition-reel.mid
+  - title: Rakes of Mallow
+    url: https://hnakrapunt.github.io/dancescore/tunes/rakes-of-mallow.mid
+  - title: The Reconciliation Reel
+    url: https://hnakrapunt.github.io/dancescore/tunes/reconciliation-reel.mid
   - title: Red Haired Boy
     url: https://hnakrapunt.github.io/dancescore/tunes/red-haired-boy.mid
+  - title: Red Wing
+    url: https://hnakrapunt.github.io/dancescore/tunes/red-wing.mid
+  - title: The Rolling Waves
+    url: https://hnakrapunt.github.io/dancescore/tunes/rolling-waves.mid
+  - title: The Sailor's Hornpipe
+    url: https://hnakrapunt.github.io/dancescore/tunes/sailors-hornpipe.mid
+  - title: Sandy Boys
+    url: https://hnakrapunt.github.io/dancescore/tunes/sandy-boys.mid
   - title: Scattery Island
     url: https://hnakrapunt.github.io/dancescore/tunes/scattery-island.mid
+  - title: Sheebeg and Sheemore
+    url: https://hnakrapunt.github.io/dancescore/tunes/sheebeg-and-sheemore.mid
+  - title: Ships Are Sailing
+    url: https://hnakrapunt.github.io/dancescore/tunes/ships-are-sailing.mid
   - title: Shoes and Stockings
     url: https://hnakrapunt.github.io/dancescore/tunes/shoes-and-stockings.mid
+  - title: The Silver Spire
+    url: https://hnakrapunt.github.io/dancescore/tunes/silver-spire.mid
   - title: Smash the Windows
     url: https://hnakrapunt.github.io/dancescore/tunes/smash-the-windows.mid
+  - title: Soldier's Joy
+    url: https://hnakrapunt.github.io/dancescore/tunes/soldiers-joy.mid
+  - title: Southwind
+    url: https://hnakrapunt.github.io/dancescore/tunes/southwind.mid
   - title: The Spaniard
     url: https://hnakrapunt.github.io/dancescore/tunes/the-spaniard.mid
   - title: Spanish Waltz
     url: https://hnakrapunt.github.io/dancescore/tunes/spanish-waltz.mid
   - title: The Squirrel Hunters
     url: https://hnakrapunt.github.io/dancescore/tunes/squirrel-hunters.mid
+  - title: The Star of Munster
+    url: https://hnakrapunt.github.io/dancescore/tunes/star-of-munster.mid
+  - title: The Star of the County Down
+    url: https://hnakrapunt.github.io/dancescore/tunes/star-of-the-county-down.mid
+  - title: Staten Island
+    url: https://hnakrapunt.github.io/dancescore/tunes/staten-island.mid
   - title: The Swallowtail Jig
     url: https://hnakrapunt.github.io/dancescore/tunes/swallowtail-jig.mid
+  - title: Sweet Bunch of Daisies
+    url: https://hnakrapunt.github.io/dancescore/tunes/sweet-bunch-of-daisies.mid
   - title: Turkey in the Straw
     url: https://hnakrapunt.github.io/dancescore/tunes/virginia-reel.mid
   - title: Tuttle's Reel
     url: https://hnakrapunt.github.io/dancescore/tunes/tuttles-reel.mid
   - title: Waves of Tory
     url: https://hnakrapunt.github.io/dancescore/tunes/waves-of-tory.mid
+  - title: We Three Kings
+    url: https://hnakrapunt.github.io/dancescore/tunes/we-three-kings.mid
+  - title: What Child Is This
+    url: https://hnakrapunt.github.io/dancescore/tunes/what-child-is-this.mid
   - title: Yellow Stockings
     url: https://hnakrapunt.github.io/dancescore/tunes/yellow-stockings.mid
