@@ -32,7 +32,7 @@ def load_yaml(path):
     try:
         return parse_yaml(path.read_text(), path)
     except (OSError, UnicodeError) as exc:
-        raise DanceError(exc, within=path) from exc
+        raise DanceError(getattr(exc, "strerror", None) or exc, within=path) from exc
 
 
 def parse_yaml(text, path):
@@ -41,6 +41,10 @@ def parse_yaml(text, path):
         data = yaml.load(text)
         json.dumps(data, allow_nan=False)
     except (OSError, YAMLError, TypeError, ValueError) as exc:
+        # What the parser found and where, without the lines around it.
+        if mark := getattr(exc, "problem_mark", None):
+            within = f"{path}:{mark.line + 1}:{mark.column + 1}"
+            raise DanceError(exc.problem, within=within) from exc
         raise DanceError(exc, within=path) from exc
     return data
 

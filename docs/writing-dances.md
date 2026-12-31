@@ -20,7 +20,8 @@ Put this line first in the dance, and an editor that runs `yaml-language-server`
 - The schemas are JSON Schema draft-07, written in YAML.
 - `dance.schema.yaml` covers dances that use the built-in figures, and `library.schema.yaml` covers figure libraries.
 - In a checkout, a relative path such as `../schemas/dance.schema.yaml` works too, as the library’s dances show.
-- The schema checks structure, figure identifiers and parameters. The app checks the choreography itself.
+- The schema checks the structure, the parameters, that each figure is danced in the formation, and that there are enough couples.
+- Whether the figures follow on from each other depends on where they leave the dancers, which a schema cannot work out. In a checkout, `mise exec -- uv run dancescore check <files or folders>` compiles dances and figure libraries and gives the file and line of what is wrong. It also makes the checks a published dance must pass, and exits with 1 if anything is wrong.
 
 ### Figures and overrides
 

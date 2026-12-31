@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .compiler import compile_document, compile_file
 from .library import Library, load_yaml
+from .messages import message
 from .paths import stubs
 
 SIZES = 2, 3, 6, 16  # the numbers of couples a dance for any number is also tried with
@@ -73,7 +74,7 @@ def crowded(data):
     room, count, i, j = tightest(data) or (2, 0, 0, 0)
     if room >= 2:
         return []
-    return [f"dancers {i + 1} and {j + 1} overlap at count {count:g}: room for size {room:.2f}"]
+    return [message("check.overlap", a=i + 1, b=j + 1, count=f"{count:g}", room=f"{room:.2f}")]
 
 
 def facing_out(data):
@@ -86,17 +87,14 @@ def facing_out(data):
         for i, ((_, y, facing), place) in enumerate(zip(frame["poses"], places)):
             out = 0 if y < middle else 180
             if place == -1 and abs((facing - out + 180) % 360 - 180) <= 45:
-                found.append(
-                    f"dancer {i + 1} faces out of the set while waiting in round {round_ + 1}"
-                )
+                found.append(message("check.facing-out", dancer=i + 1, round=round_ + 1))
     return found
 
 
 def lost_paths(data):
     """Moves in which a dancer's path is cut so short that it leads nowhere."""
     return [
-        f"dancer {i + 1}'s path in {event['figure']} at count {event['start']:g} is cut "
-        "short of anywhere"
+        message("check.lost-path", dancer=i + 1, name=event["figure"], count=f"{event['start']:g}")
         for event in data["events"]
         if event["start"] < data["cycle-counts"]
         for i in stubs(data, event)
@@ -107,9 +105,9 @@ def problems(path):
     """Everything wrong with the dance in a file, as a list of sentences: none if it can be
     published. A dance for any number of couples must also leave room at other sizes."""
     path = Path(path).resolve()
+    result = compile_file(path)
     document = load_yaml(path)
     library = Library([path.parent / name for name in document.get("libraries", [])])
-    result = compile_file(path)
     found = [
         *result.warnings,
         *crowded(result.data),
@@ -122,5 +120,8 @@ def problems(path):
             sized = compile_document(
                 {**document, "couples": couples, "repeats": 2}, library, paths=False
             )
-            found += [f"with {couples} couples, {problem}" for problem in crowded(sized.data)]
+            found += [
+                message("check.at-size", couples=couples, problem=problem)
+                for problem in crowded(sized.data)
+            ]
     return found

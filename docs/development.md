@@ -4,6 +4,7 @@
 mise exec -- uv sync
 mise exec -- uv run pytest
 mise exec -- uv run ruff check .
+mise exec -- uv run dancescore check dances docs
 mise exec -- tsc --build
 mise exec -- uv run playwright install chromium
 mise exec -- uv run python tools/build_app.py
@@ -36,7 +37,7 @@ Each push to `main`:
 
 1. compiles and checks the dances;
 2. builds the [listing](https://hnakrapunt.github.io/dancescore/dances/index.json), each dance’s compiled data under `compiled/`, the player page and the offline file;
-3. runs the tests;
+3. checks the example dance in `docs`, and runs the tests;
 4. deploys to GitHub Pages.
 
 The workflow sets `DANCESCORE_SITE_URL` to the public site root, so the build can render preview images with Chrome or Playwright Chromium and include their absolute URLs.

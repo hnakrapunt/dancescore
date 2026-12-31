@@ -157,6 +157,74 @@ def dance_schema(library: Library):
     return result
 
 
+def published_schema(library: Library):
+    """The schema for writing a dance. It goes further than the one the compiler starts from,
+    which leaves to the compiler what that can say better: here each formation has only its own
+    figures to choose from, and as many couples as it and they take."""
+    schema = dance_schema(library)
+    # Each figure is written once, by name alone and with its parameters, and listed by formation.
+    variants = schema["definitions"].pop("step")["anyOf"]
+    names = list(library.figures)
+    for name, plain, changed in zip(names, variants[::2], variants[1::2]):
+        schema["definitions"] |= {name: plain, f"{name}-with": changed}
+    outline = {"type": "array", "minItems": 1, "maxItems": 256}
+    schema["properties"]["sequence"] = outline
+    schema["properties"]["sections"]["items"]["properties"]["sequence"] = outline
+
+    def everywhere(step):
+        """The dance's figures, in sections or as one run of them."""
+        sequence = {"properties": {"sequence": step}}
+        return {"sequence": step, "sections": {"items": sequence}}
+
+    def danced_in(name, formation):
+        choices = [
+            {"$ref": f"#/definitions/{written}"}
+            for figure in names
+            if name in library.danced_in(figure)
+            for written in (figure, f"{figure}-with")
+        ]
+        fixed, fewest = formation.get("couples"), formation["fewest"]
+        couples = {"const": fixed} if fixed else {"minimum": fewest} if fewest > 2 else None
+        # A dance that names no formation is in the default one.
+        default = name == schema["properties"]["formation"]["default"]
+        return {
+            "if": {
+                "properties": {"formation": {"const": name}},
+                **({} if default else {"required": ["formation"]}),
+            },
+            "then": {
+                "properties": {
+                    **everywhere({"items": {"anyOf": choices}}),
+                    **({"couples": couples} if couples else {}),
+                }
+            },
+        }
+
+    def needing(fewest, figures):
+        """A dance with any of these figures has at least this many couples."""
+        one = {"anyOf": [{"enum": figures}, {"type": "object", "minProperties": 1}]}
+        one["anyOf"][1]["propertyNames"] = {"enum": figures}
+        found = {"required": ["sequence"], "properties": {"sequence": {"contains": one}}}
+        return {
+            "if": {
+                "anyOf": [
+                    found,
+                    {"required": ["sections"], "properties": {"sections": {"contains": found}}},
+                ]
+            },
+            "then": {"properties": {"couples": {"minimum": fewest}}},
+        }
+
+    by_fewest = {}
+    for name in names:
+        by_fewest.setdefault(library.fewest_for([name]), []).append(name)
+    schema["allOf"] = [
+        *(danced_in(name, formation) for name, formation in library.formations.items()),
+        *(needing(fewest, figures) for fewest, figures in by_fewest.items() if fewest > 2),
+    ]
+    return schema
+
+
 def library_schema(library: Library):
     """The schema for writing a library, with what is already there to choose from. The compiler
     checks a library by `LIBRARY_SCHEMA` and then by what its figures come to; this says as much

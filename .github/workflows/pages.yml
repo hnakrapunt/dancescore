@@ -36,6 +36,7 @@ jobs:
           version: '0.13.3'
       # The version is the one in mise.toml.
       - run: npx --yes --package typescript@5.9.3 tsc --build
+      - run: uv run --locked dancescore check docs
       - run: uv run --locked pytest -q
   deploy:
     needs:

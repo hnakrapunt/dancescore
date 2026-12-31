@@ -175,3 +175,12 @@ player:
   ready: "{name} ready to share."
   canceled: "{name} export canceled."
   export-failed: "Could not save {name}. Try again."
+# What checking a file finds in a dance that compiles, and what the check comes to.
+check:
+  overlap: "dancers {a} and {b} overlap at count {count}: room for size {room}"
+  facing-out: "dancer {dancer} faces out of the set while waiting in round {round}"
+  lost-path: "dancer {dancer}'s path in {name} at count {count} is cut short of anywhere"
+  at-size: "with {couples} couples, {problem}"
+  no-files: "No dances or figure libraries in {paths}"
+  sound: "{files} checked, nothing wrong"
+  wrong: "{files} checked, {wrong} with something wrong"

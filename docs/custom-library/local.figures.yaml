@@ -41,5 +41,5 @@ movements:
         let:
           across: partner - home
           aside: (-across[1], across[0]) * (ABREAST / 2 / length(across))
-        at: home + (across / 2 + aside * (-1 if shoulder == 'right' else 1)) * sin(pi * u) ** 2
+        at: home + across * 0.4 * sin(pi * u) ** 2 + aside * (-1 if shoulder == 'right' else 1) * sin(pi * u)
         facing: angle_to(home, partner)

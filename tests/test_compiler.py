@@ -26,7 +26,7 @@ from dancescore.movement import PAIRS, SHAPES, movement_frames
 from dancescore.outputs import player_page
 from dancescore.paths import cut_points, stubs
 from dancescore.preview import open_selection
-from dancescore.schema import dance_schema, library_schema
+from dancescore.schema import dance_schema, library_schema, published_schema
 from dancescore.suggest import Round
 from dancescore.thumbnail import (
     defining_moment,
@@ -940,9 +940,9 @@ def test_compiler_returns_data_and_the_player_page_never_changes():
 
 def test_checked_in_schemas_match_their_libraries():
 
-    assert load_yaml(ROOT / "schemas/dance.schema.yaml") == dance_schema(Library())
+    assert load_yaml(ROOT / "schemas/dance.schema.yaml") == published_schema(Library())
     assert load_yaml(ROOT / "schemas/library.schema.yaml") == library_schema(Library())
-    assert load_yaml(ROOT / "schemas/custom.schema.yaml") == dance_schema(
+    assert load_yaml(ROOT / "schemas/custom.schema.yaml") == published_schema(
         Library([ROOT / "docs/custom-library/local.figures.yaml"])
     )
 
