@@ -13,7 +13,7 @@ function readTune(bytes,tempo){
   const division=view.getUint16(12);
   if(division&0x8000)throw new Error(message('tune.film-frames'));
   const played=[];
-  const signatures=[],volumes=[];
+  const signatures=[],volumes=[],bends=[];
   const marked=new Map();
   let quarter=null,length=0;
   for(let at=8+view.getUint32(4);at+8<=bytes.length;){
@@ -25,6 +25,8 @@ function readTune(bytes,tempo){
       const note=held.get(key);
       if(note){note.end=tick;held.delete(key);}
     };
+    // How far a channel's bend reaches, in semitones, and which of its settings is being given.
+    const reach=new Map(),setting=new Map();
     let tick=0,status=0;
     while(isTrack && at<end){
       tick+=number();
@@ -45,6 +47,10 @@ function readTune(bytes,tempo){
         const force=bytes[at-1];
         if(kind===8||kind===9)release(key,tick);
         if(kind===11 && pitch===7)volumes.push({tick,channel,level:(force/100)**2});
+        if(kind===11 && (pitch===100||pitch===101))setting.set(channel,{...setting.get(channel),[pitch]:force});
+        const {100:fine,101:coarse}=setting.get(channel)??{};
+        if(kind===11 && pitch===6 && fine===0 && coarse===0)reach.set(channel,force);
+        if(kind===14)bends.push({tick,channel,by:(force*128+pitch-8192)/8192*(reach.get(channel)??2)});
         if(kind===9 && force && channel!==9){
           const note={start:tick,end:null,pitch,channel,force:force/127};
           held.set(key,note);
@@ -75,8 +81,15 @@ function readTune(bytes,tempo){
   // A channel's volume setting scales its notes: 100, the usual setting, leaves them as they are.
   volumes.sort((a,b)=>a.tick-b.tick);
   const volume=({start,channel})=>volumes.findLast(set=>set.channel===channel && set.tick<=start)?.level??1;
+  // Where a note's pitch is bent, in semitones, from its start and as it sounds.
+  bends.sort((a,b)=>a.tick-b.tick);
+  const bent=({start,end,channel})=>{
+    const own=bends.filter(bend=>bend.channel===channel && bend.tick<end),before=own.findLastIndex(({tick})=>tick<=start);
+    const heard=own.slice(Math.max(0,before)).map(({tick,by})=>({at:(Math.max(start,tick)-zero)/ticks,by}));
+    return heard.some(({by})=>by)?heard:[];
+  };
   const notes=played.map(({start,end,channel,force,pitch})=>
-    ({pitch,force:force*volume({start,channel}),start:(start-zero)/ticks,end:(end-zero)/ticks}))
+    ({pitch,force:force*volume({start,channel}),start:(start-zero)/ticks,end:(end-zero)/ticks,bends:bent({start,end,channel})}))
     .sort((a,b)=>a.start-b.start);
   const beatOf=(name,otherwise)=>marked.has(name.toLowerCase())?(marked.get(name.toLowerCase())-zero)/ticks:otherwise;
   return {notes,beats:Math.max(...notes.map(({end})=>end)),bar:division*4/note*beats/ticks,

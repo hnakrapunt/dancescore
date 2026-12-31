@@ -9,10 +9,11 @@ function hush(){
   }
   voices.clear();
 }
-function sing({pitch,force},when,length){
+function sing({pitch,force,start,bends},when,length,rate){
   const tone=audio.createOscillator(),level=audio.createGain(),voice={tone,level},loud=.16*force;
   tone.type='triangle';
   tone.frequency.value=440*2**((pitch-69)/12);
+  for(const {at,by} of bends)tone.detune.setValueAtTime(by*100,when+(at-start)/rate);
   level.gain.setValueAtTime(0,when);
   level.gain.linearRampToValueAtTime(loud,when+.008);
   level.gain.setTargetAtTime(loud*.55,when+.008,.12);
@@ -44,7 +45,7 @@ function playAhead(){
       if(start>ahead)break;
       if(start<=sung||start>=last||(lap && note.start<lead))continue;
       if(note.start>tune.again-.01 && (lap+1)*period>stops-.01)continue;
-      sing(note,audio.currentTime+Math.max(0,start-time)/rate,(Math.min(start+note.end-note.start,last)-start)/rate);
+      sing(note,audio.currentTime+Math.max(0,start-time)/rate,(Math.min(start+note.end-note.start,last)-start)/rate,rate);
     }
   }
   sung=Math.max(sung,ahead);
