@@ -28,7 +28,23 @@ function callAt(count,index,end){
   const elapsed=current?count-current['action-start']:Infinity;
   return {current,upcoming,elapsed,nextMove,nextStart,speaking:elapsed<0?current:null};
 }
+// The beats of the lead-in, in the bars of the dance, fill one by one until the dance starts.
+const beatRow=$('lead-in-beats');
+function drawLeadIn(){
+  const beats=-firstCount,bar=dance['counts-per-bar'];
+  if(beatRow.children.length!==beats)beatRow.replaceChildren(...Array.from({length:beats},(_,k)=>{
+    const beat=document.createElement('i');
+    if(k && (beats-k)%bar===0)beat.className='bar';
+    return beat;
+  }));
+  const at=Math.floor(time)-firstCount;
+  [...beatRow.children].forEach((beat,k)=>{
+    beat.classList.toggle('past',k<at);
+    beat.classList.toggle('now',k===at);
+  });
+}
 function drawCue(){
+  drawLeadIn();
   const {upcoming,elapsed,nextMove,nextStart,speaking}=
     callAt(time,activeIndex,stoppingAt??roundStart()+cycle);
   const badge=$('beat'),digit=$('digit'),card=livePage.querySelector('.cue');
@@ -51,22 +67,20 @@ function drawCue(){
   // The frame goes round the move that the call announces.
   card.toggleAttribute('data-calling-preview',Boolean(calling && speaking['action-start']===cueTarget));
   card.toggleAttribute('data-called',Boolean(called));
-  // The lead-in counts down to the dance from its first beat, before there is a call to count to.
-  const left=speaking?-elapsed:time<0?-time:null;
-  const cueStatus=called?'Call now':time<0?`Dance starts in ${Math.ceil(left)}`:'Next move';
+  const cueStatus=called?'Call now':'Next move';
   if($('cue-label').textContent!==cueStatus)$('cue-label').textContent=cueStatus;
-  badge.hidden=left===null;
-  if(left===null){
+  badge.hidden=!calling;
+  if(!speaking){
     delete card.dataset.phase;
     return upcoming;
   }
   // Count down to the move. When it begins, the reel rolls on and the name takes the current place.
-  const label=String(Math.ceil(left));
+  const left=-elapsed,label=String(Math.ceil(left));
   if(digit.textContent!==label)digit.textContent=label;
   const phase=left>2?'lead':left>1?'ready':'set';
   if(card.dataset.phase!==phase)card.dataset.phase=phase;
-  countDown(card,digit,left,time<0?-firstCount:speaking['action-start']-speaking.start);
-  return speaking??upcoming;
+  countDown(card,digit,left,speaking['action-start']-speaking.start);
+  return speaking;
 }
 const moveMeter=$('move-meter'),moveCells=$('move-cells'),callMark=$('call-mark');
 let meterEvent,meterStep,currentCell;

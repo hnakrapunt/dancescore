@@ -88,6 +88,7 @@ async function takeTune(from){
   tuneName=from?.title??'';
   lead=from?from['lead-in']??next.lead:0;
   markMusic();
+  tellAbout(tuneName);
   return true;
 }
 function sayTune(text){

@@ -232,7 +232,8 @@ def publish(worker, library, out, base="", browser=None):
             "label": dance["listing"]["label"],
             "plan": plan(dance["listing"]["plan"]),
             "aliases": dance["source"].get("aliases", []),
-            "tune": tune["title"] if tune else "",
+            # One from outside the library goes by its file's name.
+            "tune": tune["title"] if tune else dance.get("tune", "").rsplit("/", 1)[-1],
             "author": dance["source"].get("author", ""),
             "files": filenames,
         }

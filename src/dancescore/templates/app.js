@@ -471,10 +471,17 @@ async function setupLibrary(){
     const name=document.createElement('b');
     name.textContent=entry.title;
     play.setAttribute('aria-label',entry.title);
+    play.setAttribute('aria-description',entry.tune?`Tune: ${entry.tune}`:'No tune');
     const detail=document.createElement('small');
-    detail.textContent=[label,`${entry.couples} ${entry.units}`,entry.author||(entry.tune!==entry.title && entry.tune)].filter(Boolean).join(', ');
+    detail.textContent=[label,`${entry.couples} ${entry.units}`,entry.author].filter(Boolean).join(', ');
     const words=document.createElement('span');
-    words.append(name,detail);
+    // Every card says what the dance is played to, or that it has no tune of its own.
+    const tune=document.createElement('small');
+    tune.className='played';
+    tune.classList.toggle('none',!entry.tune);
+    tune.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l10-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>';
+    tune.append(entry.tune||'No tune');
+    words.append(name,detail,tune);
     // A wide page shows each dance as a card with a still of its defining moment.
     play.innerHTML=`<span class="thumb">${entry.thumb||''}</span>`+setGlyph(entry.plan);
     play.append(words);
@@ -680,6 +687,7 @@ frame.onload=()=>{
   frame.contentWindow.addEventListener('keydown',wholeDanceKeys,true);
   frame.contentWindow.addEventListener('keydown',event=>{
     if(!editing || event.key!=='Escape')return;
+    event.preventDefault();
     event.stopPropagation();
     fold();
   },true);

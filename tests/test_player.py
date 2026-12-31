@@ -2,6 +2,7 @@
 
 import base64
 import fcntl
+import json
 import os
 import re
 import struct
@@ -1886,15 +1887,16 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             assert page.evaluate("heardAt") == [-2, -1]
             page.keyboard.press("Home")
             give("short.mid", [(0, 96, 60, 0), (96, 96, 64, 0)], lead=6)
-            # The whole lead-in counts down to the dance, from before its first call.
-            shown = []
-            for count in range(-6, 1):
+            # Its beats fill one by one until the dance starts, and are gone once it has.
+            beats = page.locator("#lead-in-beats")
+            expect(beats.locator("i")).to_have_count(6)
+            for count in range(-6, 0):
                 page.evaluate(f"dancescore.seek({count})")
-                shown.append(page.evaluate("$('beat').hidden ? '' : $('digit').textContent"))
-                if count == -6:
-                    expect(page.locator("#cue-label")).to_be_visible()
-                    expect(page.locator("#cue-label")).to_have_text("Dance starts in 6")
-            assert shown == ["6", "5", "4", "3", "2", "1", ""]
+                expect(beats).to_be_visible()
+                expect(beats.locator("i.past")).to_have_count(count + 6)
+                expect(beats.locator("i.now")).to_have_count(1)
+            page.evaluate("dancescore.seek(0)")
+            expect(beats).to_be_hidden()
             page.evaluate("dancescore.seek(dancescore.first)")
             assert page.evaluate("[dancescore.first, dancescore.time]") == [-6, -6]
             # One key mutes the music, which gives the dance its own lead-in back, and the same
@@ -3109,6 +3111,69 @@ def test_a_request_nobody_waits_for_does_not_hold_up_the_next(built):
             browser.close()
 
 
+def test_escape_closes_one_thing_and_is_never_left_to_the_browser(built):
+    """A browser leaves a full-screen window on an Escape that the page has not taken."""
+    from playwright.sync_api import expect, sync_playwright
+
+    escape = """() => !document.activeElement.dispatchEvent(
+        new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}))"""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted=True)
+            expect(page.locator("#scores div").first).to_be_visible(timeout=20000)
+            assert page.evaluate(escape)
+            page.goto(page.url + "orchard-lane")
+            player = page.frame_locator("#player")
+            expect(player.locator("#tune")).to_be_visible(timeout=90000)
+            frame = page.frames[1]
+            for opener, opened in (
+                ("#tune", "#tunes"),
+                ("#speed", "#speed-menu"),
+                ("#theme", "#theme-menu"),
+            ):
+                player.locator(opener).click()
+                expect(player.locator(opened)).to_be_visible()
+                assert frame.evaluate(escape), opened
+                expect(player.locator(opened)).to_be_hidden()
+                expect(player.locator("h1")).to_be_visible()
+            page.keyboard.press("e")
+            page.wait_for_function("() => editing?.shown", timeout=90000)
+            page.locator(".move .length").first.click()
+            expect(page.locator(".move.at")).to_have_count(1)
+            assert page.evaluate(escape)
+            expect(page.locator(".move.at")).to_have_count(0)
+            assert page.evaluate(escape)
+            assert frame.evaluate(escape)
+            expect(page.locator("#editor")).to_be_visible()
+        finally:
+            browser.close()
+
+
+def test_the_library_says_which_dances_have_a_tune(built):
+    from playwright.sync_api import expect, sync_playwright
+
+    catalog = json.loads((built / "site/dances/index.json").read_text())
+    catalog["orchard-lane"]["tune"] = "Orchard Air"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted=True)
+            page.route("**/dances/index.json", lambda route: route.fulfill(json=catalog))
+            page.reload()
+            cards = page.locator("#scores div")
+            expect(cards.first).to_be_visible(timeout=20000)
+            expect(cards.locator(".played")).to_have_count(len(catalog))
+            expect(cards.filter(has_text="Orchard Lane").locator(".played")).to_have_text(
+                "Orchard Air"
+            )
+            expect(cards.filter(has_text="Figure Eights").locator(".played")).to_have_text(
+                "No tune"
+            )
+        finally:
+            browser.close()
+
+
 @pytest.mark.parametrize("hosted", [True, False], ids=["website", "offline app"])
 def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
     from playwright.sync_api import expect, sync_playwright
@@ -3130,7 +3195,7 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
             address = root + ("orchard-lane" if hosted else "?score=orchard-lane")
             player = page.frame_locator("#player")
             music, dialog = player.locator("#music"), player.locator("#tunes")
-            key, items = player.locator("#tune"), dialog.locator("#tune-list button")
+            key, items = player.locator("#tune"), dialog.locator("#tune-list [role=option]")
             search, said = dialog.locator("#tune-search"), dialog.locator("#tune-said")
 
             def linked():
@@ -3145,7 +3210,24 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
                 ["No tuneThis dance’s own", "Orchard Air32 counts", "The Long Way"]
             )
             expect(dialog.locator("h3")).to_have_text("40 counts, round is 32")
-            expect(items.first).to_have_attribute("aria-current", "true")
+            expect(items.first).to_have_attribute("aria-selected", "true")
+            # The arrows move one mark, from the tune that is playing, and the typing goes on.
+            marked = dialog.locator("#tune-list .at")
+            expect(marked).to_have_text("No tuneThis dance’s own")
+            page.keyboard.press("ArrowDown")
+            page.keyboard.press("ArrowDown")
+            expect(marked).to_have_text("The Long Way")
+            expect(search).to_be_focused()
+            dialog.locator("h3").click()
+            page.keyboard.type("orch")
+            expect(search).to_have_value("orch")
+            expect(marked).to_have_text("Orchard Air32 counts")
+            # Escape closes the list and nothing more.
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+            expect(player.locator("h1")).to_be_visible()
+            key.click()
+            expect(search).to_have_value("")
             search.fill("long")
             expect(items).to_have_count(1)
             search.press("Enter")

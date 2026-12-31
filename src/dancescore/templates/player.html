@@ -44,6 +44,7 @@
   <div class="instructions">
     <div class="pages">
       <div class="page" id="page">
+        <p class="lead-in-row" aria-hidden="true"><b>Lead-in</b><span id="lead-in-beats"></span></p>
         <button class="instruction line earlier" id="earlier"></button>
         <section class="line movement">
           <h2 class="visually-hidden" id="progress"></h2>
@@ -148,9 +149,9 @@
 </dialog>
 <dialog id="tunes" aria-label="Tune">
   <h2>Tune<button aria-label="Close" data-hint="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
-  <input id="tune-search" aria-label="Search tunes" placeholder="Search, or paste the link of a MIDI file" autocomplete="off" spellcheck="false">
+  <input id="tune-search" role="combobox" aria-expanded="true" aria-controls="tune-list" aria-autocomplete="list" aria-label="Search tunes" placeholder="Search, or paste the link of a MIDI file" autocomplete="off" spellcheck="false">
   <p id="tune-said" role="status"></p>
-  <div id="tune-list"></div>
+  <div id="tune-list" role="listbox" aria-label="Tunes" tabindex="-1"></div>
 </dialog>
 <dialog id="keys" aria-label="Keyboard shortcuts">
   <h2>Keyboard shortcuts<button aria-label="Close" data-hint="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
@@ -161,6 +162,7 @@
 // One script in parts, which share their names and run in this order.
 /* include gifenc.js */
 /* include messages.js */
+/* include escape.js */
 /* include player/page.js */
 /* include tune.js */
 /* include player/about.js */

@@ -98,7 +98,17 @@ h2{font-size:12px;font-weight:700}
 /* Before the first move the page is that move alone, in the current move's place, with its instruction. */
 .lead-in .earlier{visibility:hidden}
 .lead-in .movement{display:none}
-.lead-in .cue{font-size:1em;padding-top:0}
+.lead-in .cue{font-size:1em;padding-top:calc(var(--label)*1.2 + 5px)}
+/* Over it, where the move before would be, are the beats of the lead-in. */
+.lead-in-row{display:none;align-items:center;justify-content:var(--cue-align,flex-start);gap:12px;height:1.02em;margin-bottom:-1.02em;
+  --beat:clamp(10px,1.7vmin,14px)}
+.lead-in .lead-in-row{display:flex}
+.lead-in-row b{color:var(--muted);font:700 var(--label)/1 var(--text)}
+.lead-in-row span{display:flex;gap:calc(var(--beat)*.55)}
+.lead-in-row i{width:var(--beat);height:var(--beat);border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 55%,#0000)}
+.lead-in-row i.bar{margin-inline-start:calc(var(--beat)*.8)}
+.lead-in-row i.past{background:var(--accent);box-shadow:none}
+.lead-in-row i.now{background:var(--amber);box-shadow:0 0 0 2.5px color-mix(in srgb,var(--amber) 35%,#0000)}
 .cue[data-phase="lead"]{--signal:color-mix(in srgb,var(--accent),var(--amber) var(--warmth,0%))}
 .cue[data-phase="ready"]{--signal:color-mix(in srgb,var(--amber),var(--coral) var(--warmth,0%))}
 .cue[data-phase="set"]{--signal:var(--coral)}
@@ -123,13 +133,11 @@ h2{font-size:12px;font-weight:700}
 .cue-label{position:absolute;bottom:calc(100% + .12em + 3px);inset-inline:0;display:flex;
   justify-content:var(--cue-align,flex-start);font:800 var(--label)/1.2 var(--text);letter-spacing:.01em;
   text-transform:none;white-space:nowrap;color:var(--signal);visibility:hidden}
-:is(.lead-in .cue,.cue[data-called]) .cue-label{visibility:visible}
+.cue[data-called] .cue-label{visibility:visible}
 .count{position:absolute;left:calc(100% + var(--reach));top:50%;translate:-50% -50%;display:grid;place-items:center;
   min-width:1.7em;height:1.7em;border-radius:1em;background:var(--signal);color:var(--bg);
   box-shadow:0 0 0 2px var(--bg);font:800 calc(var(--label) + 1px)/1 var(--text);
   font-variant-numeric:tabular-nums;pointer-events:none}
-/* The lead-in's count is what there is to watch until the dance begins. */
-.lead-in .count{font-size:calc(var(--label)*1.4)}
 .count[hidden]{display:none}
 #move-meter{position:absolute;inset:0 1px;pointer-events:none}
 #move-cells{display:flex;height:100%;gap:1px}
@@ -244,7 +252,7 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 button[aria-pressed="false"] .off{display:inline}
 .off.cut{stroke:var(--control-surface,var(--bg));stroke-width:5.5}
 #speed span{height:21px;font:750 15px/21px var(--text);font-variant-numeric:tabular-nums}
-#speed[data-changed]{color:var(--accent)}
+:is(#speed,#tune)[data-changed]{color:var(--accent)}
 #export :is(.ring,.stop,.share),#export[data-share] .save,#export-percent:empty{display:none}
 #export[data-share] .share{display:inline}
 #export-percent{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -297,11 +305,14 @@ button[hidden],.bank>button[hidden]{display:none}
 #tune-search:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
 #tune-said{margin:0 20px 8px;color:var(--amber);font-size:13px}
 #tune-said:empty{display:none}
-#tune-list{flex:1;overflow:auto;padding:0 8px 10px;border-top:1px solid var(--edge)}
-#tune-list button{display:flex;justify-content:space-between;gap:12px;width:100%;height:auto;min-height:44px;padding:6px 12px;
-  border-radius:var(--round);color:var(--ink);font:16px/1.25 var(--text);text-align:left}
-#tune-list small{flex:none;max-width:55%;color:var(--muted);font-size:13px;text-align:right}
-#tune-list [aria-current]{color:var(--accent);background:var(--wash);font-weight:700}
+#tune-list{flex:1;outline:none;overflow:auto;padding:0 8px 10px;border-top:1px solid var(--edge)}
+#tune-list [role=option]{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 12px;scroll-margin:36px 0 4px;cursor:pointer;
+  border-radius:var(--round);font:16px/1.25 var(--text)}
+#tune-list small{margin-left:auto;max-width:55%;color:var(--muted);font-size:13px;text-align:right}
+#tune-list .at{background:var(--wash)}
+#tune-list [aria-selected="true"]{color:var(--accent);font-weight:700}
+#tune-list [aria-selected="true"]::after{content:"";flex:none;width:5px;height:9px;margin:0 3px 3px 0;
+  border-bottom:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
 #tune-list h3{position:sticky;top:0;z-index:1;margin:8px 0 0;padding:8px 12px 5px;border-top:1px solid var(--edge);background:var(--card);
   color:var(--amber);font:600 13px/1.3 var(--text)}
 #tune-list p{padding:12px;color:var(--muted)}
