@@ -691,7 +691,7 @@ function tuneField(){
     /** @type {HTMLElement} */(beats.firstElementChild).dataset.key='lead-in';
   };
   const name=url=>url?tunes[url]?.title??url:'';
-  const known=Object.keys(tunes).sort((a,b)=>name(a).localeCompare(name(b)));
+  const known=Object.keys(tunes).sort((a,b)=>byTitle(name(a),name(b)));
   const pick=chooser(known,dance.tune??'',url=>{
     setField('tune',url||undefined);
     // The beats before count one belong to the tune they were given for.
@@ -700,7 +700,7 @@ function tuneField(){
   },{name,address:checkTune,
     limits:async()=>{
       const all=await Promise.all(known.map(async url=>[url,await checkTune(url)]));
-      const by=kind=>Object.fromEntries(all.filter(([,said])=>said[kind]).map(([url,said])=>[url,said[kind]]));
+      const by=kind=>Object.fromEntries(all.filter(([,said])=>said[kind]).map(([url,said])=>[url,said[kind]]).sort(([,a],[,b])=>byTitle(a,b)));
       return {refused:by('refused'),warned:by('warned'),noted:by('noted')};
     },
     turnedDown:why=>{

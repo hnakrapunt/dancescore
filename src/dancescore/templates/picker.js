@@ -3,6 +3,9 @@
 // takes the marked row.
 /** Letters without their accents, apostrophes or case, for a search to compare. */
 const plain=text=>text.normalize('NFD').replace(/[\p{M}'’]/gu,'').toLowerCase();
+// Titles are listed by their first word that is not an article, and numbers by their size.
+const filed=title=>plain(title.replace(/^(?:(?:the|an?|la|les?) |l['’])/i,''));
+const byTitle=(a,b)=>filed(a).localeCompare(filed(b),'en',{numeric:true});
 /**
  * @param {HTMLDialogElement} dialog
  * @param {{draw:()=>void,pick:(row:HTMLElement)=>void}} does

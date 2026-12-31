@@ -3478,6 +3478,78 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
             browser.close()
 
 
+def test_tunes_are_in_the_order_of_their_titles_wherever_they_are_chosen(built):
+    from playwright.sync_api import expect, sync_playwright
+
+    # Given out of order: those of 32 counts fit the dance, and the others do not.
+    counts = {
+        "Zigzag": 32,
+        "The Long Way": 56,
+        "Étude": 32,
+        "The Apple": 32,
+        "Short Cut": 40,
+        "L'Avenue": 32,
+        "The Back Way": 56,
+        "Mill 10": 32,
+        "Mill 9": 32,
+    }
+    files = {title: f"{k}.mid" for k, title in enumerate(counts)}
+    library = {
+        f"https://tunes.example/{file}": {"title": title, "file": file}
+        for title, file in files.items()
+    }
+    served = {
+        file: midi([(k * 96, 96, 60, 0) for k in range(counts[title])])
+        for title, file in files.items()
+    }
+
+    def serve(route):
+        name = urlsplit(route.request.url).path.rsplit("/", 1)[-1]
+        if name == "index.json":
+            route.fulfill(json=library)
+        else:
+            route.fulfill(body=served[name])
+
+    fitting = ["The Apple", "L'Avenue", "Étude", "Mill 9", "Mill 10", "Zigzag"]
+    everything = [*fitting, "Short Cut", "The Back Way", "The Long Way"]
+    first_line = "rows => rows.map(row => row.firstChild.textContent)"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, True)
+            page.route("**/tunes/*", serve)
+            root = page.url
+            page.goto(root + "orchard-lane")
+            player = page.frame_locator("#player")
+            key, dialog = player.locator("#tune"), player.locator("#tunes")
+            items, reasons = dialog.locator("#tune-list [role=option]"), dialog.locator("h3")
+            shortest_first = ["40 counts, round is 32", "56 counts, round is 32"]
+            expect(key).to_be_visible(timeout=90000)
+            key.click()
+            expect(reasons).to_have_text(shortest_first)
+            assert items.evaluate_all(first_line) == everything
+            # The tune that is playing keeps its place.
+            items.filter(has_text="Mill 9").click()
+            expect(dialog).to_be_hidden()
+            key.click()
+            expect(dialog.locator("[aria-selected=true]")).to_contain_text("Mill 9")
+            assert items.evaluate_all(first_line) == everything
+            # The editor lists them alike.
+            page.goto(root + "orchard-lane?edit=1")
+            page.wait_for_function("() => editing?.shown", timeout=90000)
+            page.locator("#editor").get_by_label("Tune", exact=True).click()
+            expect(page.locator(".tune li.reason")).to_have_text(shortest_first)
+            options = page.locator(".tune li[role=option]")
+            assert (
+                options.evaluate_all(
+                    "rows => rows.map(row => row.querySelector('span').firstChild.textContent)"
+                )
+                == everything
+            )
+        finally:
+            browser.close()
+
+
 @pytest.mark.parametrize("hosted", [True, False], ids=["website", "offline app"])
 def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
     from playwright.sync_api import expect, sync_playwright

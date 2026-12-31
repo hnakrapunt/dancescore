@@ -427,8 +427,7 @@ const NOTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l10-2v
 // The dances under the shape of their set, the shapes in the order the library of formations gives
 // them, and each shape's dances by title without a leading article.
 function libraryGroups(){
-  const sortKey=title=>title.replace(/^(the|an?|la|le) /i,'');
-  const entries=Object.entries(catalog).sort(([,a],[,b])=>a.order-b.order || sortKey(a.title).localeCompare(sortKey(b.title)));
+  const entries=Object.entries(catalog).sort(([,a],[,b])=>a.order-b.order || byTitle(a.title,b.title));
   return Object.entries(Object.groupBy(entries,([,{group}])=>group));
 }
 const detailOf=({label,couples,units,author})=>[label,`${couples} ${units}`,author].filter(Boolean).join(', ');

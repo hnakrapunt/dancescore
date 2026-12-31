@@ -89,14 +89,16 @@ function rowOf(url){
   row.setAttribute('aria-selected',url===playedUrl);
   return row;
 }
-// Those that go with the dance come first, and the rest under what is wrong with them.
+// Those that go with the dance come first, led by its own, and the rest under what is wrong with
+// them, the shortest first. Each group is in the order of its titles.
 function drawTunes(){
   const typed=tunePicker.typed(),words=tunePicker.words(),begins=url=>plain(tuneTitle(url)).startsWith(words.join(' '))?0:1;
   const found=typed.includes('://')?[typed]:[...new Set([ownUrl,playedUrl,...Object.keys(shelf.tunes)])].filter(Boolean)
+    .sort((a,b)=>Number(b===ownUrl)-Number(a===ownUrl) || byTitle(tuneTitle(a),tuneTitle(b)))
     .filter(url=>words.every(word=>plain(tuneTitle(url)).includes(word)));
   if(words.length)found.sort((a,b)=>begins(a)-begins(b));
   const wrong=url=>url===ownUrl?'':fits[url]?.warned??'';
-  const groups=Object.entries(Object.groupBy(found,wrong)).sort(([a],[b])=>Number(a!=='')-Number(b!==''));
+  const groups=Object.entries(Object.groupBy(found,wrong)).sort(([a],[b])=>byTitle(a,b));
   tunePicker.fill(groups.map(([reason,urls])=>[reason,urls.map(rowOf)]),words.length?undefined:rows.get(playedUrl),message('editor.no-choices'));
 }
 async function pickTune(url){
