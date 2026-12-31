@@ -60,6 +60,7 @@ function markMusic(){
   musicKey.disabled=!tune;
   musicKey.setAttribute('aria-pressed',Boolean(tune)&&!muted);
   musicKey.dataset.hint=tune?`${muted?'Unmute':'Mute'} ${tuneName}`:message('player.no-music');
+  bandstand.classList.toggle('empty',!tune);
   const atStart=time<=firstCount;
   firstCount=-Math.ceil(Math.max(dance['preroll-counts'],tune&&!muted?lead-tune.notes[0].start:0));
   if(atStart||time<firstCount)seek(firstCount);

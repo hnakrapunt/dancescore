@@ -38,6 +38,9 @@ function markTuneKey(){
   tuneKey.toggleAttribute('data-changed',playedUrl!==ownUrl);
   tuneByName.hidden=tuneKey.hidden;
   tuneByName.classList.remove('awaited');
+  bandstand.classList.toggle('asked',!tuneKey.hidden);
+  if(tuneKey.hidden)delete bandstand.dataset.hint;
+  else bandstand.dataset.hint=tuneKey.dataset.hint;
   for(const clear of clears){
     clear.hidden=tuneKey.hidden || playedUrl===ownUrl;
     clear.dataset.hint=ownUrl?'Back to the default tune':'Clear tune';

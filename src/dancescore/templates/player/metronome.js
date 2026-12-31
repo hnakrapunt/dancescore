@@ -34,6 +34,7 @@ function tickAhead(){
 function showBeat(){
   const beating=metronome && playing && !exporting,since=time-Math.floor(time);
   bandstand.style.setProperty('--pulse',beating?((1-since)**3*(downbeat(Math.floor(time))?1:.55)).toFixed(3):0);
+  showBand();
 }
 function markMetronome(){
   $('metronome').setAttribute('aria-pressed',metronome);

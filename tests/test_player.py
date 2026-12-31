@@ -1877,6 +1877,21 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
                 [0, 1 / rate],
             ]
             assert page.evaluate("heardAt.slice(0, 3)") == [0, 1, 4]
+            # Each note lights its own spot on the edge of the bandstand, low on the left, while it
+            # sounds. Stopped or muted, none is lit.
+            lit = "() => {showBand(); return spots.flatMap((s, key) => +s.style.opacity ? [key + LOWEST] : [])}"
+            assert page.evaluate(lit) == []
+            at = "count => {playing = true; time = count; last = null; const now = (%s)(); playing = false; return now;}"
+            assert [page.evaluate(at % lit, count) for count in (0.1, 1.7, 3, 4.1)] == [
+                [60],
+                [64],
+                [],
+                [60],
+            ]
+            page.evaluate("muted = true")
+            assert page.evaluate(at % lit, 0.1) == []
+            page.evaluate("muted = false")
+            page.evaluate("seek(0)")
             page.wait_for_function("dancescore.voices === 0")
             # Beats of music before count one sound in a lead-in long enough to hold them,
             # and the dance starts there.
@@ -3406,6 +3421,13 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
             named = player.locator("#tune-name")
             expect(named).to_have_text("Orchard Air")
             named.click()
+            expect(dialog.locator("[aria-selected=true]")).to_have_text("Orchard Air32 counts")
+            page.keyboard.press("Escape")
+            # So does the bandstand, with the same list.
+            stand = player.locator(".band")
+            expect(stand).to_have_attribute("data-hint", key.get_attribute("data-hint"))
+            stand.click()
+            expect(search).to_be_focused()
             expect(dialog.locator("[aria-selected=true]")).to_have_text("Orchard Air32 counts")
             dialog.get_by_role("button", name="Clear").click()
             expect(dialog.locator("[aria-selected=true]")).to_have_count(0)
