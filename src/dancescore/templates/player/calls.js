@@ -51,20 +51,22 @@ function drawCue(){
   // The frame goes round the move that the call announces.
   card.toggleAttribute('data-calling-preview',Boolean(calling && speaking['action-start']===cueTarget));
   card.toggleAttribute('data-called',Boolean(called));
-  const cueStatus=called?'Call now':'Next move';
+  // The lead-in counts down to the dance from its first beat, before there is a call to count to.
+  const left=speaking?-elapsed:time<0?-time:null;
+  const cueStatus=called?'Call now':time<0?`Dance starts in ${Math.ceil(left)}`:'Next move';
   if($('cue-label').textContent!==cueStatus)$('cue-label').textContent=cueStatus;
-  badge.hidden=!calling;
-  if(!speaking){
+  badge.hidden=left===null;
+  if(left===null){
     delete card.dataset.phase;
     return upcoming;
   }
   // Count down to the move. When it begins, the reel rolls on and the name takes the current place.
-  const left=-elapsed,label=String(Math.ceil(left));
+  const label=String(Math.ceil(left));
   if(digit.textContent!==label)digit.textContent=label;
   const phase=left>2?'lead':left>1?'ready':'set';
   if(card.dataset.phase!==phase)card.dataset.phase=phase;
-  countDown(card,digit,left,speaking['action-start']-speaking.start);
-  return speaking;
+  countDown(card,digit,left,time<0?-firstCount:speaking['action-start']-speaking.start);
+  return speaking??upcoming;
 }
 const moveMeter=$('move-meter'),moveCells=$('move-cells'),callMark=$('call-mark');
 let meterEvent,meterStep,currentCell;

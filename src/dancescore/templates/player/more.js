@@ -1,11 +1,11 @@
 // Where the strip is too narrow for every key at a thumb's width, it keeps the keys that move
 // through the dance: Restart, Back, Play and Next. The settings fold into the More key's sheet:
-// the switches, then the speeds and the kinds of file each in a row, in place of the Speed and
+// the switches and the Tune key, then the speeds and the kinds of file each in a row, in place of the Speed and
 // Save keys and the menus they open. While a file is being made or waits to be shared, the
 // Save key shows in the sheet in place of the kinds, and the More key is lit.
 const moreKey=$('more'),moreMenu=$('more-menu');
 const switches=['music','metronome','loop','paths'].map($);
-const [speedKey,speedMenu,saveKey,saveMenu]=['speed','speed-menu','export','export-menu'].map($);
+const [speedKey,speedMenu,saveKey,saveMenu]=['speed','speed-menu','export','export-menu'].map($),tuneFold=$('tune');
 const narrow=matchMedia('(max-width:520px)');
 function foldKeys(){
   const sheet=narrow.matches;
@@ -15,9 +15,9 @@ function foldKeys(){
     menu.classList.toggle('row',sheet);
     menu.toggleAttribute('popover',!sheet);
   }
-  if(sheet)return moreMenu.append(...switches,speedKey,speedMenu,saveKey,saveMenu);
+  if(sheet)return moreMenu.append(...switches,tuneFold,speedKey,speedMenu,saveKey,saveMenu);
   $('restart').before(...switches.slice(0,3));
-  moreKey.before(switches[3],speedKey,speedMenu,saveKey,saveMenu);
+  moreKey.before(switches[3],tuneFold,speedKey,speedMenu,saveKey,saveMenu);
 }
 narrow.addEventListener('change',foldKeys);
 foldKeys();

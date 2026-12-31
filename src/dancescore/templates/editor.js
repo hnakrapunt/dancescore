@@ -420,9 +420,16 @@ const LIST_KEYS=[
   {shown:withKey('S'),does:'Save file'},
 ];
 // Whether an open dance can be edited, or is being, and the keys that go with it.
+// The player can play a dance to any tune of the library. One being edited has its tune in the editor.
+async function offerTunes(page){
+  if(editing)return page.dancescore?.offerTunes(null);
+  const known=await tunes().catch(()=>null);
+  if(known && !editing && page===frame.contentWindow)page.dancescore?.offerTunes({tunes:known,bytesOf});
+}
 function offerEditing(){
   editButton.hidden=!opened || Boolean(editing);
   frame.contentWindow.dancescore?.offerKeys(editing?LIST_KEYS:opened?EDIT_KEYS:[]);
+  offerTunes(frame.contentWindow);
 }
 // Text being typed has the browser's own undo, until it is taken or is back to what it was. The
 // browser would go on to undo what was typed in other fields.
@@ -661,31 +668,14 @@ function setIn(document,key,value){
   delete document.sections;
   document.sections=sections;
 }
-// How a tune goes with the dance. It fits when it lasts a whole number of rounds, or a round a
-// whole number of times through it. Any other comes apart from the dance as the two go round.
 /** What a tune comes to beside the dance.
     @returns {Promise<Measured>} */
 async function measure(url,given){
   const {document:dance,allowed,round}=editing;
-  const tune=readTune(await bytesOf(url),dance.tempo??allowed.fields.tempo.default),lead=given??tune.lead,lasts=periodOf(tune,lead);
-  const goes=(long,short)=>{const times=long/short;return times>.99 && Math.abs(times-Math.round(times))<.01?Math.round(times):0;};
-  const counts=+lasts.toFixed(2),rounds=goes(lasts,round),laps=goes(round,lasts);
-  // Bars go together when one is so many of the other: two in one of four, but never two and three.
-  const bar=+tune.bar.toFixed(2),beat=dance['counts-per-bar']??allowed.fields['counts-per-bar'].default;
-  if(!goes(bar,beat) && !goes(beat,bar))
-    return {marked:tune.lead,lead,warned:rounds||laps?message('tune.meter',{counts,bar,beat}):message('tune.meter-and-round',{counts,bar,round,beat})};
-  return {marked:tune.lead,lead,...rounds===1?{noted:message('tune.one-round',{counts})}
-    :rounds?{noted:message('tune.rounds',{counts,rounds})}
-    :laps?{noted:message('tune.laps',{counts,laps})}
-    :{warned:message('tune.mismatch',{counts,round})}};
+  const tune=readTune(await bytesOf(url),dance.tempo??allowed.fields.tempo.default),lead=given??tune.lead;
+  return {marked:tune.lead,lead,...fitOf(tune,lead,{round,beat:dance['counts-per-bar']??allowed.fields['counts-per-bar'].default})};
 }
-const whyNot=error=>error instanceof TypeError?message('tune.blocked')
-  :error.name==='TimeoutError'?message('tune.slow')
-  :error instanceof RangeError?message('tune.not-midi')
-  :error.cause==='server'?message('tune.unanswered',{reason:error.message})
-  :message('tune.unplayable',{reason:error.message});
-const checkTune=async url=>!/^https:\/\/[^\s/]+\/\S+$/.test(url)?{refused:message('tune.not-https')}
-  :measure(url).catch(error=>({refused:whyNot(error)}));
+const checkTune=async url=>isAddress(url)?measure(url).catch(error=>({refused:whyNot(error)})):{refused:message('tune.not-https')};
 // The dance's tune: the address of a MIDI file, chosen from the library by its title or pasted.
 function tuneField(){
   const {document:dance,allowed,tunes}=editing,box=make('div',{className:'tune'});

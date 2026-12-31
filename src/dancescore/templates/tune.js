@@ -84,6 +84,29 @@ function readTune(bytes,tempo){
 }
 // How many counts a tune lasts before it goes round again: whole bars from count one's beat.
 const periodOf=({bar,beats},lead)=>bar*Math.max(1,Math.ceil((beats-lead-.05)/bar));
+// How a tune goes with a dance. It fits when it lasts a whole number of rounds, or a round a
+// whole number of times through it. Any other comes apart from the dance as the two go round.
+// `round` and `beat` are the counts in a round of the dance, and in a bar.
+/** @returns {{warned?:string,noted?:string}} */
+function fitOf(tune,lead,{round,beat}){
+  const goes=(long,short)=>{const times=long/short;return times>.99 && Math.abs(times-Math.round(times))<.01?Math.round(times):0;};
+  const lasts=periodOf(tune,lead),counts=+lasts.toFixed(2),rounds=goes(lasts,round),laps=goes(round,lasts);
+  // Bars go together when one is so many of the other: two in one of four, but never two and three.
+  const bar=+tune.bar.toFixed(2);
+  if(!goes(bar,beat) && !goes(beat,bar))
+    return {warned:rounds||laps?message('tune.meter',{counts,bar,beat}):message('tune.meter-and-round',{counts,bar,round,beat})};
+  return rounds===1?{noted:message('tune.one-round',{counts})}
+    :rounds?{noted:message('tune.rounds',{counts,rounds})}
+    :laps?{noted:message('tune.laps',{counts,laps})}
+    :{warned:message('tune.mismatch',{counts,round})};
+}
+// The app and the player have error classes of their own, so an error is told by its name.
+const whyNot=error=>error.name==='TypeError'?message('tune.blocked')
+  :error.name==='TimeoutError'?message('tune.slow')
+  :error.name==='RangeError'?message('tune.not-midi')
+  :error.cause==='server'?message('tune.unanswered',{reason:error.message})
+  :message('tune.unplayable',{reason:error.message});
+const isAddress=text=>/^https:\/\/[^\s/]+\/\S+$/.test(text);
 async function fetchTune(url){
   const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw new Error(message('tune.status',{status:response.status}),{cause:'server'});

@@ -49,6 +49,7 @@ interface Player {
   // Whether a key was one of the player's.
   pressed(event: KeyboardEvent): boolean;
   offerKeys(keys: object[]): void;
+  offerTunes(shelf: {tunes: Record<string, {title: string, file: string}>, bytesOf(url: string): Promise<Uint8Array>} | null): void;
   offerSpec(read: () => Promise<{name: string, text: string}>): void;
 }
 // Filled in as the page is built.

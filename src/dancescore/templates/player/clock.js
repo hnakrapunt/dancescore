@@ -46,9 +46,11 @@ const currentCount=$('current-count'),totalCount=$('total-count');
 currentCount.style.minWidth=String(roundCounts).length+'ch';
 totalCount.textContent=' / '+roundCounts;
 let linkedState;
+// The tune chosen in place of the dance's own: its name in the library of tunes, or its address.
+let linkedTune=prefs.get('tune')??'';
 function syncLink(){
   // The link carries only the settings that differ from their defaults.
-  const state=[['speed',speed,1],['loop',Number(looping),1],['paths',Number(pathsVisible),1],['focus',Number(focused),0]]
+  const state=[['speed',speed,1],['loop',Number(looping),1],['paths',Number(pathsVisible),1],['focus',Number(focused),0],['tune',linkedTune,'']]
     .filter(([,value,usual])=>value!==usual).map(([name,value])=>[String(name),String(value)]);
   const key=JSON.stringify(state);
   if(key===linkedState)return;

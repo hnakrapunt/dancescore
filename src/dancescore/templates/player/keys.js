@@ -33,6 +33,7 @@ const shortcuts=[
   {keys:['p'],shown:'P',does:'Show or hide paths',run:press('paths'),on:'paths'},
   {keys:['m'],shown:'M',does:'Metronome',run:press('metronome'),on:'metronome'},
   {keys:['u'],shown:'U',does:'Music: mute or unmute',run:()=>muteMusic(),on:'music'},
+  {keys:['c'],shown:'C',does:'Choose a tune',run:press('tune'),on:'tune'},
   {keys:['f'],shown:'F',does:'Focus on the first set',run:press('focus'),on:'focus'},
   {keys:['g'],shown:'G',does:'Save a GIF',run:()=>saveAs('gif'),on:'export'},
   {keys:['v'],shown:'V',does:'Save an MP4 video',run:()=>saveAs('mp4')},

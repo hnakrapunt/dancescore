@@ -1864,6 +1864,16 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             assert page.evaluate("heardAt") == [-2, -1]
             page.keyboard.press("Home")
             give("short.mid", [(0, 96, 60, 0), (96, 96, 64, 0)], lead=6)
+            # The whole lead-in counts down to the dance, from before its first call.
+            shown = []
+            for count in range(-6, 1):
+                page.evaluate(f"dancescore.seek({count})")
+                shown.append(page.evaluate("$('beat').hidden ? '' : $('digit').textContent"))
+                if count == -6:
+                    expect(page.locator("#cue-label")).to_be_visible()
+                    expect(page.locator("#cue-label")).to_have_text("Dance starts in 6")
+            assert shown == ["6", "5", "4", "3", "2", "1", ""]
+            page.evaluate("dancescore.seek(dancescore.first)")
             assert page.evaluate("[dancescore.first, dancescore.time]") == [-6, -6]
             # One key mutes the music, which gives the dance its own lead-in back, and the same
             # key brings the tune and its lead-in back. So does the key on the screen.
@@ -1896,11 +1906,14 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
                     page.evaluate(f"sang.length = 0; heardAt.length = 0; seek({start})")
                     page.keyboard.press("k")
                     page.wait_for_function("sang.length > 0")
-                    page.wait_for_function(
-                        f"!playing || dancescore.time > {start + 3.9} || dancescore.time < {start}"
-                    )
-                    if page.evaluate("playing"):
+                    if goes_on:
+                        page.wait_for_function(
+                            f"dancescore.time > {start + 4} || dancescore.time < {start}"
+                        )
                         page.keyboard.press("k")
+                    else:
+                        # It stops by itself, and a key pressed then would start it again.
+                        page.wait_for_function("!playing")
                     pick_ups = page.evaluate("sang.filter(([start]) => start === 3.5).length")
                     assert pick_ups == goes_on, (loops, start)
 
@@ -2162,11 +2175,10 @@ def test_keyboard_works_the_library_and_the_player(built):
             page.keyboard.press("m")
             expect(beat).to_have_attribute("aria-pressed", "true")
             page.keyboard.press("k")
+            # The light fades within the beat, so both are looked for at once.
             frame.wait_for_function(
-                "dancescore.ticked >= dancescore.time + 0 && dancescore.ticked > 1"
-            )
-            assert frame.evaluate(
-                "Number(document.querySelector('.band').style.getPropertyValue('--pulse')) > 0"
+                "dancescore.ticked >= dancescore.time && dancescore.ticked > 1"
+                " && document.querySelector('.band').style.getPropertyValue('--pulse') > 0"
             )
             page.keyboard.press("k")
             assert (
@@ -3058,6 +3070,100 @@ def test_a_request_nobody_waits_for_does_not_hold_up_the_next(built):
                 }"""
             )
             assert answers == [True, "title: x\n"]
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("hosted", [True, False], ids=["website", "offline app"])
+def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
+    from playwright.sync_api import expect, sync_playwright
+
+    def serve(route):
+        found = urlsplit(route.request.url).path == "/reel.mid"
+        route.fulfill(
+            status=200 if found else 404,
+            headers={"access-control-allow-origin": "*"},
+            body=midi([(k * 96, 96, 60, 0) for k in range(66)]) if found else b"",
+        )
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        try:
+            page = editing_page(browser, built, hosted)
+            page.route("https://tunes.example/**", serve)
+            root = page.url.split("?")[0]
+            address = root + ("orchard-lane" if hosted else "?score=orchard-lane")
+            player = page.frame_locator("#player")
+            music, dialog = player.locator("#music"), player.locator("#tunes")
+            key, items = player.locator("#tune"), dialog.locator("#tune-list button")
+            search, said = dialog.locator("#tune-search"), dialog.locator("#tune-said")
+
+            def linked():
+                return dict(parse_qsl(urlsplit(page.url).query)).get("tune")
+
+            page.goto(address)
+            expect(key).to_be_visible(timeout=90000)
+            expect(music).to_be_disabled()
+            # The dance's own comes first, then those that go with it, then the rest and why.
+            key.click()
+            expect(items).to_have_text(
+                ["No tuneThis dance’s own", "Orchard Air32 counts", "The Long Way"]
+            )
+            expect(dialog.locator("h3")).to_have_text("40 counts, round is 32")
+            expect(items.first).to_have_attribute("aria-current", "true")
+            search.fill("long")
+            expect(items).to_have_count(1)
+            search.press("Enter")
+            expect(dialog).to_be_hidden()
+            expect(music).to_have_attribute("data-hint", "Music: The Long Way")
+            assert linked() == "the-long-way"
+            # The link opens the dance with that tune, and with any other settings it has.
+            page.goto(page.url + "&speed=2")
+            expect(music).to_have_attribute("data-hint", "Music: The Long Way", timeout=90000)
+            expect(player.locator("#speed")).to_have_text("2×")
+            assert linked() == "the-long-way"
+            # Choosing a tune turns muted music on, and the dance's own leaves the link.
+            page.keyboard.press("u")
+            expect(music).to_have_attribute("aria-pressed", "false")
+            page.keyboard.press("c")
+            items.filter(has_text="Orchard Air").click()
+            expect(music).to_have_attribute("aria-pressed", "true")
+            expect(music).to_have_attribute("data-hint", "Music: Orchard Air")
+            page.keyboard.press("c")
+            items.first.click()
+            expect(music).to_be_disabled()
+            assert linked() is None
+            # A tune from elsewhere goes by its address. One that cannot be had says why, and
+            # the tune before it stays.
+            page.keyboard.press("c")
+            for text, why in (
+                ("https://tunes.example/none.mid", "This could not be loaded (HTTP 404)."),
+                ("http://tunes.example/reel.mid", "Use an address that begins with https://."),
+            ):
+                search.fill(text)
+                search.press("Enter")
+                expect(said).to_have_text(why)
+                expect(music).to_be_disabled()
+            search.fill("https://tunes.example/reel.mid")
+            search.press("Enter")
+            expect(music).to_have_attribute("data-hint", "Music: reel.mid")
+            assert linked() == "https://tunes.example/reel.mid"
+            page.reload()
+            expect(music).to_have_attribute("data-hint", "Music: reel.mid", timeout=90000)
+            # A link to a tune that is not there says so, and the dance opens all the same.
+            page.goto(address + ("?" if hosted else "&") + "tune=nothing")
+            expect(player.locator("#export-status")).to_have_text(
+                "The library has no tune called “nothing”.", timeout=90000
+            )
+            # A dance being edited has its own tune, which is set in the editor.
+            page.goto(address + ("?" if hosted else "&") + "tune=orchard-air")
+            expect(music).to_have_attribute("data-hint", "Music: Orchard Air", timeout=90000)
+            page.keyboard.press("e")
+            expect(page.locator("#editor").get_by_label("Tune", exact=True)).to_have_value(
+                "No tune", timeout=90000
+            )
+            expect(key).to_be_hidden()
+            assert linked() is None
         finally:
             browser.close()
 

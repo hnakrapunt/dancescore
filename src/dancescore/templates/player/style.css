@@ -123,11 +123,13 @@ h2{font-size:12px;font-weight:700}
 .cue-label{position:absolute;bottom:calc(100% + .12em + 3px);inset-inline:0;display:flex;
   justify-content:var(--cue-align,flex-start);font:800 var(--label)/1.2 var(--text);letter-spacing:.01em;
   text-transform:none;white-space:nowrap;color:var(--signal);visibility:hidden}
-.cue[data-called] .cue-label{visibility:visible}
+:is(.lead-in .cue,.cue[data-called]) .cue-label{visibility:visible}
 .count{position:absolute;left:calc(100% + var(--reach));top:50%;translate:-50% -50%;display:grid;place-items:center;
   min-width:1.7em;height:1.7em;border-radius:1em;background:var(--signal);color:var(--bg);
   box-shadow:0 0 0 2px var(--bg);font:800 calc(var(--label) + 1px)/1 var(--text);
   font-variant-numeric:tabular-nums;pointer-events:none}
+/* The lead-in's count is what there is to watch until the dance begins. */
+.lead-in .count{font-size:calc(var(--label)*1.4)}
 .count[hidden]{display:none}
 #move-meter{position:absolute;inset:0 1px;pointer-events:none}
 #move-cells{display:flex;height:100%;gap:1px}
@@ -286,7 +288,23 @@ dialog h2{font:400 26px/1.2 var(--title);display:flex;align-items:center;justify
 #keys dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:0;padding:4px 20px 20px}
 #keys dt{font-weight:700;white-space:nowrap}
 #keys dd{margin:0}
-button[hidden]{display:none}
+button[hidden],.bank>button[hidden]{display:none}
+/* The tunes scroll under the search. */
+#tunes[open]{display:flex;flex-direction:column;height:min(620px,88dvh)}
+#tunes>:not(#tune-list){flex:none}
+#tune-search{margin:2px 20px 10px;padding:9px 11px;border:1px solid var(--edge);border-radius:var(--round);background:var(--bg);color:inherit;
+  font:16px var(--text)}
+#tune-search:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+#tune-said{margin:0 20px 8px;color:var(--amber);font-size:13px}
+#tune-said:empty{display:none}
+#tune-list{flex:1;overflow:auto;padding:0 8px 10px;border-top:1px solid var(--edge)}
+#tune-list button{display:flex;justify-content:space-between;gap:12px;width:100%;height:auto;min-height:44px;padding:6px 12px;
+  border-radius:var(--round);color:var(--ink);font:16px/1.25 var(--text);text-align:left}
+#tune-list small{flex:none;max-width:55%;color:var(--muted);font-size:13px;text-align:right}
+#tune-list [aria-current]{color:var(--accent);background:var(--wash);font-weight:700}
+#tune-list h3{position:sticky;top:0;z-index:1;margin:8px 0 0;padding:8px 12px 5px;border-top:1px solid var(--edge);background:var(--card);
+  color:var(--amber);font:600 13px/1.3 var(--text)}
+#tune-list p{padding:12px;color:var(--muted)}
 @media(max-width:960px), (max-height:540px){
   header{grid-template-columns:81px 1fr 81px;gap:4px}
   .floor{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage" "instructions"}

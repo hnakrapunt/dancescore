@@ -108,6 +108,9 @@
         <path stroke-dasharray="2 3" d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9"/>
         <path class="off cut" d="M4 4l16 16"/><path class="off" d="M4 4l16 16"/></svg>
     </button>
+    <button id="tune" hidden data-caption="Tune" aria-label="Choose a tune" data-hint="Choose a tune" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><path d="M3 6h9M3 11h9M3 16h5"/><path d="M15.5 17.5V6l5 2.5"/><circle cx="13" cy="17.5" r="2.5"/></svg>
+    </button>
     <button id="speed" data-caption="Speed" aria-label="Playback speed" data-hint="Playback speed" aria-haspopup="menu"
       aria-expanded="false" popovertarget="speed-menu"><span>1×</span></button>
     <div id="speed-menu" class="choice-menu" popover data-caption="Speed" role="menu" aria-labelledby="speed" aria-orientation="horizontal">
@@ -143,6 +146,12 @@
   <h2>Source and notes<button id="close" aria-label="Close" data-hint="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
   <dl class="source"></dl>
 </dialog>
+<dialog id="tunes" aria-label="Tune">
+  <h2>Tune<button aria-label="Close" data-hint="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
+  <input id="tune-search" aria-label="Search tunes" placeholder="Search, or paste the link of a MIDI file" autocomplete="off" spellcheck="false">
+  <p id="tune-said" role="status"></p>
+  <div id="tune-list"></div>
+</dialog>
 <dialog id="keys" aria-label="Keyboard shortcuts">
   <h2>Keyboard shortcuts<button aria-label="Close" data-hint="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
   <dl></dl>
@@ -168,6 +177,7 @@
 /* include player/metronome.js */
 /* include player/more.js */
 /* include player/music.js */
+/* include player/tunes.js */
 /* include player/start.js */
 /* include player/export.js */
 /* include hints.js */

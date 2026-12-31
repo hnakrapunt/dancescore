@@ -299,19 +299,22 @@ function savedDance(name, selection) {
   });
 }
 function setSource(key,value){
-  const url=new URL(location.href);
+  const url=new URL(location.href),before=danceAddress();
   const libraryDance=hosted && key==='score';
   for(const param of ['score','url','dance','edit'])url.searchParams.delete(param);
   if(hosted)url.pathname=libraryDance?scorePath(value):libraryPath;
   if(!libraryDance)url.searchParams.set(key,value);
+  // A tune chosen for one dance is not for the next.
+  if(danceAddress(url)!==before)url.searchParams.delete('tune');
   // A dance opened from the library page is a new entry, so Back returns to the library.
   if(location.href.split('#')[0]===libraryAddress && url.href.split('#')[0]!==libraryAddress)history.pushState(null,'',url);
   else history.replaceState(null,'',url);
 }
 // Which dance the address names, whatever else it says.
-function danceAddress(){
-  const query=new URLSearchParams(location.search);
-  return JSON.stringify([location.pathname,...['score','url','dance'].map(key=>query.get(key))]);
+/** @param {{pathname:string,search:string}} address */
+function danceAddress({pathname,search}=location){
+  const query=new URLSearchParams(search);
+  return JSON.stringify([pathname,...['score','url','dance'].map(key=>query.get(key))]);
 }
 // The address says when a copy is being edited, so a link to it opens the editor too.
 function linkEditing(on){

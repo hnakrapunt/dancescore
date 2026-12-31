@@ -43,4 +43,5 @@ window.dancescore={dance,seek,outdate,pressed,get time(){return time;},get move(
   get tune(){return tune;},get sung(){return sung;},get first(){return firstCount;},get voices(){return voices.size;},
   // The page that opened the dance can hand over its spec, which then joins the Save menu.
   offerKeys(keys){offered=keys;listKeys();},
+  offerTunes,
   offerSpec(read){specOf=read;exportMenu.querySelector('[value=spec]').hidden=false;}};

@@ -73,19 +73,26 @@ const muteMusic=()=>{
 };
 musicKey.onclick=muteMusic;
 // The app gives the player a tune from the library, and any other is fetched from its address.
-// It plays unless the listener has muted the music.
-/** @param {NonNullable<Dance['music']>} tune */
-async function ownTune({title,data,url,'lead-in':beats}){
-  try{
-    const bytes=typeof data==='string'?Uint8Array.from(atob(data),letter=>letter.charCodeAt(0)):data??await fetchTune(url);
-    tune=readTune(bytes,dance.tempo);
-    tuneName=title;
-    lead=beats??tune.lead;
-    markMusic();
-  }catch(error){
-    const status=$('export-status');
-    status.classList.add('error');
-    status.textContent=message('player.tune-failed',{title,reason:error.message});
-  }
+// It plays unless the listener has muted the music. The last one asked for is the one that is
+// taken, and the answer says whether this was. Without one there is no music.
+let tuneTurn=0;
+/** @param {{title:string,url?:string,data?:any,'lead-in'?:number}|null} from */
+async function takeTune(from){
+  const turn=++tuneTurn,data=from && (await from.data??await fetchTune(from.url));
+  const next=from && readTune(typeof data==='string'?Uint8Array.from(atob(data),letter=>letter.charCodeAt(0)):data,dance.tempo);
+  if(turn!==tuneTurn)return false;
+  hush();
+  sung=null;
+  tune=next;
+  tuneName=from?.title??'';
+  lead=from?from['lead-in']??next.lead:0;
+  markMusic();
+  return true;
 }
-if(music)ownTune(music);
+function sayTune(text){
+  const status=$('export-status');
+  status.classList.toggle('error',Boolean(text));
+  status.textContent=text;
+}
+const ownTune=()=>takeTune(music).catch(error=>sayTune(message('player.tune-failed',{title:music.title,reason:error.message})));
+if(music)ownTune();
