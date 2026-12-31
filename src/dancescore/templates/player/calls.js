@@ -28,19 +28,22 @@ function callAt(count,index,end){
   const elapsed=current?count-current['action-start']:Infinity;
   return {current,upcoming,elapsed,nextMove,nextStart,speaking:elapsed<0?current:null};
 }
-// The beats of the lead-in, in the bars of the dance, fill one by one until the dance starts.
+// The beats of the lead-in, the first of each bar larger, light one by one. They stand where the
+// call's label will, and give way to it: from there the call counts the beats that are left.
 const beatRow=$('lead-in-beats');
 function drawLeadIn(){
   const beats=-firstCount,bar=dance['counts-per-bar'];
-  if(beatRow.children.length!==beats)beatRow.replaceChildren(...Array.from({length:beats},(_,k)=>{
-    const beat=document.createElement('i');
-    if(k && (beats-k)%bar===0)beat.className='bar';
-    return beat;
-  }));
-  const at=Math.floor(time)-firstCount;
+  if(beatRow.children.length!==beats){
+    beatRow.style.setProperty('--beats',beats);
+    beatRow.replaceChildren(...Array.from({length:beats},(_,k)=>
+      Object.assign(document.createElement('i'),{className:(beats-k)%bar===0?'downbeat':''})));
+  }
+  // At rest before the start no beat has sounded.
+  const at=playing||time>firstCount?Math.floor(time)-firstCount:-1;
   [...beatRow.children].forEach((beat,k)=>{
-    beat.classList.toggle('past',k<at);
-    beat.classList.toggle('now',k===at);
+    beat.classList.toggle('lit',k<=at);
+    // A beat swells as it lights and settles before the next, by the dance clock.
+    /** @type {HTMLElement} */(beat).style.scale=k===at && !reducedMotion.matches?String(1+.45*(1-ease((time-Math.floor(time))/.7))):'';
   });
 }
 function drawCue(){

@@ -1,0 +1,29 @@
+/* A box with a search over a list to choose from. The list scrolls under the search. */
+.picker{box-sizing:border-box;width:min(440px,95vw);max-height:88dvh;padding:0;border:1px solid var(--edge);border-radius:8px;background:var(--card);color:var(--ink)}
+.picker[open]{display:flex;flex-direction:column;height:min(620px,88dvh)}
+.picker::backdrop{background:var(--dialog-shade)}
+.picker>*{flex:none}
+.picker h2{display:flex;align-items:center;justify-content:space-between;margin:0;padding:6px 8px 6px 20px;font:400 26px/1.2 var(--title)}
+.picker h2 .word{width:auto;height:32px;margin-inline:auto 4px;padding:0 12px;border-radius:16px;color:var(--accent);font:650 14px var(--text)}
+.picker h2 .word[hidden]{display:none}
+.picker h2 button:not(.word){display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted)}
+.picker h2 button:hover{background:var(--wash);color:var(--accent)}
+.picker h2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.picker input{margin:2px 20px 10px;padding:9px 11px;border:1px solid var(--edge);border-radius:var(--round);background:var(--bg);color:inherit;
+  font:16px var(--text)}
+.picker input::placeholder{color:var(--muted);opacity:1}
+.picker input:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+.picker [role=status]{margin:0 20px 8px;color:var(--amber);font-size:13px;opacity:1}
+.picker [role=status]:empty{display:none}
+.picker [role=listbox]{flex:1;min-height:0;outline:none;overflow:auto;padding:0 8px 10px;border-top:1px solid var(--edge)}
+.picker [role=option]{display:flex;align-items:center;gap:12px;min-height:44px;box-sizing:border-box;padding:6px 12px;scroll-margin:36px 0 4px;cursor:pointer;
+  border-radius:var(--round);color:inherit;text-decoration:none;font:16px/1.25 var(--text)}
+.picker [role=option]>small{margin-left:auto;max-width:55%;color:var(--muted);font-size:13px;text-align:right}
+.picker .at{background:var(--wash)}
+.picker [aria-selected="true"]{color:var(--accent);font-weight:700}
+.picker [aria-selected="true"]::after{content:"";flex:none;width:5px;height:9px;margin:0 3px 3px 0;
+  border-bottom:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
+.picker h3{position:sticky;top:0;z-index:1;margin:8px 0 0;padding:8px 12px 5px;border-top:1px solid var(--edge);background:var(--card);
+  color:var(--muted);font:600 13px/1.3 var(--text)}
+.picker h3:first-child{margin-top:0;border-top:0}
+.picker [role=listbox] p{padding:12px;color:var(--muted)}

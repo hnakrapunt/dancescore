@@ -13,6 +13,7 @@
     "src/dancescore/templates/types.d.ts",
     "src/dancescore/templates/messages.js",
     "src/dancescore/templates/escape.js",
+    "src/dancescore/templates/picker.js",
     "src/dancescore/templates/app.d.ts",
     "src/dancescore/templates/app.js",
     "src/dancescore/templates/tune.js",

@@ -298,7 +298,7 @@ function savedDance(name, selection) {
     };
   });
 }
-function setSource(key,value){
+function setSource(key,value,entry=false){
   const url=new URL(location.href),before=danceAddress();
   const libraryDance=hosted && key==='score';
   for(const param of ['score','url','dance','edit'])url.searchParams.delete(param);
@@ -306,8 +306,8 @@ function setSource(key,value){
   if(!libraryDance)url.searchParams.set(key,value);
   // A tune chosen for one dance is not for the next.
   if(danceAddress(url)!==before)url.searchParams.delete('tune');
-  // A dance opened from the library page is a new entry, so Back returns to the library.
-  if(location.href.split('#')[0]===libraryAddress && url.href.split('#')[0]!==libraryAddress)history.pushState(null,'',url);
+  // A dance opened from the library page or from another dance is a new entry, for Back to return.
+  if((entry || location.href.split('#')[0]===libraryAddress) && url.href.split('#')[0]!==location.href.split('#')[0])history.pushState(null,'',url);
   else history.replaceState(null,'',url);
 }
 // Which dance the address names, whatever else it says.
@@ -400,7 +400,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
       result=await compile(sources,name);
     }
     if(id!==generation)return;
-    if(!result.error)setSource(key,value);
+    if(!result.error)setSource(key,value,!frame.hidden);
     await display(result,name,async()=>sources??=await libraryFiles(value));
   }catch(error){
     if(id===generation)$('notice').textContent=error instanceof TypeError
@@ -419,13 +419,83 @@ function setGlyph(plan){
   const marks=plan.map(([role,x,y])=>mark[role](x,y)).join('');
   return `<svg class="plan" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">${marks}</svg>`;
 }
+const NOTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l10-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>';
+// The dances under the shape of their set, the shapes in the order the library of formations gives
+// them, and each shape's dances by title without a leading article.
+function libraryGroups(){
+  const sortKey=title=>title.replace(/^(the|an?|la|le) /i,'');
+  const entries=Object.entries(catalog).sort(([,a],[,b])=>a.order-b.order || sortKey(a.title).localeCompare(sortKey(b.title)));
+  return Object.entries(Object.groupBy(entries,([,{group}])=>group));
+}
+const detailOf=({label,couples,units,author})=>[label,`${couples} ${units}`,author].filter(Boolean).join(', ');
+const searchedIn=(slug,{title,formation,label,group,couples,units,author,tune,aliases=[]})=>
+  plain([slug,title,formation.replaceAll('-',' '),label,group,`${couples} ${units}`,author,tune,...aliases].join(' '));
+const linkTo=slug=>hosted?scorePath(slug):'?score='+encodeURIComponent(slug);
+// The book opens the dances over the one that is open, which goes on until another is chosen.
+const switcher=/** @type {HTMLDialogElement} */($('switcher'));
+const dancePicker=listPicker(switcher,{draw:drawDances,pick:goTo});
+const isOpen=row=>danceAddress(new URL(row.href))===danceAddress();
+function danceRow(slug,entry){
+  const row=document.createElement('a'),words=document.createElement('span'),played=document.createElement('small');
+  const name=document.createElement('b'),detail=document.createElement('small');
+  row.id='dance-'+slug;
+  row.setAttribute('role','option');
+  row.tabIndex=-1;
+  row.href=linkTo(slug);
+  row.dataset.slug=slug;
+  row.setAttribute('aria-selected',String(isOpen(row)));
+  name.textContent=entry.title;
+  detail.textContent=detailOf(entry);
+  words.append(name,detail);
+  played.className='played';
+  if(entry.tune){
+    played.innerHTML=NOTE;
+    played.dataset.hint='Tune: '+entry.tune;
+    played.setAttribute('aria-label',played.dataset.hint);
+  }else played.textContent='No tune';
+  row.innerHTML=setGlyph(entry.plan);
+  row.append(words,played);
+  return row;
+}
+function linkRow(address){
+  const row=document.createElement('a');
+  row.id='dance-link';
+  row.setAttribute('role','option');
+  row.tabIndex=-1;
+  row.dataset.url=row.textContent=address;
+  return row;
+}
+function drawDances(){
+  const typed=dancePicker.typed(),words=dancePicker.words();
+  if(typed.includes('://'))return dancePicker.fill([['',[linkRow(typed)]]],undefined,'');
+  if(!catalog)return dancePicker.fill([],undefined,message('app.library-failed'));
+  /** @type {[string,HTMLAnchorElement[]][]} */
+  const groups=libraryGroups().map(([heading,entries])=>[heading,entries
+    .filter(([slug,entry])=>words.every(word=>searchedIn(slug,entry).includes(word))).map(([slug,entry])=>danceRow(slug,entry))]);
+  const rows=groups.flatMap(([,rows])=>rows),starts=({dataset})=>plain(catalog[dataset.slug].title).startsWith(words.join(' '));
+  dancePicker.fill(groups.filter(([,rows])=>rows.length),words.length?rows.find(starts):rows.find(isOpen),message('app.no-matches'));
+}
+async function goTo(row){
+  const {slug,url}=row.dataset;
+  switcher.close();
+  if(slug && isOpen(row) || !await mayLeave())return;
+  stopEditing();
+  if(slug)openScore('score',slug);
+  else openScore('url',url);
+}
+// The player has the keys again, unless they were the editor's.
+switcher.onclose=()=>{if(!leaving.open && !editor.contains(document.activeElement))frame.contentWindow.focus();};
+$('browse').onclick=()=>dancePicker.open();
+Object.assign($('to-library'),{href:libraryAddress});
+$('to-library').onclick=async event=>{
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  switcher.close();
+  if(!await mayLeave())return;
+  stopEditing();
+  toLibrary();
+};
 async function setupLibrary(){
-  // The library is a page with its own address, and the book goes to it.
-  $('browse').onclick=async()=>{
-    if(!await mayLeave())return;
-    stopEditing();
-    toLibrary();
-  };
   // Back and forward move between the library and a dance like any two pages.
   onpopstate=()=>{if(!wentBack())location.reload();};
   // What is typed into the search is a link when it has a scheme.
@@ -458,36 +528,34 @@ async function setupLibrary(){
     $('filter').oninput=()=>{$('go').hidden=!link();};
     return;
   }
-  // Dances are grouped by the shape of the set, and sorted by title without a leading article.
-  const sortKey=title=>title.replace(/^(the|an?|la|le) /i,'');
-  const entries=Object.entries(catalog).sort((a,b)=>sortKey(a[1].title).localeCompare(sortKey(b[1].title)));
-  const searchable=text=>text.toLowerCase().replaceAll("’","'");
-  // The headings come in the order the library of formations gives them.
-  const groups=new Map(Object.values(catalog).sort((a,b)=>a.order-b.order).map(({group})=>[group,[]]));
-  for(const [slug,entry] of entries){
+  if(switcher.open)drawDances();
+  for(const [heading,entries] of libraryGroups()){
+    const title=document.createElement('h3');
+    title.textContent=heading;
+    $('scores').append(title,...entries.map(([slug,entry])=>cardOf(slug,entry)));
+  }
+  function cardOf(slug,entry){
     const row=document.createElement('div');
     const play=document.createElement('a');
-    const {label,group}=entry;
     const name=document.createElement('b');
     name.textContent=entry.title;
     play.setAttribute('aria-label',entry.title);
     play.setAttribute('aria-description',entry.tune?`Tune: ${entry.tune}`:'No tune');
     const detail=document.createElement('small');
-    detail.textContent=[label,`${entry.couples} ${entry.units}`,entry.author].filter(Boolean).join(', ');
+    detail.textContent=detailOf(entry);
     const words=document.createElement('span');
     // Every card says what the dance is played to, or that it has no tune of its own.
     const tune=document.createElement('small');
     tune.className='played';
     tune.classList.toggle('none',!entry.tune);
-    tune.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l10-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>';
+    tune.innerHTML=NOTE;
     tune.append(entry.tune||'No tune');
     words.append(name,detail,tune);
     // A wide page shows each dance as a card with a still of its defining moment.
     play.innerHTML=`<span class="thumb">${entry.thumb||''}</span>`+setGlyph(entry.plan);
     play.append(words);
-    row.dataset.search=searchable([slug,entry.title,entry.formation.replaceAll('-',' '),label,group,
-      `${entry.couples} ${entry.units}`,entry.author,entry.tune,...(entry.aliases||[])].join(' '));
-    play.href=hosted?scorePath(slug):'?score='+encodeURIComponent(slug);
+    row.dataset.search=searchedIn(slug,entry);
+    play.href=linkTo(slug);
     play.onclick=event=>{
       if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
       event.preventDefault();
@@ -511,16 +579,10 @@ async function setupLibrary(){
       source.setAttribute('aria-label','Download '+name);
       row.append(source);
     }
-    groups.get(group).push(row);
-  }
-  for(const [group,rows] of groups){
-    if(!rows.length)continue;
-    const heading=document.createElement('h3');
-    heading.textContent=group;
-    $('scores').append(heading,...rows);
+    return row;
   }
   function filterScores(){
-    const words=searchable($('filter').value).trim().split(/\s+/);
+    const words=plain($('filter').value).trim().split(/\s+/);
     const rows=[...$('scores').querySelectorAll('div')];
     for(const row of rows)row.hidden=!words.every(word=>row.dataset.search.includes(word));
     // A heading shows while any dance under it does.
@@ -673,7 +735,7 @@ acceptDrop(document);
 document.addEventListener('keydown',event=>{
   // Keys typed into the editor are the editor's. From its list, the player still answers to its
   // letters, but not to the keys that go from place to place.
-  if(event.defaultPrevented)return;
+  if(event.defaultPrevented || switcher.open)return;
   if(event.target.closest?.('#editor') &&
     (!event.target.matches('.grip,#editor') || /^(Arrow|Home|End|Page)/.test(event.key)))return;
   if(editing && event.key==='Escape')return fold();
@@ -683,7 +745,7 @@ frame.onload=()=>{
   const doc=frame.contentDocument;
   // The player takes the keys, unless they are already going to the editor.
   if(!editor.contains(document.activeElement))frame.contentWindow.focus();
-  // While a dance is edited, Escape folds the open move and does not leave for the library.
+  // While a dance is edited, Escape folds the open move wherever the focus is.
   frame.contentWindow.addEventListener('keydown',wholeDanceKeys,true);
   frame.contentWindow.addEventListener('keydown',event=>{
     if(!editing || event.key!=='Escape')return;

@@ -166,7 +166,7 @@ tune:
 player:
   outdated: This can’t be danced yet. The list shows why.
   no-music: This dance has no music
-  own-tune: This dance’s own
+  own-tune: Default
   unknown-tune: "The library has no tune called “{name}”."
   tune-failed: "Could not play {title}: {reason}."
   rendering: An export is already being rendered.

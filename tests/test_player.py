@@ -1887,16 +1887,24 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             assert page.evaluate("heardAt") == [-2, -1]
             page.keyboard.press("Home")
             give("short.mid", [(0, 96, 60, 0), (96, 96, 64, 0)], lead=6)
-            # Its beats fill one by one until the dance starts, and are gone once it has.
+            # Its beats light one by one until the first call, which counts the ones left.
             beats = page.locator("#lead-in-beats")
             expect(beats.locator("i")).to_have_count(6)
+            name = page.locator("#cue")
+            page.wait_for_function("!document.getAnimations().length")
+            top = name.bounding_box()["y"]
+            called = 0
             for count in range(-6, 0):
                 page.evaluate(f"dancescore.seek({count})")
-                expect(beats).to_be_visible()
-                expect(beats.locator("i.past")).to_have_count(count + 6)
-                expect(beats.locator("i.now")).to_have_count(1)
+                expect(beats.locator("i.lit")).to_have_count(0 if count == -6 else count + 7)
+                assert beats.is_visible() != page.locator("#beat").is_visible()
+                assert name.bounding_box()["y"] == pytest.approx(top, abs=1)
+                called += page.locator("#beat").is_visible()
+            assert 0 < called < 6
+            # The first move's name stays where it is as the dance starts.
             page.evaluate("dancescore.seek(0)")
             expect(beats).to_be_hidden()
+            assert page.locator("#figure").bounding_box()["y"] == pytest.approx(top, abs=1)
             page.evaluate("dancescore.seek(dancescore.first)")
             assert page.evaluate("[dancescore.first, dancescore.time]") == [-6, -6]
             # One key mutes the music, which gives the dance its own lead-in back, and the same
@@ -2240,10 +2248,11 @@ def test_keyboard_works_the_library_and_the_player(built):
             expect(paths).to_have_attribute("aria-pressed", "true")
             page.keyboard.press("Escape")
             expect(player.locator("#keys")).to_be_hidden()
-            # Slash goes back to the library, ready to search.
+            # Slash asks for another dance, ready to search, and goes nowhere.
+            address = page.url
             page.keyboard.press("/")
-            expect(page).to_have_url(base)
-            expect(page.locator("#filter")).to_be_focused()
+            expect(page.locator("#switcher input")).to_be_focused()
+            assert page.url == address
         finally:
             browser.close()
 
@@ -2327,8 +2336,8 @@ def test_hosted_library_url_and_local_selection(built):
             assert page.frames[1].evaluate("dancescore.time") == -3
             assert player.locator("#zoom").count() == 0
             assert "zoom" not in dict(parse_qsl(urlsplit(page.url).query))
-            # The library is a page of its own: the book goes to its address, and Back returns.
-            player.locator("#browse").click()
+            # The library is a page of its own, with its own address, and Back returns.
+            to_library(page)
             expect(page.locator("#library")).to_be_visible()
             assert urlsplit(page.url).path == "/dancescore/" and not urlsplit(page.url).query
             page.go_back()
@@ -2381,9 +2390,10 @@ def test_hosted_library_url_and_local_selection(built):
             # Only a visitor's own YAML needs the compiler.
             assert "/dancescore/compiled/custom.json" in fetched
             assert "/dancescore/compiler.gz" not in fetched
+            # A link opens from a dance as it does from the library.
             player.locator("#browse").click()
-            page.locator("#filter").fill(remote)
-            page.get_by_role("button", name="Open link").click()
+            page.locator("#switcher input").fill(remote)
+            page.keyboard.press("Enter")
             expect(player.locator("h1")).to_have_text("Lantern Ring", timeout=20000)
             expect(page).to_have_title("Lantern Ring")
             assert "/dancescore/compiler.gz" in fetched
@@ -2393,7 +2403,7 @@ def test_hosted_library_url_and_local_selection(built):
             assert params["url"] == remote and "score" not in params
             page.reload()
             expect(player.locator("h1")).to_have_text("Lantern Ring", timeout=20000)
-            player.locator("#browse").click()
+            to_library(page)
             page.locator("#filter").fill("file:///tmp/secret.yaml")
             page.get_by_role("button", name="Open link").click()
             expect(page.locator("#notice")).to_contain_text("HTTPS")
@@ -2779,6 +2789,16 @@ def choose(field, words):
     field.page.keyboard.press("Enter")
 
 
+def to_library(page):
+    page.frame_locator("#player").locator("#browse").click()
+    page.get_by_role("link", name="Go to library page").click()
+
+
+def to_another(page):
+    page.frame_locator("#player").locator("#browse").click()
+    page.locator("#switcher [role=option]").filter(has_text="Figure Eights").click()
+
+
 def editing_page(browser, built, hosted):
     """The built app, on the website or as the offline file, saving by download."""
     base = "https://example.org/dancescore/"
@@ -3137,6 +3157,12 @@ def test_escape_closes_one_thing_and_is_never_left_to_the_browser(built):
                 assert frame.evaluate(escape), opened
                 expect(player.locator(opened)).to_be_hidden()
                 expect(player.locator("h1")).to_be_visible()
+            # With nothing open it does nothing: it is no way to leave the dance.
+            address = page.url
+            assert frame.evaluate(escape)
+            page.wait_for_timeout(300)
+            assert page.url == address
+            expect(player.locator("h1")).to_be_visible()
             page.keyboard.press("e")
             page.wait_for_function("() => editing?.shown", timeout=90000)
             page.locator(".move .length").first.click()
@@ -3146,6 +3172,70 @@ def test_escape_closes_one_thing_and_is_never_left_to_the_browser(built):
             assert page.evaluate(escape)
             assert frame.evaluate(escape)
             expect(page.locator("#editor")).to_be_visible()
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("hosted", [True, False], ids=["website", "offline app"])
+def test_another_dance_is_chosen_over_the_one_that_is_playing(built, hosted):
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = editing_page(browser, built, hosted)
+            page.locator("#scores").get_by_role("link", name="Orchard Lane", exact=True).click()
+            player, switcher = page.frame_locator("#player"), page.locator("#switcher")
+            heading, search = player.locator("h1"), switcher.locator("input")
+            rows, marked = switcher.locator("[role=option]"), switcher.locator(".at")
+            expect(heading).to_have_text("Orchard Lane", timeout=90000)
+            expect(page.locator("#loading")).to_be_hidden()
+            address, clock = page.url.split("&count")[0], "dancescore.time"
+            page.keyboard.press("Space")
+            frame = page.frames[1]
+            frame.wait_for_function(f"{clock} > -2")
+
+            # The list opens at the dance that is on, which plays on behind it.
+            page.keyboard.press("/")
+            expect(search).to_be_focused()
+            expect(rows).not_to_have_count(0)
+            expect(marked).to_contain_text("Orchard Lane")
+            expect(marked).to_have_attribute("aria-selected", "true")
+            began = frame.evaluate(clock)
+            frame.wait_for_function(f"{clock} > {began} + 1")
+            # What is typed is a search, and works nothing in the player.
+            page.keyboard.type("eights m9")
+            expect(search).to_have_value("eights m9")
+            expect(switcher).to_contain_text("No matching dances.")
+            page.keyboard.press("ControlOrMeta+a")
+            page.keyboard.type("eights")
+            expect(marked).to_contain_text("Figure Eights")
+            # Escape goes back to the dance, which has the keys again.
+            page.keyboard.press("Escape")
+            expect(switcher).to_be_hidden()
+            expect(heading).to_have_text("Orchard Lane")
+            began = frame.evaluate(clock)
+            frame.wait_for_function(f"{clock} > {began} + .5")
+            page.keyboard.press("Space")
+            stopped = frame.evaluate(clock)
+            page.wait_for_timeout(300)
+            assert frame.evaluate(clock) == stopped
+            # The dance that is on is not started again.
+            page.keyboard.press("/")
+            page.keyboard.press("Enter")
+            expect(switcher).to_be_hidden()
+            page.wait_for_timeout(300)
+            assert frame.evaluate(clock) == stopped
+
+            # Another takes its place, and Back returns.
+            page.keyboard.press("/")
+            page.keyboard.type("eights")
+            page.keyboard.press("Enter")
+            expect(heading).to_have_text("Figure Eights", timeout=90000)
+            expect(switcher).to_be_hidden()
+            page.go_back()
+            expect(heading).to_have_text("Orchard Lane", timeout=90000)
+            assert page.url.startswith(address.split("?count")[0])
         finally:
             browser.close()
 
@@ -3206,15 +3296,14 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
             expect(music).to_be_disabled()
             # The dance's own comes first, then those that go with it, then the rest and why.
             key.click()
-            expect(items).to_have_text(
-                ["No tuneThis dance’s own", "Orchard Air32 counts", "The Long Way"]
-            )
+            expect(items).to_have_text(["Orchard Air32 counts", "The Long Way"])
             expect(dialog.locator("h3")).to_have_text("40 counts, round is 32")
-            expect(items.first).to_have_attribute("aria-selected", "true")
-            # The arrows move one mark, from the tune that is playing, and the typing goes on.
+            # Nothing is chosen, so there is nothing to clear.
+            expect(dialog.locator("[aria-selected=true]")).to_have_count(0)
+            expect(dialog.get_by_role("button", name="Clear")).to_be_hidden()
+            # The arrows move one mark, and the typing goes on.
             marked = dialog.locator("#tune-list .at")
-            expect(marked).to_have_text("No tuneThis dance’s own")
-            page.keyboard.press("ArrowDown")
+            expect(marked).to_have_text("Orchard Air32 counts")
             page.keyboard.press("ArrowDown")
             expect(marked).to_have_text("The Long Way")
             expect(search).to_be_focused()
@@ -3246,9 +3335,23 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
             items.filter(has_text="Orchard Air").click()
             expect(music).to_have_attribute("aria-pressed", "true")
             expect(music).to_have_attribute("data-hint", "Music: Orchard Air")
-            page.keyboard.press("c")
-            items.first.click()
+            # The header names the tune, which opens the list, and clears it in one press.
+            named = player.locator("#tune-name")
+            expect(named).to_have_text("Orchard Air")
+            named.click()
+            expect(dialog.locator("[aria-selected=true]")).to_have_text("Orchard Air32 counts")
+            dialog.get_by_role("button", name="Clear").click()
+            expect(dialog.locator("[aria-selected=true]")).to_have_count(0)
+            page.keyboard.press("Escape")
             expect(music).to_be_disabled()
+            assert linked() is None
+            expect(named).to_have_text("Choose a tune")
+            named.click()
+            items.first.click()
+            expect(named).to_have_text("Orchard Air")
+            player.locator("#tune-clear").click()
+            expect(music).to_be_disabled()
+            expect(player.locator("#tune-clear")).to_be_hidden()
             assert linked() is None
             # A tune from elsewhere goes by its address. One that cannot be had says why, and
             # the tune before it stays.
@@ -3277,9 +3380,10 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
             expect(music).to_have_attribute("data-hint", "Music: Orchard Air", timeout=90000)
             page.keyboard.press("e")
             expect(page.locator("#editor").get_by_label("Tune", exact=True)).to_have_value(
-                "No tune", timeout=90000
+                "", timeout=90000
             )
             expect(key).to_be_hidden()
+            expect(named).to_be_hidden()
             assert linked() is None
         finally:
             browser.close()
@@ -3316,7 +3420,8 @@ def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
             page.wait_for_function("() => editing?.shown", timeout=90000)
             tune = editor.get_by_label("Tune", exact=True)
             said = editor.locator(".tune-said")
-            expect(tune).to_have_value("No tune")
+            expect(tune).to_have_value("")
+            expect(editor.get_by_role("button", name="Clear tune")).to_be_hidden()
             # Its open list stays inside the editor, which would slide sideways to show it.
             tune.click()
             assert editor.evaluate("e => [e.scrollWidth - e.clientWidth, e.scrollLeft]") == [0, 0]
@@ -3327,7 +3432,6 @@ def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
             options = editor.locator(".tune li[role=option]")
             expect(options).to_contain_text(
                 [
-                    "No tune",
                     "Orchard Air32 counts",
                     "The Long Way",
                 ]
@@ -3394,8 +3498,8 @@ def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
             expect(beats).to_have_value("4")
             assert page.evaluate("() => 'lead-in' in editing.document") is False
             page.wait_for_function("() => frame.contentWindow.dancescore?.first === -4")
-            tune.click()
-            options.first.click()
+            editor.get_by_role("button", name="Clear tune").click()
+            expect(tune).to_have_value("")
             expect(beats).to_have_count(0)
             assert (
                 page.evaluate("() => 'tune' in editing.document || 'lead-in' in editing.document")
@@ -3516,9 +3620,17 @@ def test_a_dance_is_edited_from_the_keyboard(built):
             assert names() == added
             press("ControlOrMeta+Shift+z")
             assert names() == before
+            # Both have a button, which works while there is something to go to.
+            back, again = editor.locator("#undo"), editor.locator("#redo")
+            expect(again).to_be_disabled()
+            back.click()
+            assert names() == added
+            again.click()
+            assert names() == before
             for _ in range(4):
                 press("ControlOrMeta+z")
             assert names() == before
+            expect(back).to_be_disabled()
 
             # Removing a move leaves another one open.
             moves.nth(2).locator(".length").click()
@@ -3867,7 +3979,8 @@ def test_changes_are_asked_about_in_the_app_before_they_are_left(built, hosted):
             edit_a_copy("Mine")
             ways = [
                 lambda: editor.get_by_role("button", name="Close").click(),
-                lambda: player.locator("#browse").click(),
+                lambda: to_library(page),
+                lambda: to_another(page),
                 lambda: page.go_back(),
                 lambda: page.go_back(),
                 lambda: page.set_input_files("#files", DANCES / "practice.dance.yaml"),
@@ -3878,7 +3991,7 @@ def test_changes_are_asked_about_in_the_app_before_they_are_left(built, hosted):
                 answer("Keep editing")
                 expect(title).to_have_value("Mine")
             # Escape is no way to lose anything, and is not the editor's while it asks.
-            player.locator("#browse").click()
+            to_library(page)
             expect(ask).to_be_visible()
             page.keyboard.press("Escape")
             expect(ask).to_be_hidden()
@@ -3892,7 +4005,7 @@ def test_changes_are_asked_about_in_the_app_before_they_are_left(built, hosted):
 
             # Saving first leaves with the changes in a file.
             edit_a_copy("Kept")
-            player.locator("#browse").click()
+            to_library(page)
             with page.expect_download() as download:
                 answer("Save file")
             assert "Kept" in Path(download.value.path()).read_text()

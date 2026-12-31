@@ -136,6 +136,8 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   /* The mark of a list to open. */
   #editor .chooser>.glyph{position:absolute;right:6px;top:50%;translate:0 -50%;color:var(--muted);pointer-events:none}
   #editor .chooser>input{padding-right:28px}
+  #editor .chooser>.clear{position:absolute;right:24px;top:50%;translate:0 -50%}
+  #editor .chooser:has(>.clear:not([hidden]))>input{padding-right:54px}
   /* A press on a move at rest opens the move. Its list opens from there. */
   #editor .move:not(.at) .chooser{pointer-events:none}
   #editor .move:not(.at) .chooser>.glyph{display:none}
@@ -303,6 +305,16 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   #notice {margin:10px clamp(12px,3vw,54px);white-space:pre-wrap;overflow-wrap:anywhere;max-height:18dvh;overflow:auto;
     color:var(--amber);font-size:13px;line-height:1.5}
   #notice:empty {display:none}
+  /* The dances to go to from the one that is open, which goes on behind them. */
+  #switcher .plan{flex:none;width:28px;height:28px;color:var(--muted)}
+  #switcher b{display:block;font-weight:600;overflow-wrap:anywhere}
+  #switcher [aria-selected="true"] b{font-weight:700}
+  #switcher span small{display:block;margin-top:1px;color:var(--muted);font:13px/1.3 var(--text)}
+  #switcher .played{flex:none;display:flex}
+  #switcher .played svg{width:17px;height:17px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #to-library{padding:12px 20px 13px;border-top:1px solid var(--edge);color:var(--accent);font-weight:600;text-decoration:none}
+  #to-library:hover{text-decoration:underline;text-underline-offset:.16em}
+  #to-library:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
   /* What to do with changes that are in no file yet, before they would be left behind. */
   #leave{box-sizing:border-box;width:min(440px,calc(100vw - 32px));padding:22px 24px 24px;border:1px solid var(--edge);border-radius:6px;
     background:var(--card);color:var(--ink)}
@@ -331,12 +343,13 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   @keyframes orbit {to{stroke-dashoffset:264}}
   @keyframes turn {to{transform:rotate(360deg)}}
   @media(prefers-reduced-motion:reduce){:is(#loading,.starting) :is(.pair,.arc){animation:none}}
+/* include picker.css */
 </style>
 <!-- Holds the file controls until a dance opens, when they move into the player's header. -->
 <header hidden>
   <span id="name"></span>
   <div id="file-tools">
-  <button id="browse" hidden data-hint="Dance library" aria-label="Dance library"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg></button>
+  <button id="browse" hidden data-hint="Choose a dance" aria-label="Choose a dance"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg></button>
   <button id="edit" hidden data-hint="Edit a copy" aria-label="Edit a copy"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span>Edit a copy</span></button>
   <button id="reconnect" hidden data-hint="Read original" aria-label="Read original"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 15-2l1 2V4m0 6h-6M20 14a8 8 0 0 1-15 2l-1-2v6m0-6h6"/></svg></button>
   </div>
@@ -374,6 +387,12 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
     <button value="stay" class="plain">Keep editing</button>
   </form>
 </dialog>
+<dialog id="switcher" class="picker" aria-label="Choose a dance">
+  <h2>Dances<button aria-label="Close" data-hint="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></h2>
+  <input role="combobox" aria-expanded="true" aria-controls="switcher-list" aria-autocomplete="list" aria-label="Search dances, or paste a link to a dance spec" placeholder="Search or paste link" autocomplete="off" spellcheck="false">
+  <div id="switcher-list" role="listbox" aria-label="Dances" tabindex="-1"></div>
+  <a id="to-library">Go to library page</a>
+</dialog>
 <div id="work">
   <aside id="editor" hidden aria-label="Dance editor" tabindex="-1"></aside>
   <iframe id="player" title="Dance player" hidden></iframe>
@@ -382,6 +401,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
 <script>
 /* include messages.js */
 /* include escape.js */
+/* include picker.js */
 /* include app.js */
 /* include tune.js */
 /* include editor.js */

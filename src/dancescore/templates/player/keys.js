@@ -39,8 +39,8 @@ const shortcuts=[
   {keys:['v'],shown:'V',does:'Save an MP4 video',run:()=>saveAs('mp4')},
   {keys:['t'],shown:'T',does:'Color theme',run:press('theme'),on:'theme'},
   {keys:['i'],shown:'I',does:'Source and notes',run:press('info'),on:'info'},
-  {keys:['/','Escape'],shown:'/ or Esc',does:'Dance library',run:press('browse')},
-  {keys:['?'],shown:'?',does:'Show these keys',run:()=>keysDialog.showModal()},
+  {keys:['/'],shown:'/',does:'Choose a dance',run:press('browse')},
+  {keys:['?'],shown:'?',does:'Show these keys',run:press('show-keys'),on:'show-keys'},
 ];
 const keysDialog=$('keys');
 // The page that opened the dance can have keys of its own, which are listed before these.
@@ -50,6 +50,7 @@ function listKeys(){
     [Object.assign(document.createElement('dt'),{textContent:shown}),Object.assign(document.createElement('dd'),{textContent:does})]));
 }
 listKeys();
+$('show-keys').onclick=()=>keysDialog.showModal();
 keysDialog.querySelector('button').onclick=()=>keysDialog.close();
 for(const {keys,on} of shortcuts)if(on)$(on).setAttribute('aria-keyshortcuts',
   keys.map(key=>key===' '?'Space':key.length===1?key.toUpperCase():key).join(' '));

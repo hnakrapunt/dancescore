@@ -29,7 +29,8 @@ function make(tag,{hint,...props}={},...children){
 // A figure in a sequence is its name alone, or its name with the parameters it changes.
 // The editor's own icons, all drawn in one square, so they line up with one another.
 const ICONS={remove:'M7 7l10 10M17 7L7 17',fold:'M6 15l6-6 6 6',more:'M6 9l6 6 6-6',add:'M12 5v14M5 12h14',
-  reset:'M5 5v5h5M5.5 10a7 7 0 1 1-.5 4',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01'};
+  reset:'M5 5v5h5M5.5 10a7 7 0 1 1-.5 4',undo:'M9 5L4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3',redo:'M15 5l5 5-5 5M20 10H10a5 5 0 0 0 0 10h3',
+  grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01'};
 function drawn(path,className){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   const line=document.createElementNS(svg.namespaceURI,'path');
@@ -262,6 +263,7 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
   };
   // The focus can be put here without opening the list.
   let resting=false;
+  box.choose=choose;
   box.rest=()=>{
     resting=true;
     input.focus();
@@ -406,7 +408,7 @@ function lineKeys(event){
   run();
 }
 const APPLE=/Mac|iPhone|iPad/.test(navigator.platform),withKey=key=>APPLE?`⌘${key}`:`Ctrl+${key}`;
-const ALT=APPLE?'⌥':'Alt+';
+const REDO=APPLE?'⇧⌘Z':'Ctrl+Shift+Z',ALT=APPLE?'⌥':'Alt+';
 const EDIT_KEYS=[{keys:['e'],shown:'E',does:'Edit a copy',run:()=>editButton.click()}];
 const LIST_KEYS=[
   {keys:['e'],shown:'E',does:'Switch between the list and the dance',run:switchSides},
@@ -416,7 +418,7 @@ const LIST_KEYS=[
   {shown:'Delete in the list',does:'Remove a move or a section'},
   {shown:`${ALT}↑ ${ALT}↓ in the list`,does:'Move it up or down'},
   {shown:'Esc in the list',does:'Close the open move'},
-  {shown:withKey('Z'),does:`Undo, or redo with ${APPLE?'⇧⌘Z':'Ctrl+Shift+Z'}`},
+  {shown:withKey('Z'),does:`Undo, or redo with ${REDO}`},
   {shown:withKey('S'),does:'Save file'},
 ];
 // Whether an open dance can be edited, or is being, and the keys that go with it.
@@ -439,7 +441,7 @@ for(const kind of /** @type {const} */(['change','focusin','focusout']))editor.a
 // Saving and undoing work wherever the focus is.
 function wholeDanceKeys(event){
   const key=event.key.toLowerCase();
-  if(!editing || loading.open || leaving.open || event.altKey || !(event.ctrlKey || event.metaKey))return;
+  if(!editing || loading.open || leaving.open || switcher.open || event.altKey || !(event.ctrlKey || event.metaKey))return;
   const back=key==='z' && !event.shiftKey,again=key==='z' && event.shiftKey || key==='y' && event.ctrlKey;
   if(key!=='s' && !((back || again) && !typing))return;
   event.preventDefault();
@@ -688,9 +690,9 @@ function tuneField(){
     beats.append(setting('Lead-in beats',{...allowed.fields['lead-in'],default:marked},dance['lead-in'],value=>{setField('lead-in',value);changed();}));
     /** @type {HTMLElement} */(beats.firstElementChild).dataset.key='lead-in';
   };
-  const name=url=>url?tunes[url]?.title??url:'No tune';
+  const name=url=>url?tunes[url]?.title??url:'';
   const known=Object.keys(tunes).sort((a,b)=>name(a).localeCompare(name(b)));
-  const pick=chooser(['',...known],dance.tune??'',url=>{
+  const pick=chooser(known,dance.tune??'',url=>{
     setField('tune',url||undefined);
     // The beats before count one belong to the tune they were given for.
     setField('lead-in',undefined);
@@ -705,9 +707,16 @@ function tuneField(){
       said.className='tune-said off';
       said.textContent=message('tune.kept',{reason:why});
     }});
+  const clear=make('button',{className:'icon clear',hint:'Clear tune',ariaLabel:'Clear tune',onclick:()=>{
+    pick.choose('');
+    pick.rest();
+  }},icon('remove'));
+  pick.querySelector('input').placeholder='Choose a tune';
+  pick.append(clear);
   let telling=0;
   box.tell=async()=>{
     const turn=++telling,tune=dance.tune;
+    clear.hidden=!tune;
     const {refused,warned,noted,lead,marked}=tune?await measure(tune,dance['lead-in']).catch(error=>/** @type {Measured} */({refused:whyNot(error)})):{};
     if(turn!==telling)return;
     said.className='tune-said'+(refused||warned?' off':'');
@@ -746,6 +755,8 @@ function drawEditor(){
   const line=focused?.closest('.move,.section')?.where;
   const top=make('div',{className:'bar'},
     make('div',{className:'whose'},make('b',{textContent:editing.copy?'Editing a copy':'New dance'}),make('small',{id:'kept',role:'status'})),
+    make('button',{id:'undo',className:'icon',hint:`Undo (${withKey('Z')})`,ariaLabel:'Undo',onclick:()=>undo('past')},icon('undo')),
+    make('button',{id:'redo',className:'icon',hint:`Redo (${REDO})`,ariaLabel:'Redo',onclick:()=>undo('future')},icon('redo')),
     make('button',{className:'plain switch',onclick:()=>watch(!editor.classList.contains('watching'))}),
     make('button',{textContent:'Save file',hint:withKey('S'),onclick:saveDance}),
     make('button',{className:'plain',textContent:'Close',onclick:closeEditor}));
@@ -1021,7 +1032,8 @@ async function preview(){
 }
 // Whether what has been written is in a file yet.
 function tellKept(){
-  const {copy,dirty,saved}=editing;
+  const {copy,dirty,saved,past,future}=editing;
+  for(const [id,steps] of /** @type {const} */([['undo',past],['redo',future]]))if($(id))$(id).disabled=!steps.length;
   const kept=editing.said.at?.length?message('editor.saved-unfinished',{name:saved}):message('editor.saved',{name:saved});
   $('kept')?.replaceChildren(!dirty && saved?kept:!dirty && copy?message('editor.unchanged'):message('editor.not-saved'));
 }

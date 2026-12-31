@@ -9,6 +9,8 @@ interface HTMLElement {
   where?: Place;
   // Gives a list's field the focus without opening it.
   rest?(): void;
+  // Takes a choice of a list, as a press on it does.
+  choose?(choice: string): void;
   // Brings what an element says up to date.
   tell?(): void;
   addEventListener<K extends keyof HTMLElementEventMap>(type: K,
