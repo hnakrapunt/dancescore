@@ -18,6 +18,7 @@ const loopCues=prompts.concat(prompts.filter(c=>c.round===1).map(c=>({...c,start
 const roundStart=()=>Math.max(0,Math.min(dance['duration-counts']-cycle,
   Math.floor((stoppingAt!==null && time===stoppingAt && !playing?time-.0001:time)/cycle)*cycle));
 let stoppingAt=null;
+const roundEnd=()=>(Math.floor(Math.max(0,time)/cycle)+1)*cycle;
 const wholeCount=n=>Math.max(firstCount,Math.min(endCount,Math.floor(n)));
 let time=firstCount;
 let playing=false,last=null,metronome=false,audio=null,ticked=-Infinity;

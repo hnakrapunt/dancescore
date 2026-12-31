@@ -10,12 +10,12 @@ function tick(now){
   tickAhead();
   playAhead();
   if(playing && last!==null && !loader?.open){
-    if(stoppingAt===null)stoppingAt=(Math.floor(Math.max(0,time)/cycle)+1)*cycle;
+    if(stoppingAt===null)stoppingAt=roundEnd();
     time+=(now-last)/1000*dance.tempo/60*speed;
     if(time>=stoppingAt){
       if(looping){
         if(time>=dance['duration-counts']){time%=dance['duration-counts'];lapOn();}
-        stoppingAt=(Math.floor(time/cycle)+1)*cycle;
+        stoppingAt=roundEnd();
       }else{
         time=Math.ceil(stoppingAt);
         playing=false;

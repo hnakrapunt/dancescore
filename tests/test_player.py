@@ -1715,14 +1715,12 @@ def test_switches_show_their_state_and_touch_devices_share_the_gif(tmp_path):
             browser.close()
 
 
-def midi(
-    notes, *, division=96, quarter=500000, signature=(4, 2), upbeat=0, volumes=(), count_one=None
-):
+def midi(notes, *, division=96, quarter=500000, signature=(4, 2), upbeat=0, volumes=(), markers=()):
     """A one-track MIDI file of (start tick, length in ticks, pitch, channel) notes.
 
     An upbeat is that many ticks in a short bar of its own before the first whole bar.
-    Volumes are (tick, channel, setting) changes of a channel's volume. A marker can say at
-    which tick count one falls.
+    Volumes are (tick, channel, setting) changes of a channel's volume. Markers
+    are (tick, name).
     """
 
     def varlen(value):
@@ -1740,7 +1738,10 @@ def midi(
             *([(0, -1, meter(1, 3))] if upbeat else []),
             (upbeat, -1, meter(*signature)),
             *((tick, -1, bytes([0xB0 | channel, 7, level])) for tick, channel, level in volumes),
-            *([(count_one, -1, b"\xff\x06\x09Count one")] if count_one is not None else []),
+            *(
+                (tick, -1, b"\xff\x06" + bytes([len(name)]) + name.encode())
+                for tick, name in markers
+            ),
             *(
                 event
                 for start, length, pitch, channel in notes
@@ -1818,9 +1819,9 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
                 };
             }""")
 
-            def give(name, notes, lead=0):
+            def give(name, notes, lead=0, **options):
                 """The dance's tune, as the player holds it once read."""
-                data = list(midi(notes, quarter=pace))
+                data = list(midi(notes, quarter=pace, **options))
                 page.evaluate(
                     "([data, name, beats]) => { tune = readTune(new Uint8Array(data), dance.tempo);"
                     " tuneName = name; lead = beats; markMusic(); wakeSound(); }",
@@ -1877,6 +1878,31 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             expect(music).to_have_attribute("aria-pressed", "false")
             music.click()
             expect(music).to_have_attribute("aria-pressed", "true")
+
+            # A pick-up marked at the end of the tune leads into each time through but the first,
+            # and is left out where the music is about to stop.
+            looped = page.locator("#loop")
+            rounds = page.evaluate("cycle")
+            assert rounds % 4 == 0
+            give(
+                "pick-up.mid",
+                [(0, 96, 60, 0), (336, 48, 59, 0)],
+                markers=[(336, "Pick-up")],
+            )
+            for loops in (True, False):
+                if (looped.get_attribute("aria-pressed") == "true") != loops:
+                    page.keyboard.press("r")
+                for start, goes_on in ((0, True), (rounds - 4, loops)):
+                    page.evaluate(f"sang.length = 0; heardAt.length = 0; seek({start})")
+                    page.keyboard.press("k")
+                    page.wait_for_function("sang.length > 0")
+                    page.wait_for_function(
+                        f"!playing || dancescore.time > {start + 3.9} || dancescore.time < {start}"
+                    )
+                    if page.evaluate("playing"):
+                        page.keyboard.press("k")
+                    pick_ups = page.evaluate("sang.filter(([start]) => start === 3.5).length")
+                    assert pick_ups == goes_on, (loops, start)
 
             # A longer tune is cut off where the dance ends.
             last = counts - 1
@@ -3042,7 +3068,9 @@ def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
 
     served = {
         "/reel.mid": midi([(k * 96, 96, 60, 0) for k in range(66)]),
-        "/marked.mid": midi([(k * 96, 96, 60, 0) for k in range(44)], count_one=4 * 96),
+        "/marked.mid": midi(
+            [(k * 96, 96, 60, 0) for k in range(44)], markers=[(4 * 96, "Count one")]
+        ),
         "/page.mid": b"<!doctype html>",
     }
 

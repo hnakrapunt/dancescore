@@ -25,7 +25,8 @@ function sing({pitch,force},when,length){
 }
 // Notes are given to the sound clock a little ahead, as the metronome's ticks are. The tune's
 // lead-in beats and its upbeat sound before count one. A tune shorter than the dance goes round
-// again from count one's beat, in whole bars and without the upbeat, and it stops with the dance.
+// again from count one's beat, in whole bars and without the lead-in, and it stops with the dance.
+// The pick-up at its end is played only on the way into another time through.
 function playAhead(){
   if(!tune||muted||!playing||exporting||audio?.state!=='running'){
     if(sung!==null)hush();
@@ -36,12 +37,13 @@ function playAhead(){
   // After a jump the tune picks up from the new count.
   if(sung===null||time<heard||time>heard+1){hush();sung=time-.1;}
   heard=time;
-  const period=periodOf(tune,lead);
+  const period=periodOf(tune,lead),stops=looping?Infinity:stoppingAt??roundEnd();
   for(let lap=Math.max(0,Math.floor(sung/period));!lap||lap*period<=ahead;lap++){
     for(const note of tune.notes){
       const start=note.start-lead+lap*period;
       if(start>ahead)break;
       if(start<=sung||start>=last||(lap && note.start<lead))continue;
+      if(note.start>tune.again-.01 && (lap+1)*period>stops-.01)continue;
       sing(note,audio.currentTime+Math.max(0,start-time)/rate,(Math.min(start+note.end-note.start,last)-start)/rate);
     }
   }

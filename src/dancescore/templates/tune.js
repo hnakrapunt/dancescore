@@ -1,7 +1,8 @@
 // Reading tunes, for the player and the editor alike.
 // The dance sets the pace, so a file's own tempo only helps to find its beat.
-// The marker a file can carry where the dance begins. The beats before it are the lead-in.
-const COUNT_ONE='Count one';
+// The markers a file can carry. The beats before count one are the lead-in. The notes from the
+// pick-up on, at the end of the tune, lead back to count one when the tune goes round again.
+const COUNT_ONE='Count one',PICK_UP='Pick-up';
 const compound=(beats,note)=>note>=8 && beats>3 && beats%3===0;
 // The notes of a standard MIDI file, timed in beats from its first whole bar, so the notes of
 // an upbeat come before beat zero. Percussion is left out.
@@ -13,7 +14,8 @@ function readTune(bytes,tempo){
   if(division&0x8000)throw new Error(message('tune.film-frames'));
   const played=[];
   const signatures=[],volumes=[];
-  let quarter=null,length=0,one=null;
+  const marked=new Map();
+  let quarter=null,length=0;
   for(let at=8+view.getUint32(4);at+8<=bytes.length;){
     const end=Math.min(bytes.length,at+8+view.getUint32(at+4)),isTrack=tag(at)==='MTrk';
     at+=8;
@@ -30,7 +32,10 @@ function readTune(bytes,tempo){
       if(status===0xff){
         const kind=bytes[at++],length=number();
         if(kind===0x51)quarter??=view.getUint32(at-1)&0xffffff;
-        if(kind===6 && String.fromCharCode(...bytes.subarray(at,at+length)).trim().toLowerCase()===COUNT_ONE.toLowerCase())one??=tick;
+        if(kind===6){
+          const name=String.fromCharCode(...bytes.subarray(at,at+length)).trim().toLowerCase();
+          if(!marked.has(name))marked.set(name,tick);
+        }
         if(kind===0x58)signatures.push({tick,beats:bytes[at],note:2**bytes[at+1]});
         at+=length;
       }else if(status===0xf0||status===0xf7)at+=number();
@@ -73,7 +78,9 @@ function readTune(bytes,tempo){
   const notes=played.map(({start,end,channel,force,pitch})=>
     ({pitch,force:force*volume({start,channel}),start:(start-zero)/ticks,end:(end-zero)/ticks}))
     .sort((a,b)=>a.start-b.start);
-  return {notes,beats:Math.max(...notes.map(({end})=>end)),bar:division*4/note*beats/ticks,lead:one===null?0:(one-zero)/ticks,zero,ticks};
+  const beatOf=(name,otherwise)=>marked.has(name.toLowerCase())?(marked.get(name.toLowerCase())-zero)/ticks:otherwise;
+  return {notes,beats:Math.max(...notes.map(({end})=>end)),bar:division*4/note*beats/ticks,
+    lead:beatOf(COUNT_ONE,0),again:beatOf(PICK_UP,Infinity),zero,ticks};
 }
 // How many counts a tune lasts before it goes round again: whole bars from count one's beat.
 const periodOf=({bar,beats},lead)=>bar*Math.max(1,Math.ceil((beats-lead-.05)/bar));
