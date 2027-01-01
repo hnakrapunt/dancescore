@@ -184,3 +184,72 @@ figures:
     description: The ones change places, passing by the shoulder. `with` says which end they are at.
     call: "Ones, cross"
     teaching: "Ones change places, passing {shoulder} shoulders."
+  couples-slip-up-in-turn:
+    motion: couples-slip-in-turn
+    formations:
+      - three-couple-set
+    defaults:
+      counts: 12
+      direction: up
+    parameters:
+      direction:
+        enum:
+          - up
+    description: >-
+      Each couple in turn, from the top, takes both hands and slips up the room.
+    call: "Slip up, ones first"
+    teaching: >-
+      Take both hands with your partner and slip four slips up, the top couple first, then the middle, then the bottom.
+  couples-slip-down-in-turn:
+    extends: couples-slip-up-in-turn
+    defaults:
+      direction: down
+    parameters:
+      direction:
+        enum:
+          - down
+    description: >-
+      Each couple in turn, from the bottom, takes both hands and slips down the room.
+    call: "Slip back down"
+    teaching: >-
+      Take both hands with your partner and slip four slips down, the bottom couple first, then the middle, then the top.
+  corners-change-in-turn:
+    motion: corners-change-in-turn
+    formations:
+      - three-couple-set
+    defaults:
+      counts: 12
+    description: >-
+      The man at the top and the woman at the bottom change places, then the other two corners, then the middle couple.
+    call: "Corners change"
+    teaching: >-
+      First man and last lady change places, then first lady and last man, then the middle couple.
+  men-hey:
+    motion: hey-on-one-side
+    formations:
+      - three-couple-set
+    defaults:
+      counts: 16
+      who: men
+    parameters:
+      who:
+        enum:
+          - men
+    description: >-
+      The three men dance a hey along their own line.
+    call: "Men, hey"
+    teaching: >-
+      Men dance a single hey along your line. The top man faces down and the others face up.
+  women-hey:
+    extends: men-hey
+    defaults:
+      who: women
+    parameters:
+      who:
+        enum:
+          - women
+    description: >-
+      The three women dance a hey along their own line.
+    call: "Ladies, hey"
+    teaching: >-
+      Ladies dance a single hey along your line. The top lady faces down and the others face up.

@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Sellenger's Round
+formation: circle
+couples: 6
+repeats: 1
+tempo: 112
+tune: https://hnakrapunt.github.io/dancescore/tunes/sellengers-round.mid
+source:
+  url: https://playforddances.com/dances/sellengers-round/
+  author: John Playford, 1657
+  notes: >-
+    Four verses with the same chorus.
+sections:
+  - label: 1A
+    counts: 16
+    sequence:
+      - all-circle-left
+      - all-circle-right
+  - label: 1B
+    counts: 32
+    sequence:
+      - singles-in-and-back
+      - partner-set
+      - turn-single-right
+      - singles-in-and-back
+      - partner-set
+      - turn-single-right
+  - label: 2A
+    counts: 16
+    sequence:
+      - into-the-middle-and-back
+      - into-the-middle-and-back
+  - label: 2B
+    counts: 32
+    sequence:
+      - singles-in-and-back
+      - partner-set
+      - turn-single-right
+      - singles-in-and-back
+      - partner-set
+      - turn-single-right
+  - label: 3A
+    counts: 16
+    sequence:
+      - side-right
+      - side-left
+  - label: 3B
+    counts: 32
+    sequence:
+      - singles-in-and-back
+      - partner-set
+      - turn-single-right
+      - singles-in-and-back
+      - partner-set
+      - turn-single-right
+  - label: 4A
+    counts: 16
+    sequence:
+      - partner-right-elbow-swing
+      - partner-left-elbow-swing
+  - label: 4B
+    counts: 32
+    sequence:
+      - singles-in-and-back
+      - partner-set
+      - turn-single-right
+      - singles-in-and-back
+      - partner-set
+      - turn-single-right

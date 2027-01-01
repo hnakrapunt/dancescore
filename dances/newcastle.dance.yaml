@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Newcastle
+formation: round-for-four
+couples: 4
+repeats: 1
+tempo: 112
+tune: https://hnakrapunt.github.io/dancescore/tunes/newcastle.mid
+source:
+  url: https://playforddances.com/dances/newcastle/
+  author: John Playford, 1651
+sections:
+  - label: 1A
+    counts: 32
+    sequence:
+      - into-the-middle-and-back
+      - partner-set
+      - corner-set
+      - into-the-middle-and-back
+      - partner-set
+      - corner-set
+  - label: 1B
+    counts: 32
+    sequence:
+      - partner-right-elbow-swing:
+          counts: 4
+      - men-star-women-ring
+      - partner-left-elbow-swing:
+          counts: 4
+      - women-star-men-ring
+  - label: 2A
+    counts: 32
+    sequence:
+      - beside-side-right
+      - beside-side-left-and-change
+      - corner-side-right
+      - corner-side-left-and-change
+  - label: 2B
+    counts: 32
+    sequence:
+      - arches-and-cast:
+          who: first-and-third
+      - arches-and-cast:
+          who: second-and-fourth
+  - label: 3A
+    counts: 32
+    sequence:
+      - beside-arm-right
+      - beside-arm-left-and-change
+      - corner-arm-right
+      - corner-arm-left-and-change
+  - label: 3B
+    counts: 32
+    sequence:
+      - lines-of-four-fall-back:
+          who: second-and-fourth
+      - turn-single-right
+      - lines-of-four-cross:
+          who: second-and-fourth
+      - lines-of-four-fall-back:
+          who: first-and-third
+      - turn-single-right
+      - lines-of-four-cross:
+          who: first-and-third

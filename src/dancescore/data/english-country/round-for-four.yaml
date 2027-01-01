@@ -1,0 +1,236 @@
+# yaml-language-server: $schema=../../../../schemas/library.schema.yaml
+# Four couples in a round who finish at home.
+format: dancescore-library/0.1
+id: english-country-round-for-four/1
+figures:
+  beside-set:
+    extends: partner-set
+    formations:
+      - round-for-four
+    defaults:
+      with: beside
+    parameters:
+      with:
+        enum:
+          - beside
+    description: >-
+      Set to whoever is beside you in the same place, right then left.
+    call: "Set to the one beside you"
+    teaching: >-
+      Face the one beside you and set, right and left.
+  corner-set:
+    extends: partner-set
+    formations:
+      - round-for-four
+    defaults:
+      with: corner
+    parameters:
+      with:
+        enum:
+          - corner
+    description: >-
+      Set to the corner, whoever stands next to you in the next place, right then left.
+    call: "Set to your corner"
+    teaching: >-
+      Face your corner and set, right and left.
+  men-star-women-ring:
+    motion: star-and-ring
+    formations:
+      - round-for-four
+    defaults:
+      counts: 12
+      who: men
+    parameters:
+      who:
+        enum:
+          - men
+    description: >-
+      The men go left hands across in the middle while the women go round outside to the left, until partners meet half way round.
+    call: "Men star, ladies round"
+    teaching: >-
+      Men put left hands across in the middle and go round, while the ladies go round the outside to the left, until you meet your partner.
+  women-star-men-ring:
+    extends: men-star-women-ring
+    defaults:
+      who: women
+    parameters:
+      who:
+        enum:
+          - women
+    description: >-
+      The women go right hands across in the middle while the men go round outside to the right, until partners meet half way round.
+    call: "Ladies star, men round"
+    teaching: >-
+      Ladies put right hands across in the middle and go round, while the men go round the outside to the right, until you meet your partner.
+  beside-side-right:
+    extends: side-right
+    formations:
+      - round-for-four
+    defaults:
+      with: beside
+    parameters:
+      with:
+        enum:
+          - beside
+    description: >-
+      Side right with whoever is beside you in the same place.
+    call: "Side right"
+    teaching: >-
+      Go forward to meet the one beside you right shoulder to right shoulder, and fall back.
+  corner-side-right:
+    extends: beside-side-right
+    defaults:
+      with: corner
+    parameters:
+      with:
+        enum:
+          - corner
+    description: >-
+      Side right with whoever stands next to you in the next place.
+    call: "Side right with the next"
+    teaching: >-
+      Go forward to meet the next one right shoulder to right shoulder, and fall back.
+  beside-side-left-and-change:
+    motion: side-and-change
+    formations:
+      - round-for-four
+    defaults:
+      counts: 8
+      shoulder: left
+      with: beside
+    parameters:
+      shoulder:
+        enum:
+          - left
+      with:
+        enum:
+          - beside
+    description: >-
+      Side left with whoever is beside you in the same place, and carry on past into each other's places.
+    call: "Side left and change places"
+    teaching: >-
+      Side left with the one beside you and carry on past into their place.
+  corner-side-left-and-change:
+    extends: beside-side-left-and-change
+    defaults:
+      with: corner
+    parameters:
+      with:
+        enum:
+          - corner
+    description: >-
+      Side left with whoever stands next to you in the next place, and carry on past into theirs.
+    call: "Side left and change places"
+    teaching: >-
+      Side left with this one and carry on past into their place.
+  beside-arm-right:
+    extends: partner-right-elbow-swing
+    formations:
+      - round-for-four
+    defaults:
+      with: beside
+    parameters:
+      with:
+        enum:
+          - beside
+    description: >-
+      Arm right with whoever is beside you in the same place.
+    call: "Arm right"
+    teaching: >-
+      Hook right elbows with the one beside you and go round {turns:times}.
+  corner-arm-right:
+    extends: beside-arm-right
+    defaults:
+      with: corner
+    parameters:
+      with:
+        enum:
+          - corner
+    description: >-
+      Arm right with whoever stands next to you in the next place.
+    call: "Arm right with the next"
+    teaching: >-
+      Hook right elbows with the next one and go round {turns:times}.
+  beside-arm-left-and-change:
+    extends: partner-left-elbow-swing
+    formations:
+      - round-for-four
+    defaults:
+      with: beside
+      turns: 1.5
+    parameters:
+      with:
+        enum:
+          - beside
+      turns:
+        enum:
+          - 1.5
+    description: >-
+      Arm left with whoever is beside you, once and a half, into each other's places.
+    call: "Arm left and change places"
+    teaching: >-
+      Hook left elbows with the one beside you and go round once and a half, into their place.
+  corner-arm-left-and-change:
+    extends: beside-arm-left-and-change
+    defaults:
+      with: corner
+    parameters:
+      with:
+        enum:
+          - corner
+    description: >-
+      Arm left with whoever stands next to you, once and a half, into each other's places.
+    call: "Arm left and change places"
+    teaching: >-
+      Hook left elbows with this one and go round once and a half, into their place.
+  arches-and-cast:
+    motion: arches-and-cast
+    formations:
+      - round-for-four
+    defaults:
+      counts: 16
+      who: first-and-third
+    parameters:
+      who:
+        enum:
+          - first-and-third
+          - second-and-fourth
+    description: >-
+      Two facing pairs lead in and out again to make arches. The others cast round behind, meet, come in under the arches and fall back to place.
+    call: "{who:first-and-third=First and third|second-and-fourth=Second and fourth} make arches, the others cast"
+    teaching: >-
+      {who:first-and-third=First and third|second-and-fourth=Second and fourth} couples, lead in with the one beside you, change hands, and lead out to make an arch. The others cast out, meet, come in under the arch and fall back to place.
+  lines-of-four-fall-back:
+    motion: lines-fall-back
+    formations:
+      - round-for-four
+    defaults:
+      counts: 8
+      who: second-and-fourth
+    parameters:
+      who:
+        enum:
+          - first-and-third
+          - second-and-fourth
+    description: >-
+      Two facing couples take hands with their corners in lines of four, which fall back and come forward.
+    call: "Lines, fall back"
+    teaching: >-
+      {who:first-and-third=First and third|second-and-fourth=Second and fourth} couples, take hands with your corners in lines of four. Fall back a double and come forward.
+  lines-of-four-cross:
+    motion: lines-cross
+    formations:
+      - round-for-four
+    defaults:
+      counts: 4
+      who: second-and-fourth
+    parameters:
+      who:
+        enum:
+          - first-and-third
+          - second-and-fourth
+    description: >-
+      From lines of four, all cross by the right shoulder to the place of the one they face.
+    call: "Cross over"
+    teaching: >-
+      Change places with the one you face in the other line, passing right shoulders.

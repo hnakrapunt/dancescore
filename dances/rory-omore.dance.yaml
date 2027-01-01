@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Rory O'More
+formation: duple-minor-proper
+couples: 6
+tempo: 112
+tune: https://hnakrapunt.github.io/dancescore/tunes/rory-omore.mid
+source:
+  url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=10701
+  author: Traditional
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - ones-cross-and-cast-to-a-wave
+  - label: A2
+    counts: 16
+    sequence:
+      - long-wave-balance
+      - long-wave-slide-right
+      - long-wave-balance
+      - long-wave-slide-left
+  - label: B1
+    counts: 16
+    sequence:
+      - contra-corners
+  - label: B2
+    counts: 16
+    sequence:
+      - ones-balance:
+          with: bottom
+      - ones-swing:
+          with: bottom
+          counts: 12

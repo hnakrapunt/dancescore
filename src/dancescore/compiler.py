@@ -158,9 +158,9 @@ def goals(shape, groups, order, before):
     size = len(shape["unit"])
     goal = [place[:2] for place in before]
     if shape["rounds"] == "minor-sets":
-        # The two units of each set change ends, each dancer staying on their own side.
+        # The first two units of each set change places, each dancer staying on their own side.
         for group in groups:
-            for i, other in zip(group, group[size:] + group[:size]):
+            for i, other in zip(group, group[size : 2 * size] + group[:size]):
                 goal[i] = [before[i][0], before[other][1]]
     elif shape["rounds"] == "to-the-bottom":
         for unit, place in zip(order[1:] + order[:1], order):
@@ -198,6 +198,26 @@ def check_end(library, formation, groups, waiting, order, before, origin, poses)
             }
             if not work_out(code, {**shared, **own}):
                 raise ProgressionError(reason)
+
+
+def minor_sets(order, directions, minor):
+    """The units that dance together, from the top: an active one going down the set and up to
+    `minor - 1` below it that are not."""
+    sets = []
+    for n, unit in enumerate(order):
+        below = itertools.takewhile(lambda c: directions[c] == -1, order[n + 1 : n + minor])
+        if directions[unit] == 1 and (others := list(below)):
+            sets.append([unit, *others])
+    return sets
+
+
+def turn_back(order, directions, minor, waited):
+    """Who is active in the next round, once one is over. A unit that waited at the bottom is so
+    no longer, and at the top one begins as soon as a whole set has gathered there."""
+    if order[-1] in waited:
+        directions[order[-1]] = -1
+    if all(directions[unit] == -1 for unit in order[:minor]):
+        directions[order[0]] = 1
 
 
 def compile_document(document, library, samples=8, paths=True, draft=False):
@@ -271,7 +291,8 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
     # The counts a couple waiting out takes to cross over, or the whole of a shorter round.
     crossing = min(8, cycle)
     dancers, poses = library.start(formation, couples)
-    directions = {c: 1 if c % 2 == 0 else -1 for c in range(couples)}
+    minor = shape["minor"]
+    directions = {c: 1 if c % minor == 0 else -1 for c in range(couples)}
     frames = [{"count": 0, "poses": deepcopy(poses), "hands": []}]
     events, cues, warnings = [], [], []
     longways_groups = []
@@ -289,10 +310,9 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
         order = sorted(range(couples), key=lambda c: sum(poses[i][1] for i in members(c)))
         groups, active_couples = [], set()
         if progressive:
-            for a, b in itertools.pairwise(order):
-                if directions[a] == 1 and directions[b] == -1:
-                    groups.append(members(a) + members(b))
-                    active_couples.update((a, b))
+            for units in minor_sets(order, directions, minor):
+                groups.append([i for c in units for i in members(c)])
+                active_couples.update(units)
         elif mixer:
             # IDs and colors stay with the original dancers. Each round a man's partner is
             # the woman he has come to stand beside.
@@ -304,11 +324,11 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
             active_couples = set(range(couples))
         waiting = [members(c) for c in order if c not in active_couples]
         if progressive:
-            # In floor order, each group is a hands four or a couple waiting out.
+            # In floor order, each group is a minor set or a couple waiting out.
             longways_groups.append(
                 sorted(groups + waiting, key=lambda g: order.index(g[0] // size))
             )
-        # A couple's place is the number a caller uses for it this round: ones and twos
+        # A couple's place is the number a caller uses for it this round: ones, twos and threes
         # within each minor set, with -1 for a couple waiting out.
         positions = [order.index(d["couple"]) if whole else d["couple"] for d in dancers]
         if progressive:
@@ -327,7 +347,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
             try:
                 # End effects run against the round's original positions, even across short figures.
                 local = movement_frames(movement, params, poses, dancers, groups, samples)
-                if improper and waiting:
+                if improper and waiting and waiting_progress < crossing:
                     for frame in local:
                         t = min(1, (waiting_progress + frame["count"]) / crossing)
                         for a, b in waiting:
@@ -344,7 +364,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                                 frame["poses"][i][:2] = [round(x, 5), round(y + aside, 5)]
                             frame["poses"][a][2] = angle_to(frame["poses"][a], frame["poses"][b])
                             frame["poses"][b][2] = angle_to(frame["poses"][b], frame["poses"][a])
-                elif waiting:
+                elif waiting and not improper and waiting_progress < 4:
                     # A couple who arrive at an end facing out of the set, as after leading up
                     # from an arch, turn toward each other to face back in while they wait.
                     # Anyone else left facing some other way, as after a star, turns the short
@@ -449,8 +469,8 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                 raise
             unfinished.append(str(exc))
         if progressive:
-            for out in waiting:
-                directions[out[0] // size] *= -1
+            after = sorted(order, key=lambda c: poses[size * c][1])
+            turn_back(after, directions, minor, {out[0] // size for out in waiting})
     # Nobody turns in an instant: a figure that ends by facing a new way turns to it in time.
     begun = {round(event["start"], 6) for event in events}
     opening = {k + 1 for k, frame in enumerate(frames) if round(frame["count"], 6) in begun}

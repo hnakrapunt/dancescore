@@ -34,6 +34,9 @@ shape:
   ring: Needs partners side by side around a circle
   circle: Needs everyone in one circle, men and women in turn
   line-of-four: Needs a line of four across the set
+  lines-across: Needs lines of three across the set, each with one of the ones in the middle
+  contra-corners: Needs the ones below the twos, in their places or in a long wave down the middle
+  round-for-four: Needs four couples evenly round a ring
   partners: Partner figure requires both members of each couple
   hands-four: "A figure with {who} requires hands four"
   pairs: "Needs two {who}s to dance together"

@@ -37,6 +37,12 @@ figures:
     teaching: Twos cast up round the ones, then lead back down the middle to place.
   cast-and-lead:
     extends: cast-down-and-return
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - triple-minor-proper
     description: Couples trade rows with the top couple casting outside.
     defaults:
       counts: 6
@@ -283,6 +289,12 @@ figures:
     teaching: The couple below cast up one place while the couple above lead down.
   ones-right-hand-turn:
     extends: ones-two-hand-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - triple-minor-proper
     defaults:
       direction: right
       hands: right

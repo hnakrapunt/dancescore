@@ -1,0 +1,213 @@
+# yaml-language-server: $schema=../../../../schemas/library.schema.yaml
+# Contra corners, waves and lines of three, led by the ones.
+format: dancescore-library/0.1
+id: english-country-contras/1
+figures:
+  contra-corners:
+    motion: contra-corners
+    formations:
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 16
+    description: >-
+      From below the twos, or from a long wave, the ones turn each other by the right, first corner by the left, each other again and second corner. Corners may be in the next set.
+    call: "Ones, turn contra corners"
+    teaching: >-
+      Ones turn by the right hand, then your first corner by the left, each other again, and your second corner. Finish on your own side.
+  ones-cross-and-cast-to-a-wave:
+    motion: cross-and-cast-to-a-wave
+    formations:
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 16
+    description: >-
+      The ones pull by, cast below the twos, cross up between them and cast round them again into one long wave down the middle.
+    call: "Ones cross, cast and cross up to a long wave"
+    teaching: >-
+      Ones pull by the right hand, cast down one place, cross up between the twos and cast off again into a long wave in the middle. Twos move up.
+  long-wave-balance:
+    motion: long-wave-balance
+    formations:
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 4
+    description: >-
+      The ones balance forward and back in a long wave down the middle.
+    call: "Balance the wave"
+    teaching: >-
+      Ones balance forward and back in the long wave.
+  long-wave-slide-right:
+    motion: long-wave-slide
+    formations:
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 4
+      direction: right
+    parameters:
+      direction:
+        enum:
+          - right
+    description: >-
+      Partners in a long wave slide right past each other, turning once round alone.
+    call: "Slide right"
+    teaching: >-
+      Ones slide to the right past your partner, turning once round as you go.
+  long-wave-slide-left:
+    extends: long-wave-slide-right
+    defaults:
+      direction: left
+    parameters:
+      direction:
+        enum:
+          - left
+    description: >-
+      Partners in a long wave slide left back past each other, turning once round alone.
+    call: "Slide left"
+    teaching: >-
+      Ones slide to the left back past your partner, turning once round as you go.
+  ones-turn-to-a-wave:
+    motion: turn-to-a-wave
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 4
+    description: >-
+      The ones turn by the right hand into the middle of a wave of four, and the twos take their left hands.
+    call: "Ones turn by the right to a wave"
+    teaching: >-
+      Ones turn half by the right hand and give your left hand to the nearest of the twos. Make a wave across the set.
+  wave-balance:
+    motion: wave-balance
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 4
+    description: >-
+      All four balance forward and back in a wave across the set.
+    call: "Balance the wave"
+    teaching: >-
+      Balance forward and back in the wave.
+  wave-neighbors-turn:
+    motion: wave-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+      with: neighbor
+      turns: 2
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: >-
+      From a wave, those at each end of it turn by the left hand, back to the same wave.
+    call: "Neighbors, by the left"
+    teaching: >-
+      Let go in the middle and turn the one in your left hand {turns:times}.
+  wave-ones-turn:
+    motion: wave-turn
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 4
+      with: partner
+      turns: 1
+    parameters:
+      with:
+        enum:
+          - partner
+    description: >-
+      From a wave, the ones turn by the right hand in the middle, back to the same wave.
+    call: "Ones, turn by the right"
+    teaching: >-
+      Ones turn by the right hand {turns:times} while the twos stand.
+  wave-ones-swing:
+    motion: wave-swing
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 8
+    description: >-
+      From a wave, the ones swing in the middle and finish side by side facing down.
+    call: "Ones, swing"
+    teaching: >-
+      Ones swing in the middle and finish facing down, the lady on the right.
+  ones-down-the-center-as-couples:
+    motion: couples-down-the-center
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 12
+    description: >-
+      From the middle, the ones lead down, turn as a couple and lead back up into a line of four between the twos. Follow it with hand-cast-off.
+    call: "Ones, down the center, turn as a couple"
+    teaching: >-
+      Ones lead down the center, turn as a couple and lead back up between the twos.
+  ones-turn-into-lines:
+    motion: turn-into-lines
+    formations:
+      - triple-minor-proper
+    defaults:
+      counts: 8
+    description: >-
+      The ones, in second place, turn three quarters by the right hand and fall back, one between the twos and one between the threes.
+    call: "Ones, turn into lines"
+    teaching: >-
+      Ones turn three quarters by the right hand and fall back into line, one between the twos and the other between the threes.
+  lines-of-three-along-the-set:
+    motion: lines-across-forward-and-back
+    formations:
+      - triple-minor-proper
+    defaults:
+      counts: 4
+      distance: 30
+    description: >-
+      The line of three above and the one below go forward and back along the set.
+    call: "Lines, forward and back"
+    teaching: >-
+      In lines of three across the set, go forward and back.
+  ones-turn-from-lines:
+    motion: turn-from-lines
+    formations:
+      - triple-minor-proper
+    defaults:
+      counts: 4
+    description: >-
+      The ones turn three quarters by the right hand from the lines of three, out to second place.
+    call: "Ones, turn to place"
+    teaching: >-
+      Ones turn three quarters by the right hand to second place.
+  lines-of-three-across-the-set:
+    motion: forward-and-back
+    formations:
+      - triple-minor-proper
+    defaults:
+      counts: 4
+      distance: 30
+    description: >-
+      The lines on each side go forward and back across the set.
+    call: "Lines, forward and back"
+    teaching: >-
+      Join hands along the sides and go forward and back.

@@ -54,6 +54,9 @@ The dance schema lists every identifier with its description, and your editor of
 | Any set of two couples | Circles, partner back-to-back, two-hand and single-hand partner turns, setting, long lines forward and back, three and four changes, right- and left-hand stars, waiting. |
 | Improper duple minor (contras) | Neighbor and partner balances and swings, and the two together under one call. Neighbor do-si-dos and allemandes, the ladies chain, a circle of three quarters. |
 | Duple minor | The ones go down the outside and back. A line of four walks down the hall and progresses with the ones arching for the twos. |
+| Duple minor, with the ones leading | Contra corners, a long wave down the middle with balances and slides, and a wave of four with turns, a balance and a swing. |
+| Triple minor | The ones turn and cast, and lines of three go forward and back across the set and along it. |
+| A round for four couples | Siding and arming that change places, a star inside a ring, arches, and lines of four that cross. |
 | A longways set danced as one | The top couple sashays down the set and back, reels the set, and casts off to an arch at the foot, as in the [Virginia Reel](../dances/virginia-reel.dance.yaml). |
 
 Two conventions worth knowing:
@@ -115,6 +118,8 @@ Figure and section lengths are whole counts. A call's `lead` may be timed to a q
 | `circle`, `double-circle` | Everyone finishes beside a partner. That is the same one, or a new one after an exchange: `toss` or `turn-under` passes to the next and `chain-and-turn` to the second along. A round can have more than one, and what follows each is danced with the new partner. Numbers and couple colors stay with the original dancers. |
 | `couples-facing-couples` | Couples face couples down the room, each woman on her partner’s right. A couple passes on to meet the next, as with `waltz-on`, and at either end turns about and waits a round. |
 | `three-couple-set`, `longways-set` | The whole set dances together and everyone finishes where they began. |
+| `triple-minor-proper` | The ones dance with the two couples below and go down a place each round. At the foot they dance with one couple. |
+| `two-couples-facing`, `round-for-four` | Two couples facing, or four in a ring. Everyone finishes where they began. |
 | `threes-facing-threes` | `couples` counts lines of three, a man between two women, each facing another down the room. A line passes through the one it faces, and at either end turns about and waits a round. The middle dancer’s right and left partners are whoever stands on that side as the line faces. |
 
 In a whole longways set, `reel-the-set` takes four counts a turn and is followed by `sashay-back`.

@@ -1,11 +1,62 @@
 """Angles and easing on the floor. Angles use SVG axes: 0 is up, and they grow clockwise."""
 
+from functools import lru_cache
 from itertools import pairwise
-from math import atan2, cos, degrees, dist, pi, sin
+from math import asin, atan2, cos, degrees, dist, pi, sin
 
 
 def angle_to(a, b):
     return degrees(atan2(b[0] - a[0], a[1] - b[1])) % 360
+
+
+@lru_cache(maxsize=4096)
+def woven(start, posts, end):
+    """The lines and arcs of a path from `start` round each post in turn to `end`, as each one's
+    length and how to find a point along it. A post is a centre, how wide to go round it, and 1
+    to go round it clockwise or -1 the other way."""
+    stops = [(start, 0, 1), *posts, (end, 0, 1)]
+    lines = []
+    for (a, r, way), (b, s, onward) in pairwise(stops):
+        apart = dist(a, b)
+        # The line touches both circles, leaving the one and joining the other the way it turns.
+        slant = max(-1, min(1, (way * r - onward * s) / apart)) if apart else 0
+        ahead = atan2(b[1] - a[1], b[0] - a[0]) + asin(slant)
+        normal = (sin(ahead), -cos(ahead))
+        lines.append(
+            (
+                (a[0] + way * r * normal[0], a[1] + way * r * normal[1]),
+                (b[0] + onward * s * normal[0], b[1] + onward * s * normal[1]),
+            )
+        )
+    legs = []
+    for k, (begin, finish) in enumerate(lines):
+        if k:
+            centre, r, way = posts[k - 1]
+            joined = lines[k - 1][1]
+            first = atan2(joined[1] - centre[1], joined[0] - centre[0])
+            last = atan2(begin[1] - centre[1], begin[0] - centre[0])
+            turn = way * (way * (last - first) % (2 * pi))
+            legs.append((abs(turn) * r, (centre, r, first, turn)))
+        legs.append((dist(begin, finish), (begin, finish)))
+    return tuple(legs)
+
+
+def weave(v, start, posts, end):
+    """Where a dancer is at `v`, from 0 to 1, walking evenly from `start` round each of the posts
+    to `end`."""
+    legs = woven(tuple(start), tuple((tuple(c), r, way) for c, r, way in posts), tuple(end))
+    left = min(1, max(0, v)) * sum(length for length, _ in legs)
+    for length, leg in legs:
+        if left <= length or leg is legs[-1][1]:
+            break
+        left -= length
+    share = min(1, left / length) if length else 1
+    if len(leg) == 2:
+        (x, y), (to_x, to_y) = leg
+        return x + (to_x - x) * share, y + (to_y - y) * share
+    centre, r, first, turn = leg
+    angle = first + turn * share
+    return centre[0] + r * cos(angle), centre[1] + r * sin(angle)
 
 
 def blend_angle(a, b, t):

@@ -26,6 +26,7 @@ properties:
     enum:
       - duple-minor-improper
       - duple-minor-proper
+      - triple-minor-proper
       - longways-proper
       - three-couple-proper
       - longways-set
@@ -33,7 +34,9 @@ properties:
       - two-couple-proper
       - two-couple-improper
       - circle
+      - round-for-four
       - couples-facing-couples
+      - two-couples-facing
       - double-circle
       - threes-facing-threes
     default: two-couple-proper
@@ -181,6 +184,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -270,6 +275,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -358,6 +365,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -446,6 +455,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -534,6 +545,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -622,6 +635,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -687,6 +702,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -752,6 +769,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -840,6 +859,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -928,6 +949,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -988,6 +1011,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -1057,6 +1082,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -1118,6 +1145,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -1220,6 +1249,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -1309,6 +1340,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -1397,6 +1430,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -1462,6 +1497,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -1536,6 +1573,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -1613,6 +1652,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -1690,6 +1731,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -1750,6 +1793,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -1815,6 +1860,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -1900,6 +1947,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -1968,6 +2017,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -2036,6 +2087,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -2124,6 +2177,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -2213,6 +2268,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - partner
             default: partner
@@ -2302,6 +2359,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -2362,6 +2421,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -2439,6 +2500,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -2516,6 +2579,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -2590,6 +2655,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -2658,6 +2725,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -2726,6 +2795,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -2815,6 +2886,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - neighbor
             default: neighbor
@@ -3456,6 +3529,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -3547,6 +3622,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -3623,6 +3700,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -3699,6 +3778,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -4060,6 +4141,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -4210,6 +4293,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -4300,6 +4385,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -4390,6 +4477,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -4457,6 +4546,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -4524,6 +4615,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -4693,6 +4786,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -4760,6 +4855,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -5844,6 +5941,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - women
             default: women
@@ -5932,6 +6031,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - women
             default: women
@@ -5997,6 +6098,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - women
             default: women
@@ -6085,6 +6188,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - men
             default: men
@@ -6173,6 +6278,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - men
             default: men
@@ -6238,6 +6345,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - men
             default: men
@@ -6277,6 +6386,786 @@ definitions:
       - men-do-si-do
     additionalProperties: false
     description: The two men do-si-do in the middle.
+  contra-corners:
+    type: string
+    const: contra-corners
+    description: >-
+      From below the twos, or from a long wave, the ones turn each other by the right, first corner by the left, each other
+      again and second corner. Corners may be in the next set.
+  contra-corners-with:
+    type: object
+    properties:
+      contra-corners:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 16
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - contra-corners
+    additionalProperties: false
+    description: >-
+      From below the twos, or from a long wave, the ones turn each other by the right, first corner by the left, each other
+      again and second corner. Corners may be in the next set.
+  ones-cross-and-cast-to-a-wave:
+    type: string
+    const: ones-cross-and-cast-to-a-wave
+    description: >-
+      The ones pull by, cast below the twos, cross up between them and cast round them again into one long wave down the middle.
+  ones-cross-and-cast-to-a-wave-with:
+    type: object
+    properties:
+      ones-cross-and-cast-to-a-wave:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 16
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - ones-cross-and-cast-to-a-wave
+    additionalProperties: false
+    description: >-
+      The ones pull by, cast below the twos, cross up between them and cast round them again into one long wave down the middle.
+  long-wave-balance:
+    type: string
+    const: long-wave-balance
+    description: >-
+      The ones balance forward and back in a long wave down the middle.
+  long-wave-balance-with:
+    type: object
+    properties:
+      long-wave-balance:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - long-wave-balance
+    additionalProperties: false
+    description: >-
+      The ones balance forward and back in a long wave down the middle.
+  long-wave-slide-right:
+    type: string
+    const: long-wave-slide-right
+    description: >-
+      Partners in a long wave slide right past each other, turning once round alone.
+  long-wave-slide-right-with:
+    type: object
+    properties:
+      long-wave-slide-right:
+        type: object
+        properties:
+          direction:
+            allOf:
+              - enum:
+                  - right
+                  - left
+              - enum:
+                  - right
+            default: right
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - long-wave-slide-right
+    additionalProperties: false
+    description: >-
+      Partners in a long wave slide right past each other, turning once round alone.
+  long-wave-slide-left:
+    type: string
+    const: long-wave-slide-left
+    description: >-
+      Partners in a long wave slide left back past each other, turning once round alone.
+  long-wave-slide-left-with:
+    type: object
+    properties:
+      long-wave-slide-left:
+        type: object
+        properties:
+          direction:
+            allOf:
+              - enum:
+                  - right
+                  - left
+              - enum:
+                  - left
+            default: left
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - long-wave-slide-left
+    additionalProperties: false
+    description: >-
+      Partners in a long wave slide left back past each other, turning once round alone.
+  ones-turn-to-a-wave:
+    type: string
+    const: ones-turn-to-a-wave
+    description: >-
+      The ones turn by the right hand into the middle of a wave of four, and the twos take their left hands.
+  ones-turn-to-a-wave-with:
+    type: object
+    properties:
+      ones-turn-to-a-wave:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - ones-turn-to-a-wave
+    additionalProperties: false
+    description: >-
+      The ones turn by the right hand into the middle of a wave of four, and the twos take their left hands.
+  wave-balance:
+    type: string
+    const: wave-balance
+    description: >-
+      All four balance forward and back in a wave across the set.
+  wave-balance-with:
+    type: object
+    properties:
+      wave-balance:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - wave-balance
+    additionalProperties: false
+    description: >-
+      All four balance forward and back in a wave across the set.
+  wave-neighbors-turn:
+    type: string
+    const: wave-neighbors-turn
+    description: >-
+      From a wave, those at each end of it turn by the left hand, back to the same wave.
+  wave-neighbors-turn-with:
+    type: object
+    properties:
+      wave-neighbors-turn:
+        type: object
+        properties:
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+              - enum:
+                  - neighbor
+            default: neighbor
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          turns:
+            type: number
+            enum:
+              - 1
+              - 2
+            default: 2
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - wave-neighbors-turn
+    additionalProperties: false
+    description: >-
+      From a wave, those at each end of it turn by the left hand, back to the same wave.
+  wave-ones-turn:
+    type: string
+    const: wave-ones-turn
+    description: >-
+      From a wave, the ones turn by the right hand in the middle, back to the same wave.
+  wave-ones-turn-with:
+    type: object
+    properties:
+      wave-ones-turn:
+        type: object
+        properties:
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+              - enum:
+                  - partner
+            default: partner
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          turns:
+            type: number
+            enum:
+              - 1
+              - 2
+            default: 1
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - wave-ones-turn
+    additionalProperties: false
+    description: >-
+      From a wave, the ones turn by the right hand in the middle, back to the same wave.
+  wave-ones-swing:
+    type: string
+    const: wave-ones-swing
+    description: >-
+      From a wave, the ones swing in the middle and finish side by side facing down.
+  wave-ones-swing-with:
+    type: object
+    properties:
+      wave-ones-swing:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - wave-ones-swing
+    additionalProperties: false
+    description: >-
+      From a wave, the ones swing in the middle and finish side by side facing down.
+  ones-down-the-center-as-couples:
+    type: string
+    const: ones-down-the-center-as-couples
+    description: >-
+      From the middle, the ones lead down, turn as a couple and lead back up into a line of four between the twos. Follow
+      it with hand-cast-off.
+  ones-down-the-center-as-couples-with:
+    type: object
+    properties:
+      ones-down-the-center-as-couples:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 12
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - ones-down-the-center-as-couples
+    additionalProperties: false
+    description: >-
+      From the middle, the ones lead down, turn as a couple and lead back up into a line of four between the twos. Follow
+      it with hand-cast-off.
+  ones-turn-into-lines:
+    type: string
+    const: ones-turn-into-lines
+    description: >-
+      The ones, in second place, turn three quarters by the right hand and fall back, one between the twos and one between
+      the threes.
+  ones-turn-into-lines-with:
+    type: object
+    properties:
+      ones-turn-into-lines:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - ones-turn-into-lines
+    additionalProperties: false
+    description: >-
+      The ones, in second place, turn three quarters by the right hand and fall back, one between the twos and one between
+      the threes.
+  lines-of-three-along-the-set:
+    type: string
+    const: lines-of-three-along-the-set
+    description: >-
+      The line of three above and the one below go forward and back along the set.
+  lines-of-three-along-the-set-with:
+    type: object
+    properties:
+      lines-of-three-along-the-set:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          distance:
+            type: number
+            minimum: 10
+            maximum: 40
+            default: 30
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - lines-of-three-along-the-set
+    additionalProperties: false
+    description: >-
+      The line of three above and the one below go forward and back along the set.
+  ones-turn-from-lines:
+    type: string
+    const: ones-turn-from-lines
+    description: >-
+      The ones turn three quarters by the right hand from the lines of three, out to second place.
+  ones-turn-from-lines-with:
+    type: object
+    properties:
+      ones-turn-from-lines:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - ones-turn-from-lines
+    additionalProperties: false
+    description: >-
+      The ones turn three quarters by the right hand from the lines of three, out to second place.
+  lines-of-three-across-the-set:
+    type: string
+    const: lines-of-three-across-the-set
+    description: >-
+      The lines on each side go forward and back across the set.
+  lines-of-three-across-the-set-with:
+    type: object
+    properties:
+      lines-of-three-across-the-set:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          distance:
+            type: number
+            minimum: 10
+            maximum: 40
+            default: 30
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - lines-of-three-across-the-set
+    additionalProperties: false
+    description: >-
+      The lines on each side go forward and back across the set.
   circle-left:
     type: string
     const: circle-left
@@ -8204,6 +9093,182 @@ definitions:
       - couples-pass-through
     additionalProperties: false
     description: Couples pass through the couple they face, by the right shoulder, to meet the next.
+  opposite-set:
+    type: string
+    const: opposite-set
+    description: >-
+      Set to the one you face in the other couple, right then left.
+  opposite-set-with:
+    type: object
+    properties:
+      opposite-set:
+        type: object
+        properties:
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+                  - men
+                  - women
+                  - right-partner
+                  - left-partner
+                  - top
+                  - bottom
+                  - beside
+                  - corner
+              - enum:
+                  - neighbor
+            default: neighbor
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - opposite-set
+    additionalProperties: false
+    description: >-
+      Set to the one you face in the other couple, right then left.
+  lead-partner-out-and-back:
+    type: string
+    const: lead-partner-out-and-back
+    description: >-
+      Each leads their partner away from the other couple, changes hands and leads back.
+  lead-partner-out-and-back-with:
+    type: object
+    properties:
+      lead-partner-out-and-back:
+        type: object
+        properties:
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+              - enum:
+                  - partner
+            default: partner
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - lead-partner-out-and-back
+    additionalProperties: false
+    description: >-
+      Each leads their partner away from the other couple, changes hands and leads back.
+  lead-opposite-out-and-back:
+    type: string
+    const: lead-opposite-out-and-back
+    description: >-
+      Each leads their opposite out to the side, changes hands and leads back.
+  lead-opposite-out-and-back-with:
+    type: object
+    properties:
+      lead-opposite-out-and-back:
+        type: object
+        properties:
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+              - enum:
+                  - neighbor
+            default: neighbor
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - lead-opposite-out-and-back
+    additionalProperties: false
+    description: >-
+      Each leads their opposite out to the side, changes hands and leads back.
   long-lines-forward-and-back:
     type: string
     const: long-lines-forward-and-back
@@ -8799,6 +9864,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - title: from the
                 enum:
                   - top
@@ -8840,6 +9907,278 @@ definitions:
       - head-couple-cross
     additionalProperties: false
     description: The ones change places, passing by the shoulder. `with` says which end they are at.
+  couples-slip-up-in-turn:
+    type: string
+    const: couples-slip-up-in-turn
+    description: >-
+      Each couple in turn, from the top, takes both hands and slips up the room.
+  couples-slip-up-in-turn-with:
+    type: object
+    properties:
+      couples-slip-up-in-turn:
+        type: object
+        properties:
+          direction:
+            allOf:
+              - enum:
+                  - up
+                  - down
+              - enum:
+                  - up
+            default: up
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 12
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - couples-slip-up-in-turn
+    additionalProperties: false
+    description: >-
+      Each couple in turn, from the top, takes both hands and slips up the room.
+  couples-slip-down-in-turn:
+    type: string
+    const: couples-slip-down-in-turn
+    description: >-
+      Each couple in turn, from the bottom, takes both hands and slips down the room.
+  couples-slip-down-in-turn-with:
+    type: object
+    properties:
+      couples-slip-down-in-turn:
+        type: object
+        properties:
+          direction:
+            allOf:
+              - enum:
+                  - up
+                  - down
+              - enum:
+                  - down
+            default: down
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 12
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - couples-slip-down-in-turn
+    additionalProperties: false
+    description: >-
+      Each couple in turn, from the bottom, takes both hands and slips down the room.
+  corners-change-in-turn:
+    type: string
+    const: corners-change-in-turn
+    description: >-
+      The man at the top and the woman at the bottom change places, then the other two corners, then the middle couple.
+  corners-change-in-turn-with:
+    type: object
+    properties:
+      corners-change-in-turn:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 12
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - corners-change-in-turn
+    additionalProperties: false
+    description: >-
+      The man at the top and the woman at the bottom change places, then the other two corners, then the middle couple.
+  men-hey:
+    type: string
+    const: men-hey
+    description: >-
+      The three men dance a hey along their own line.
+  men-hey-with:
+    type: object
+    properties:
+      men-hey:
+        type: object
+        properties:
+          who:
+            allOf:
+              - enum:
+                  - men
+                  - women
+              - enum:
+                  - men
+            default: men
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 16
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - men-hey
+    additionalProperties: false
+    description: >-
+      The three men dance a hey along their own line.
+  women-hey:
+    type: string
+    const: women-hey
+    description: >-
+      The three women dance a hey along their own line.
+  women-hey-with:
+    type: object
+    properties:
+      women-hey:
+        type: object
+        properties:
+          who:
+            allOf:
+              - enum:
+                  - men
+                  - women
+              - enum:
+                  - women
+            default: women
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 16
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - women-hey
+    additionalProperties: false
+    description: >-
+      The three women dance a hey along their own line.
   double-left:
     type: string
     const: double-left
@@ -9870,6 +11209,1126 @@ definitions:
       - women-turn-single-to-place
     additionalProperties: false
     description: The women, in the middle, turn single back out to the ring.
+  singles-in-and-back:
+    type: string
+    const: singles-in-and-back
+    description: >-
+      Hands joined in a ring, two singles into the middle and a double back.
+  singles-in-and-back-with:
+    type: object
+    properties:
+      singles-in-and-back:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          distance:
+            type: number
+            minimum: 10
+            maximum: 60
+            default: 50
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - singles-in-and-back
+    additionalProperties: false
+    description: >-
+      Hands joined in a ring, two singles into the middle and a double back.
+  beside-set:
+    type: string
+    const: beside-set
+    description: >-
+      Set to whoever is beside you in the same place, right then left.
+  beside-set-with:
+    type: object
+    properties:
+      beside-set:
+        type: object
+        properties:
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+                  - men
+                  - women
+                  - right-partner
+                  - left-partner
+                  - top
+                  - bottom
+                  - beside
+                  - corner
+              - enum:
+                  - beside
+            default: beside
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - beside-set
+    additionalProperties: false
+    description: >-
+      Set to whoever is beside you in the same place, right then left.
+  corner-set:
+    type: string
+    const: corner-set
+    description: >-
+      Set to the corner, whoever stands next to you in the next place, right then left.
+  corner-set-with:
+    type: object
+    properties:
+      corner-set:
+        type: object
+        properties:
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+                  - men
+                  - women
+                  - right-partner
+                  - left-partner
+                  - top
+                  - bottom
+                  - beside
+                  - corner
+              - enum:
+                  - corner
+            default: corner
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - corner-set
+    additionalProperties: false
+    description: >-
+      Set to the corner, whoever stands next to you in the next place, right then left.
+  men-star-women-ring:
+    type: string
+    const: men-star-women-ring
+    description: >-
+      The men go left hands across in the middle while the women go round outside to the left, until partners meet half way
+      round.
+  men-star-women-ring-with:
+    type: object
+    properties:
+      men-star-women-ring:
+        type: object
+        properties:
+          who:
+            allOf:
+              - enum:
+                  - men
+                  - women
+              - enum:
+                  - men
+            default: men
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 12
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - men-star-women-ring
+    additionalProperties: false
+    description: >-
+      The men go left hands across in the middle while the women go round outside to the left, until partners meet half way
+      round.
+  women-star-men-ring:
+    type: string
+    const: women-star-men-ring
+    description: >-
+      The women go right hands across in the middle while the men go round outside to the right, until partners meet half
+      way round.
+  women-star-men-ring-with:
+    type: object
+    properties:
+      women-star-men-ring:
+        type: object
+        properties:
+          who:
+            allOf:
+              - enum:
+                  - men
+                  - women
+              - enum:
+                  - women
+            default: women
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 12
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - women-star-men-ring
+    additionalProperties: false
+    description: >-
+      The women go right hands across in the middle while the men go round outside to the right, until partners meet half
+      way round.
+  beside-side-right:
+    type: string
+    const: beside-side-right
+    description: >-
+      Side right with whoever is beside you in the same place.
+  beside-side-right-with:
+    type: object
+    properties:
+      beside-side-right:
+        type: object
+        properties:
+          shoulder:
+            allOf:
+              - enum:
+                  - right
+                  - left
+              - enum:
+                  - right
+            default: right
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+                  - men
+                  - women
+                  - right-partner
+                  - left-partner
+                  - top
+                  - bottom
+                  - beside
+                  - corner
+              - enum:
+                  - beside
+            default: beside
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - beside-side-right
+    additionalProperties: false
+    description: >-
+      Side right with whoever is beside you in the same place.
+  corner-side-right:
+    type: string
+    const: corner-side-right
+    description: >-
+      Side right with whoever stands next to you in the next place.
+  corner-side-right-with:
+    type: object
+    properties:
+      corner-side-right:
+        type: object
+        properties:
+          shoulder:
+            allOf:
+              - enum:
+                  - right
+                  - left
+              - enum:
+                  - right
+            default: right
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+                  - men
+                  - women
+                  - right-partner
+                  - left-partner
+                  - top
+                  - bottom
+                  - beside
+                  - corner
+              - enum:
+                  - corner
+            default: corner
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - corner-side-right
+    additionalProperties: false
+    description: >-
+      Side right with whoever stands next to you in the next place.
+  beside-side-left-and-change:
+    type: string
+    const: beside-side-left-and-change
+    description: >-
+      Side left with whoever is beside you in the same place, and carry on past into each other's places.
+  beside-side-left-and-change-with:
+    type: object
+    properties:
+      beside-side-left-and-change:
+        type: object
+        properties:
+          shoulder:
+            allOf:
+              - enum:
+                  - left
+                  - right
+              - enum:
+                  - left
+            default: left
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+                  - men
+                  - women
+                  - right-partner
+                  - left-partner
+                  - top
+                  - bottom
+                  - beside
+                  - corner
+              - enum:
+                  - beside
+            default: beside
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - beside-side-left-and-change
+    additionalProperties: false
+    description: >-
+      Side left with whoever is beside you in the same place, and carry on past into each other's places.
+  corner-side-left-and-change:
+    type: string
+    const: corner-side-left-and-change
+    description: >-
+      Side left with whoever stands next to you in the next place, and carry on past into theirs.
+  corner-side-left-and-change-with:
+    type: object
+    properties:
+      corner-side-left-and-change:
+        type: object
+        properties:
+          shoulder:
+            allOf:
+              - enum:
+                  - left
+                  - right
+              - enum:
+                  - left
+            default: left
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+                  - men
+                  - women
+                  - right-partner
+                  - left-partner
+                  - top
+                  - bottom
+                  - beside
+                  - corner
+              - enum:
+                  - corner
+            default: corner
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - corner-side-left-and-change
+    additionalProperties: false
+    description: >-
+      Side left with whoever stands next to you in the next place, and carry on past into theirs.
+  beside-arm-right:
+    type: string
+    const: beside-arm-right
+    description: >-
+      Arm right with whoever is beside you in the same place.
+  beside-arm-right-with:
+    type: object
+    properties:
+      beside-arm-right:
+        type: object
+        properties:
+          turns:
+            type: number
+            enum:
+              - 0.5
+              - 1
+              - 1.5
+              - 2
+            default: 1
+          direction:
+            allOf:
+              - enum:
+                  - left
+                  - right
+              - enum:
+                  - right
+            default: right
+          hands:
+            allOf:
+              - enum:
+                  - both
+                  - right
+                  - left
+                  - none
+                  - right-elbow
+                  - left-elbow
+              - enum:
+                  - right-elbow
+            default: right-elbow
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+                  - men
+                  - women
+                  - right-partner
+                  - left-partner
+                  - top
+                  - bottom
+                  - beside
+                  - corner
+              - enum:
+                  - beside
+            default: beside
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - beside-arm-right
+    additionalProperties: false
+    description: >-
+      Arm right with whoever is beside you in the same place.
+  corner-arm-right:
+    type: string
+    const: corner-arm-right
+    description: >-
+      Arm right with whoever stands next to you in the next place.
+  corner-arm-right-with:
+    type: object
+    properties:
+      corner-arm-right:
+        type: object
+        properties:
+          turns:
+            type: number
+            enum:
+              - 0.5
+              - 1
+              - 1.5
+              - 2
+            default: 1
+          direction:
+            allOf:
+              - enum:
+                  - left
+                  - right
+              - enum:
+                  - right
+            default: right
+          hands:
+            allOf:
+              - enum:
+                  - both
+                  - right
+                  - left
+                  - none
+                  - right-elbow
+                  - left-elbow
+              - enum:
+                  - right-elbow
+            default: right-elbow
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+                  - men
+                  - women
+                  - right-partner
+                  - left-partner
+                  - top
+                  - bottom
+                  - beside
+                  - corner
+              - enum:
+                  - corner
+            default: corner
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - corner-arm-right
+    additionalProperties: false
+    description: >-
+      Arm right with whoever stands next to you in the next place.
+  beside-arm-left-and-change:
+    type: string
+    const: beside-arm-left-and-change
+    description: >-
+      Arm left with whoever is beside you, once and a half, into each other's places.
+  beside-arm-left-and-change-with:
+    type: object
+    properties:
+      beside-arm-left-and-change:
+        type: object
+        properties:
+          turns:
+            allOf:
+              - type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+              - enum:
+                  - 1.5
+            default: 1.5
+          direction:
+            allOf:
+              - enum:
+                  - left
+                  - right
+              - enum:
+                  - left
+            default: left
+          hands:
+            allOf:
+              - enum:
+                  - both
+                  - right
+                  - left
+                  - none
+                  - right-elbow
+                  - left-elbow
+              - enum:
+                  - left-elbow
+            default: left-elbow
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+                  - men
+                  - women
+                  - right-partner
+                  - left-partner
+                  - top
+                  - bottom
+                  - beside
+                  - corner
+              - enum:
+                  - beside
+            default: beside
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - beside-arm-left-and-change
+    additionalProperties: false
+    description: >-
+      Arm left with whoever is beside you, once and a half, into each other's places.
+  corner-arm-left-and-change:
+    type: string
+    const: corner-arm-left-and-change
+    description: >-
+      Arm left with whoever stands next to you, once and a half, into each other's places.
+  corner-arm-left-and-change-with:
+    type: object
+    properties:
+      corner-arm-left-and-change:
+        type: object
+        properties:
+          turns:
+            allOf:
+              - type: number
+                enum:
+                  - 0.5
+                  - 1
+                  - 1.5
+                  - 2
+              - enum:
+                  - 1.5
+            default: 1.5
+          direction:
+            allOf:
+              - enum:
+                  - left
+                  - right
+              - enum:
+                  - left
+            default: left
+          hands:
+            allOf:
+              - enum:
+                  - both
+                  - right
+                  - left
+                  - none
+                  - right-elbow
+                  - left-elbow
+              - enum:
+                  - left-elbow
+            default: left-elbow
+          with:
+            allOf:
+              - enum:
+                  - partner
+                  - neighbor
+                  - men
+                  - women
+                  - right-partner
+                  - left-partner
+                  - top
+                  - bottom
+                  - beside
+                  - corner
+              - enum:
+                  - corner
+            default: corner
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - corner-arm-left-and-change
+    additionalProperties: false
+    description: >-
+      Arm left with whoever stands next to you, once and a half, into each other's places.
+  arches-and-cast:
+    type: string
+    const: arches-and-cast
+    description: >-
+      Two facing pairs lead in and out again to make arches. The others cast round behind, meet, come in under the arches
+      and fall back to place.
+  arches-and-cast-with:
+    type: object
+    properties:
+      arches-and-cast:
+        type: object
+        properties:
+          who:
+            enum:
+              - first-and-third
+              - second-and-fourth
+            default: first-and-third
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 16
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - arches-and-cast
+    additionalProperties: false
+    description: >-
+      Two facing pairs lead in and out again to make arches. The others cast round behind, meet, come in under the arches
+      and fall back to place.
+  lines-of-four-fall-back:
+    type: string
+    const: lines-of-four-fall-back
+    description: >-
+      Two facing couples take hands with their corners in lines of four, which fall back and come forward.
+  lines-of-four-fall-back-with:
+    type: object
+    properties:
+      lines-of-four-fall-back:
+        type: object
+        properties:
+          who:
+            enum:
+              - first-and-third
+              - second-and-fourth
+            default: second-and-fourth
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 8
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - lines-of-four-fall-back
+    additionalProperties: false
+    description: >-
+      Two facing couples take hands with their corners in lines of four, which fall back and come forward.
+  lines-of-four-cross:
+    type: string
+    const: lines-of-four-cross
+    description: >-
+      From lines of four, all cross by the right shoulder to the place of the one they face.
+  lines-of-four-cross-with:
+    type: object
+    properties:
+      lines-of-four-cross:
+        type: object
+        properties:
+          who:
+            enum:
+              - first-and-third
+              - second-and-fourth
+            default: second-and-fourth
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+            default: 4
+          lead:
+            type: number
+            minimum: 1
+            maximum: 16
+            multipleOf: 0.25
+            description: Start this call this many counts early, overriding calling.lead.
+        additionalProperties: false
+    required:
+      - lines-of-four-cross
+    additionalProperties: false
+    description: >-
+      From lines of four, all cross by the right shoulder to the place of the one they face.
   set-on-the-right:
     type: string
     const: set-on-the-right
@@ -9891,6 +12350,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - right-partner
             default: right-partner
@@ -9951,6 +12412,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - left-partner
             default: left-partner
@@ -10042,6 +12505,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - right-partner
             default: right-partner
@@ -10133,6 +12598,8 @@ definitions:
                   - left-partner
                   - top
                   - bottom
+                  - beside
+                  - corner
               - enum:
                   - left-partner
             default: left-partner
@@ -10815,6 +13282,28 @@ allOf:
               - $ref: '#/definitions/men-allemande-left-with'
               - $ref: '#/definitions/men-do-si-do'
               - $ref: '#/definitions/men-do-si-do-with'
+              - $ref: '#/definitions/contra-corners'
+              - $ref: '#/definitions/contra-corners-with'
+              - $ref: '#/definitions/ones-cross-and-cast-to-a-wave'
+              - $ref: '#/definitions/ones-cross-and-cast-to-a-wave-with'
+              - $ref: '#/definitions/long-wave-balance'
+              - $ref: '#/definitions/long-wave-balance-with'
+              - $ref: '#/definitions/long-wave-slide-right'
+              - $ref: '#/definitions/long-wave-slide-right-with'
+              - $ref: '#/definitions/long-wave-slide-left'
+              - $ref: '#/definitions/long-wave-slide-left-with'
+              - $ref: '#/definitions/ones-turn-to-a-wave'
+              - $ref: '#/definitions/ones-turn-to-a-wave-with'
+              - $ref: '#/definitions/wave-balance'
+              - $ref: '#/definitions/wave-balance-with'
+              - $ref: '#/definitions/wave-neighbors-turn'
+              - $ref: '#/definitions/wave-neighbors-turn-with'
+              - $ref: '#/definitions/wave-ones-turn'
+              - $ref: '#/definitions/wave-ones-turn-with'
+              - $ref: '#/definitions/wave-ones-swing'
+              - $ref: '#/definitions/wave-ones-swing-with'
+              - $ref: '#/definitions/ones-down-the-center-as-couples'
+              - $ref: '#/definitions/ones-down-the-center-as-couples-with'
               - $ref: '#/definitions/circle-left'
               - $ref: '#/definitions/circle-left-with'
               - $ref: '#/definitions/half-circle-left'
@@ -11071,6 +13560,28 @@ allOf:
                     - $ref: '#/definitions/men-allemande-left-with'
                     - $ref: '#/definitions/men-do-si-do'
                     - $ref: '#/definitions/men-do-si-do-with'
+                    - $ref: '#/definitions/contra-corners'
+                    - $ref: '#/definitions/contra-corners-with'
+                    - $ref: '#/definitions/ones-cross-and-cast-to-a-wave'
+                    - $ref: '#/definitions/ones-cross-and-cast-to-a-wave-with'
+                    - $ref: '#/definitions/long-wave-balance'
+                    - $ref: '#/definitions/long-wave-balance-with'
+                    - $ref: '#/definitions/long-wave-slide-right'
+                    - $ref: '#/definitions/long-wave-slide-right-with'
+                    - $ref: '#/definitions/long-wave-slide-left'
+                    - $ref: '#/definitions/long-wave-slide-left-with'
+                    - $ref: '#/definitions/ones-turn-to-a-wave'
+                    - $ref: '#/definitions/ones-turn-to-a-wave-with'
+                    - $ref: '#/definitions/wave-balance'
+                    - $ref: '#/definitions/wave-balance-with'
+                    - $ref: '#/definitions/wave-neighbors-turn'
+                    - $ref: '#/definitions/wave-neighbors-turn-with'
+                    - $ref: '#/definitions/wave-ones-turn'
+                    - $ref: '#/definitions/wave-ones-turn-with'
+                    - $ref: '#/definitions/wave-ones-swing'
+                    - $ref: '#/definitions/wave-ones-swing-with'
+                    - $ref: '#/definitions/ones-down-the-center-as-couples'
+                    - $ref: '#/definitions/ones-down-the-center-as-couples-with'
                     - $ref: '#/definitions/circle-left'
                     - $ref: '#/definitions/circle-left-with'
                     - $ref: '#/definitions/half-circle-left'
@@ -11312,6 +13823,28 @@ allOf:
               - $ref: '#/definitions/men-allemande-left-with'
               - $ref: '#/definitions/men-do-si-do'
               - $ref: '#/definitions/men-do-si-do-with'
+              - $ref: '#/definitions/contra-corners'
+              - $ref: '#/definitions/contra-corners-with'
+              - $ref: '#/definitions/ones-cross-and-cast-to-a-wave'
+              - $ref: '#/definitions/ones-cross-and-cast-to-a-wave-with'
+              - $ref: '#/definitions/long-wave-balance'
+              - $ref: '#/definitions/long-wave-balance-with'
+              - $ref: '#/definitions/long-wave-slide-right'
+              - $ref: '#/definitions/long-wave-slide-right-with'
+              - $ref: '#/definitions/long-wave-slide-left'
+              - $ref: '#/definitions/long-wave-slide-left-with'
+              - $ref: '#/definitions/ones-turn-to-a-wave'
+              - $ref: '#/definitions/ones-turn-to-a-wave-with'
+              - $ref: '#/definitions/wave-balance'
+              - $ref: '#/definitions/wave-balance-with'
+              - $ref: '#/definitions/wave-neighbors-turn'
+              - $ref: '#/definitions/wave-neighbors-turn-with'
+              - $ref: '#/definitions/wave-ones-turn'
+              - $ref: '#/definitions/wave-ones-turn-with'
+              - $ref: '#/definitions/wave-ones-swing'
+              - $ref: '#/definitions/wave-ones-swing-with'
+              - $ref: '#/definitions/ones-down-the-center-as-couples'
+              - $ref: '#/definitions/ones-down-the-center-as-couples-with'
               - $ref: '#/definitions/circle-left'
               - $ref: '#/definitions/circle-left-with'
               - $ref: '#/definitions/half-circle-left'
@@ -11542,6 +14075,28 @@ allOf:
                     - $ref: '#/definitions/men-allemande-left-with'
                     - $ref: '#/definitions/men-do-si-do'
                     - $ref: '#/definitions/men-do-si-do-with'
+                    - $ref: '#/definitions/contra-corners'
+                    - $ref: '#/definitions/contra-corners-with'
+                    - $ref: '#/definitions/ones-cross-and-cast-to-a-wave'
+                    - $ref: '#/definitions/ones-cross-and-cast-to-a-wave-with'
+                    - $ref: '#/definitions/long-wave-balance'
+                    - $ref: '#/definitions/long-wave-balance-with'
+                    - $ref: '#/definitions/long-wave-slide-right'
+                    - $ref: '#/definitions/long-wave-slide-right-with'
+                    - $ref: '#/definitions/long-wave-slide-left'
+                    - $ref: '#/definitions/long-wave-slide-left-with'
+                    - $ref: '#/definitions/ones-turn-to-a-wave'
+                    - $ref: '#/definitions/ones-turn-to-a-wave-with'
+                    - $ref: '#/definitions/wave-balance'
+                    - $ref: '#/definitions/wave-balance-with'
+                    - $ref: '#/definitions/wave-neighbors-turn'
+                    - $ref: '#/definitions/wave-neighbors-turn-with'
+                    - $ref: '#/definitions/wave-ones-turn'
+                    - $ref: '#/definitions/wave-ones-turn-with'
+                    - $ref: '#/definitions/wave-ones-swing'
+                    - $ref: '#/definitions/wave-ones-swing-with'
+                    - $ref: '#/definitions/ones-down-the-center-as-couples'
+                    - $ref: '#/definitions/ones-down-the-center-as-couples-with'
                     - $ref: '#/definitions/circle-left'
                     - $ref: '#/definitions/circle-left-with'
                     - $ref: '#/definitions/half-circle-left'
@@ -11614,6 +14169,73 @@ allOf:
                     - $ref: '#/definitions/circle-there-and-back-with'
                     - $ref: '#/definitions/meet-right'
                     - $ref: '#/definitions/meet-right-with'
+  - if:
+      properties:
+        formation:
+          const: triple-minor-proper
+      required:
+        - formation
+    then:
+      properties:
+        sequence:
+          items:
+            anyOf:
+              - $ref: '#/definitions/partner-set'
+              - $ref: '#/definitions/partner-set-with'
+              - $ref: '#/definitions/cast-and-lead'
+              - $ref: '#/definitions/cast-and-lead-with'
+              - $ref: '#/definitions/twos-cast-ones-lead'
+              - $ref: '#/definitions/twos-cast-ones-lead-with'
+              - $ref: '#/definitions/ones-right-hand-turn'
+              - $ref: '#/definitions/ones-right-hand-turn-with'
+              - $ref: '#/definitions/ones-turn-into-lines'
+              - $ref: '#/definitions/ones-turn-into-lines-with'
+              - $ref: '#/definitions/lines-of-three-along-the-set'
+              - $ref: '#/definitions/lines-of-three-along-the-set-with'
+              - $ref: '#/definitions/ones-turn-from-lines'
+              - $ref: '#/definitions/ones-turn-from-lines-with'
+              - $ref: '#/definitions/lines-of-three-across-the-set'
+              - $ref: '#/definitions/lines-of-three-across-the-set-with'
+              - $ref: '#/definitions/right-and-left-through'
+              - $ref: '#/definitions/right-and-left-through-with'
+              - $ref: '#/definitions/turn-single-left'
+              - $ref: '#/definitions/turn-single-left-with'
+              - $ref: '#/definitions/turn-single-right'
+              - $ref: '#/definitions/turn-single-right-with'
+              - $ref: '#/definitions/wait'
+              - $ref: '#/definitions/wait-with'
+        sections:
+          items:
+            properties:
+              sequence:
+                items:
+                  anyOf:
+                    - $ref: '#/definitions/partner-set'
+                    - $ref: '#/definitions/partner-set-with'
+                    - $ref: '#/definitions/cast-and-lead'
+                    - $ref: '#/definitions/cast-and-lead-with'
+                    - $ref: '#/definitions/twos-cast-ones-lead'
+                    - $ref: '#/definitions/twos-cast-ones-lead-with'
+                    - $ref: '#/definitions/ones-right-hand-turn'
+                    - $ref: '#/definitions/ones-right-hand-turn-with'
+                    - $ref: '#/definitions/ones-turn-into-lines'
+                    - $ref: '#/definitions/ones-turn-into-lines-with'
+                    - $ref: '#/definitions/lines-of-three-along-the-set'
+                    - $ref: '#/definitions/lines-of-three-along-the-set-with'
+                    - $ref: '#/definitions/ones-turn-from-lines'
+                    - $ref: '#/definitions/ones-turn-from-lines-with'
+                    - $ref: '#/definitions/lines-of-three-across-the-set'
+                    - $ref: '#/definitions/lines-of-three-across-the-set-with'
+                    - $ref: '#/definitions/right-and-left-through'
+                    - $ref: '#/definitions/right-and-left-through-with'
+                    - $ref: '#/definitions/turn-single-left'
+                    - $ref: '#/definitions/turn-single-left-with'
+                    - $ref: '#/definitions/turn-single-right'
+                    - $ref: '#/definitions/turn-single-right-with'
+                    - $ref: '#/definitions/wait'
+                    - $ref: '#/definitions/wait-with'
+        couples:
+          minimum: 3
   - if:
       properties:
         formation:
@@ -12040,6 +14662,16 @@ allOf:
               - $ref: '#/definitions/half-hey-on-the-sides-with'
               - $ref: '#/definitions/head-couple-cross'
               - $ref: '#/definitions/head-couple-cross-with'
+              - $ref: '#/definitions/couples-slip-up-in-turn'
+              - $ref: '#/definitions/couples-slip-up-in-turn-with'
+              - $ref: '#/definitions/couples-slip-down-in-turn'
+              - $ref: '#/definitions/couples-slip-down-in-turn-with'
+              - $ref: '#/definitions/corners-change-in-turn'
+              - $ref: '#/definitions/corners-change-in-turn-with'
+              - $ref: '#/definitions/men-hey'
+              - $ref: '#/definitions/men-hey-with'
+              - $ref: '#/definitions/women-hey'
+              - $ref: '#/definitions/women-hey-with'
               - $ref: '#/definitions/turn-single-left'
               - $ref: '#/definitions/turn-single-left-with'
               - $ref: '#/definitions/turn-single-right'
@@ -12080,6 +14712,16 @@ allOf:
                     - $ref: '#/definitions/half-hey-on-the-sides-with'
                     - $ref: '#/definitions/head-couple-cross'
                     - $ref: '#/definitions/head-couple-cross-with'
+                    - $ref: '#/definitions/couples-slip-up-in-turn'
+                    - $ref: '#/definitions/couples-slip-up-in-turn-with'
+                    - $ref: '#/definitions/couples-slip-down-in-turn'
+                    - $ref: '#/definitions/couples-slip-down-in-turn-with'
+                    - $ref: '#/definitions/corners-change-in-turn'
+                    - $ref: '#/definitions/corners-change-in-turn-with'
+                    - $ref: '#/definitions/men-hey'
+                    - $ref: '#/definitions/men-hey-with'
+                    - $ref: '#/definitions/women-hey'
+                    - $ref: '#/definitions/women-hey-with'
                     - $ref: '#/definitions/turn-single-left'
                     - $ref: '#/definitions/turn-single-left-with'
                     - $ref: '#/definitions/turn-single-right'
@@ -12249,6 +14891,18 @@ allOf:
               - $ref: '#/definitions/men-allemande-left-with'
               - $ref: '#/definitions/men-do-si-do'
               - $ref: '#/definitions/men-do-si-do-with'
+              - $ref: '#/definitions/ones-turn-to-a-wave'
+              - $ref: '#/definitions/ones-turn-to-a-wave-with'
+              - $ref: '#/definitions/wave-balance'
+              - $ref: '#/definitions/wave-balance-with'
+              - $ref: '#/definitions/wave-neighbors-turn'
+              - $ref: '#/definitions/wave-neighbors-turn-with'
+              - $ref: '#/definitions/wave-ones-turn'
+              - $ref: '#/definitions/wave-ones-turn-with'
+              - $ref: '#/definitions/wave-ones-swing'
+              - $ref: '#/definitions/wave-ones-swing-with'
+              - $ref: '#/definitions/ones-down-the-center-as-couples'
+              - $ref: '#/definitions/ones-down-the-center-as-couples-with'
               - $ref: '#/definitions/circle-left'
               - $ref: '#/definitions/circle-left-with'
               - $ref: '#/definitions/half-circle-left'
@@ -12475,6 +15129,18 @@ allOf:
                     - $ref: '#/definitions/men-allemande-left-with'
                     - $ref: '#/definitions/men-do-si-do'
                     - $ref: '#/definitions/men-do-si-do-with'
+                    - $ref: '#/definitions/ones-turn-to-a-wave'
+                    - $ref: '#/definitions/ones-turn-to-a-wave-with'
+                    - $ref: '#/definitions/wave-balance'
+                    - $ref: '#/definitions/wave-balance-with'
+                    - $ref: '#/definitions/wave-neighbors-turn'
+                    - $ref: '#/definitions/wave-neighbors-turn-with'
+                    - $ref: '#/definitions/wave-ones-turn'
+                    - $ref: '#/definitions/wave-ones-turn-with'
+                    - $ref: '#/definitions/wave-ones-swing'
+                    - $ref: '#/definitions/wave-ones-swing-with'
+                    - $ref: '#/definitions/ones-down-the-center-as-couples'
+                    - $ref: '#/definitions/ones-down-the-center-as-couples-with'
                     - $ref: '#/definitions/circle-left'
                     - $ref: '#/definitions/circle-left-with'
                     - $ref: '#/definitions/half-circle-left'
@@ -12728,6 +15394,18 @@ allOf:
               - $ref: '#/definitions/men-allemande-left-with'
               - $ref: '#/definitions/men-do-si-do'
               - $ref: '#/definitions/men-do-si-do-with'
+              - $ref: '#/definitions/ones-turn-to-a-wave'
+              - $ref: '#/definitions/ones-turn-to-a-wave-with'
+              - $ref: '#/definitions/wave-balance'
+              - $ref: '#/definitions/wave-balance-with'
+              - $ref: '#/definitions/wave-neighbors-turn'
+              - $ref: '#/definitions/wave-neighbors-turn-with'
+              - $ref: '#/definitions/wave-ones-turn'
+              - $ref: '#/definitions/wave-ones-turn-with'
+              - $ref: '#/definitions/wave-ones-swing'
+              - $ref: '#/definitions/wave-ones-swing-with'
+              - $ref: '#/definitions/ones-down-the-center-as-couples'
+              - $ref: '#/definitions/ones-down-the-center-as-couples-with'
               - $ref: '#/definitions/circle-left'
               - $ref: '#/definitions/circle-left-with'
               - $ref: '#/definitions/half-circle-left'
@@ -12980,6 +15658,18 @@ allOf:
                     - $ref: '#/definitions/men-allemande-left-with'
                     - $ref: '#/definitions/men-do-si-do'
                     - $ref: '#/definitions/men-do-si-do-with'
+                    - $ref: '#/definitions/ones-turn-to-a-wave'
+                    - $ref: '#/definitions/ones-turn-to-a-wave-with'
+                    - $ref: '#/definitions/wave-balance'
+                    - $ref: '#/definitions/wave-balance-with'
+                    - $ref: '#/definitions/wave-neighbors-turn'
+                    - $ref: '#/definitions/wave-neighbors-turn-with'
+                    - $ref: '#/definitions/wave-ones-turn'
+                    - $ref: '#/definitions/wave-ones-turn-with'
+                    - $ref: '#/definitions/wave-ones-swing'
+                    - $ref: '#/definitions/wave-ones-swing-with'
+                    - $ref: '#/definitions/ones-down-the-center-as-couples'
+                    - $ref: '#/definitions/ones-down-the-center-as-couples-with'
                     - $ref: '#/definitions/circle-left'
                     - $ref: '#/definitions/circle-left-with'
                     - $ref: '#/definitions/half-circle-left'
@@ -13165,6 +15855,8 @@ allOf:
               - $ref: '#/definitions/women-meet-and-clap-with'
               - $ref: '#/definitions/women-turn-single-to-place'
               - $ref: '#/definitions/women-turn-single-to-place-with'
+              - $ref: '#/definitions/singles-in-and-back'
+              - $ref: '#/definitions/singles-in-and-back-with'
               - $ref: '#/definitions/turn-single-left'
               - $ref: '#/definitions/turn-single-left-with'
               - $ref: '#/definitions/turn-single-right'
@@ -13275,12 +15967,133 @@ allOf:
                     - $ref: '#/definitions/women-meet-and-clap-with'
                     - $ref: '#/definitions/women-turn-single-to-place'
                     - $ref: '#/definitions/women-turn-single-to-place-with'
+                    - $ref: '#/definitions/singles-in-and-back'
+                    - $ref: '#/definitions/singles-in-and-back-with'
                     - $ref: '#/definitions/turn-single-left'
                     - $ref: '#/definitions/turn-single-left-with'
                     - $ref: '#/definitions/turn-single-right'
                     - $ref: '#/definitions/turn-single-right-with'
                     - $ref: '#/definitions/wait'
                     - $ref: '#/definitions/wait-with'
+  - if:
+      properties:
+        formation:
+          const: round-for-four
+      required:
+        - formation
+    then:
+      properties:
+        sequence:
+          items:
+            anyOf:
+              - $ref: '#/definitions/partner-right-elbow-swing'
+              - $ref: '#/definitions/partner-right-elbow-swing-with'
+              - $ref: '#/definitions/partner-left-elbow-swing'
+              - $ref: '#/definitions/partner-left-elbow-swing-with'
+              - $ref: '#/definitions/partner-set'
+              - $ref: '#/definitions/partner-set-with'
+              - $ref: '#/definitions/side-right'
+              - $ref: '#/definitions/side-right-with'
+              - $ref: '#/definitions/side-left'
+              - $ref: '#/definitions/side-left-with'
+              - $ref: '#/definitions/into-the-middle-and-back'
+              - $ref: '#/definitions/into-the-middle-and-back-with'
+              - $ref: '#/definitions/singles-in-and-back'
+              - $ref: '#/definitions/singles-in-and-back-with'
+              - $ref: '#/definitions/beside-set'
+              - $ref: '#/definitions/beside-set-with'
+              - $ref: '#/definitions/corner-set'
+              - $ref: '#/definitions/corner-set-with'
+              - $ref: '#/definitions/men-star-women-ring'
+              - $ref: '#/definitions/men-star-women-ring-with'
+              - $ref: '#/definitions/women-star-men-ring'
+              - $ref: '#/definitions/women-star-men-ring-with'
+              - $ref: '#/definitions/beside-side-right'
+              - $ref: '#/definitions/beside-side-right-with'
+              - $ref: '#/definitions/corner-side-right'
+              - $ref: '#/definitions/corner-side-right-with'
+              - $ref: '#/definitions/beside-side-left-and-change'
+              - $ref: '#/definitions/beside-side-left-and-change-with'
+              - $ref: '#/definitions/corner-side-left-and-change'
+              - $ref: '#/definitions/corner-side-left-and-change-with'
+              - $ref: '#/definitions/beside-arm-right'
+              - $ref: '#/definitions/beside-arm-right-with'
+              - $ref: '#/definitions/corner-arm-right'
+              - $ref: '#/definitions/corner-arm-right-with'
+              - $ref: '#/definitions/beside-arm-left-and-change'
+              - $ref: '#/definitions/beside-arm-left-and-change-with'
+              - $ref: '#/definitions/corner-arm-left-and-change'
+              - $ref: '#/definitions/corner-arm-left-and-change-with'
+              - $ref: '#/definitions/arches-and-cast'
+              - $ref: '#/definitions/arches-and-cast-with'
+              - $ref: '#/definitions/lines-of-four-fall-back'
+              - $ref: '#/definitions/lines-of-four-fall-back-with'
+              - $ref: '#/definitions/lines-of-four-cross'
+              - $ref: '#/definitions/lines-of-four-cross-with'
+              - $ref: '#/definitions/turn-single-left'
+              - $ref: '#/definitions/turn-single-left-with'
+              - $ref: '#/definitions/turn-single-right'
+              - $ref: '#/definitions/turn-single-right-with'
+              - $ref: '#/definitions/wait'
+              - $ref: '#/definitions/wait-with'
+        sections:
+          items:
+            properties:
+              sequence:
+                items:
+                  anyOf:
+                    - $ref: '#/definitions/partner-right-elbow-swing'
+                    - $ref: '#/definitions/partner-right-elbow-swing-with'
+                    - $ref: '#/definitions/partner-left-elbow-swing'
+                    - $ref: '#/definitions/partner-left-elbow-swing-with'
+                    - $ref: '#/definitions/partner-set'
+                    - $ref: '#/definitions/partner-set-with'
+                    - $ref: '#/definitions/side-right'
+                    - $ref: '#/definitions/side-right-with'
+                    - $ref: '#/definitions/side-left'
+                    - $ref: '#/definitions/side-left-with'
+                    - $ref: '#/definitions/into-the-middle-and-back'
+                    - $ref: '#/definitions/into-the-middle-and-back-with'
+                    - $ref: '#/definitions/singles-in-and-back'
+                    - $ref: '#/definitions/singles-in-and-back-with'
+                    - $ref: '#/definitions/beside-set'
+                    - $ref: '#/definitions/beside-set-with'
+                    - $ref: '#/definitions/corner-set'
+                    - $ref: '#/definitions/corner-set-with'
+                    - $ref: '#/definitions/men-star-women-ring'
+                    - $ref: '#/definitions/men-star-women-ring-with'
+                    - $ref: '#/definitions/women-star-men-ring'
+                    - $ref: '#/definitions/women-star-men-ring-with'
+                    - $ref: '#/definitions/beside-side-right'
+                    - $ref: '#/definitions/beside-side-right-with'
+                    - $ref: '#/definitions/corner-side-right'
+                    - $ref: '#/definitions/corner-side-right-with'
+                    - $ref: '#/definitions/beside-side-left-and-change'
+                    - $ref: '#/definitions/beside-side-left-and-change-with'
+                    - $ref: '#/definitions/corner-side-left-and-change'
+                    - $ref: '#/definitions/corner-side-left-and-change-with'
+                    - $ref: '#/definitions/beside-arm-right'
+                    - $ref: '#/definitions/beside-arm-right-with'
+                    - $ref: '#/definitions/corner-arm-right'
+                    - $ref: '#/definitions/corner-arm-right-with'
+                    - $ref: '#/definitions/beside-arm-left-and-change'
+                    - $ref: '#/definitions/beside-arm-left-and-change-with'
+                    - $ref: '#/definitions/corner-arm-left-and-change'
+                    - $ref: '#/definitions/corner-arm-left-and-change-with'
+                    - $ref: '#/definitions/arches-and-cast'
+                    - $ref: '#/definitions/arches-and-cast-with'
+                    - $ref: '#/definitions/lines-of-four-fall-back'
+                    - $ref: '#/definitions/lines-of-four-fall-back-with'
+                    - $ref: '#/definitions/lines-of-four-cross'
+                    - $ref: '#/definitions/lines-of-four-cross-with'
+                    - $ref: '#/definitions/turn-single-left'
+                    - $ref: '#/definitions/turn-single-left-with'
+                    - $ref: '#/definitions/turn-single-right'
+                    - $ref: '#/definitions/turn-single-right-with'
+                    - $ref: '#/definitions/wait'
+                    - $ref: '#/definitions/wait-with'
+        couples:
+          const: 4
   - if:
       properties:
         formation:
@@ -13372,6 +16185,8 @@ allOf:
               - $ref: '#/definitions/couples-ladies-chain-with'
               - $ref: '#/definitions/couples-pass-through'
               - $ref: '#/definitions/couples-pass-through-with'
+              - $ref: '#/definitions/opposite-set'
+              - $ref: '#/definitions/opposite-set-with'
               - $ref: '#/definitions/into-the-middle-and-back'
               - $ref: '#/definitions/into-the-middle-and-back-with'
               - $ref: '#/definitions/balance-the-ring'
@@ -13470,6 +16285,8 @@ allOf:
                     - $ref: '#/definitions/couples-ladies-chain-with'
                     - $ref: '#/definitions/couples-pass-through'
                     - $ref: '#/definitions/couples-pass-through-with'
+                    - $ref: '#/definitions/opposite-set'
+                    - $ref: '#/definitions/opposite-set-with'
                     - $ref: '#/definitions/into-the-middle-and-back'
                     - $ref: '#/definitions/into-the-middle-and-back-with'
                     - $ref: '#/definitions/balance-the-ring'
@@ -13482,6 +16299,73 @@ allOf:
                     - $ref: '#/definitions/wait-with'
                     - $ref: '#/definitions/circle-there-and-back'
                     - $ref: '#/definitions/circle-there-and-back-with'
+  - if:
+      properties:
+        formation:
+          const: two-couples-facing
+      required:
+        - formation
+    then:
+      properties:
+        sequence:
+          items:
+            anyOf:
+              - $ref: '#/definitions/partner-right-elbow-swing'
+              - $ref: '#/definitions/partner-right-elbow-swing-with'
+              - $ref: '#/definitions/partner-left-elbow-swing'
+              - $ref: '#/definitions/partner-left-elbow-swing-with'
+              - $ref: '#/definitions/partner-set'
+              - $ref: '#/definitions/partner-set-with'
+              - $ref: '#/definitions/side-right'
+              - $ref: '#/definitions/side-right-with'
+              - $ref: '#/definitions/side-left'
+              - $ref: '#/definitions/side-left-with'
+              - $ref: '#/definitions/couples-forward-and-back'
+              - $ref: '#/definitions/couples-forward-and-back-with'
+              - $ref: '#/definitions/opposite-set'
+              - $ref: '#/definitions/opposite-set-with'
+              - $ref: '#/definitions/lead-partner-out-and-back'
+              - $ref: '#/definitions/lead-partner-out-and-back-with'
+              - $ref: '#/definitions/lead-opposite-out-and-back'
+              - $ref: '#/definitions/lead-opposite-out-and-back-with'
+              - $ref: '#/definitions/turn-single-left'
+              - $ref: '#/definitions/turn-single-left-with'
+              - $ref: '#/definitions/turn-single-right'
+              - $ref: '#/definitions/turn-single-right-with'
+              - $ref: '#/definitions/wait'
+              - $ref: '#/definitions/wait-with'
+        sections:
+          items:
+            properties:
+              sequence:
+                items:
+                  anyOf:
+                    - $ref: '#/definitions/partner-right-elbow-swing'
+                    - $ref: '#/definitions/partner-right-elbow-swing-with'
+                    - $ref: '#/definitions/partner-left-elbow-swing'
+                    - $ref: '#/definitions/partner-left-elbow-swing-with'
+                    - $ref: '#/definitions/partner-set'
+                    - $ref: '#/definitions/partner-set-with'
+                    - $ref: '#/definitions/side-right'
+                    - $ref: '#/definitions/side-right-with'
+                    - $ref: '#/definitions/side-left'
+                    - $ref: '#/definitions/side-left-with'
+                    - $ref: '#/definitions/couples-forward-and-back'
+                    - $ref: '#/definitions/couples-forward-and-back-with'
+                    - $ref: '#/definitions/opposite-set'
+                    - $ref: '#/definitions/opposite-set-with'
+                    - $ref: '#/definitions/lead-partner-out-and-back'
+                    - $ref: '#/definitions/lead-partner-out-and-back-with'
+                    - $ref: '#/definitions/lead-opposite-out-and-back'
+                    - $ref: '#/definitions/lead-opposite-out-and-back-with'
+                    - $ref: '#/definitions/turn-single-left'
+                    - $ref: '#/definitions/turn-single-left-with'
+                    - $ref: '#/definitions/turn-single-right'
+                    - $ref: '#/definitions/turn-single-right-with'
+                    - $ref: '#/definitions/wait'
+                    - $ref: '#/definitions/wait-with'
+        couples:
+          const: 2
   - if:
       properties:
         formation:

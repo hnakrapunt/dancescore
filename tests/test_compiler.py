@@ -140,7 +140,8 @@ def test_a_figure_follows_any_that_leaves_the_dancers_where_it_begins():
 @pytest.mark.parametrize("name", FIGURES)
 def test_a_figure_faces_its_dancers_the_same_way_however_they_arrive(name):
     """One who only stands or turns in place keeps the way they faced. One who goes somewhere has
-    a way to face as they do, which is the figure's to say and not that of whatever came before."""
+    a way to face as they do, which is the figure's to say and not that of whatever came before.
+    Where the way they face is part of where a figure begins, as in a wave, it is refused."""
     library = Library()
     for formation in FIGURES[name]["formations"]:
         way = Round({"title": "Facing", "formation": formation, "sections": []}, library)
@@ -149,16 +150,16 @@ def test_a_figure_faces_its_dancers_the_same_way_however_they_arrive(name):
             floor = way.dance(floor, before)
         _, definition, params, *_ = next(iter(library.expand([name], way.couples, floor.at)))
         movement = library.movements[definition["motion"]]
-        straight, turned = (
-            movement_frames(
-                movement,
-                params,
-                [[x, y, (facing + turn) % 360] for x, y, facing in floor.poses],
-                way.dancers,
-                floor.groups,
-            )
-            for turn in (0, 90)
-        )
+
+        def dance(turn, movement=movement, params=params, floor=floor, way=way):
+            poses = [[x, y, (facing + turn) % 360] for x, y, facing in floor.poses]
+            return movement_frames(movement, params, poses, way.dancers, floor.groups)
+
+        straight = dance(0)
+        try:
+            turned = dance(90)
+        except DanceError:
+            continue
         for i, (*home, _) in enumerate(floor.poses):
             if max(dist(home, frame["poses"][i][:2]) for frame in straight) < 48:
                 continue
@@ -277,9 +278,9 @@ def test_a_pair_a_formation_does_not_have_is_found_in_the_editor_and_on_loading(
 
 @pytest.mark.parametrize("formation", FORMATIONS)
 def test_a_formation_has_just_the_sets_its_dancers_can_form(formation):
-    """Tried from its own starting places, but for a line of four, which is come to on the way."""
+    """Tried from its own starting places, but for lines across, which are come to on the way."""
     part = Round({"title": "Try", "formation": formation, "sections": []}, Library())
-    said = set(part.shape["sets"]) - {"line-of-four"}
+    said = set(part.shape["sets"]) - {"line-of-four", "lines-across"}
 
     def forms(name):
         poses, groups, _ = part.start
@@ -430,6 +431,60 @@ def test_places_follow_progression_and_waiting():
     assert [row[0] for row in data["places"][:3]] == [0, 2, 1]
 
 
+@pytest.mark.parametrize("couples", [3, 4, 6, 7, 16])
+def test_triple_minor_couples_all_come_to_dance_at_every_place(couples):
+    """The ones go down a place a round, with the two couples below or at the foot with one. Each
+    who starts from the top is a one all the way down, and so everyone comes to be."""
+    document = {"title": "Threes", "formation": "triple-minor-proper", "couples": couples}
+    document |= {"repeats": 3 * couples + 3, "sequence": [{"cast-and-lead": {"counts": 8}}]}
+    data = compile_document(document, Library()).data
+    for groups, places in zip(data["longways-groups"], data["places"]):
+        assert {len(group) for group in groups} <= {2, 4, 6}
+        for group in groups:
+            numbers = [places[i] for i in group]
+            assert numbers == ([-1, -1] if len(group) == 2 else [0, 0, 1, 1, 2, 2][: len(group)])
+    started = {
+        d["couple"]
+        for places in data["places"]
+        for d in data["dancers"]
+        if places[d["couple"] * 2] == 0
+    }
+    assert started == set(range(couples))
+
+
+@pytest.mark.parametrize("formation", ["duple-minor-proper", "duple-minor-improper"])
+def test_contra_corners_reach_into_the_next_set_and_bring_the_ones_home(formation):
+    document = {"title": "Corners", "formation": formation, "couples": 6, "repeats": 1}
+    document["sequence"] = ["cast-and-lead", "contra-corners"]
+    data = compile_document(document, Library()).data
+    figure = [f for f in data["frames"] if f["count"] >= data["events"][1]["start"]]
+    assert all(close(a, b) for a, b in zip(figure[0]["poses"], figure[-1]["poses"]))
+    turned = {}
+    for frame in figure:
+        for i, j, mine, _ in frame["hands"]:
+            turned.setdefault(i, {}).setdefault(j, mine)
+    # Each of the ones gives a right hand to their partner and a left to both their corners, and
+    # those with a corner beyond the end of the line do without.
+    ones = [i for group in data["longways-groups"][0] for i in group[:2]]
+    given = [sorted(turned.get(i, {}).values()) for i in ones]
+    lefts = [hands.count("left") for hands in given]
+    assert set(lefts) == {1, 2}
+    assert lefts.count(1) == 2
+
+
+def test_a_round_for_four_changes_places_until_partners_meet_again():
+    document = {"title": "Round", "formation": "round-for-four", "repeats": 1}
+    change = ["beside-side-left-and-change", "corner-side-left-and-change"]
+    data = compile_document(document | {"sequence": change}, Library(), draft=True).data
+    start, half = data["frames"][0]["poses"], data["frames"][-1]["poses"]
+    # Each has gone on a quarter of the way, the men one way round and the women the other.
+    for i, d in enumerate(data["dancers"]):
+        x, y = start[i][:2]
+        assert close(half[i], [y, -x] if d["role"] == "men" else [-y, x])
+    data = compile_document(document | {"sequence": change * 4}, Library()).data
+    assert all(close(a, b) for a, b in zip(data["frames"][0]["poses"], data["frames"][-1]["poses"]))
+
+
 @pytest.mark.parametrize("name", ["promenade-mixer", "circle-exchange"])
 @pytest.mark.parametrize("couples", [2, 6, 16])
 def test_mixers_progress_without_reset(name, couples):
@@ -499,7 +554,7 @@ def test_single_circle_links_every_dancer_and_returns_home(couples):
 def test_hooked_elbows_turn_partners_side_by_side():
     for name, figure in FIGURES.items():
         hold, _, elbows = str(figure["defaults"].get("hands", "")).partition("-")
-        if not elbows:
+        if not elbows or figure["defaults"]["with"] != "partner":
             continue
         counts = figure["defaults"]["counts"]
         document = {"title": "Elbows", "repeats": 1, "sequence": [name]}

@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Money Musk
+formation: triple-minor-proper
+couples: 6
+tempo: 108
+tune: https://hnakrapunt.github.io/dancescore/tunes/money-musk.mid
+source:
+  url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=10600
+  author: Traditional
+  interpreter: Modern version in 24 bars
+  notes: >-
+    Danced in threes. A couple at the top wait until two couples are below them to dance with,
+    and at the foot the ones dance with one couple.
+sections:
+  - label: A
+    counts: 16
+    sequence:
+      - ones-right-hand-turn:
+          counts: 8
+          turns: 1.5
+      - cast-and-lead:
+          counts: 4
+      - lines-of-three-across-the-set
+  - label: B
+    counts: 16
+    sequence:
+      - ones-turn-into-lines
+      - lines-of-three-along-the-set
+      - ones-turn-from-lines
+  - label: C
+    counts: 16
+    sequence:
+      - right-and-left-through
+      - right-and-left-through

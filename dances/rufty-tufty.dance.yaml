@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Rufty Tufty
+formation: two-couples-facing
+couples: 2
+repeats: 1
+tempo: 112
+tune: https://hnakrapunt.github.io/dancescore/tunes/rufty-tufty.mid
+source:
+  url: https://playforddances.com/dances/rufty-tufty/
+  author: John Playford, 1651
+sections:
+  - label: 1A
+    counts: 16
+    sequence:
+      - couples-forward-and-back
+      - couples-forward-and-back
+  - label: 1B
+    counts: 16
+    sequence:
+      - opposite-set
+      - turn-single-right
+      - opposite-set
+      - turn-single-right
+  - label: 1C
+    counts: 24
+    sequence:
+      - lead-partner-out-and-back
+      - turn-single-right
+      - lead-opposite-out-and-back
+      - turn-single-right
+  - label: 2A
+    counts: 16
+    sequence:
+      - side-right
+      - side-left
+  - label: 2B
+    counts: 16
+    sequence:
+      - opposite-set
+      - turn-single-right
+      - opposite-set
+      - turn-single-right
+  - label: 2C
+    counts: 24
+    sequence:
+      - lead-partner-out-and-back
+      - turn-single-right
+      - lead-opposite-out-and-back
+      - turn-single-right
+  - label: 3A
+    counts: 16
+    sequence:
+      - partner-right-elbow-swing
+      - partner-left-elbow-swing
+  - label: 3B
+    counts: 16
+    sequence:
+      - opposite-set
+      - turn-single-right
+      - opposite-set
+      - turn-single-right
+  - label: 3C
+    counts: 24
+    sequence:
+      - lead-partner-out-and-back
+      - turn-single-right
+      - lead-opposite-out-and-back
+      - turn-single-right

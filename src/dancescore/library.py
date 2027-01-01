@@ -120,9 +120,11 @@ FAMILIES = (
     "partners",
     "couples",
     "corners",
+    "contras",
     "hands-four",
     "whole-set",
     "rings",
+    "round-for-four",
     "threes",
     "everyone",
 )
@@ -308,8 +310,8 @@ FORMATION_SCHEMA = {
         "rounds": {
             "enum": ["home", "minor-sets", "to-the-bottom", "next-partner"],
             "description": "How each round is made up and where it takes everyone. home: one set, "
-            "back in place. minor-sets: neighboring units facing each other dance together and "
-            "pass on, waiting a round at each end. to-the-bottom: one set, the top couple going "
+            "back in place. minor-sets: neighboring units dance together in twos, or as "
+            "`minor` says, and the first of each passes on, waiting a round at each end. to-the-bottom: one set, the top couple going "
             "to the bottom. next-partner: couples round a circle, each man coming beside a woman, "
             "the same or a new one.",
         },
@@ -340,6 +342,12 @@ FORMATION_SCHEMA = {
             "type": "integer",
             "minimum": 1,
             "description": "The fewest units a set of any number can have: one unless given.",
+        },
+        "minor": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 3,
+            "description": "How many units dance together in minor sets: two unless given.",
         },
         "waiting": {
             "enum": ["face-in", "cross-over"],
@@ -468,6 +476,7 @@ class Library:
                     "units": "couples",
                     "rounds": "home",
                     "fewest": 1,
+                    "minor": 2,
                     "waiting": "face-in",
                     "lengthwise": False,
                     **deepcopy(definition),

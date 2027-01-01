@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Hull's Victory
+formation: duple-minor-proper
+couples: 4
+tempo: 112
+tune: https://hnakrapunt.github.io/dancescore/tunes/hulls-victory.mid
+source:
+  url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=10506
+  author: Traditional
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - ones-turn-to-a-wave
+      - wave-balance
+      - wave-neighbors-turn
+  - label: A2
+    counts: 16
+    sequence:
+      - wave-ones-turn
+      - wave-balance
+      - wave-ones-swing
+  - label: B1
+    counts: 16
+    sequence:
+      - ones-down-the-center-as-couples
+      - hand-cast-off
+  - label: B2
+    counts: 16
+    sequence:
+      - right-and-left-through
+      - right-and-left-through

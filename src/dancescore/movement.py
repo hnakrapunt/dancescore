@@ -23,7 +23,7 @@ from math import (
 )
 
 from .errors import DanceError
-from .geometry import angle_to, blend_angle, ease, heading, rotate, swell, window
+from .geometry import angle_to, blend_angle, ease, heading, rotate, swell, weave, window
 from .messages import message
 
 
@@ -84,6 +84,7 @@ FUNCTIONS = {
     "sin": sin,
     "swell": swell,
     "tan": tan,
+    "weave": lambda v, start, posts, end: V(weave(v, start, posts, end)),
     "window": window,
 }
 SYNTAX = (
@@ -226,12 +227,14 @@ def in_rows(scene, members, width, otherwise):
     return rows
 
 
-def three_couples(scene):
-    """Three couples in longways places, as six dancers by rows."""
+def three_couples(scene, group):
+    """Three couples in longways places, as six dancers by rows. At the foot of a triple minor set
+    there may be only two."""
     poses = scene.initial
-    rows = sorted(scene.everyone, key=lambda i: (round(poses[i][1], 2), poses[i][0]))
-    if len(rows) != 6 or any(
-        not close(poses[i], [80 if n % 2 else -80, 160 * (n // 2)]) for n, i in enumerate(rows)
+    rows = sorted(group, key=lambda i: (round(poses[i][1], 2), poses[i][0]))
+    if len(rows) not in (4, 6) or any(
+        not close(poses[i], [80 if n % 2 else -80, poses[rows[0]][1] + 160 * (n // 2)])
+        for n, i in enumerate(rows)
     ):
         raise DanceError(message("shape.three-couples"))
     return rows
@@ -260,14 +263,18 @@ def four(scene, group, partners):
 
 
 def square(scene, options):
-    """Hands four: two dancers across from two more, a place apart each way. With `rows`, the
-    top or bottom two couples of a three couple set, as its `rows` parameter says."""
+    """Hands four: two dancers across from two more, a place apart each way. Of three couples,
+    the top two, or with `rows`, the top or bottom two as its `rows` parameter says."""
     partners = options.get("partners")
-    if options.get("rows") and any(len(group) != 4 for group in scene.groups):
-        rows = three_couples(scene)
-        sets = [rows[:4] if scene.params.get("rows") == "top" else rows[2:]]
-    else:
-        sets = [four(scene, group, partners) for group in scene.groups]
+    bottom = options.get("rows") and scene.params.get("rows") == "bottom"
+    sets = [
+        four(
+            scene,
+            group if len(group) != 6 else three_couples(scene, group)[2 if bottom else 0 :][:4],
+            partners,
+        )
+        for group in scene.groups
+    ]
     shapes = []
     for slots in sets:
         shape = Shape(slots, centre_of(scene.initial, slots))
@@ -293,14 +300,51 @@ def square(scene, options):
 
 def rows(scene, options):
     """Three couples in longways places."""
-    members = three_couples(scene)
-    shape = Shape(members)
-    for n, i in enumerate(members):
-        shape.values[i] = {"side": 1 if n % 2 else -1, "row": n // 2}
-    shape.relate("partner", [members[n : n + 2] for n in (0, 2, 4)])
-    for n, i in enumerate(members[:4]):
-        shape.related[i]["below"] = members[n + 2]
-    return [shape]
+    shapes = []
+    for group in scene.groups:
+        members = three_couples(scene, group)
+        shape = Shape(members)
+        for n, i in enumerate(members):
+            shape.values[i] = {"side": 1 if n % 2 else -1, "row": n // 2}
+        shape.relate("partner", [members[n : n + 2] for n in range(0, len(members), 2)])
+        for i, other in zip(members, members[2:]):
+            shape.related[i]["below"] = other
+        if len(members) == 6:
+            shape.relate("diagonal", [(members[0], members[5]), (members[1], members[4])])
+        shapes.append(shape)
+    return shapes
+
+
+def lines_across(scene, options):
+    """Lines of three across the set at its top and bottom, facing each other, with one of the
+    active couple in the middle of each. At the foot of a set, the bottom one may be alone."""
+    poses, shapes = scene.initial, []
+    for group in scene.groups:
+        line = sorted(group, key=lambda i: (round(poses[i][1], 2), poses[i][0]))
+        active = [i for i in line if abs(poses[i][0]) < 0.01]
+        top = poses[line[0]][1]
+        if len(active) != 2 or any(
+            not close(poses[i], [x, y])
+            for i, (x, y) in zip(
+                [*line[:3], *(line[3:] if len(line) == 6 else active[1:])],
+                [
+                    *((x, top) for x in (-80, 0, 80)),
+                    *((x, top + 320) for x in ((-80, 0, 80) if len(line) == 6 else (0,))),
+                ],
+            )
+        ):
+            raise DanceError(message("shape.lines-across"))
+        shape = Shape(line, V((0, top + 160)))
+        shape.role("active", active)
+        shape.role("corners", [i for i in line if i not in active])
+        for n, i in enumerate(line):
+            shape.values[i] = {"row": -1 if n < 3 else 1}
+        shape.relate("partner", [active])
+        for three in (line[:3], line[3:]):
+            for i, other in pairwise(three):
+                shape.related[i]["on-east"] = other
+        shapes.append(shape)
+    return shapes
 
 
 def ring(scene, options):
@@ -385,11 +429,95 @@ def line_of_four(scene, options):
         shape.role("ends", [line[0], line[3]])
         shape.role("middles", line[1:3])
         for n, i in enumerate(line):
-            shape.values[i] = {"side": -1 if n < 2 else 1}
+            shape.values[i] = {"side": -1 if n < 2 else 1, "place": n}
         shape.relate("partner", [line[1:3], (line[0], line[3])])
         shape.relate("neighbor", [line[:2], line[2:]])
         shapes.append(shape)
     return shapes
+
+
+def contra_corners(scene, options):
+    """The couple at the bottom of each hands four, in their places or in one long wave down the
+    middle, and their contra corners. Each one's first corner is the dancer diagonally to the
+    right across the set and the second the one to the left, above them or in the set below."""
+    poses = scene.initial
+    shape = Shape([])
+    pairs = []
+    for group in scene.groups:
+        line = sorted(group, key=lambda i: (round(poses[i][1], 2), poses[i][0]))
+        centre = V((0, poses[line[0]][1] + 160))
+        wave = len(line) == 4 and abs(poses[line[2]][0]) < 0.01
+        places = ((-80, -160), (80, -160), *(((0, -80), (0, 80)) if wave else ((-80, 0), (80, 0))))
+        if len(line) != 4 or any(
+            not close(poses[i], centre + V(place)) for i, place in zip(line, places)
+        ):
+            raise DanceError(message("shape.contra-corners"))
+        pairs.append(line[2:])
+        for i in line[2:]:
+            # In a wave, those who came from the left line face right.
+            side = (-1 if poses[i][2] < 180 else 1) if wave else (-1 if poses[i][0] < 0 else 1)
+            shape.values[i] = {"side": side, "centre": centre, "wave": wave}
+            shape.related[i] = {}
+    active = [i for pair in pairs for i in pair]
+    corners = {}
+    for i in active:
+        side, centre = shape.values[i]["side"], shape.values[i]["centre"]
+        for name, down in (("first", 160), ("second", -160)):
+            place = centre + V((-side * 80, -side * down))
+            for j in range(len(poses)):
+                if j not in active and close(poses[j], place):
+                    corners[j] = {"side": -side, "centre": place, "wave": None}
+                    shape.related.setdefault(j, {})[name] = i
+                    shape.related[i][name] = j
+    shape.values.update(corners)
+    shape.members += [*active, *corners]
+    shape.role("active", active)
+    shape.role("corners", corners)
+    shape.relate("partner", pairs)
+    # Down a long wave, the dancer beyond on the other side from a partner.
+    shape.relate(
+        "along", [(a[1], b[0]) for a, b in pairwise(sorted(pairs, key=lambda p: poses[p[0]][1]))]
+    )
+    return [shape]
+
+
+def round_for_four(scene, options):
+    """Four couples evenly round a ring, two to a side, whoever they have come to stand beside."""
+    if len(scene.groups) != 1:
+        raise DanceError(message("shape.round-for-four"))
+    poses, members = scene.initial, scene.everyone
+    bearings = {i: atan2(poses[i][1], poses[i][0]) for i in members}
+    places = {i: round(bearings[i] / (pi / 2)) % 4 for i in members}
+    shape = Shape(members, V((0, 0)))
+    at = {}
+    for i in members:
+        off = (bearings[i] - places[i] * pi / 2 + pi) % (2 * pi) - pi
+        if (
+            abs(abs(off) - pi / 8) > 0.001
+            or abs(dist(poses[i][:2], (0, 0)) - dist(poses[members[0]][:2], (0, 0))) > 0.01
+        ):
+            raise DanceError(message("shape.round-for-four"))
+        hand = 1 if off > 0 else -1
+        at[places[i], hand] = i
+        shape.values[i] = {"place": places[i], "hand": hand, "couple": scene.dancers[i]["couple"]}
+
+    if len(at) != 8:
+        raise DanceError(message("shape.round-for-four"))
+    for place in range(4):
+        after, over = (place + 1) % 4, (place + 2) % 4
+        shape.relate("beside", [(at[place, -1], at[place, 1])])
+        shape.relate("corner", [(at[place, 1], at[after, -1])])
+        pair = at[place, -1], at[place, 1]
+        together = len({shape.values[i]["couple"] % 2 for i in pair}) == 1
+        for i in pair:
+            shape.values[i]["together"] = together
+        # The one met by going out round the next side, and the one straight across.
+        shape.relate("met", [(at[place, 1], at[over, -1])])
+        for hand in (-1, 1):
+            shape.related[at[place, hand]]["opposite"] = at[over, hand]
+        shape.related[at[place, 1]]["across"] = at[over, -1]
+        shape.related[at[place, -1]]["across"] = at[over, 1]
+    return [shape]
 
 
 def lines_of_three(scene, group):
@@ -499,17 +627,24 @@ def pairs(scene, options):
         found = list(by_couple.values())
     elif who == "neighbor" and scene.groups and all(len(group) == 2 for group in scene.groups):
         found = ring_neighbors(scene)
+    elif who in ("beside", "corner"):
+        [about] = round_for_four(scene, options)
+        found = list({frozenset((i, about.related[i][who])) for i in about.members})
+        found = [sorted(pair) for pair in found]
     elif who in ("first", "second"):
         for group in scene.groups:
             slots = four(scene, group, False)
             pair = [slots[0], slots[3]] if who == "first" else [slots[1], slots[2]]
             found.append(pair)
             standing.append(([i for i in slots if i not in pair], centre_of(poses, group), 1, None))
-    elif who in ("top", "bottom"):
+    elif who in ("top", "middle", "bottom"):
         for group in scene.groups:
-            # The couple at the top or bottom of a hands four, or of three couples.
-            slots = four(scene, group, False) if len(group) == 4 else three_couples(scene)
-            pair = slots[:2] if who == "top" else slots[-2:]
+            # The couple at the top or bottom of a hands four, or one of three couples.
+            slots = three_couples(scene, group)
+            at = {"top": 0, "middle": 2, "bottom": len(slots) - 2}[who]
+            if who == "middle" and len(slots) != 6:
+                raise DanceError(message("shape.three-couples"))
+            pair = slots[at : at + 2]
             found.append(pair)
             standing.append(([i for i in slots if i not in pair], centre_of(poses, group), 0, None))
     else:
@@ -586,12 +721,15 @@ def longways(scene, options):
 
 
 SHAPES = {
+    "contra-corners": contra_corners,
     "couples-ring": couples_ring,
     "group": whole,
     "line-of-four": line_of_four,
+    "lines-across": lines_across,
     "longways": longways,
     "pairs": pairs,
     "ring": ring,
+    "round-for-four": round_for_four,
     "rows": rows,
     "sidelines": sidelines,
     "square": square,
@@ -608,9 +746,12 @@ PAIRS = (
     "first",
     "second",
     "top",
+    "middle",
     "bottom",
     "right-partner",
     "left-partner",
+    "beside",
+    "corner",
 )
 # What a formation may have besides the group itself, which every formation has.
 SETS = (*(shape for shape in SHAPES if shape not in ("group", "pairs")), *PAIRS)

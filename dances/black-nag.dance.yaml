@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Black Nag
+formation: three-couple-set
+couples: 3
+repeats: 1
+tempo: 116
+tune: https://hnakrapunt.github.io/dancescore/tunes/black-nag.mid
+source:
+  url: https://playforddances.com/dances/black-nag/
+  author: John Playford, 1657
+  aliases:
+    - The Black Nag
+sections:
+  - label: 1A
+    counts: 16
+    sequence:
+      - up-a-double
+      - up-a-double
+  - label: 1B
+    counts: 32
+    sequence:
+      - couples-slip-up-in-turn
+      - turn-single-right
+      - couples-slip-down-in-turn
+      - turn-single-right
+  - label: 2A
+    counts: 16
+    sequence:
+      - side-right
+      - side-left
+  - label: 2B
+    counts: 32
+    sequence:
+      - corners-change-in-turn
+      - turn-single-right
+      - corners-change-in-turn
+      - turn-single-right
+  - label: 3A
+    counts: 16
+    sequence:
+      - partner-right-elbow-swing
+      - partner-left-elbow-swing
+  - label: 3B
+    counts: 32
+    sequence:
+      - men-hey
+      - women-hey

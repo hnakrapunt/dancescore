@@ -132,6 +132,7 @@ A formula is arithmetic: numbers, comparisons, `a if test else b`, and calls to 
 | `partner`, `neighbor`, … | Where a related dancer began. `role_of('partner')` is their role, or `None` for a dancer without one. |
 | `here` | In `facing`, where the dancer stands now. |
 | `track(v)` | Where the dancer stands at moment `v`. `heading(track, u)` is the way they walk, or while they stand, the way they last walked or are about to. |
+| `weave(v, start, posts, end)` | Where a dancer is at moment `v`, walking evenly from `start` round each post in turn to `end`. A post is `(centre, radius, way)`, `way` being 1 to go round it clockwise and -1 the other way. |
 | `now('partner')` | Where a related dancer stands now. |
 | `mix`, `rotate`, `polar`, `away`, `length`, `dist`, `angle_to`, `blend_angle` | Geometry. Angles for facing are in degrees clockwise from up the hall, and turns for `rotate` and `polar` in radians. |
 | `ease`, `window`, `swell` | Easing: a smooth step, a rise and fall, and an arch that is wide early. |
@@ -142,14 +143,17 @@ A formula is arithmetic: numbers, comparisons, `a if test else b`, and calls to 
 | Set shape | Dancers | Names it gives |
 | --- | --- | --- |
 | `group` | Each set as it stands. | `centre` |
-| `square` | Hands four. With `partners: true`, partners across from each other. With `rows: true` in a three couple set, the two couples its `rows` parameter names. | Roles `top`, `bottom`, `left`, `right`. Values `side` (-1 left, 1 right), `row`, `corner` (`first` or `second`), `centre`. Relations `partner` (across), `neighbor` (on the same side), `diagonal`. |
-| `pairs` | Two dancers together, as `of` says: `partner`, `neighbor`, `men`, `women`, the `first` or `second` corners, or in a line of three the `right-partner` or `left-partner`. | Roles `dancing` and, for those left out of a set, `standing`. Relation `partner`, `centre`, `first`, `beside` (side by side as they face in) and `across`, which way that is. In a circle a `neighbor` is the dancer on the other side from the partner. Standing dancers have `aside` and `ahead`. |
+| `square` | Hands four. With `partners: true`, partners across from each other. Of three couples, the top two, or with `rows: true` the two its `rows` parameter names. | Roles `top`, `bottom`, `left`, `right`. Values `side` (-1 left, 1 right), `row`, `corner` (`first` or `second`), `centre`. Relations `partner` (across), `neighbor` (on the same side), `diagonal`. |
+| `pairs` | Two dancers together, as `of` says: `partner`, `neighbor`, `men`, `women`, the `first` or `second` corners, the couple at the `top`, `middle` or `bottom`, in a line of three the `right-partner` or `left-partner`, or in a round for four whoever is `beside` them or their `corner`. | Roles `dancing` and, for those left out of a set, `standing`. Relation `partner`, `centre`, `first`, `beside` (side by side as they face in) and `across`, which way that is. In a circle a `neighbor` is the dancer on the other side from the partner. Standing dancers have `aside` and `ahead`. |
 | `ring` | Any set, in order round its middle. | `k`, `reach`, `bearing`, `step`, `even_reach`, `first`, `centre`. Relations `next`, and in an even ring `across`. |
 | `couples-ring` | Couples side by side round one circle. | `k`, `member` (0 man, 1 woman), `couples`, `centre`. Relations `partner`, `previous`, and `after`, the next dancer of the same role. |
 | `sidelines` | Everyone in the two lines of a longways set. | Relation `below`. |
-| `rows` | Three couples in longways places. | `side`, `row`. Relations `partner`, `below`. |
+| `rows` | Three couples in longways places, or the two at the foot of a triple minor set. | `side`, `row`. Relations `partner`, `below` and, of three couples, `diagonal`. |
 | `longways` | A whole longways set and its head couple, at the top, or with `below`, in the middle below the foot. | Roles `head`, `lines`. Values `side`, `row`, `rows`, `top`, `first`, `foot`. Relations `partner`, `reeler`. |
-| `line-of-four` | Four in a line across the set. | Roles `middles`, `ends`. Value `side`. Relations `partner`, `neighbor` (beside them on the same side). |
+| `line-of-four` | Four in a line across the set. | Roles `middles`, `ends`. Values `side`, `place` (0 to 3 from the left). Relations `partner`, `neighbor` (beside them on the same side). |
+| `lines-across` | A line of three across the set at each end of a triple minor set, one of the ones in the middle of each. | Roles `active`, `corners`. Value `row` (-1 above, 1 below), `centre`. Relations `partner`, `on-east`. |
+| `contra-corners` | The ones below the twos, in their places or in one long wave down the middle, with the twos they turn, who may be in the next set. | Roles `active`, `corners`. Values `side`, `centre`, `wave`. Relations `partner`, `first` and `second` (corner), and `along`, the next in the wave. |
+| `round-for-four` | Four couples evenly round a ring, by where they now stand. | `place` (0 to 3), `hand` (-1 or 1 within it), `couple`, `together`, `centre`. Relations `beside`, `corner`, `opposite`, `across` (straight over) and `met`, who meets them behind the next place. |
 | `threes` | Lines of three facing each other. | `place` (0 middle, 1 right, -1 left), `middle`, `along`, `forward`, `ahead`, `travel`. Relation `on-right`. |
 
 A new shape of set is the one thing that still needs Python: a function in `src/dancescore/movement.py` that finds the dancers and names them.
@@ -178,6 +182,7 @@ formations:
 | `couples` | Fixes the size of the set. Without it a dance can ask for any number. |
 | `unit`, `units` | `unit` lists the roles of the dancers who stand together, a man and a woman unless given. `units` is what to call them, as `threes-facing-threes` does. |
 | `fewest` | The fewest units a set of any number can have. |
+| `minor` | How many units dance together in minor sets: 2 unless given. |
 | `rounds` | How each round is made up and where it takes everyone. See below. |
 | `sets` | The sets and pairs its dancers can form, such as `square`, `neighbor` or `right-partner`. A figure can only list formations that have every one it could be danced in. |
 | `ends` | What must hold of every dancer when a round ends: a list of rules, each a formula in `that` and what to say when it does not hold in `else`. |
@@ -188,7 +193,7 @@ formations:
 | `rounds` | Meaning |
 | --- | --- |
 | `home` (default) | One set whose dancers all come back to where they began. |
-| `minor-sets` | Neighboring units that face each other dance together and pass on, waiting a round at each end. |
+| `minor-sets` | Neighboring units dance together in twos, or in threes with `minor: 3`. The first of each goes on down a place a round, and units wait a round at each end. |
 | `to-the-bottom` | The top couple goes to the bottom and the others a place up. |
 | `next-partner` | Couples round a circle. Each man comes beside a woman, the same or a new one, who is then his partner. |
 

@@ -27,8 +27,14 @@ properties:
                   - all-circle-left
                   - all-circle-right
                   - arch-and-under
+                  - arches-and-cast
                   - balance
                   - balance-the-ring
+                  - beside-arm-left-and-change
+                  - beside-arm-right
+                  - beside-set
+                  - beside-side-left-and-change
+                  - beside-side-right
                   - cast-and-lead
                   - cast-down-and-return
                   - cast-off-and-arch
@@ -43,9 +49,18 @@ properties:
                   - circle-right-three-quarters
                   - clap-and-circle-left
                   - clap-four
+                  - contra-corners
+                  - corner-arm-left-and-change
+                  - corner-arm-right
+                  - corner-set
+                  - corner-side-left-and-change
+                  - corner-side-right
+                  - corners-change-in-turn
                   - couples-forward-and-back
                   - couples-ladies-chain
                   - couples-pass-through
+                  - couples-slip-down-in-turn
+                  - couples-slip-up-in-turn
                   - diamond-down-the-center
                   - dip-and-dive
                   - double-left
@@ -71,17 +86,28 @@ properties:
                   - into-the-middle-and-back
                   - ladies-chain
                   - lead-down-and-back
+                  - lead-opposite-out-and-back
+                  - lead-partner-out-and-back
                   - lead-up-and-cast
                   - line-of-four-down
                   - line-up-and-back
+                  - lines-of-four-cross
+                  - lines-of-four-fall-back
+                  - lines-of-three-across-the-set
+                  - lines-of-three-along-the-set
                   - long-lines-forward-and-back
+                  - long-wave-balance
+                  - long-wave-slide-left
+                  - long-wave-slide-right
                   - men-allemande-left
                   - men-allemande-right
                   - men-around
                   - men-circle-inside
                   - men-do-si-do
                   - men-half-figure-eight
+                  - men-hey
                   - men-meet-and-clap
+                  - men-star-women-ring
                   - men-turn-single-to-place
                   - mirror-hey
                   - neighbor-allemande-left
@@ -105,17 +131,23 @@ properties:
                   - ones-balance
                   - ones-cross
                   - ones-cross-and-cast
+                  - ones-cross-and-cast-to-a-wave
                   - ones-down-the-center
+                  - ones-down-the-center-as-couples
                   - ones-figure-eight
                   - ones-half-figure-eight
                   - ones-left-hand-turn
                   - ones-outside-and-back
                   - ones-right-hand-turn
                   - ones-swing
+                  - ones-turn-from-lines
+                  - ones-turn-into-lines
                   - ones-turn-single
+                  - ones-turn-to-a-wave
                   - ones-two-hand-turn
                   - opposite-balance
                   - opposite-change
+                  - opposite-set
                   - opposite-two-hand-turn
                   - partner-back-to-back
                   - partner-balance
@@ -148,6 +180,7 @@ properties:
                   - set-on-the-right
                   - side-left
                   - side-right
+                  - singles-in-and-back
                   - six-singles-left
                   - slip-down-and-back
                   - star-left
@@ -180,13 +213,19 @@ properties:
                   - walk-and-turn
                   - waltz-on
                   - waltz-round
+                  - wave-balance
+                  - wave-neighbors-turn
+                  - wave-ones-swing
+                  - wave-ones-turn
                   - women-allemande-left
                   - women-allemande-right
                   - women-around
                   - women-circle-inside
                   - women-do-si-do
                   - women-half-figure-eight
+                  - women-hey
                   - women-meet-and-clap
+                  - women-star-men-ring
                   - women-turn-single-to-place
               - type: string
           motion:
@@ -196,6 +235,7 @@ properties:
               - enum:
                   - advance-and-retire
                   - arch-and-under
+                  - arches-and-cast
                   - back-to-back
                   - balance
                   - balance-in
@@ -207,13 +247,18 @@ properties:
                   - changes
                   - circle
                   - clap
+                  - contra-corners
                   - corner-cross
                   - corner-set
                   - corner-turn
+                  - corners-change-in-turn
+                  - couples-down-the-center
                   - couples-forward-and-back
                   - couples-pass-through
+                  - couples-slip-in-turn
                   - cross
                   - cross-and-cast
+                  - cross-and-cast-to-a-wave
                   - diamond-down-the-center
                   - dip-and-dive
                   - double-and-back
@@ -225,13 +270,20 @@ properties:
                   - half-poussette
                   - hand-cast-off
                   - hey-for-four
+                  - hey-on-one-side
                   - hey-on-the-sides
                   - inner-ring
                   - into-a-diamond
+                  - lead-out-and-back
                   - lead-up-and-cast
                   - line-around
                   - line-of-four-down
                   - line-up-and-back
+                  - lines-across-forward-and-back
+                  - lines-cross
+                  - lines-fall-back
+                  - long-wave-balance
+                  - long-wave-slide
                   - meet-and-clap
                   - outside-and-back
                   - pass-in-front
@@ -246,18 +298,27 @@ properties:
                   - round-neighbor
                   - sashay-the-set
                   - set
+                  - side-and-change
                   - siding
+                  - singles-in-and-back
                   - six-singles
                   - star
+                  - star-and-ring
                   - swing
                   - trade-sides
                   - turn
                   - turn-alone
+                  - turn-from-lines
+                  - turn-into-lines
                   - turn-single
                   - turn-single-to-the-ring
+                  - turn-to-a-wave
                   - turn-under
                   - wait
                   - waltz-round
+                  - wave-balance
+                  - wave-swing
+                  - wave-turn
               - type: string
           icon:
             type: string
@@ -301,8 +362,14 @@ properties:
                     - all-circle-left
                     - all-circle-right
                     - arch-and-under
+                    - arches-and-cast
                     - balance
                     - balance-the-ring
+                    - beside-arm-left-and-change
+                    - beside-arm-right
+                    - beside-set
+                    - beside-side-left-and-change
+                    - beside-side-right
                     - cast-and-lead
                     - cast-down-and-return
                     - cast-off-and-arch
@@ -317,9 +384,18 @@ properties:
                     - circle-right-three-quarters
                     - clap-and-circle-left
                     - clap-four
+                    - contra-corners
+                    - corner-arm-left-and-change
+                    - corner-arm-right
+                    - corner-set
+                    - corner-side-left-and-change
+                    - corner-side-right
+                    - corners-change-in-turn
                     - couples-forward-and-back
                     - couples-ladies-chain
                     - couples-pass-through
+                    - couples-slip-down-in-turn
+                    - couples-slip-up-in-turn
                     - diamond-down-the-center
                     - dip-and-dive
                     - double-left
@@ -345,17 +421,28 @@ properties:
                     - into-the-middle-and-back
                     - ladies-chain
                     - lead-down-and-back
+                    - lead-opposite-out-and-back
+                    - lead-partner-out-and-back
                     - lead-up-and-cast
                     - line-of-four-down
                     - line-up-and-back
+                    - lines-of-four-cross
+                    - lines-of-four-fall-back
+                    - lines-of-three-across-the-set
+                    - lines-of-three-along-the-set
                     - long-lines-forward-and-back
+                    - long-wave-balance
+                    - long-wave-slide-left
+                    - long-wave-slide-right
                     - men-allemande-left
                     - men-allemande-right
                     - men-around
                     - men-circle-inside
                     - men-do-si-do
                     - men-half-figure-eight
+                    - men-hey
                     - men-meet-and-clap
+                    - men-star-women-ring
                     - men-turn-single-to-place
                     - mirror-hey
                     - neighbor-allemande-left
@@ -379,17 +466,23 @@ properties:
                     - ones-balance
                     - ones-cross
                     - ones-cross-and-cast
+                    - ones-cross-and-cast-to-a-wave
                     - ones-down-the-center
+                    - ones-down-the-center-as-couples
                     - ones-figure-eight
                     - ones-half-figure-eight
                     - ones-left-hand-turn
                     - ones-outside-and-back
                     - ones-right-hand-turn
                     - ones-swing
+                    - ones-turn-from-lines
+                    - ones-turn-into-lines
                     - ones-turn-single
+                    - ones-turn-to-a-wave
                     - ones-two-hand-turn
                     - opposite-balance
                     - opposite-change
+                    - opposite-set
                     - opposite-two-hand-turn
                     - partner-back-to-back
                     - partner-balance
@@ -422,6 +515,7 @@ properties:
                     - set-on-the-right
                     - side-left
                     - side-right
+                    - singles-in-and-back
                     - six-singles-left
                     - slip-down-and-back
                     - star-left
@@ -454,13 +548,19 @@ properties:
                     - walk-and-turn
                     - waltz-on
                     - waltz-round
+                    - wave-balance
+                    - wave-neighbors-turn
+                    - wave-ones-swing
+                    - wave-ones-turn
                     - women-allemande-left
                     - women-allemande-right
                     - women-around
                     - women-circle-inside
                     - women-do-si-do
                     - women-half-figure-eight
+                    - women-hey
                     - women-meet-and-clap
+                    - women-star-men-ring
                     - women-turn-single-to-place
                 - type: string
                 - type: object
@@ -492,11 +592,14 @@ properties:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
                 - type: string
             description: The formations this figure can be danced in.
           fewest:
@@ -520,6 +623,14 @@ properties:
                   const: arch-and-under
             then:
               $ref: '#/definitions/arch-and-under'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: arches-and-cast
+            then:
+              $ref: '#/definitions/arches-and-cast'
           - if:
               required:
                 - motion
@@ -613,6 +724,14 @@ properties:
                 - motion
               properties:
                 motion:
+                  const: contra-corners
+            then:
+              $ref: '#/definitions/contra-corners'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
                   const: corner-cross
             then:
               $ref: '#/definitions/corner-cross'
@@ -637,6 +756,22 @@ properties:
                 - motion
               properties:
                 motion:
+                  const: corners-change-in-turn
+            then:
+              $ref: '#/definitions/corners-change-in-turn'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: couples-down-the-center
+            then:
+              $ref: '#/definitions/couples-down-the-center'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
                   const: couples-forward-and-back
             then:
               $ref: '#/definitions/couples-forward-and-back'
@@ -653,6 +788,14 @@ properties:
                 - motion
               properties:
                 motion:
+                  const: couples-slip-in-turn
+            then:
+              $ref: '#/definitions/couples-slip-in-turn'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
                   const: cross
             then:
               $ref: '#/definitions/cross'
@@ -664,6 +807,14 @@ properties:
                   const: cross-and-cast
             then:
               $ref: '#/definitions/cross-and-cast'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: cross-and-cast-to-a-wave
+            then:
+              $ref: '#/definitions/cross-and-cast-to-a-wave'
           - if:
               required:
                 - motion
@@ -757,6 +908,14 @@ properties:
                 - motion
               properties:
                 motion:
+                  const: hey-on-one-side
+            then:
+              $ref: '#/definitions/hey-on-one-side'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
                   const: hey-on-the-sides
             then:
               $ref: '#/definitions/hey-on-the-sides'
@@ -776,6 +935,14 @@ properties:
                   const: into-a-diamond
             then:
               $ref: '#/definitions/into-a-diamond'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: lead-out-and-back
+            then:
+              $ref: '#/definitions/lead-out-and-back'
           - if:
               required:
                 - motion
@@ -808,6 +975,46 @@ properties:
                   const: line-up-and-back
             then:
               $ref: '#/definitions/line-up-and-back'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: lines-across-forward-and-back
+            then:
+              $ref: '#/definitions/lines-across-forward-and-back'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: lines-cross
+            then:
+              $ref: '#/definitions/lines-cross'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: lines-fall-back
+            then:
+              $ref: '#/definitions/lines-fall-back'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: long-wave-balance
+            then:
+              $ref: '#/definitions/long-wave-balance'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: long-wave-slide
+            then:
+              $ref: '#/definitions/long-wave-slide'
           - if:
               required:
                 - motion
@@ -925,9 +1132,25 @@ properties:
                 - motion
               properties:
                 motion:
+                  const: side-and-change
+            then:
+              $ref: '#/definitions/side-and-change'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
                   const: siding
             then:
               $ref: '#/definitions/siding'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: singles-in-and-back
+            then:
+              $ref: '#/definitions/singles-in-and-back'
           - if:
               required:
                 - motion
@@ -944,6 +1167,14 @@ properties:
                   const: star
             then:
               $ref: '#/definitions/star'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: star-and-ring
+            then:
+              $ref: '#/definitions/star-and-ring'
           - if:
               required:
                 - motion
@@ -981,6 +1212,22 @@ properties:
                 - motion
               properties:
                 motion:
+                  const: turn-from-lines
+            then:
+              $ref: '#/definitions/turn-from-lines'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: turn-into-lines
+            then:
+              $ref: '#/definitions/turn-into-lines'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
                   const: turn-single
             then:
               $ref: '#/definitions/turn-single'
@@ -992,6 +1239,14 @@ properties:
                   const: turn-single-to-the-ring
             then:
               $ref: '#/definitions/turn-single-to-the-ring'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: turn-to-a-wave
+            then:
+              $ref: '#/definitions/turn-to-a-wave'
           - if:
               required:
                 - motion
@@ -1018,6 +1273,30 @@ properties:
               $ref: '#/definitions/waltz-round'
           - if:
               required:
+                - motion
+              properties:
+                motion:
+                  const: wave-balance
+            then:
+              $ref: '#/definitions/wave-balance'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: wave-swing
+            then:
+              $ref: '#/definitions/wave-swing'
+          - if:
+              required:
+                - motion
+              properties:
+                motion:
+                  const: wave-turn
+            then:
+              $ref: '#/definitions/wave-turn'
+          - if:
+              required:
                 - extends
               properties:
                 extends:
@@ -1036,6 +1315,16 @@ properties:
                 motion: false
             then:
               $ref: '#/definitions/arch-and-under'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - arches-and-cast
+                motion: false
+            then:
+              $ref: '#/definitions/arches-and-cast'
           - if:
               required:
                 - extends
@@ -1176,6 +1465,16 @@ properties:
               properties:
                 extends:
                   enum:
+                    - contra-corners
+                motion: false
+            then:
+              $ref: '#/definitions/contra-corners'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
                     - first-corners-cross
                     - second-corners-cross
                 motion: false
@@ -1211,6 +1510,26 @@ properties:
               properties:
                 extends:
                   enum:
+                    - corners-change-in-turn
+                motion: false
+            then:
+              $ref: '#/definitions/corners-change-in-turn'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - ones-down-the-center-as-couples
+                motion: false
+            then:
+              $ref: '#/definitions/couples-down-the-center'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
                     - couples-forward-and-back
                 motion: false
             then:
@@ -1225,6 +1544,17 @@ properties:
                 motion: false
             then:
               $ref: '#/definitions/couples-pass-through'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - couples-slip-down-in-turn
+                    - couples-slip-up-in-turn
+                motion: false
+            then:
+              $ref: '#/definitions/couples-slip-in-turn'
           - if:
               required:
                 - extends
@@ -1254,6 +1584,16 @@ properties:
                 motion: false
             then:
               $ref: '#/definitions/cross-and-cast'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - ones-cross-and-cast-to-a-wave
+                motion: false
+            then:
+              $ref: '#/definitions/cross-and-cast-to-a-wave'
           - if:
               required:
                 - extends
@@ -1322,6 +1662,7 @@ properties:
               properties:
                 extends:
                   enum:
+                    - lines-of-three-across-the-set
                     - long-lines-forward-and-back
                 motion: false
             then:
@@ -1376,6 +1717,17 @@ properties:
               properties:
                 extends:
                   enum:
+                    - men-hey
+                    - women-hey
+                motion: false
+            then:
+              $ref: '#/definitions/hey-on-one-side'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
                     - half-hey-on-the-sides
                     - mirror-hey
                 motion: false
@@ -1402,6 +1754,17 @@ properties:
                 motion: false
             then:
               $ref: '#/definitions/into-a-diamond'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - lead-opposite-out-and-back
+                    - lead-partner-out-and-back
+                motion: false
+            then:
+              $ref: '#/definitions/lead-out-and-back'
           - if:
               required:
                 - extends
@@ -1443,6 +1806,57 @@ properties:
                 motion: false
             then:
               $ref: '#/definitions/line-up-and-back'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - lines-of-three-along-the-set
+                motion: false
+            then:
+              $ref: '#/definitions/lines-across-forward-and-back'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - lines-of-four-cross
+                motion: false
+            then:
+              $ref: '#/definitions/lines-cross'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - lines-of-four-fall-back
+                motion: false
+            then:
+              $ref: '#/definitions/lines-fall-back'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - long-wave-balance
+                motion: false
+            then:
+              $ref: '#/definitions/long-wave-balance'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - long-wave-slide-left
+                    - long-wave-slide-right
+                motion: false
+            then:
+              $ref: '#/definitions/long-wave-slide'
           - if:
               required:
                 - extends
@@ -1585,7 +1999,10 @@ properties:
               properties:
                 extends:
                   enum:
+                    - beside-set
+                    - corner-set
                     - neighbor-set
+                    - opposite-set
                     - partner-set
                     - set-on-the-left
                     - set-on-the-right
@@ -1598,6 +2015,19 @@ properties:
               properties:
                 extends:
                   enum:
+                    - beside-side-left-and-change
+                    - corner-side-left-and-change
+                motion: false
+            then:
+              $ref: '#/definitions/side-and-change'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - beside-side-right
+                    - corner-side-right
                     - neighbor-side-left
                     - neighbor-side-right
                     - side-left
@@ -1605,6 +2035,16 @@ properties:
                 motion: false
             then:
               $ref: '#/definitions/siding'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - singles-in-and-back
+                motion: false
+            then:
+              $ref: '#/definitions/singles-in-and-back'
           - if:
               required:
                 - extends
@@ -1636,6 +2076,17 @@ properties:
               properties:
                 extends:
                   enum:
+                    - men-star-women-ring
+                    - women-star-men-ring
+                motion: false
+            then:
+              $ref: '#/definitions/star-and-ring'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
                     - neighbor-swing
                     - ones-swing
                     - partner-swing
@@ -1658,6 +2109,10 @@ properties:
               properties:
                 extends:
                   enum:
+                    - beside-arm-left-and-change
+                    - beside-arm-right
+                    - corner-arm-left-and-change
+                    - corner-arm-right
                     - men-allemande-left
                     - men-allemande-right
                     - neighbor-allemande-left
@@ -1703,6 +2158,26 @@ properties:
               properties:
                 extends:
                   enum:
+                    - ones-turn-from-lines
+                motion: false
+            then:
+              $ref: '#/definitions/turn-from-lines'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - ones-turn-into-lines
+                motion: false
+            then:
+              $ref: '#/definitions/turn-into-lines'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
                     - ones-turn-single
                     - twos-turn-single
                 motion: false
@@ -1719,6 +2194,16 @@ properties:
                 motion: false
             then:
               $ref: '#/definitions/turn-single-to-the-ring'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - ones-turn-to-a-wave
+                motion: false
+            then:
+              $ref: '#/definitions/turn-to-a-wave'
           - if:
               required:
                 - extends
@@ -1750,6 +2235,37 @@ properties:
                 motion: false
             then:
               $ref: '#/definitions/waltz-round'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - wave-balance
+                motion: false
+            then:
+              $ref: '#/definitions/wave-balance'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - wave-ones-swing
+                motion: false
+            then:
+              $ref: '#/definitions/wave-swing'
+          - if:
+              required:
+                - extends
+              properties:
+                extends:
+                  enum:
+                    - wave-neighbors-turn
+                    - wave-ones-turn
+                motion: false
+            then:
+              $ref: '#/definitions/wave-turn'
           - if:
               required:
                 - extends
@@ -1834,9 +2350,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
           - if:
               required:
                 - extends
@@ -1859,9 +2377,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
           - if:
               required:
                 - extends
@@ -1884,6 +2404,7 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - threes-facing-threes
           - if:
               required:
@@ -1927,6 +2448,7 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - threes-facing-threes
           - if:
               required:
@@ -1950,9 +2472,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
           - if:
               required:
                 - extends
@@ -2033,9 +2557,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
           - if:
               required:
                 - extends
@@ -2058,6 +2584,7 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - threes-facing-threes
           - if:
               required:
@@ -2119,9 +2646,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
           - if:
               required:
                 - extends
@@ -2144,9 +2673,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
           - if:
               required:
                 - extends
@@ -2273,6 +2804,7 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - threes-facing-threes
           - if:
               required:
@@ -2298,9 +2830,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
           - if:
               required:
                 - extends
@@ -2323,7 +2857,28 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - threes-facing-threes
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - beside-set
+                    - corner-set
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - beside
+                        - corner
           - if:
               required:
                 - extends
@@ -2342,6 +2897,28 @@ properties:
                       enum:
                         - partner
                         - neighbor
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - opposite-set
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - neighbor
+                        - men
+                        - women
+                        - top
+                        - bottom
           - if:
               required:
                 - extends
@@ -2385,7 +2962,72 @@ properties:
               properties:
                 extends:
                   enum:
+                    - beside-set
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - couples-facing-couples
+                        - double-circle
+                        - duple-minor-improper
+                        - duple-minor-proper
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+                        - triple-minor-proper
+                        - two-couple-improper
+                        - two-couple-proper
+                        - two-couples-facing
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - corner-set
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - couples-facing-couples
+                        - double-circle
+                        - duple-minor-improper
+                        - duple-minor-proper
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+                        - triple-minor-proper
+                        - two-couple-improper
+                        - two-couple-proper
+                        - two-couples-facing
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
                     - neighbor-set
+                    - opposite-set
                 motion: false
                 defaults:
                   properties:
@@ -2399,9 +3041,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
           - if:
               required:
                 - extends
@@ -2446,10 +3090,13 @@ properties:
                         - duple-minor-proper
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
+                        - triple-minor-proper
                         - two-couple-improper
                         - two-couple-proper
+                        - two-couples-facing
           - if:
               required:
                 - extends
@@ -2475,10 +3122,117 @@ properties:
                         - duple-minor-proper
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
+                        - triple-minor-proper
                         - two-couple-improper
                         - two-couple-proper
+                        - two-couples-facing
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - beside-side-left-and-change
+                    - corner-side-left-and-change
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - beside
+                        - corner
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - beside-side-left-and-change
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - couples-facing-couples
+                        - double-circle
+                        - duple-minor-improper
+                        - duple-minor-proper
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+                        - triple-minor-proper
+                        - two-couple-improper
+                        - two-couple-proper
+                        - two-couples-facing
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - corner-side-left-and-change
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - couples-facing-couples
+                        - double-circle
+                        - duple-minor-improper
+                        - duple-minor-proper
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+                        - triple-minor-proper
+                        - two-couple-improper
+                        - two-couple-proper
+                        - two-couples-facing
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
+                    - beside-side-right
+                    - corner-side-right
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - beside
+                        - corner
           - if:
               required:
                 - extends
@@ -2523,6 +3277,70 @@ properties:
               properties:
                 extends:
                   enum:
+                    - beside-side-right
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - couples-facing-couples
+                        - double-circle
+                        - duple-minor-improper
+                        - duple-minor-proper
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+                        - triple-minor-proper
+                        - two-couple-improper
+                        - two-couple-proper
+                        - two-couples-facing
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - corner-side-right
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - couples-facing-couples
+                        - double-circle
+                        - duple-minor-improper
+                        - duple-minor-proper
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+                        - triple-minor-proper
+                        - two-couple-improper
+                        - two-couple-proper
+                        - two-couples-facing
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
                     - neighbor-side-left
                     - neighbor-side-right
                 motion: false
@@ -2538,9 +3356,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
           - if:
               required:
                 - extends
@@ -2623,9 +3443,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
           - if:
               required:
                 - extends
@@ -2648,6 +3470,7 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - threes-facing-threes
           - if:
               required:
@@ -2675,10 +3498,31 @@ properties:
               properties:
                 extends:
                   enum:
+                    - beside-arm-left-and-change
+                    - beside-arm-right
+                    - corner-arm-left-and-change
+                    - corner-arm-right
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - beside
+                        - corner
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
                     - men-allemande-left
                     - men-allemande-right
                     - ones-left-hand-turn
-                    - ones-right-hand-turn
                     - ones-two-hand-turn
                     - opposite-two-hand-turn
                     - twos-left-hand-turn
@@ -2730,6 +3574,25 @@ properties:
               properties:
                 extends:
                   enum:
+                    - ones-right-hand-turn
+                motion: false
+                formations: false
+            then:
+              properties:
+                defaults:
+                  properties:
+                    with:
+                      enum:
+                        - partner
+                        - top
+                        - bottom
+          - if:
+              required:
+                - extends
+                - defaults
+              properties:
+                extends:
+                  enum:
                     - partner-left-elbow-swing
                     - partner-left-hand-turn
                     - partner-right-elbow-swing
@@ -2771,6 +3634,72 @@ properties:
               properties:
                 extends:
                   enum:
+                    - beside-arm-left-and-change
+                    - beside-arm-right
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - couples-facing-couples
+                        - double-circle
+                        - duple-minor-improper
+                        - duple-minor-proper
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+                        - triple-minor-proper
+                        - two-couple-improper
+                        - two-couple-proper
+                        - two-couples-facing
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
+                    - corner-arm-left-and-change
+                    - corner-arm-right
+                motion: false
+                defaults:
+                  properties:
+                    with: false
+            then:
+              properties:
+                formations:
+                  items:
+                    not:
+                      enum:
+                        - circle
+                        - couples-facing-couples
+                        - double-circle
+                        - duple-minor-improper
+                        - duple-minor-proper
+                        - longways-proper
+                        - longways-set
+                        - three-couple-proper
+                        - three-couple-set
+                        - threes-facing-threes
+                        - triple-minor-proper
+                        - two-couple-improper
+                        - two-couple-proper
+                        - two-couples-facing
+          - if:
+              required:
+                - extends
+                - formations
+              properties:
+                extends:
+                  enum:
                     - men-allemande-left
                     - men-allemande-right
                 motion: false
@@ -2787,9 +3716,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
           - if:
               required:
                 - extends
@@ -2817,9 +3748,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
           - if:
               required:
                 - extends
@@ -2844,6 +3777,7 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - threes-facing-threes
           - if:
               required:
@@ -2894,10 +3828,13 @@ properties:
                         - duple-minor-proper
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
+                        - triple-minor-proper
                         - two-couple-improper
                         - two-couple-proper
+                        - two-couples-facing
           - if:
               required:
                 - extends
@@ -2923,10 +3860,13 @@ properties:
                         - duple-minor-proper
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
+                        - triple-minor-proper
                         - two-couple-improper
                         - two-couple-proper
+                        - two-couples-facing
           - if:
               required:
                 - extends
@@ -2951,6 +3891,7 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - threes-facing-threes
           - if:
               required:
@@ -2975,9 +3916,11 @@ properties:
                         - double-circle
                         - longways-proper
                         - longways-set
+                        - round-for-four
                         - three-couple-proper
                         - three-couple-set
                         - threes-facing-threes
+                        - triple-minor-proper
     additionalProperties: false
   formations:
     type: object
@@ -3041,18 +3984,21 @@ properties:
               - to-the-bottom
               - next-partner
             description: 'How each round is made up and where it takes everyone. home: one set, back in place. minor-sets:
-              neighboring units facing each other dance together and pass on, waiting a round at each end. to-the-bottom:
-              one set, the top couple going to the bottom. next-partner: couples round a circle, each man coming beside a
-              woman, the same or a new one.'
+              neighboring units dance together in twos, or as `minor` says, and the first of each passes on, waiting a round
+              at each end. to-the-bottom: one set, the top couple going to the bottom. next-partner: couples round a circle,
+              each man coming beside a woman, the same or a new one.'
           sets:
             type: array
             uniqueItems: true
             items:
               enum:
+                - contra-corners
                 - couples-ring
                 - line-of-four
+                - lines-across
                 - longways
                 - ring
+                - round-for-four
                 - rows
                 - sidelines
                 - square
@@ -3064,9 +4010,12 @@ properties:
                 - first
                 - second
                 - top
+                - middle
                 - bottom
                 - right-partner
                 - left-partner
+                - beside
+                - corner
             description: The sets and pairs its dancers can form, at the start or on the way.
           ends:
             type: array
@@ -3093,6 +4042,11 @@ properties:
             type: integer
             minimum: 1
             description: 'The fewest units a set of any number can have: one unless given.'
+          minor:
+            type: integer
+            minimum: 2
+            maximum: 3
+            description: 'How many units dance together in minor sets: two unless given.'
           waiting:
             enum:
               - face-in
@@ -3136,12 +4090,15 @@ properties:
             description: The shape of set the movement is danced in, which names its dancers.
             anyOf:
               - enum:
+                  - contra-corners
                   - couples-ring
                   - group
                   - line-of-four
+                  - lines-across
                   - longways
                   - pairs
                   - ring
+                  - round-for-four
                   - rows
                   - sidelines
                   - square
@@ -3152,12 +4109,15 @@ properties:
                 properties:
                   shape:
                     enum:
+                      - contra-corners
                       - couples-ring
                       - group
                       - line-of-four
+                      - lines-across
                       - longways
                       - pairs
                       - ring
+                      - round-for-four
                       - rows
                       - sidelines
                       - square
@@ -3371,10 +4331,13 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   arch-and-under:
     properties:
       defaults:
@@ -3419,9 +4382,70 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
+              - two-couples-facing
+  arches-and-cast:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          who:
+            enum:
+              - first-and-third
+              - second-and-fourth
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          who: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - triple-minor-proper
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
   back-to-back:
     properties:
       defaults:
@@ -3465,6 +4489,8 @@ definitions:
               - left-partner
               - top
               - bottom
+              - beside
+              - corner
         additionalProperties: false
       parameters:
         type: object
@@ -3540,9 +4566,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -3578,9 +4606,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -3616,9 +4646,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -3657,10 +4689,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -3699,10 +4734,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -3738,6 +4776,7 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
       - if:
           anyOf:
@@ -3774,7 +4813,98 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: beside
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: beside
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: corner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: corner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
   balance:
     properties:
       defaults:
@@ -3819,11 +4949,14 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   balance-in:
     properties:
       defaults:
@@ -3863,6 +4996,8 @@ definitions:
               - left-partner
               - top
               - bottom
+              - beside
+              - corner
           hand:
             enum:
               - right
@@ -3942,9 +5077,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -3980,9 +5117,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -4018,9 +5157,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -4059,10 +5200,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -4101,10 +5245,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -4140,6 +5287,7 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
       - if:
           anyOf:
@@ -4176,7 +5324,98 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: beside
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: beside
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: corner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: corner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
   branle-double:
     properties:
       defaults:
@@ -4226,11 +5465,14 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   cast:
     properties:
       defaults:
@@ -4282,6 +5524,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   cast-off-and-arch:
     properties:
@@ -4327,9 +5570,12 @@ definitions:
               - double-circle
               - duple-minor-improper
               - duple-minor-proper
+              - round-for-four
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   chain:
     properties:
       defaults:
@@ -4378,6 +5624,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   chain-and-turn:
     properties:
@@ -4423,11 +5670,14 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   changes:
     properties:
       defaults:
@@ -4486,6 +5736,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   circle:
     properties:
@@ -4578,6 +5829,58 @@ definitions:
           not:
             enum:
               - threes-facing-threes
+  contra-corners:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - triple-minor-proper
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
   corner-cross:
     properties:
       defaults:
@@ -4626,6 +5929,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   corner-set:
     properties:
@@ -4680,6 +5984,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   corner-turn:
     properties:
@@ -4762,9 +6067,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -4800,9 +6107,112 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
+  corners-change-in-turn:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
+  couples-down-the-center:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - triple-minor-proper
+              - two-couples-facing
   couples-forward-and-back:
     properties:
       defaults:
@@ -4851,6 +6261,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   couples-pass-through:
     properties:
@@ -4895,7 +6306,64 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
+  couples-slip-in-turn:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          direction:
+            enum:
+              - up
+              - down
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          direction: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
   cross:
     properties:
       defaults:
@@ -4944,6 +6412,8 @@ definitions:
               - left-partner
               - top
               - bottom
+              - beside
+              - corner
         additionalProperties: false
       parameters:
         type: object
@@ -5020,9 +6490,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -5058,9 +6530,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -5096,9 +6570,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -5137,10 +6613,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -5179,10 +6658,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -5218,6 +6700,7 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
       - if:
           anyOf:
@@ -5254,7 +6737,98 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: beside
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: beside
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: corner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: corner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
   cross-and-cast:
     properties:
       defaults:
@@ -5304,6 +6878,52 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
+              - threes-facing-threes
+  cross-and-cast-to-a-wave:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - round-for-four
               - threes-facing-threes
   diamond-down-the-center:
     properties:
@@ -5384,9 +7004,12 @@ definitions:
               - double-circle
               - duple-minor-improper
               - duple-minor-proper
+              - round-for-four
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   double-and-back:
     properties:
       defaults:
@@ -5480,6 +7103,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   down-the-center:
     properties:
@@ -5529,6 +7153,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   fall-into-line:
     properties:
@@ -5573,6 +7198,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   forward-and-back:
     properties:
@@ -5621,7 +7247,9 @@ definitions:
               - circle
               - couples-facing-couples
               - double-circle
+              - round-for-four
               - threes-facing-threes
+              - two-couples-facing
   half-figure-eight:
     properties:
       defaults:
@@ -5679,6 +7307,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   half-poussette:
     properties:
@@ -5734,6 +7363,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   hand-cast-off:
     properties:
@@ -5779,9 +7409,12 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
+              - two-couples-facing
   hey-for-four:
     properties:
       defaults:
@@ -5833,7 +7466,64 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
+  hey-on-one-side:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          who:
+            enum:
+              - men
+              - women
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          who: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
   hey-on-the-sides:
     properties:
       defaults:
@@ -5891,9 +7581,11 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   inner-ring:
     properties:
       defaults:
@@ -5943,11 +7635,14 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   into-a-diamond:
     properties:
       defaults:
@@ -5991,6 +7686,57 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
+              - threes-facing-threes
+  lead-out-and-back:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          with:
+            enum:
+              - partner
+              - neighbor
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          with: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - round-for-four
               - threes-facing-threes
   lead-up-and-cast:
     properties:
@@ -6038,9 +7784,11 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   line-around:
     properties:
       defaults:
@@ -6092,9 +7840,11 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   line-of-four-down:
     properties:
       defaults:
@@ -6138,6 +7888,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   line-up-and-back:
     properties:
@@ -6183,9 +7934,295 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
+              - two-couples-facing
+  lines-across-forward-and-back:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          distance:
+            type: number
+            minimum: 10
+            maximum: 40
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          distance: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
+  lines-cross:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          who:
+            enum:
+              - first-and-third
+              - second-and-fourth
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          who: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - triple-minor-proper
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
+  lines-fall-back:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          who:
+            enum:
+              - first-and-third
+              - second-and-fourth
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          who: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - triple-minor-proper
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
+  long-wave-balance:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - triple-minor-proper
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
+  long-wave-slide:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          direction:
+            enum:
+              - right
+              - left
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          direction: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - triple-minor-proper
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
   meet-and-clap:
     properties:
       defaults:
@@ -6235,11 +8272,14 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   outside-and-back:
     properties:
       defaults:
@@ -6283,6 +8323,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   pass-in-front:
     properties:
@@ -6328,11 +8369,14 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   pass-through:
     properties:
       defaults:
@@ -6379,10 +8423,13 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   promenade-turn:
     properties:
       defaults:
@@ -6432,11 +8479,14 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   reel-of-three:
     properties:
       defaults:
@@ -6488,10 +8538,13 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   reel-the-set:
     properties:
       defaults:
@@ -6536,9 +8589,12 @@ definitions:
               - double-circle
               - duple-minor-improper
               - duple-minor-proper
+              - round-for-four
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   right-and-left-through:
     properties:
       defaults:
@@ -6582,6 +8638,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   ring-circle:
     properties:
@@ -6632,11 +8689,14 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   ring-forward-and-back:
     properties:
       defaults:
@@ -6760,6 +8820,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   sashay-the-set:
     properties:
@@ -6810,9 +8871,12 @@ definitions:
               - double-circle
               - duple-minor-improper
               - duple-minor-proper
+              - round-for-four
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   set:
     properties:
       defaults:
@@ -6852,6 +8916,8 @@ definitions:
               - left-partner
               - top
               - bottom
+              - beside
+              - corner
         additionalProperties: false
       parameters:
         type: object
@@ -6926,9 +8992,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -6964,9 +9032,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -7002,9 +9072,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -7043,10 +9115,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -7085,10 +9160,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -7124,6 +9202,7 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
       - if:
           anyOf:
@@ -7160,8 +9239,99 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
-  siding:
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: beside
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: beside
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: corner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: corner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+  side-and-change:
     properties:
       defaults:
         type: object
@@ -7192,8 +9362,8 @@ definitions:
             description: Whole dancing counts, or so many for each couple in the set.
           shoulder:
             enum:
-              - right
               - left
+              - right
           with:
             enum:
               - partner
@@ -7204,6 +9374,8 @@ definitions:
               - left-partner
               - top
               - bottom
+              - beside
+              - corner
         additionalProperties: false
       parameters:
         type: object
@@ -7279,9 +9451,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -7317,9 +9491,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -7355,9 +9531,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -7396,10 +9574,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -7438,10 +9619,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -7477,6 +9661,7 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
       - if:
           anyOf:
@@ -7513,7 +9698,597 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: beside
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: beside
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: corner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: corner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+  siding:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          shoulder:
+            enum:
+              - right
+              - left
+          with:
+            enum:
+              - partner
+              - neighbor
+              - men
+              - women
+              - right-partner
+              - left-partner
+              - top
+              - bottom
+              - beside
+              - corner
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          shoulder: true
+          with: true
+        additionalProperties: false
+    allOf:
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: neighbor
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: neighbor
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - round-for-four
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: men
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: men
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - round-for-four
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: women
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: women
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - round-for-four
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: right-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: right-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - round-for-four
+                    - three-couple-proper
+                    - three-couple-set
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: left-partner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: left-partner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - round-for-four
+                    - three-couple-proper
+                    - three-couple-set
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: top
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: top
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - round-for-four
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: bottom
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: bottom
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - double-circle
+                    - longways-proper
+                    - longways-set
+                    - round-for-four
+                    - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: beside
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: beside
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: corner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: corner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+  singles-in-and-back:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          distance:
+            type: number
+            minimum: 10
+            maximum: 60
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          distance: true
+        additionalProperties: false
   six-singles:
     properties:
       defaults:
@@ -7558,11 +10333,14 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   star:
     properties:
       defaults:
@@ -7618,7 +10396,66 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
+  star-and-ring:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          who:
+            enum:
+              - men
+              - women
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          who: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - triple-minor-proper
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
   swing:
     properties:
       defaults:
@@ -7658,6 +10495,8 @@ definitions:
               - left-partner
               - top
               - bottom
+              - beside
+              - corner
         additionalProperties: false
       parameters:
         type: object
@@ -7732,9 +10571,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -7770,9 +10611,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -7808,9 +10651,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -7849,10 +10694,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -7891,10 +10739,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -7930,6 +10781,7 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
       - if:
           anyOf:
@@ -7966,7 +10818,98 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: beside
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: beside
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: corner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: corner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
   trade-sides:
     properties:
       defaults:
@@ -8011,11 +10954,14 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   turn:
     properties:
       defaults:
@@ -8074,6 +11020,8 @@ definitions:
               - left-partner
               - top
               - bottom
+              - beside
+              - corner
         additionalProperties: false
       parameters:
         type: object
@@ -8151,9 +11099,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -8189,9 +11139,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -8227,9 +11179,11 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
                     - threes-facing-threes
+                    - triple-minor-proper
       - if:
           anyOf:
             - required:
@@ -8268,10 +11222,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -8310,10 +11267,13 @@ definitions:
                     - duple-minor-proper
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - three-couple-proper
                     - three-couple-set
+                    - triple-minor-proper
                     - two-couple-improper
                     - two-couple-proper
+                    - two-couples-facing
       - if:
           anyOf:
             - required:
@@ -8349,6 +11309,7 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
       - if:
           anyOf:
@@ -8385,7 +11346,98 @@ definitions:
                     - double-circle
                     - longways-proper
                     - longways-set
+                    - round-for-four
                     - threes-facing-threes
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: beside
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: beside
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
+      - if:
+          anyOf:
+            - required:
+                - defaults
+              properties:
+                defaults:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      const: corner
+            - required:
+                - parameters
+              properties:
+                parameters:
+                  required:
+                    - with
+                  properties:
+                    with:
+                      required:
+                        - enum
+                      properties:
+                        enum:
+                          contains:
+                            const: corner
+        then:
+          properties:
+            formations:
+              items:
+                not:
+                  enum:
+                    - circle
+                    - couples-facing-couples
+                    - double-circle
+                    - duple-minor-improper
+                    - duple-minor-proper
+                    - longways-proper
+                    - longways-set
+                    - three-couple-proper
+                    - three-couple-set
+                    - threes-facing-threes
+                    - triple-minor-proper
+                    - two-couple-improper
+                    - two-couple-proper
+                    - two-couples-facing
   turn-alone:
     properties:
       defaults:
@@ -8426,6 +11478,110 @@ definitions:
           counts: true
           direction: true
         additionalProperties: false
+  turn-from-lines:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
+  turn-into-lines:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - duple-minor-improper
+              - duple-minor-proper
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - threes-facing-threes
+              - two-couple-improper
+              - two-couple-proper
+              - two-couples-facing
   turn-single:
     properties:
       defaults:
@@ -8480,6 +11636,7 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
   turn-single-to-the-ring:
     properties:
@@ -8530,11 +11687,59 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
+  turn-to-a-wave:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - double-circle
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - threes-facing-threes
   turn-under:
     properties:
       defaults:
@@ -8579,11 +11784,14 @@ definitions:
               - duple-minor-proper
               - longways-proper
               - longways-set
+              - round-for-four
               - three-couple-proper
               - three-couple-set
               - threes-facing-threes
+              - triple-minor-proper
               - two-couple-improper
               - two-couple-proper
+              - two-couples-facing
   wait:
     properties:
       defaults:
@@ -8686,4 +11894,166 @@ definitions:
               - double-circle
               - longways-proper
               - longways-set
+              - round-for-four
               - threes-facing-threes
+  wave-balance:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - triple-minor-proper
+              - two-couples-facing
+  wave-swing:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - triple-minor-proper
+              - two-couples-facing
+  wave-turn:
+    properties:
+      defaults:
+        type: object
+        properties:
+          counts:
+            anyOf:
+              - type: number
+                minimum: 1
+                multipleOf: 1
+                maximum: 256
+              - type: object
+                properties:
+                  per-couple:
+                    type: number
+                    minimum: 1
+                    maximum: 64
+                    multipleOf: 1
+                    description: Counts for each couple in the set.
+                  plus:
+                    type: number
+                    minimum: -256
+                    maximum: 256
+                    multipleOf: 1
+                    description: Counts added to that, or taken away.
+                required:
+                  - per-couple
+                additionalProperties: false
+            description: Whole dancing counts, or so many for each couple in the set.
+          with:
+            enum:
+              - partner
+              - neighbor
+          turns:
+            type: number
+            enum:
+              - 1
+              - 2
+        additionalProperties: false
+      parameters:
+        type: object
+        properties:
+          counts: true
+          with: true
+          turns: true
+        additionalProperties: false
+      formations:
+        items:
+          not:
+            enum:
+              - circle
+              - couples-facing-couples
+              - double-circle
+              - longways-proper
+              - longways-set
+              - round-for-four
+              - three-couple-proper
+              - three-couple-set
+              - threes-facing-threes
+              - triple-minor-proper
+              - two-couples-facing

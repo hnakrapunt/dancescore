@@ -17,7 +17,8 @@ formations:
     rounds: minor-sets
     waiting: cross-over
     lengthwise: true
-    sets: &hands-four
+    sets: &duple-minor
+      - contra-corners
       - square
       - line-of-four
       - sidelines
@@ -45,11 +46,37 @@ formations:
     group: Longways, proper
     rounds: minor-sets
     lengthwise: true
-    sets: *hands-four
+    sets: *duple-minor
     start: &proper
       at: (-80 if member == 0 else 80, 160 * unit)
       facing: 90 if here[0] < 0 else 270
     ends: *minor-sets
+  triple-minor-proper:
+    description: >-
+      Progressive longways, proper, in threes: the ones go down a place each round, dancing with
+      the two couples below. At the foot they dance with one.
+    group: Longways, proper
+    label: Triple minor
+    rounds: minor-sets
+    minor: 3
+    fewest: 3
+    lengthwise: true
+    sets:
+      - sidelines
+      - ring
+      - partner
+      - rows
+      - square
+      - lines-across
+      - top
+      - middle
+      - bottom
+    start: *proper
+    ends:
+      - that: waiting or dist(here, goal) < 0.01
+        else: Ones and twos must finish in each other's places, and the threes in their own
+      - that: not waiting or abs(here[1] - began[1]) < 0.01
+        else: Dancers waiting out must remain at their end of the set
   longways-proper:
     description: Longways set of any length danced as one. The ones progress to the bottom.
     group: Set dances
@@ -79,6 +106,7 @@ formations:
       - rows
       - square
       - top
+      - middle
       - bottom
     start: *proper
     ends: *to-the-bottom
@@ -105,7 +133,19 @@ formations:
     description: Two couples, men on the left as viewed from the band.
     group: Set dances
     couples: 2
-    sets: *hands-four
+    sets: &hands-four
+      - square
+      - line-of-four
+      - sidelines
+      - ring
+      - partner
+      - neighbor
+      - men
+      - women
+      - first
+      - second
+      - top
+      - bottom
     start: *proper
     ends: *home
   two-couple-improper:
@@ -136,6 +176,21 @@ formations:
         else: Everyone must finish beside a partner
       - that: beside == 'right'
         else: Women must finish on the right of their partners
+  round-for-four:
+    description: Four couples in one circle, each woman on her partner's right, all finishing at home.
+    group: Set dances
+    label: Round for four couples
+    couples: 4
+    sets:
+      - round-for-four
+      - ring
+      - partner
+      - beside
+      - corner
+    start:
+      at: polar(1.12 * circle_ring(units), -pi / 2 - (i - 0.5) * pi / units)
+      facing: angle_to(here, (0, 0))
+    ends: *home
   couples-facing-couples:
     description: >-
       Couples facing couples down the room, each woman on her partner's right. Each couple
@@ -160,6 +215,26 @@ formations:
       at: ((-80 if member == 0 else 80) * (-1 if unit % 2 == 0 else 1), 160 * unit)
       facing: 180 if unit % 2 == 0 else 0
     ends: *minor-sets
+  two-couples-facing:
+    description: Two couples facing each other, each woman on her partner's right.
+    group: Set dances
+    label: Couples facing
+    couples: 2
+    sets: &facing
+      - square
+      - ring
+      - partner
+      - neighbor
+      - men
+      - women
+      - first
+      - second
+      - top
+      - bottom
+    start:
+      at: ((-80 if member == 0 else 80) * (-1 if unit % 2 == 0 else 1), 160 * unit)
+      facing: 180 if unit % 2 == 0 else 0
+    ends: *home
   double-circle:
     description: >-
       Couples facing counterclockwise, men inside. A round ends with everyone beside a partner,

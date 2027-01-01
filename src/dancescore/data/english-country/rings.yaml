@@ -143,11 +143,12 @@ figures:
       - duple-minor-improper
       - couples-facing-couples
       - circle
+      - round-for-four
     defaults:
       counts: 8
       distance: 40
     description: All join hands in a ring, go in toward the middle and fall back.
-    call: Into the middle and back
+    call: Into the middle
     teaching: Join hands in a ring. Go in a double and fall back.
   balance-the-ring:
     motion: ring-forward-and-back
@@ -239,3 +240,16 @@ figures:
     description: The women, in the middle, turn single back out to the ring.
     call: "Ladies, turn single home"
     teaching: Ladies turn single over your right shoulder back out to place.
+  singles-in-and-back:
+    motion: singles-in-and-back
+    formations:
+      - circle
+      - round-for-four
+    defaults:
+      counts: 8
+      distance: 50
+    description: >-
+      Hands joined in a ring, two singles into the middle and a double back.
+    call: "Two singles in, back"
+    teaching: >-
+      Hands joined, step in and close, step in and close, and fall back a double.

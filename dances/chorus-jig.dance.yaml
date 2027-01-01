@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Chorus Jig
+formation: duple-minor-proper
+couples: 6
+tempo: 112
+tune: https://hnakrapunt.github.io/dancescore/tunes/chorus-jig.mid
+source:
+  url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=3418
+  author: Traditional
+  notes: >-
+    Despite its name the tune is a reel. The ones' corners may be in the next set, and at the
+    ends of the line, where a corner is missing, they turn alone.
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - ones-outside-and-back
+  - label: A2
+    counts: 16
+    sequence:
+      - ones-down-the-center
+      - hand-cast-off
+  - label: B1
+    counts: 16
+    sequence:
+      - contra-corners
+  - label: B2
+    counts: 16
+    sequence:
+      - ones-balance:
+          with: bottom
+      - ones-swing:
+          with: bottom
+          counts: 12

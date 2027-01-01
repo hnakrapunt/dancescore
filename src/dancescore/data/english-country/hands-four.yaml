@@ -418,6 +418,7 @@ figures:
       - two-couple-improper
       - duple-minor-proper
       - duple-minor-improper
+      - triple-minor-proper
     defaults:
       counts: 8
     description: Pass through across the set by the right shoulder, then turn as a couple with your neighbor to face back in.
@@ -441,6 +442,7 @@ figures:
     motion: couples-forward-and-back
     formations:
       - couples-facing-couples
+      - two-couples-facing
     defaults:
       counts: 8
       distance: 40
@@ -467,3 +469,48 @@ figures:
     description: Couples pass through the couple they face, by the right shoulder, to meet the next.
     call: Pass through
     teaching: Go forward and pass your opposite by the right shoulder to meet the next couple.
+  opposite-set:
+    extends: partner-set
+    formations:
+      - two-couples-facing
+      - couples-facing-couples
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: >-
+      Set to the one you face in the other couple, right then left.
+    call: "Set to your opposite"
+    teaching: >-
+      Set to the one facing you, right and left.
+  lead-partner-out-and-back:
+    motion: lead-out-and-back
+    formations:
+      - two-couples-facing
+    defaults:
+      counts: 8
+      with: partner
+    parameters:
+      with:
+        enum:
+          - partner
+    description: >-
+      Each leads their partner away from the other couple, changes hands and leads back.
+    call: "Lead partner out"
+    teaching: >-
+      Lead your partner a double away from the other couple, turn toward each other, change hands and lead back.
+  lead-opposite-out-and-back:
+    extends: lead-partner-out-and-back
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: >-
+      Each leads their opposite out to the side, changes hands and leads back.
+    call: "Lead opposite out"
+    teaching: >-
+      Lead your opposite a double out to the side, turn toward each other, change hands and lead back.

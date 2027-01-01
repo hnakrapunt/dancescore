@@ -18,6 +18,9 @@ figures:
       - couples-facing-couples
       - double-circle
       - threes-facing-threes
+      - triple-minor-proper
+      - two-couples-facing
+      - round-for-four
     defaults:
       counts: 4
       direction: left
@@ -55,6 +58,9 @@ figures:
       - couples-facing-couples
       - double-circle
       - threes-facing-threes
+      - triple-minor-proper
+      - two-couples-facing
+      - round-for-four
     defaults:
       counts: 4
     call: ""
