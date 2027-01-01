@@ -570,3 +570,50 @@ figures:
     description: Neighbors change places, passing by the shoulder.
     call: Neighbors, change places
     teaching: "Change places with your neighbor, passing {shoulder} shoulders."
+  neighbor-side-right:
+    extends: side-right
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - circle
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Neighbors come forward to stand right shoulder to right shoulder, and fall back.
+    call: "Neighbor, side {shoulder}"
+    teaching: Go forward to meet your neighbor {shoulder} shoulder to {shoulder} shoulder, and fall back.
+  neighbor-side-left:
+    extends: side-left
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+      - circle
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Neighbors come forward to stand left shoulder to left shoulder, and fall back.
+    call: "Neighbor, side {shoulder}"
+    teaching: Go forward to meet your neighbor {shoulder} shoulder to {shoulder} shoulder, and fall back.
+  opposite-two-hand-turn:
+    extends: partner-two-hand-turn
+    formations:
+      - couples-facing-couples
+    defaults:
+      with: neighbor
+    parameters:
+      with:
+        enum:
+          - neighbor
+    description: Turn the one facing you with both hands.
+    call: "Opposite, two-hand turn{turns:0.5= halfway|}"
+    teaching: "Two-hand turn your opposite {turns:times}."

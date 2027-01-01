@@ -326,6 +326,8 @@ def ring(scene, options):
         for k, i in enumerate(order):
             shape.values[i] = {"k": k, "reach": reach[k], "bearing": turn[k]}
             shape.related[i]["next"] = order[(k + 1) % len(order)]
+            if len(order) % 2 == 0:
+                shape.related[i]["across"] = order[(k + len(order) // 2) % len(order)]
         shapes.append(shape)
     return shapes
 
@@ -343,6 +345,8 @@ def couples_ring(scene, options):
         # From a man, the women of the next couple round the ring and of the one after.
         shape.related[i]["onward"] = members[(k + 3) % len(members)]
         shape.related[i]["beyond"] = members[(k + 5) % len(members)]
+        # The next dancer of the same role.
+        shape.related[i]["after"] = members[(k + 2) % len(members)]
     shape.relate("partner", scene.groups)
     return [shape]
 
@@ -383,6 +387,7 @@ def line_of_four(scene, options):
         for n, i in enumerate(line):
             shape.values[i] = {"side": -1 if n < 2 else 1}
         shape.relate("partner", [line[1:3], (line[0], line[3])])
+        shape.relate("neighbor", [line[:2], line[2:]])
         shapes.append(shape)
     return shapes
 
@@ -758,7 +763,7 @@ class Scene:
             "home": V(home[:2]),
             "turned": home[2],
             "role": self.dancers[i]["role"],
-            "role_of": lambda who: self.dancers[related[who]]["role"],
+            "role_of": lambda who: self.dancers[related[who]]["role"] if who in related else None,
             **{name_of(name): V(self.initial[j][:2]) for name, j in related.items()},
             "_rule": None,
             "_rules": [rule for rule in self.movement.rules if roles & rule["who"]],

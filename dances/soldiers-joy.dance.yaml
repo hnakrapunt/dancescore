@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Soldier's Joy
+formation: couples-facing-couples
+couples: 6
+tempo: 116
+tune: https://hnakrapunt.github.io/dancescore/tunes/soldiers-joy.mid
+source:
+  url: https://www.libraryofdance.org/dances/soldiers-joy
+  author: Traditional
+  interpreter: Schell, 1890
+  notes: >-
+    Couples face couples, in a ring round the room or in a line down it. Howe, in 1859,
+    has dancers swing the opposite.
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - couples-forward-and-back
+      - opposite-two-hand-turn
+  - label: A2
+    counts: 16
+    sequence:
+      - partner-balance
+      - partner-balance
+      - partner-two-hand-turn
+  - label: B1
+    counts: 16
+    sequence:
+      - couples-ladies-chain
+      - couples-ladies-chain
+  - label: B2
+    counts: 16
+    sequence:
+      - couples-forward-and-back
+      - couples-pass-through

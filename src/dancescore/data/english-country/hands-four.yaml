@@ -70,6 +70,11 @@ figures:
       - duple-minor-improper
     defaults:
       counts: 8
+      beside: neighbor
+    parameters:
+      beside:
+        enum:
+          - neighbor
     description: The women cross by the right hand and are turned by the opposite man to face back in.
     call: "Ladies chain"
     teaching: "Ladies cross by the right hand. Give left to the opposite gent, who turns you to face in."
@@ -409,10 +414,56 @@ figures:
   right-and-left-through:
     motion: right-and-left-through
     formations:
+      - two-couple-proper
       - two-couple-improper
+      - duple-minor-proper
       - duple-minor-improper
     defaults:
       counts: 8
     description: Pass through across the set by the right shoulder, then turn as a couple with your neighbor to face back in.
     call: Right and left through
-    teaching: Pass through across the set, then the man takes the lady beside him and wheels her round to face in.
+    teaching: Pass through across the set, then turn with the one beside you as a couple, the one on the left backing up, to face in.
+  into-a-diamond:
+    motion: into-a-diamond
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 4
+    description: >-
+      The top couple each turn over the right shoulder into the middle of the set, one below the
+      other, as the couple below come up to make the sides of a diamond.
+    call: Ones, spin to the middle
+    teaching: Ones turn over your right shoulder into the middle to face your partner up and down. Twos move up a little to make a diamond.
+  couples-forward-and-back:
+    motion: couples-forward-and-back
+    formations:
+      - couples-facing-couples
+    defaults:
+      counts: 8
+      distance: 40
+    description: Couples walk toward the couple they face and fall back.
+    call: Forward and back
+    teaching: Take inside hands with your partner. Go forward to the couple you face and fall back.
+  couples-ladies-chain:
+    extends: ladies-chain
+    formations:
+      - couples-facing-couples
+    defaults:
+      beside: partner
+    parameters:
+      beside:
+        enum:
+          - partner
+    description: The women cross to the couple they face by the right hand, and are turned by the man there to face back.
+  couples-pass-through:
+    motion: couples-pass-through
+    formations:
+      - couples-facing-couples
+    defaults:
+      counts: 8
+    description: Couples pass through the couple they face, by the right shoulder, to meet the next.
+    call: Pass through
+    teaching: Go forward and pass your opposite by the right shoulder to meet the next couple.

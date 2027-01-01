@@ -315,6 +315,49 @@ def test_every_figure_leaves_dancers_room_wherever_it_is_danced(name):
             assert float(problem.split()[-1]) >= 1.9, f"{formation}: {problem}"
 
 
+def test_ones_come_up_between_the_twos_and_cast_off_below_them():
+    """From a set or from a diamond, they come into one line of four and trade places with the
+    twos. In the cast off, each pair turns out as one."""
+    ways = {
+        "two-couple-improper": [{"ones-down-the-center": {"who": "top"}}],
+        "two-couple-proper": [
+            "into-a-diamond",
+            *["petronella-turn"] * 3,
+            "diamond-down-the-center",
+        ],
+    }
+    for formation, sequence in ways.items():
+        document = {"title": "Cast", "formation": formation, "repeats": 1}
+        document["sequence"] = [*sequence, "hand-cast-off"]
+        data = compile_document(document, Library(), draft=True).data
+        start, end = data["frames"][0]["poses"], data["frames"][-1]["poses"]
+        # Each keeps to their own side, with the ones a place down and the twos a place up.
+        for i, (before, after) in enumerate(zip(start, end)):
+            assert close(after, [before[0], before[1] + (160 if i < 2 else -160)])
+        casting = [f for f in data["frames"] if f["count"] >= data["events"][-1]["start"]]
+        first = casting[0]["poses"]
+        assert len({round(y) for _, y, _ in first}) == 1
+        for frame in casting[:-1]:
+            poses = sorted(range(4), key=lambda i: first[i][0])
+            for a, b in (poses[:2], poses[2:]):
+                assert (frame["poses"][a][2] - frame["poses"][b][2]) % 360 == pytest.approx(0)
+
+
+@pytest.mark.parametrize("couples", [2, 6, 16])
+def test_those_who_dance_inside_the_ring_come_back_to_place(couples):
+    for who, other in (("men", "women"), ("women", "men")):
+        inside = [f"{who}-circle-inside"]
+        meeting = [f"{x}-meet-and-clap" for x in (who, other, who)]
+        for sequence in (inside, [*meeting, f"{who}-turn-single-to-place"]):
+            document = {"title": "Inside", "formation": "circle", "couples": couples}
+            data = compile_document({**document, "sequence": sequence}, Library()).data
+            start, end = data["frames"][0]["poses"], data["frames"][-1]["poses"]
+            assert all(close(a, b) for a, b in zip(start, end))
+    # Nobody turns back to the ring who has not gone in.
+    with pytest.raises(DanceError, match="must have gone in"):
+        dance_figures(Library(), "circle", ["men-turn-single-to-place"])
+
+
 def test_a_right_and_left_through_trades_sides_with_the_lady_still_on_the_right():
     document = {"title": "Through", "sequence": ["right-and-left-through"]}
     document["formation"] = "two-couple-improper"
@@ -600,10 +643,11 @@ def test_a_chain_ends_with_each_man_wheeling_beside_the_woman_he_turns():
     for name, figure in FIGURES.items():
         if figure["motion"] != "chain":
             continue
-        frames = danced(name, times=2)  # over and back makes a round
+        document = {"title": "Chain", "formation": figure["formations"][0], "sequence": [name]}
+        frames = compile_document(document, Library(), draft=True).data["frames"]
         for frame in frames[len(frames) * 5 // 8 : len(frames) * 7 // 8]:
             hands = [(i, j) for i, j, *_ in frame["hands"]]
-            assert len(hands) == 2
+            assert len(hands) == len(frame["poses"]) // 2
             for i, j in hands:
                 man, woman = frame["poses"][i], frame["poses"][j]
                 assert man[2] == pytest.approx(woman[2])

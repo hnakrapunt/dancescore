@@ -372,3 +372,77 @@ figures:
     sequence:
       - twos-half-figure-eight
       - twos-half-figure-eight
+  ones-balance:
+    extends: partner-balance
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      with: top
+    parameters:
+      with: *couple
+    description: The ones take hands across the set, step in and step back. `with` says where the ones are.
+    call: "Ones, balance"
+    teaching: "Ones take {hand} hands and balance: step in, step back."
+  ones-swing:
+    extends: partner-swing
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      with: top
+    parameters:
+      with: *couple
+    description: The ones swing in the middle and finish in their places. `with` says where the ones are.
+    call: "Ones, swing"
+    teaching: "Ones swing in the middle, and finish facing across the set."
+  ones-down-the-center:
+    motion: down-the-center
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 12
+      who: top
+    parameters:
+      who: *couple
+    description: >-
+      The ones walk down the middle, turn alone and come back up it, into a line of four
+      between the twos at the top. Follow it with hand-cast-off. `who` says where the ones are.
+    call: Ones, down the center
+    teaching: Ones walk down the center, turn alone and come back up between the twos.
+  diamond-down-the-center:
+    motion: diamond-down-the-center
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 12
+    description: >-
+      From a diamond, the two at the sides walk down the middle, turn alone and come back up it,
+      while the two in the middle spin out to the sides. They finish in a line of four at the
+      top. Follow it with hand-cast-off.
+    call: Ones, down the center
+    teaching: Ones walk down the center as the twos spin out of the way. Turn alone and come back up between the twos.
+  hand-cast-off:
+    motion: hand-cast-off
+    formations:
+      - two-couple-proper
+      - two-couple-improper
+      - duple-minor-proper
+      - duple-minor-improper
+    defaults:
+      counts: 4
+    description: >-
+      From a line of four facing up, each pair turns out as one. The middles finish in second
+      place, below the dancers they turned with.
+    call: Cast off
+    teaching: Ones put an arm round the one beside you and turn out together, the ones walking forward, to finish below them.

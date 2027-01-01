@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Childgrove
+formation: duple-minor-proper
+couples: 4
+tempo: 112
+tune: https://hnakrapunt.github.io/dancescore/tunes/childgrove.mid
+source:
+  url: https://playforddances.com/dances/childgrove/
+  author: Henry Playford, 1701
+  interpreter: Cecil Sharp, 1922
+  notes: >-
+    Playford has the neighbors turn halfway to change places. Sharp has them go once and a half,
+    skipping.
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - side-right
+      - partner-back-to-back
+  - label: A2
+    counts: 16
+    sequence:
+      - neighbor-side-left
+      - neighbor-back-to-back:
+          shoulder: left
+  - label: B1
+    counts: 16
+    sequence:
+      - neighbor-two-hand-turn:
+          turns: 1.5
+      - partner-two-hand-turn
+  - label: B2
+    counts: 16
+    sequence:
+      - ones-half-figure-eight:
+          who: bottom
+      - ones-half-figure-eight:
+          who: bottom

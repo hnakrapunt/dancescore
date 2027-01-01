@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Petronella
+formation: duple-minor-proper
+couples: 4
+tempo: 112
+tune: https://hnakrapunt.github.io/dancescore/tunes/petronella.mid
+source:
+  url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=10652
+  author: Traditional
+  interpreter: Modern version in which the twos dance the spins too
+  notes: >-
+    In the older version the twos stand still while the ones spin and balance.
+sections:
+  - label: A1
+    counts: 16
+    sequence:
+      - into-a-diamond
+      - balance-the-ring
+      - petronella-turn
+      - balance-the-ring
+  - label: A2
+    counts: 16
+    sequence:
+      - petronella-turn
+      - balance-the-ring
+      - petronella-turn
+      - balance-the-ring
+  - label: B1
+    counts: 16
+    sequence:
+      - diamond-down-the-center
+      - hand-cast-off
+  - label: B2
+    counts: 16
+    sequence:
+      - right-and-left-through
+      - right-and-left-through

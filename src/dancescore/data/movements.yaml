@@ -32,6 +32,7 @@ constants:
   CHAIN_TURN: 33
   CHAIN_WAIT: 0.2
   CHAIN_WIDE: 46
+  CHAIN_IN: 6
   CORNER_ROOM: 20  # how far standing corners ease back while the others turn in the middle
   PASS_INSIDE: 84  # a woman passing in front of a man clears his head by her own depth
   HEY_WIDE: 62  # how far a hey for four swings to each side of its line
@@ -63,6 +64,9 @@ functions:
     (heading(lambda v: cast_out(v, path, side, sense, turned, turning), u)
     - side * sense * cast_bend(cast_behind(path, side, sense, turned, turning))
     * (1 - ease(u / turning))) % 360
+  # As small a ring as leaves those in it room as they face its middle: 24 in front of each and
+  # 38 to either side.
+  inner_ring(couples): max(FACING / 2, 24 + ABREAST / 2 / tan(pi / couples)) + 1
 # Settings: how a move's settings are put in words where they are listed beside it. One that is
 # not here, or has no words for a value, is given by its name and value. See docs/libraries.md.
 settings:
@@ -207,8 +211,12 @@ movements:
           - right
   ring-turn:
     icon: turn-single
-    set: square
+    set: ring
     settle: false
+    require:
+      - each: true
+        that: n == 4 and abs(reach - even_reach) < 0.01
+        else: A turn round the ring requires four dancers evenly round it
     dancers:
       - at: rotate(home, centre, -pi / 2 * ease(u))
         facing: angle_to(here, centre) + 360 * ease(u)
@@ -216,19 +224,17 @@ movements:
     icon: pass-through
     set: square
     settle: false
-    require:
-      - each: true
-        that: role_of('neighbor') != role
-        else: Right and left through requires a man and a woman on each side of the set
     let:
       arrive: 0.45
       wheel: ease((u - arrive) / (1 - arrive))
     each:
       # Each passes the one across by the right shoulder. The two who come to a side then
       # wheel as a couple, the man backing up, until they face in: to the left with the lady
-      # on his right, and as its mirror image with her on his left.
+      # on his right, and as its mirror image with her on his left. Two men or two women wheel to
+      # the left.
+      mixed: role_of('neighbor') != role
       his_row: "row if role == 'men' else 1 - row"
-      sense: 1 if (his_row == 0) == (side < 0) else -1
+      sense: 1 if not mixed or (his_row == 0) == (side < 0) else -1
       onward: 270 if side > 0 else 90
       lane: ABREAST / 2 * swell(min(1, u / arrive))
       hub: (partner + diagonal) / 2
@@ -240,7 +246,7 @@ movements:
         facing: (onward - sense * 180 * (wheel if u > arrive else 0)) % 360
     hands:
       - with: neighbor
-        when: role == 'men' and 0.55 < u < 0.92
+        when: "(role == 'men' if mixed else row == 0) and 0.55 < u < 0.92"
         give:
           - "'left' if sense > 0 else 'right'"
           - "'left' if sense > 0 else 'right'"
@@ -634,7 +640,7 @@ movements:
           bend(v): pi * v / 0.4
           up(v): (v - 0.4) / 0.6
           path(v): >-
-            (side * (ABREAST + ABREAST / 2 * cos(bend(v)) + 8 * max(0, sin(2 * bend(v)))),
+            (side * (ABREAST + ABREAST / 2 * cos(bend(v)) + 12 * max(0, sin(2 * bend(v)))),
             home[1] + LOOP * sin(bend(v))) if v <= 0.4
             else (side * (ABREAST / 2 + (80 - ABREAST / 2) * ease((up(v) - 0.55) / 0.45)),
             home[1] - (160 + LINE_ROW) * up(v))
@@ -723,14 +729,26 @@ movements:
         give: both
   chain:
     icon: chain
+    parameters:
+      # Who stands beside each dancer: the neighbor, for a chain across the set, or in couples
+      # that face each other down the room the partner.
+      beside:
+        enum:
+          - neighbor
+          - partner
     set: square
     relations:
-      # Across the set, the one of the other role, and the one of a dancer's own.
-      opposite: "'partner' if role_of('partner') != role else 'diagonal'"
-      same: "'diagonal' if role_of('partner') != role else 'partner'"
+      # Facing them, the one of the other role, and the one of a dancer's own.
+      opposite: >-
+        'diagonal' if role_of('partner' if beside == 'neighbor' else 'neighbor') == role
+        else 'partner' if beside == 'neighbor' else 'neighbor'
+      same: >-
+        'diagonal' if role_of('partner' if beside == 'neighbor' else 'neighbor') != role
+        else 'partner' if beside == 'neighbor' else 'neighbor'
+      mate: beside
     require:
       - each: true
-        that: role_of('neighbor') != role
+        that: role_of(beside) != role
         else: A chain requires a man and a woman on each side of the set
     let:
       arrive: 0.5
@@ -742,18 +760,25 @@ movements:
       # left. Where the women stand at the left of the men, it is drawn as its mirror image.
       man: role == 'men'
       his: home if man else opposite
-      place: neighbor if man else same
+      place: mate if man else same
       start: opposite if man else home
-      flank: -1 if his[0] < 0 else 1
-      middle: (his + place) / 2
+      # Down the room, the next set is right behind.
+      behind: beside == 'partner'
+      # Out of the set from his side of it.
+      outward: >-
+        (1 if his[0] > centre[0] else -1, 0) if beside == 'neighbor'
+        else (0, 1 if his[1] > centre[1] else -1)
+      # There they wheel a little way in from it.
+      middle: >-
+        (his + place) / 2
+        - outward * (behind * CHAIN_IN * window(u, 0.32, 0.48, 0.85, 1))
       gap: length(place - his)
       along: (place - his) / gap
-      out: 90 * flank % 360
-      hand: 1 if flank * along[1] < 0 else -1
+      out: angle_to((0, 0), outward)
+      hand: 1 if outward[0] * along[1] - outward[1] * along[0] < 0 else -1
       # A point `reach` from the middle toward the woman's place, wheeled left.
       arm(reach, turned): >-
-        middle + (reach * (cos(turned) * along[0] - sin(turned) * flank),
-        reach * cos(turned) * along[1])
+        middle + along * (reach * cos(turned)) - outward * (reach * sin(turned))
       leg: arm(-CHAIN_HER, 0) - start
       # Her way across, swinging over to pass the other woman by the right.
       walk(v): >-
@@ -761,16 +786,21 @@ movements:
         + (leg[1], -leg[0]) * (hand * CHAIN_PASS / length(leg) * sin(pi * ease(v / arrive)))
       # He steps back as the women pass, then turns left, as he will in the wheel, to face out.
       step: ease((u - CHAIN_WAIT) / (arrive - 0.05 - CHAIN_WAIT))
-      # The wheel starts close and opens out to the two places as it comes round.
+      # The wheel starts close and opens out to the two places as it comes round, later where
+      # the next set is behind them.
+      his_opening: 0.62 if behind else 0.5
+      her_opening: 0.62 if behind else 0.2
       his_reach: >-
         CHAIN_HIS + (CHAIN_TURN - CHAIN_HIS) * ease(wheel / 0.35)
-        + (gap / 2 - CHAIN_TURN) * ease((wheel - 0.5) / 0.5)
-      her_reach: CHAIN_HER + (gap / 2 - CHAIN_HER) * ease((wheel - 0.2) / 0.8)
+        + (gap / 2 - CHAIN_TURN) * ease((wheel - his_opening) / (1 - his_opening))
+      her_reach: >-
+        CHAIN_HER + (gap / 2 - CHAIN_HER) * ease((wheel - her_opening) / (1 - her_opening))
+        + 4 * behind * sin(pi * wheel)
     dancers:
       - if: man
         at: >-
           home + (arm(CHAIN_HIS, 0) - home) * step
-          + (flank * CHAIN_WIDE * window(u, 0, 0.15, 0.4, arrive), 0)
+          + outward * ((CHAIN_WIDE - 8 * behind) * window(u, 0, 0.15, 0.4, arrive))
           if u < arrive else arm(his_reach, pi * wheel)
         facing: (out + 180 - hand * 180 * step if u < arrive else out - hand * 180 * wheel) % 360
       - at: walk(u) if u < arrive else arm(-her_reach, pi * wheel)
@@ -1711,3 +1741,204 @@ movements:
       - with: neighbor
         when: hands == 'alternating' and not across and 0.15 < t < 0.62
         give: *passing
+  couples-forward-and-back:
+    icon: forward-back
+    parameters:
+      distance:
+        type: number
+        minimum: 10
+        maximum: 40
+    set:
+      shape: square
+      partners: true
+    in-place: true
+    dancers:
+      # Each couple walks toward the couple it faces down the room and falls back.
+      - at: home + (0, (1 - 2 * row) * distance * sin(pi * u))
+        facing: 180 * (1 - row)
+    hands:
+      - with: partner
+        when: side < 0
+        give:
+          - "'left' if row == 1 else 'right'"
+          - "'right' if row == 1 else 'left'"
+  couples-pass-through:
+    icon: pass-through
+    set:
+      shape: square
+      partners: true
+    dancers:
+      # Each couple walks on through the one it faces. Everyone keeps left, so those who meet
+      # pass by the right shoulder.
+      - at: home + ((1 - 2 * row) * PASSING / 2 * window(u, 0, 0.3, 0.7, 1), (1 - 2 * row) * 160 * u)
+        facing: 180 * (1 - row)
+  into-a-diamond:
+    icon: turn-single
+    set:
+      shape: square
+      partners: true
+    settle: false
+    dancers:
+      # Each of the top couple turns over the right shoulder into the middle: the one on the
+      # left below, going in before they go down, and the one on the right above.
+      - who: top
+        at: >-
+          home + (-side * 80 * sin(pi / 2 * ease(u)),
+          -8 * sin(pi * u) if side > 0 else 160 * (1 - cos(pi / 2 * ease(u))))
+        facing: -side * 90 + 270 * ease(u)
+      # The couple below come up to be its sides, wide of them.
+      - who: bottom
+        at: home + (side * 24 * sin(pi * u), -80 * ease(u))
+        facing: -side * 90
+  down-the-center:
+    icon: lead
+    parameters:
+      who:
+        enum:
+          - top
+          - bottom
+    set:
+      shape: square
+      partners: true
+    let: &down-the-center
+      # How far below the middle of the set they go, clear of a couple waiting there.
+      low: 156
+      top_row: -80
+      turning: min(1, max(0, (u - 0.42) / 0.13))
+      # Down the middle and back up it to the top row, from `start` above or below the middle.
+      walked(start): >-
+        start + (low - start) * ease((u - 0.08) / 0.36) + (top_row - low) * ease((u - 0.53) / 0.47)
+      narrow: FACING / 2 + (ABREAST / 2 - FACING / 2) * ease((u - 0.8) / 0.2)
+    dancers:
+      # One couple walk down the middle, turn alone toward each other and come back.
+      - if: (who == 'top') == (row == 0)
+        at: (centre[0] + side * (80 + (narrow - 80) * ease(u / 0.14)), centre[1] + walked(160 * row - 80))
+        facing: 180 + side * 180 * turning
+      # The others make room, and at the end stand in line with them at the top, facing up.
+      - at: >-
+          (centre[0] + side * (80 + (LINE - 80) * ease(u / 0.14)),
+          home[1] - 160 * row * ease((u - 0.4) / 0.35))
+        facing: -side * 90 * (1 - ease((u - 0.55) / 0.2))
+    hands:
+      - with: partner
+        when: (who == 'top') == (row == 0) and side < 0 and (0.14 < u < 0.42 or u > 0.57)
+        give:
+          - "'left' if u < 0.5 else 'right'"
+          - "'right' if u < 0.5 else 'left'"
+  diamond-down-the-center:
+    icon: lead
+    set: ring
+    settle: false
+    require:
+      - each: true
+        that: >-
+          n == 4 and abs(reach - even_reach) < 0.01
+          and min(abs(home[0] - centre[0]), abs(home[1] - centre[1])) < 0.01
+        else: Down the center from a diamond requires two dancers at its sides and two in the middle
+    let: *down-the-center
+    each:
+      leading: abs(home[0] - centre[0]) > 1
+      # Those in the middle turn over the right shoulder to the side: from below to the right.
+      side: (1 if home[0] > centre[0] else -1) if leading else (1 if home[1] > centre[1] else -1)
+    dancers:
+      - if: leading
+        at: (centre[0] + side * (80 + (narrow - 80) * ease(u / 0.14)), centre[1] + walked(0))
+        facing: blend_angle(-side * 90, 180, ease(u / 0.08)) + side * 180 * turning
+      - at: >-
+          (centre[0] + side * LINE * ease(u / 0.14),
+          home[1] - 80 * (1 + side) * ease((u - 0.12) / 0.5))
+        facing: 90 - 90 * side + 270 * ease(u / 0.3) + 90 * side * ease((u - 0.55) / 0.2)
+    hands:
+      - with: across
+        when: leading and side < 0 and (0.14 < u < 0.42 or u > 0.57)
+        give:
+          - "'left' if u < 0.5 else 'right'"
+          - "'right' if u < 0.5 else 'left'"
+  hand-cast-off:
+    icon: cast
+    set: line-of-four
+    let:
+      round: ease(u) * 3 * pi / 2
+    each:
+      # Each pair turns out as one round the dancer at the end of the line, who nearly stands.
+      hub: (centre[0] + side * (LINE + (80 - LINE) * ease(u)), centre[1])
+      arm: ABREAST + (160 - ABREAST) * ease((u - 0.6) / 0.4)
+    dancers:
+      - who: middles
+        at: hub + (-side * arm * cos(round), -arm * sin(round))
+        facing: side * degrees(round)
+      - who: ends
+        at: hub
+        facing: side * degrees(round)
+    hands:
+      - who: ends
+        with: neighbor
+        when: u < 0.75
+        give:
+          - "'right' if side < 0 else 'left'"
+          - "'left' if side < 0 else 'right'"
+  inner-ring:
+    icon: ring-left
+    parameters:
+      who: &alike
+        enum:
+          - men
+          - women
+    set: couples-ring
+    let:
+      reach: inner_ring(couples)
+    dancers:
+      # The men or the women go in, join hands and circle left, all the way back to place.
+      - if: role == who
+        at: >-
+          rotate(home, centre, 2 * pi * ease((u - 0.1) / 0.8))
+          * (1 - (1 - reach / length(home)) * window(u, 0, 0.18, 0.82, 1))
+        facing: angle_to(here, centre)
+      - facing: angle_to(home, centre)
+    hands:
+      - with: after
+        when: role == who and 0.16 < u < 0.84
+        give:
+          - left
+          - right
+  meet-and-clap:
+    icon: clap
+    parameters:
+      who: *alike
+    set: couples-ring
+    settle: false
+    let: &meeting
+      # How near the middle they meet: shoulder to shoulder, or as far as four steps go.
+      meeting(ring): >-
+        max(inner_ring(couples), ring - 150)
+    each:
+      # The ring itself, which at least one of the two stands on.
+      ring: max(length(home), length(partner))
+      goal: meeting(ring) if role == who else ring
+    require:
+      - each: true
+        that: role != who or abs(length(home) - ring) < 0.01
+        else: Those who go in to meet must start from the ring
+    dancers:
+      # They go in to meet and clap, while any already there fall back, a little sooner.
+      - at: >-
+          home * (1 + (goal / length(home) - 1)
+          * ease((u - 0.2) / 0.8 if role == who else u / 0.75))
+        facing: blend_angle(turned, angle_to(home, centre), ease(u * counts))
+  turn-single-to-the-ring:
+    icon: turn-single
+    parameters:
+      who: *alike
+    set: couples-ring
+    settle: false
+    each:
+      ring: max(length(home), length(partner))
+    require:
+      - each: true
+        that: (role == who) == (length(home) < ring - 1)
+        else: Those who turn back to the ring must have gone in to meet
+    dancers:
+      - if: role == who
+        at: home * (1 + (ring / length(home) - 1) * ease(u))
+        facing: angle_to(home, centre) + 360 * u
+      - facing: blend_angle(turned, angle_to(home, centre), ease(u * counts))

@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
+format: dancescore/0.1
+title: Gathering Peascods
+formation: circle
+couples: 6
+repeats: 1
+tempo: 112
+tune: https://hnakrapunt.github.io/dancescore/tunes/gathering-peascods.mid
+source:
+  url: https://playforddances.com/dances/gathering-peascods/
+  author: John Playford, 1651
+  notes: >-
+    Three verses, each with the same chorus: in the second the women lead it. Playford
+    names no clap at the third meeting of each half, and some dancers leave it out.
+sections:
+  - label: 1A
+    counts: 24
+    sequence:
+      - all-circle-left
+      - turn-single-right
+      - all-circle-right
+      - turn-single-left
+  - label: 1B
+    counts: 24
+    sequence:
+      - men-circle-inside
+      - women-circle-inside
+  - label: 1C
+    counts: 32
+    sequence:
+      - men-meet-and-clap
+      - women-meet-and-clap
+      - men-meet-and-clap
+      - men-turn-single-to-place
+      - women-meet-and-clap
+      - men-meet-and-clap
+      - women-meet-and-clap
+      - women-turn-single-to-place
+  - label: 2A
+    counts: 24
+    sequence:
+      - side-right
+      - turn-single-right
+      - side-left
+      - turn-single-left
+  - label: 2B
+    counts: 24
+    sequence:
+      - women-circle-inside
+      - men-circle-inside
+  - label: 2C
+    counts: 32
+    sequence:
+      - women-meet-and-clap
+      - men-meet-and-clap
+      - women-meet-and-clap
+      - women-turn-single-to-place
+      - men-meet-and-clap
+      - women-meet-and-clap
+      - men-meet-and-clap
+      - men-turn-single-to-place
+  - label: 3A
+    counts: 24
+    sequence:
+      - partner-right-elbow-swing
+      - turn-single-right
+      - partner-left-elbow-swing
+      - turn-single-left
+  - label: 3B
+    counts: 24
+    sequence:
+      - men-circle-inside
+      - women-circle-inside
+  - label: 3C
+    counts: 32
+    sequence:
+      - men-meet-and-clap
+      - women-meet-and-clap
+      - men-meet-and-clap
+      - men-turn-single-to-place
+      - women-meet-and-clap
+      - men-meet-and-clap
+      - women-meet-and-clap
+      - women-turn-single-to-place

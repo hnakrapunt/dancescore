@@ -164,3 +164,78 @@ figures:
     description: All join hands in a ring, step in and step back.
     call: Balance the ring
     teaching: Join hands in a ring and balance, a step in and a step back.
+  men-circle-inside:
+    motion: inner-ring
+    formations:
+      - circle
+    defaults:
+      counts: 12
+      who: men
+    parameters:
+      who:
+        enum:
+          - men
+    description: The men go in, join hands and circle left once round inside the ring, back to place.
+    call: "Men, circle inside"
+    teaching: Men go in, join hands and circle left all the way round, then fall back to place.
+  men-meet-and-clap:
+    motion: meet-and-clap
+    formations:
+      - circle
+    defaults:
+      counts: 4
+      who: men
+    parameters:
+      who:
+        enum:
+          - men
+    description: The men go in to meet and clap. Any already in the middle fall back.
+    call: "Men in and clap"
+    teaching: Men go in to meet and clap your own hands. Anyone in the middle fall back to the ring.
+  men-turn-single-to-place:
+    motion: turn-single-to-the-ring
+    formations:
+      - circle
+    defaults:
+      counts: 4
+      who: men
+    parameters:
+      who:
+        enum:
+          - men
+    description: The men, in the middle, turn single back out to the ring.
+    call: "Men, turn single home"
+    teaching: Men turn single over your right shoulder back out to place.
+  women-circle-inside:
+    extends: men-circle-inside
+    defaults:
+      who: women
+    parameters:
+      who:
+        enum:
+          - women
+    description: The women go in, join hands and circle left once round inside the ring, back to place.
+    call: "Ladies, circle inside"
+    teaching: Ladies go in, join hands and circle left all the way round, then fall back to place.
+  women-meet-and-clap:
+    extends: men-meet-and-clap
+    defaults:
+      who: women
+    parameters:
+      who:
+        enum:
+          - women
+    description: The women go in to meet and clap. Any already in the middle fall back.
+    call: "Ladies in and clap"
+    teaching: Ladies go in to meet and clap your own hands. Anyone in the middle fall back to the ring.
+  women-turn-single-to-place:
+    extends: men-turn-single-to-place
+    defaults:
+      who: women
+    parameters:
+      who:
+        enum:
+          - women
+    description: The women, in the middle, turn single back out to the ring.
+    call: "Ladies, turn single home"
+    teaching: Ladies turn single over your right shoulder back out to place.

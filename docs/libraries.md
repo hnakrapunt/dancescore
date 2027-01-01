@@ -129,7 +129,7 @@ A formula is arithmetic: numbers, comparisons, `a if test else b`, and calls to 
 | --- | --- |
 | `u`, `counts`, `n` | The moment, the length in counts, and the number of dancers in the set. |
 | `home`, `turned`, `role` | Where the dancer began, the way they faced, and `men` or `women`. Whatever came before decides `turned`, so face by it only a dancer who stays in place, or as they set off. |
-| `partner`, `neighbor`, … | Where a related dancer began. `role_of('partner')` is their role. |
+| `partner`, `neighbor`, … | Where a related dancer began. `role_of('partner')` is their role, or `None` for a dancer without one. |
 | `here` | In `facing`, where the dancer stands now. |
 | `track(v)` | Where the dancer stands at moment `v`. `heading(track, u)` is the way they walk, or while they stand, the way they last walked or are about to. |
 | `now('partner')` | Where a related dancer stands now. |
@@ -144,12 +144,12 @@ A formula is arithmetic: numbers, comparisons, `a if test else b`, and calls to 
 | `group` | Each set as it stands. | `centre` |
 | `square` | Hands four. With `partners: true`, partners across from each other. With `rows: true` in a three couple set, the two couples its `rows` parameter names. | Roles `top`, `bottom`, `left`, `right`. Values `side` (-1 left, 1 right), `row`, `corner` (`first` or `second`), `centre`. Relations `partner` (across), `neighbor` (on the same side), `diagonal`. |
 | `pairs` | Two dancers together, as `of` says: `partner`, `neighbor`, `men`, `women`, the `first` or `second` corners, or in a line of three the `right-partner` or `left-partner`. | Roles `dancing` and, for those left out of a set, `standing`. Relation `partner`, `centre`, `first`, `beside` (side by side as they face in) and `across`, which way that is. In a circle a `neighbor` is the dancer on the other side from the partner. Standing dancers have `aside` and `ahead`. |
-| `ring` | Any set, in order round its middle. | `k`, `reach`, `bearing`, `step`, `even_reach`, `first`, `centre`. Relation `next`. |
-| `couples-ring` | Couples side by side round one circle. | `k`, `member` (0 man, 1 woman), `couples`, `centre`. Relations `partner`, `previous`. |
+| `ring` | Any set, in order round its middle. | `k`, `reach`, `bearing`, `step`, `even_reach`, `first`, `centre`. Relations `next`, and in an even ring `across`. |
+| `couples-ring` | Couples side by side round one circle. | `k`, `member` (0 man, 1 woman), `couples`, `centre`. Relations `partner`, `previous`, and `after`, the next dancer of the same role. |
 | `sidelines` | Everyone in the two lines of a longways set. | Relation `below`. |
 | `rows` | Three couples in longways places. | `side`, `row`. Relations `partner`, `below`. |
 | `longways` | A whole longways set and its head couple, at the top, or with `below`, in the middle below the foot. | Roles `head`, `lines`. Values `side`, `row`, `rows`, `top`, `first`, `foot`. Relations `partner`, `reeler`. |
-| `line-of-four` | Four in a line across the set. | Roles `middles`, `ends`. Value `side`. Relation `partner`. |
+| `line-of-four` | Four in a line across the set. | Roles `middles`, `ends`. Value `side`. Relations `partner`, `neighbor` (beside them on the same side). |
 | `threes` | Lines of three facing each other. | `place` (0 middle, 1 right, -1 left), `middle`, `along`, `forward`, `ahead`, `travel`. Relation `on-right`. |
 
 A new shape of set is the one thing that still needs Python: a function in `src/dancescore/movement.py` that finds the dancers and names them.
