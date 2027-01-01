@@ -35,6 +35,8 @@ To add a tune to the library, put its MIDI file in `dances/tunes` and run `node 
 
 A tune written with a pick-up also has it at the end, in the last beat or so before the tune comes round to count one, with a MIDI marker named “Pick-up” where it begins. The player plays it only when the tune goes round again. The lead-in holds whatever is to sound the first time.
 
+The library’s reels, hornpipes among them, are played with a slight lilt: eighth notes off the beat fall 55% of the way through it, and the melody’s notes on beats 2 and 4 of the bar are 10 louder in velocity than the rest. Marches are played straight.
+
 Each push to `main`:
 
 1. compiles and checks the dances;
