@@ -131,9 +131,9 @@ def dance_schema(library: Library):
             ),
             "tune": {
                 "type": "string",
-                "pattern": r"^https://[^\s/]+/\S+$",
-                "description": "The address of a MIDI file, from the library of tunes or anywhere "
-                "that lets other sites read it.",
+                "pattern": r"^(https://[^\s/]+/\S+|[a-z0-9]+(-[a-z0-9]+)*)$",
+                "description": "The name of a tune in the library, or the https address of a MIDI "
+                "file anywhere that lets other sites read it.",
             },
             "lead-in": {
                 "type": "integer",

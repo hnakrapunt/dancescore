@@ -15,14 +15,20 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.13.3'
-      - run: uv run --locked python tools/build_app.py
+      # The address is the one in the repository's Pages settings.
+      - run: |
+          address=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
+          uv run --locked python tools/build_app.py --address "$address"
         env:
-          DANCESCORE_SITE_URL: https://hnakrapunt.github.io/dancescore/
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: build/site

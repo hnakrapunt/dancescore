@@ -3,7 +3,7 @@ format: dancescore/0.1
 title: Lord Byron's Maggot
 formation: duple-minor-proper
 tempo: 116
-tune: https://hnakrapunt.github.io/dancescore/tunes/lord-byrons-maggot.mid
+tune: lord-byrons-maggot
 source:
   url: http://dominiondance.com/dance-terms-and-tips/lord-byrons-maggot/
   author: Henry Playford, 1701

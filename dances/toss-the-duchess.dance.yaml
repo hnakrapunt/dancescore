@@ -5,7 +5,7 @@ formation: circle
 couples: 6
 repeats: 6
 tempo: 108
-tune: https://hnakrapunt.github.io/dancescore/tunes/toss-the-duchess.mid
+tune: toss-the-duchess
 source:
   url: https://www.pbm.com/~lindahl/dance/Official_Bransle.html
   interpreter: Modern progressive version of the branle described by Thoinot Arbeau

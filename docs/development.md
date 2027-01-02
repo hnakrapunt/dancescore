@@ -40,11 +40,11 @@ The library’s reels, hornpipes among them, are played with a slight lilt: eigh
 Each push to `main`:
 
 1. compiles and checks the dances;
-2. builds the [listing](https://hnakrapunt.github.io/dancescore/dances/index.json), each dance’s compiled data under `compiled/`, its frames packed as changes from one to the next, the player page and the offline file;
+2. builds the listing, `dances/index.json`, each dance’s compiled data under `compiled/`, its frames packed as changes from one to the next, the player page and the offline file;
 3. checks the example dance in `docs`, and runs the tests;
 4. deploys to GitHub Pages.
 
-The workflow sets `DANCESCORE_SITE_URL` to the public site root, so the build can render preview images with Chrome or Playwright Chromium and include their absolute URLs.
+The site’s address is only in the repository’s Pages settings. The workflow reads it from there and builds with `--address`, which renders the pictures that links show, with Chrome or Playwright Chromium, and includes their absolute URLs. After changing the custom domain, run the workflow again.
 
 **Stale pages.** GitHub Pages lets browsers reuse a page for ten minutes, and a phone that restores a tab can show an older one for much longer. Each build therefore publishes its id in `build.txt`. An open page compares that with its own id when it loads and whenever its tab comes back into view, and reloads once if the site has moved on. A page showing a file from your device is left alone, because reloading it could ask for file permission again.
 

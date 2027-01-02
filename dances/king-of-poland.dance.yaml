@@ -2,7 +2,7 @@
 format: dancescore/0.1
 title: King of Poland
 formation: duple-minor-improper
-tune: https://hnakrapunt.github.io/dancescore/tunes/king-of-poland.mid
+tune: king-of-poland
 source:
   url: https://www.upadouble.info/dance.php?id=KingOfPoland
   author: Henry Playford, 1698

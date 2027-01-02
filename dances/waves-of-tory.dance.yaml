@@ -5,7 +5,7 @@ formation: longways-set
 couples: 5
 repeats: 2
 tempo: 116
-tune: https://hnakrapunt.github.io/dancescore/tunes/waves-of-tory.mid
+tune: waves-of-tory
 source:
   url: http://dominiondance.com/dance-terms-and-tips/waves-of-tory/
   interpreter: Old Dominion Dance

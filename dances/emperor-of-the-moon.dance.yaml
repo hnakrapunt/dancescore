@@ -3,7 +3,7 @@ format: dancescore/0.1
 title: The Emperor of the Moon
 formation: duple-minor-proper
 tempo: 108
-tune: https://hnakrapunt.github.io/dancescore/tunes/emperor-of-the-moon.mid
+tune: emperor-of-the-moon
 source:
   url: https://www-ssrl.slac.stanford.edu/~winston/mydances/emperor_of_the_moon.txt
   author: Henry Playford, 1690

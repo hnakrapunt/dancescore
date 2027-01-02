@@ -2,7 +2,7 @@
 format: dancescore/0.1
 title: The Comical Fellow
 formation: duple-minor-proper
-tune: https://hnakrapunt.github.io/dancescore/tunes/comical-fellow.mid
+tune: comical-fellow
 source:
   url: http://dominiondance.com/dance-terms-and-tips/comical-fellow/
   author: Charles and Samuel Thompson, 1776

@@ -144,6 +144,7 @@ editor:
 # The tune of a dance. A reason is put inside unplayable, or before kept.
 tune:
   checking: Checking this address…
+  unknown: no tune in the library has this name
   not-https: "Use an address that begins with https://."
   blocked: >-
     This could not be loaded. Check the address, and that its server lets other sites read it

@@ -2,7 +2,7 @@
 format: dancescore/0.1
 title: Petronella
 formation: duple-minor-proper
-tune: https://hnakrapunt.github.io/dancescore/tunes/petronella.mid
+tune: petronella
 source:
   url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=10652
   author: Traditional

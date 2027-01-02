@@ -3,7 +3,7 @@ format: dancescore/0.1
 title: Newcastle
 formation: round-for-four
 repeats: 1
-tune: https://hnakrapunt.github.io/dancescore/tunes/newcastle.mid
+tune: newcastle
 source:
   url: https://playforddances.com/dances/newcastle/
   author: John Playford, 1651

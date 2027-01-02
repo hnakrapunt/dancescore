@@ -83,7 +83,7 @@ musicKey.onclick=muteMusic;
 let tuneTurn=0;
 /** @param {{title:string,url?:string,data?:any,'lead-in'?:number}|null} from */
 async function takeTune(from){
-  const turn=++tuneTurn,data=from && (await from.data??await fetchTune(from.url));
+  const turn=++tuneTurn,data=from && (await from.data??await fetchLinked(from.url));
   const next=from && readTune(typeof data==='string'?Uint8Array.from(atob(data),letter=>letter.charCodeAt(0)):data,dance.tempo);
   if(turn!==tuneTurn)return false;
   hush();

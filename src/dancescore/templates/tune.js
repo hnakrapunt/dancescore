@@ -127,6 +127,11 @@ const whyNot=error=>error.name==='TypeError'?message('tune.blocked')
   :error.cause==='server'?message('tune.unanswered',{reason:error.message})
   :message('tune.unplayable',{reason:error.message});
 const isAddress=text=>/^https:\/\/[^\s/]+\/\S+$/.test(text);
+// A tune that is not in the library, by its address.
+const fetchLinked=async url=>{
+  if(!isAddress(url))throw Error(message('tune.unknown'));
+  return fetchTune(url);
+};
 async function fetchTune(url){
   const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw new Error(message('tune.status',{status:response.status}),{cause:'server'});

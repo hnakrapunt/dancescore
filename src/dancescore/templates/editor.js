@@ -704,8 +704,8 @@ async function measure(url,given){
   const tune=tunes[url]?danced(tunes[url].measure,tempo):readTune(await bytesOf(url),tempo),lead=given??tune.lead;
   return {marked:tune.lead,lead,...fitOf(tune,lead,{round,beat:dance['counts-per-bar']??allowed.fields['counts-per-bar'].default})};
 }
-const checkTune=async url=>isAddress(url)?measure(url).catch(error=>({refused:whyNot(error)})):{refused:message('tune.not-https')};
-// The dance's tune: the address of a MIDI file, chosen from the library by its title or pasted.
+const checkTune=async url=>editing.tunes[url] || isAddress(url)?measure(url).catch(error=>({refused:whyNot(error)})):{refused:message('tune.not-https')};
+// The dance's tune: one of the library's, chosen by its title, or the address of a MIDI file.
 function tuneField(){
   const {document:dance,allowed,tunes}=editing,box=make('div',{className:'tune'});
   const said=make('small',{className:'tune-said',role:'status'}),beats=make('div');

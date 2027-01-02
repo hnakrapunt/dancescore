@@ -5,7 +5,7 @@ formation: three-couple-set
 couples: 3
 repeats: 1
 tempo: 116
-tune: https://hnakrapunt.github.io/dancescore/tunes/black-nag.mid
+tune: black-nag
 source:
   url: https://playforddances.com/dances/black-nag/
   author: John Playford, 1657

@@ -5,7 +5,7 @@ formation: couples-facing-couples
 couples: 6
 tempo: 126
 counts-per-bar: 3
-tune: https://hnakrapunt.github.io/dancescore/tunes/spanish-waltz.mid
+tune: spanish-waltz
 source:
   url: http://dominiondance.com/dance-terms-and-tips/spanish-waltz/
   interpreter: Old Dominion Dance

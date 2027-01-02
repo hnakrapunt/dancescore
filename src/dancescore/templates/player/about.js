@@ -1,5 +1,5 @@
 const notes=$('notes');
-// The dance's tune: as the app gives it from the library of tunes, or by its address alone.
+// The dance's tune: as the app gives it from the library of tunes, or by its name or address alone.
 const music=dance.music??(dance.tune?{title:fileOf(dance.tune),url:dance.tune,'lead-in':dance['lead-in']}:null);
 const named={url:'Source',aliases:'Also called'};
 // The tune named is the one it is danced to now.

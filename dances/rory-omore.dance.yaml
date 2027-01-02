@@ -3,7 +3,7 @@ format: dancescore/0.1
 title: Rory O'More
 formation: duple-minor-proper
 couples: 6
-tune: https://hnakrapunt.github.io/dancescore/tunes/rory-omore.mid
+tune: rory-omore
 source:
   url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=10701
   author: Traditional

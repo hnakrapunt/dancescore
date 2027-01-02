@@ -2,7 +2,7 @@
 format: dancescore/0.1
 title: Hull's Victory
 formation: duple-minor-proper
-tune: https://hnakrapunt.github.io/dancescore/tunes/hulls-victory.mid
+tune: hulls-victory
 source:
   url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=10506
   author: Traditional

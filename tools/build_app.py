@@ -6,7 +6,6 @@ import gzip
 import hashlib
 import io
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -27,8 +26,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/dancescore"
 TEMPLATES = SOURCE / "templates"
 CACHE = ROOT / "build/browser"
-# Where the library's tunes are on the web, as the dances give their addresses.
-TUNES = "https://hnakrapunt.github.io/dancescore/tunes/"
 VERSION = "0.29.3"
 PREVIEW_VIEWPORT = {"width": 1200, "height": 630}
 PREVIEW_FRAME = 1102, 532  # what is left of the viewport inside the picture's border
@@ -48,7 +45,7 @@ def encode(data):
     return base64.b64encode(data).decode("ascii")
 
 
-def page_metadata(site, template, title, description, base, slug, image, alt):
+def page_metadata(site, template, title, description, address, slug, image, alt):
     title, description = escape(title), escape(description)
     tags = [
         f"<title>{title}</title>",
@@ -57,10 +54,9 @@ def page_metadata(site, template, title, description, base, slug, image, alt):
         f'<meta property="og:title" content="{title}">',
         f'<meta property="og:description" content="{description}">',
     ]
-    if base:
-        root = base.rstrip("/") + "/"
-        url = escape(root + quote(slug))
-        image_url = escape(root + quote(image) + ".png")
+    if address:
+        url = escape(address + quote(slug))
+        image_url = escape(address + quote(image) + ".png")
         version = hashlib.sha256((site / f"{image}.png").read_bytes()).hexdigest()[:16]
         tags.extend(
             [
@@ -76,7 +72,7 @@ def page_metadata(site, template, title, description, base, slug, image, alt):
     return template.replace("<title>DanceScore</title>", "\n".join(tags), 1)
 
 
-def dance_page(site, template, slug, entry, base):
+def dance_page(site, template, slug, entry, address):
     title = entry["title"]
     formation = entry["formation"].replace("-", " ").capitalize()
     page = page_metadata(
@@ -84,7 +80,7 @@ def dance_page(site, template, slug, entry, base):
         template,
         title,
         f"{formation} dance for {entry['couples']} {entry['units']}.",
-        base,
+        address,
         slug,
         slug,
         f"Dance diagram for {title}",
@@ -138,8 +134,8 @@ def prepare(path):
 
 
 def tune_library(folder):
-    """The library of tunes by address: the title of each, from the MIDI file itself, its file,
-    and its length and meter as the app's own reader finds them."""
+    """The library of tunes, by the names of their files: the title of each, from the MIDI file
+    itself, and its length and meter as the app's own reader finds them."""
     tunes, paths = {}, sorted(folder.glob("*.mid"))
     for path in paths:
         data = path.read_bytes()
@@ -148,10 +144,10 @@ def tune_library(folder):
         if not title or b"\xff\x06\x09Count one" not in data:
             raise ValueError(f"{path}: give it a title and count one with tools/mark_tune.mjs")
         name = data[title.end() : title.end() + title[1][0]].decode()
-        tunes[TUNES + quote(path.name)] = {"title": name, "file": path.name}
+        tunes[path.stem] = {"title": name}
     command = ["node", ROOT / "tools/measure_tunes.mjs", *paths]
     measures = json.loads(subprocess.run(command, check=True, capture_output=True).stdout)
-    return {url: {**tune, "measure": measures[tune["file"]]} for url, tune in tunes.items()}
+    return {name: {**tune, "measure": measures[name + ".mid"]} for name, tune in tunes.items()}
 
 
 def packed(frames):
@@ -175,21 +171,19 @@ def packed(frames):
 
 def music(tunes, folder, dance):
     """The library tune a dance is played with, as the player takes it, or None."""
-    url = dance.get("tune")
-    if url not in tunes:
-        # An address among the library's own must be one of them.
-        if url and url.startswith(TUNES):
-            raise ValueError(f"{dance['title']}: not in the library of tunes: {url}")
+    name = dance.get("tune", "")
+    if name not in tunes:
+        if name and "://" not in name:
+            raise ValueError(f"{dance['title']}: not in the library of tunes: {name}")
         return None
-    tune = tunes[url]
     return {
-        "title": tune["title"],
+        "title": tunes[name]["title"],
         **({"lead-in": dance["lead-in"]} if "lead-in" in dance else {}),
-        "data": encode((folder / tune["file"]).read_bytes()),
+        "data": encode((folder / f"{name}.mid").read_bytes()),
     }
 
 
-def publish(worker, library, out, base="", browser=None):
+def publish(worker, library, out, address="", browser=None):
     # The offline edition embeds the same YAML and compiler the website fetches on demand.
     site = out / "site"
     dances = site / "dances"
@@ -202,8 +196,8 @@ def publish(worker, library, out, base="", browser=None):
     shutil.copytree(ROOT / "schemas", site / "schemas")
     tunes = tune_library(library / "tunes")
     (site / "tunes").mkdir()
-    for tune in tunes.values():
-        shutil.copy(library / "tunes" / tune["file"], site / "tunes")
+    for name in tunes:
+        shutil.copy(library / f"tunes/{name}.mid", site / "tunes")
     (site / "tunes/index.json").write_text(json.dumps(tunes, ensure_ascii=False))
     catalog = {}
     sources = {}
@@ -282,8 +276,8 @@ def publish(worker, library, out, base="", browser=None):
     version = hashlib.sha256(worker + hosted.encode() + player.encode()).hexdigest()[:16]
 
     carried = {
-        url: {**tune, "data": encode((library / "tunes" / tune["file"]).read_bytes())}
-        for url, tune in tunes.items()
+        name: {**tune, "data": encode((library / f"tunes/{name}.mid").read_bytes())}
+        for name, tune in tunes.items()
     }
 
     def page(compiler):
@@ -326,18 +320,18 @@ def publish(worker, library, out, base="", browser=None):
             template,
             "DanceScore",
             "Animated diagrams and calls for country dances.",
-            base,
+            address,
             "",
             "dancescore",
             "DanceScore wordmark and dance emblem",
         )
     )
     for slug, entry in catalog.items():
-        (site / f"{slug}.html").write_text(dance_page(site, template, slug, entry, base))
+        (site / f"{slug}.html").write_text(dance_page(site, template, slug, entry, address))
     print(output, site, sep="\n")
 
 
-def build(library, out):
+def build(library, out, address):
     CACHE.mkdir(exist_ok=True, parents=True)
     runtime = download(
         f"https://registry.npmjs.org/pyodide/-/pyodide-{VERSION}.tgz",
@@ -401,13 +395,13 @@ def build(library, out):
         ]
     )
     worker = gzip.compress("\n".join(scripts).encode(), compresslevel=6, mtime=0)
-    if base := os.getenv("DANCESCORE_SITE_URL"):
+    if address:
         from playwright.sync_api import sync_playwright
 
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=shutil.which("google-chrome"))
             try:
-                publish(worker, library, out, base, browser)
+                publish(worker, library, out, address, browser)
             finally:
                 browser.close()
     else:
@@ -420,5 +414,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--out", type=Path, default=ROOT / "build", help="where the app and site go"
     )
+    parser.add_argument(
+        "--address",
+        default="",
+        help="where the site will be, for the links and pictures it gives when shared",
+    )
     args = parser.parse_args()
-    build(args.dances.resolve(), args.out.resolve())
+    build(
+        args.dances.resolve(), args.out.resolve(), args.address and args.address.rstrip("/") + "/"
+    )

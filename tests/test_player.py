@@ -2589,6 +2589,13 @@ def test_a_dance_plays_its_own_tune_until_muted(sounding, tmp_path):
     page.reload()
     expect(page.locator("#export-status")).to_have_text("Could not play reel.mid: HTTP 404.")
     expect(music).to_have_attribute("data-on", "false")
+    # One given by a name is the library's, which has to have it.
+    path.write_text(score + "tune: no-such-tune\n")
+    write_player(compile_file(path), tmp_path)
+    page.reload()
+    expect(page.locator("#export-status")).to_have_text(
+        "Could not play no-such-tune: no tune in the library has this name."
+    )
 
 
 def test_hands_held_up_are_drawn_over_the_dancers(browser, tmp_path):
@@ -3282,11 +3289,10 @@ def test_tunes_are_in_the_order_of_their_titles_wherever_they_are_chosen(browser
         "Mill 9": 32,
         "Waltz": 24,
     }
-    files = {title: f"{k}.mid" for k, title in enumerate(counts)}
+    names = {title: f"tune-{k}" for k, title in enumerate(counts)}
     library = {
-        f"https://tunes.example/{file}": {
+        name: {
             "title": title,
-            "file": file,
             "measure": {
                 "bar": 3 if title == "Waltz" else 4,
                 "beats": counts[title],
@@ -3295,14 +3301,14 @@ def test_tunes_are_in_the_order_of_their_titles_wherever_they_are_chosen(browser
                 "halves": title != "Waltz",
             },
         }
-        for title, file in files.items()
+        for title, name in names.items()
     }
     served = {
-        file: midi(
+        f"{name}.mid": midi(
             [(k * 96, 96, 60, 0) for k in range(counts[title])],
             signature=(3, 2) if title == "Waltz" else (4, 2),
         )
-        for title, file in files.items()
+        for title, name in names.items()
     }
 
     def serve(route):
@@ -3451,7 +3457,7 @@ def test_a_tune_is_chosen_from_the_library_or_by_its_address(browser, built, hos
         expect(editor.locator(".tune li.reason")).to_contain_text(why)
         tune.press("Enter")
         expect(said).to_contain_text(why)
-        assert page.evaluate("() => editing.document.tune").endswith("the-long-way.mid")
+        assert page.evaluate("() => editing.document.tune") == "the-long-way"
     tune.fill("https://tunes.example/reel.mid")
     expect(editor.locator(".tune li.reason")).to_contain_text("68 counts, round is 40")
     tune.press("Tab")

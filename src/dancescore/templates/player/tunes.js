@@ -16,7 +16,6 @@ for(const clear of clears)clear.onclick=async()=>{
 };
 const ownUrl=dance.tune??'';
 let playedUrl=ownUrl;
-const tuneSlug=url=>shelf.tunes[url]?.file.replace(/\.midi?$/,'');
 const tuneTitle=url=>shelf.tunes[url]?.title??(url?fileOf(url):'');
 async function chooseTune(url){
   try{
@@ -28,7 +27,7 @@ async function chooseTune(url){
   }
   sayTune('');
   playedUrl=url;
-  linkedTune=url===ownUrl?'':tuneSlug(url)??url;
+  linkedTune=url===ownUrl?'':url;
   markTuneKey();
   syncLink();
   return true;
@@ -65,8 +64,8 @@ function offerTunes(given){
     return;
   }
   if(!linkedTune || playedUrl!==ownUrl)return;
-  const url=Object.keys(shelf.tunes).find(url=>tuneSlug(url)===linkedTune)??(isAddress(linkedTune)?linkedTune:null);
-  if(!url)return sayTune(message('player.unknown-tune',{name:linkedTune}));
+  const url=linkedTune;
+  if(!shelf.tunes[url] && !isAddress(url))return sayTune(message('player.unknown-tune',{name:linkedTune}));
   chooseTune(url).catch(error=>sayTune(message('player.tune-failed',{title:tuneTitle(url),reason:error.message})));
 }
 const rows=new Map();
@@ -123,7 +122,7 @@ function drawTunes(){
     words.length?undefined:revealed??rows.get(playedUrl),message('editor.no-choices'));
 }
 async function pickTune(url){
-  if(url && !isAddress(url)){tuneSaid.textContent=message('tune.not-https');return;}
+  if(url && !shelf.tunes[url] && !isAddress(url)){tuneSaid.textContent=message('tune.not-https');return;}
   tuneSaid.textContent=url && !shelf.tunes[url]?message('tune.checking'):'';
   choosing=true;
   try{

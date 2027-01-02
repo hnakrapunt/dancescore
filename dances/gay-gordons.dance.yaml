@@ -5,7 +5,7 @@ formation: double-circle
 couples: 6
 repeats: 6
 tempo: 116
-tune: https://hnakrapunt.github.io/dancescore/tunes/gay-gordons.mid
+tune: gay-gordons
 source:
   url: https://www.barndances.org.uk/detail.php?Title=English_Gay_Gordons
   aliases:

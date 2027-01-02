@@ -5,7 +5,7 @@ formation: three-couple-proper
 repeats: 3
 counts-per-bar: 3
 tempo: 108
-tune: https://hnakrapunt.github.io/dancescore/tunes/physical-snob.mid
+tune: physical-snob
 source:
   url: http://dominiondance.com/dance-terms-and-tips/physical-snob/
   interpreter: Bernard Bentley, The Fallibroome Collection

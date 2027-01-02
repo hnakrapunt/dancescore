@@ -37,7 +37,6 @@ interface Window {
 // A tune of the library: its `measure` in beats of its own, as the build read it from the file.
 interface Shelved {
   title: string;
-  file: string;
   measure: {bar: number, beats: number, lead: number, pace: number, halves: boolean};
 }
 // What the player offers the page that opened it.

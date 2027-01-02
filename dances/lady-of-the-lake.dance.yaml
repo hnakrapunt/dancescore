@@ -3,7 +3,7 @@ format: dancescore/0.1
 title: Lady of the Lake
 formation: duple-minor-improper
 tempo: 116
-tune: https://hnakrapunt.github.io/dancescore/tunes/haste-to-the-wedding.mid
+tune: haste-to-the-wedding
 source:
   url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=2
   author: Traditional

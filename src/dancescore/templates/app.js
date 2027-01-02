@@ -41,7 +41,7 @@ const scorePath=slug=>libraryPath+encodeURIComponent(slug);
 const libraryAddress=new URL(hosted?libraryPath:location.pathname,location.href).href;
 const toLibrary=()=>location.assign(libraryAddress);
 let catalog=embedded?.scores;
-// The library of tunes: the title and file of each, by its address.
+// The library of tunes: the title and measure of each, by its name.
 let tuneLibrary;
 function tunes(){
   tuneLibrary??=embedded?Promise.resolve(embedded.tunes)
@@ -57,7 +57,7 @@ function bytesOf(url){
   if(!tuneBytes.has(url))tuneBytes.set(url,tunes().catch(()=>/** @type {Record<string,any>} */({})).then(library=>{
     const known=library[url];
     return known?.data?Uint8Array.from(atob(known.data),letter=>letter.charCodeAt(0))
-      :fetchTune(known?'tunes/'+encodeURIComponent(known.file):url);
+      :known?fetchTune(`tunes/${url}.mid`):fetchLinked(url);
   })
     .catch(error=>{tuneBytes.delete(url);throw error;}));
   return tuneBytes.get(url);

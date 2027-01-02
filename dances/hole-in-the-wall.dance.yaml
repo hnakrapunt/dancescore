@@ -7,7 +7,7 @@ source:
 formation: duple-minor-proper
 tempo: 95
 counts-per-bar: 3
-tune: https://hnakrapunt.github.io/dancescore/tunes/hole-in-the-wall.mid
+tune: hole-in-the-wall
 sections:
   - label: A1
     counts: 12

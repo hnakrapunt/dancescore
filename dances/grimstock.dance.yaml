@@ -3,7 +3,7 @@ format: dancescore/0.1
 title: Grimstock
 formation: three-couple-set
 repeats: 1
-tune: https://hnakrapunt.github.io/dancescore/tunes/grimstock.mid
+tune: grimstock
 source:
   url: https://www.upadouble.info/dance.php?id=Grimstock
   author: John Playford, 1651

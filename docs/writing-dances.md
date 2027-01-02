@@ -14,12 +14,12 @@ An error names the problem and leaves the previous dance on screen. Warnings, su
 Put this line first in the dance, and an editor that runs `yaml-language-server` gives completion, default values, hover descriptions and validation. VS Code with the YAML extension and Neovim with `yamlls` both do.
 
 ```yaml
-# yaml-language-server: $schema=https://hnakrapunt.github.io/dancescore/schemas/dance.schema.yaml
+# yaml-language-server: $schema=../schemas/dance.schema.yaml
 ```
 
 - The schemas are JSON Schema draft-07, written in YAML.
 - `dance.schema.yaml` covers dances that use the built-in figures, and `library.schema.yaml` covers figure libraries.
-- In a checkout, a relative path such as `../schemas/dance.schema.yaml` works too, as the library’s dances show.
+- The path is from the dance to the schema. Outside a checkout, give the address of the one on the website, at `/schemas/dance.schema.yaml`.
 - The schema checks the structure, the parameters, that each figure is danced in the formation, and that there are enough couples.
 - Whether the figures follow on from each other depends on where they leave the dancers, which a schema cannot work out. In a checkout, `mise exec -- uv run dancescore check <files or folders>` compiles dances and figure libraries and gives the file and line of what is wrong. It also makes the checks a published dance must pass, and exits with 1 if anything is wrong.
 
@@ -92,7 +92,7 @@ sections:
 
   Leave out the `counts` of a section whose length varies.
 - `tempo` is dancing counts per minute. `counts-per-bar` records the mapping to musical bars. A dance has one of each.
-- `tune` is the `https` address of a MIDI file, from the [library of tunes](../dances/tunes) or anywhere that lets other sites read it. The player plays one beat of the tune to a count, and a listener can mute it. A tune should last a whole number of rounds, or a round a whole number of times through it. The editor says when it does not.
+- `tune` is the name of a tune in the [library](../dances/tunes), which is its file’s without `.mid`, or the `https` address of a MIDI file anywhere that lets other sites read it. The player plays one beat of the tune to a count, and a listener can mute it. A tune should last a whole number of rounds, or a round a whole number of times through it. The editor says when it does not.
 - `lead-in` is how many beats of the tune sound before count one. Leave it out when the file says so itself, with a MIDI marker named “Count one” where the dance begins, as those in the library do.
 
 Defaults:
