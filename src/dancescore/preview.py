@@ -38,6 +38,19 @@ def check_selection(value):
             check_selection(child)
 
 
+def loader(selected):
+    """Reads YAML from a selection of files by name, and from nowhere else."""
+
+    def isolated(source):
+        if str(source) not in selected:
+            raise FileNotFoundError(str(source))
+        data = parse_yaml(selected[str(source)], source)
+        check_selection(data)
+        return data
+
+    return isolated
+
+
 def open_selection(selected, draft=False):
     try:
         if not isinstance(selected, dict) or not all(isinstance(v, str) for v in selected.values()):
@@ -48,14 +61,7 @@ def open_selection(selected, draft=False):
         if len(dances) != 1:
             raise DanceError(message("file.not-one-dance"))
 
-        def isolated(source):
-            if str(source) not in selected:
-                raise FileNotFoundError(str(source))
-            data = parse_yaml(selected[str(source)], source)
-            check_selection(data)
-            return data
-
-        return render(Path(dances[0]), isolated, draft)
+        return render(Path(dances[0]), loader(selected), draft)
     except FileNotFoundError as exc:
         return {
             "missing": str(exc),

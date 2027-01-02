@@ -5,15 +5,6 @@ id: english-country-hands-four/1
 figures:
   half-circle-left:
     extends: circle-left
-    formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
-      - three-couple-proper
-      - longways-proper
-      - couples-facing-couples
-      - threes-facing-threes
     description: Circle halfway to the left.
     defaults:
       counts: 6
@@ -28,10 +19,7 @@ figures:
     description: Circle left and finish facing the center.
     motion: circle
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
       - longways-proper
       - couples-facing-couples
@@ -81,10 +69,7 @@ figures:
   circle-left-three-quarters:
     extends: circle-left
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - couples-facing-couples
     description: Circle three quarters to the left.
     defaults:
@@ -99,10 +84,7 @@ figures:
     description: A circular hey. Four changes round the set, starting across with partner, four counts each.
     motion: changes
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 16
       changes: 4
@@ -132,14 +114,10 @@ figures:
       changes:
         enum:
           - 3
-    call: "{changes} changes"
   clap-four:
     motion: clap
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
       - longways-proper
     defaults:
@@ -163,15 +141,11 @@ figures:
       hands:
         enum:
           - alternating
-    call: "{changes} changes"
     teaching: Right hand to your partner, left to your neighbor. You finish diagonally across from where you started.
   star-right-half:
     motion: star
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - couples-facing-couples
     defaults:
       counts: 4
@@ -251,10 +225,7 @@ figures:
   fall-into-line:
     motion: fall-into-line
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 8
     description: >-
@@ -265,10 +236,7 @@ figures:
   line-up-and-back:
     motion: line-up-and-back
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 16
     description: >-
@@ -279,10 +247,7 @@ figures:
   waltz-round:
     motion: waltz-round
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 24
       around: 1
@@ -363,7 +328,6 @@ figures:
         enum:
           - right
     description: Circle halfway to the right.
-    call: "Circle {direction} halfway"
   circle-right-three-quarters:
     extends: circle-left-three-quarters
     defaults:
@@ -373,7 +337,6 @@ figures:
         enum:
           - right
     description: Circle three quarters to the right.
-    call: "Circle {direction} three quarters"
   star-right-three-quarters:
     extends: star-right
     defaults:
@@ -401,10 +364,7 @@ figures:
   petronella-turn:
     motion: ring-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - couples-facing-couples
     defaults:
       counts: 4
@@ -414,10 +374,7 @@ figures:
   right-and-left-through:
     motion: right-and-left-through
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - triple-minor-proper
     defaults:
       counts: 8
@@ -427,10 +384,7 @@ figures:
   into-a-diamond:
     motion: into-a-diamond
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 4
     description: >-

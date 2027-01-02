@@ -2,9 +2,7 @@
 format: dancescore/0.1
 title: Newcastle
 formation: round-for-four
-couples: 4
 repeats: 1
-tempo: 112
 tune: https://hnakrapunt.github.io/dancescore/tunes/newcastle.mid
 source:
   url: https://playforddances.com/dances/newcastle/

@@ -176,6 +176,8 @@ formations:
       facing: 180 if unit == 0 else 0
 ```
 
+`families` names several formations at once, for figures to list in their `formations`. `hands-four` is the two-couple sets and duple minor, proper and improper.
+
 | Key | Meaning |
 | --- | --- |
 | `start` | Places each dancer, with the formulas a movement uses. `unit` is the couple, counted from 0, `member` the dancer’s number within it, `units` the number of couples and `i` the dancer’s number in the whole set. In `facing`, `here` is where they stand. |

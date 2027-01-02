@@ -11,9 +11,9 @@ from jsonschema import Draft7Validator
 from ruamel.yaml import YAML
 from ruamel.yaml.scalarstring import FoldedScalarString, LiteralScalarString
 
-from .library import DanceError, library_of, parse_yaml
+from .library import DanceError, library_of
 from .messages import message
-from .preview import check_selection, open_selection
+from .preview import loader, open_selection
 from .schema import dance_validator
 from .suggest import choices, finishes
 
@@ -124,17 +124,6 @@ def describe(library):
             for key, spec in schema["source"]["properties"].items()
         },
     }
-
-
-def loader(selected):
-    def isolated(source):
-        if str(source) not in selected:
-            raise FileNotFoundError(str(source))
-        data = parse_yaml(selected[str(source)], source)
-        check_selection(data)
-        return data
-
-    return isolated
 
 
 def plain(value):

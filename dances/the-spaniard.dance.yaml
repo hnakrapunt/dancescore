@@ -2,7 +2,6 @@
 format: dancescore/0.1
 title: The Spaniard
 formation: duple-minor-proper
-tempo: 112
 tune: https://hnakrapunt.github.io/dancescore/tunes/the-spaniard.mid
 source:
   url: http://dominiondance.com/dance-terms-and-tips/the-spaniard/

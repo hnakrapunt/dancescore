@@ -492,7 +492,9 @@ function undo(from){
 // A grip lifts its move or section to follow the pointer. One gap, the size of what was lifted,
 // shows where it will land, and is its own place until it has passed a neighbor.
 function lift(kind,from,handle,event){
-  /** @type {HTMLElement} */(document.activeElement)?.blur(); // What was being typed is taken before anything moves.
+  // What was being typed is taken before anything moves. The grip has the keys while it is held,
+  // or a preview that arrives would hand them to the player and Escape would not reach the drag.
+  handle.focus({preventScroll:true});
   const item=handle.closest('.'+kind),grabbed=event.clientY-item.getBoundingClientRect().top;
   const {left,width,height}=item.getBoundingClientRect(),{margin}=getComputedStyle(item);
   const gap=make('div',{className:'gap'});

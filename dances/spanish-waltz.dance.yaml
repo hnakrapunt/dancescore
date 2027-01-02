@@ -18,7 +18,7 @@ source:
 sections:
   - label: A
     counts: 24
-    sequence:
+    sequence: &figure
       - opposite-balance:
           counts: 6
       - opposite-change:
@@ -29,15 +29,7 @@ sections:
           counts: 6
   - label: B
     counts: 24
-    sequence:
-      - opposite-balance:
-          counts: 6
-      - opposite-change:
-          counts: 6
-      - partner-balance:
-          counts: 6
-      - change-by-the-right:
-          counts: 6
+    sequence: *figure
   - label: C
     counts: 24
     sequence:

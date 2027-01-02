@@ -254,7 +254,7 @@ def library_schema(library: Library):
     properties["extends"].update(known(library.figures))
     properties["motion"].update(known(library.movements))
     properties["icon"].update(known(library.icons))
-    properties["formations"]["items"] = known(library.formations)
+    properties["formations"]["items"] = known([*library.families, *library.formations])
     step = {
         "anyOf": [
             {"enum": sorted(library.figures)},

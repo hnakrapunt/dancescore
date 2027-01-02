@@ -7,10 +7,7 @@ figures:
     description: Back to back with your partner, passing right shoulders; finish facing partner.
     motion: back-to-back
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
       - longways-proper
       - circle
@@ -34,10 +31,7 @@ figures:
     description: Turn your partner clockwise with both hands; finish facing partner.
     motion: turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
       - longways-proper
       - longways-set
@@ -101,10 +95,7 @@ figures:
   partner-right-elbow-swing:
     extends: partner-right-hand-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
       - longways-proper
       - longways-set
@@ -125,10 +116,7 @@ figures:
   partner-left-elbow-swing:
     extends: partner-left-hand-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
       - longways-proper
       - longways-set
@@ -262,10 +250,7 @@ figures:
     description: Set to partner, right then left, remaining in place.
     motion: set
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
       - longways-proper
       - circle
@@ -287,10 +272,7 @@ figures:
   neighbor-two-hand-turn:
     extends: partner-two-hand-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - circle
     defaults:
       with: neighbor
@@ -317,10 +299,7 @@ figures:
   neighbor-back-to-back:
     extends: partner-back-to-back
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - circle
     defaults:
       with: neighbor
@@ -334,10 +313,7 @@ figures:
   partners-cross:
     motion: cross
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
       - longways-proper
       - couples-facing-couples
@@ -393,10 +369,7 @@ figures:
   partner-balance:
     extends: neighbor-balance
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
       - longways-proper
       - couples-facing-couples
@@ -441,15 +414,11 @@ figures:
         enum:
           - neighbor
     description: Change places with the one facing you by the right hand, the woman turning under.
-    call: "Change places"
     teaching: "Keep right hands and change places with your opposite, the lady turning under."
   side-right:
     motion: siding
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
       - longways-proper
       - three-couple-set
@@ -492,7 +461,6 @@ figures:
         enum:
           - left
     description: Turn the neighbor beside you by the left hand.
-    call: "Neighbor, {hands}-hand turn"
   partner-shoulder-round:
     extends: partner-two-hand-turn
     defaults:
@@ -518,10 +486,7 @@ figures:
   neighbor-set:
     extends: partner-set
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - circle
     defaults:
       with: neighbor
@@ -565,10 +530,7 @@ figures:
   neighbors-cross:
     extends: partners-cross
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - circle
     defaults:
       with: neighbor
@@ -582,10 +544,7 @@ figures:
   neighbor-side-right:
     extends: side-right
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - circle
     defaults:
       with: neighbor
@@ -599,10 +558,7 @@ figures:
   neighbor-side-left:
     extends: side-left
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - circle
     defaults:
       with: neighbor

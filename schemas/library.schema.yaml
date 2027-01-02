@@ -590,6 +590,7 @@ properties:
                     - double-circle
                     - duple-minor-improper
                     - duple-minor-proper
+                    - hands-four
                     - longways-proper
                     - longways-set
                     - round-for-four
@@ -601,7 +602,7 @@ properties:
                     - two-couple-proper
                     - two-couples-facing
                 - type: string
-            description: The formations this figure can be danced in.
+            description: The formations this figure can be danced in, or families of them.
           fewest:
             type: integer
             minimum: 1
@@ -4261,6 +4262,16 @@ properties:
                         description: left, right, or a formula that gives one of them.
                       minItems: 2
                       maxItems: 2
+    additionalProperties: false
+  families:
+    type: object
+    description: Names for several formations at once, for figures to list.
+    patternProperties:
+      ^[a-z][a-z0-9-]*$:
+        type: array
+        minItems: 1
+        items:
+          type: string
     additionalProperties: false
   settings:
     type: object

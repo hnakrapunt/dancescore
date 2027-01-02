@@ -137,10 +137,7 @@ figures:
   into-the-middle-and-back:
     motion: ring-forward-and-back
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - couples-facing-couples
       - circle
       - round-for-four
@@ -153,10 +150,7 @@ figures:
   balance-the-ring:
     motion: ring-forward-and-back
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - couples-facing-couples
       - circle
     defaults:

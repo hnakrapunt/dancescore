@@ -7,10 +7,7 @@ figures:
     description: Lines advance toward each other and fall back; finish facing across.
     motion: forward-and-back
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
       - longways-proper
       - longways-set
@@ -27,10 +24,7 @@ figures:
   up-a-double:
     motion: double-and-back
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
       - longways-proper
       - three-couple-set

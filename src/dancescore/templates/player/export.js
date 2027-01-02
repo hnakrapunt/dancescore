@@ -450,11 +450,4 @@ exportMenu.addEventListener('click',event=>{
   }
   save(kinds[item.value]);
 });
-exportMenu.addEventListener('keydown',event=>{
-  const items=exportItems(),index=items.indexOf(/** @type {Found} */(document.activeElement));
-  const forward=(index+1)%items.length,back=(index+items.length-1)%items.length;
-  const jump={ArrowDown:forward,ArrowUp:back,ArrowRight:forward,ArrowLeft:back,Home:0,End:items.length-1};
-  if(!Object.hasOwn(jump,event.key))return;
-  event.preventDefault();
-  items[jump[event.key]].focus();
-});
+exportMenu.addEventListener('keydown',goAlong(exportItems));

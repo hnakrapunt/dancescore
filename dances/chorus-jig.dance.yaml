@@ -3,7 +3,6 @@ format: dancescore/0.1
 title: Chorus Jig
 formation: duple-minor-proper
 couples: 6
-tempo: 112
 tune: https://hnakrapunt.github.io/dancescore/tunes/chorus-jig.mid
 source:
   url: https://www.ibiblio.org/contradance/thecallersbox/dance.php?id=3418

@@ -7,10 +7,7 @@ figures:
     description: Top couple casts down and leads back up the middle.
     motion: cast
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 12
       direction: down
@@ -38,10 +35,7 @@ figures:
   cast-and-lead:
     extends: cast-down-and-return
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - triple-minor-proper
     description: Couples trade rows with the top couple casting outside.
     defaults:
@@ -56,10 +50,7 @@ figures:
   lead-down-and-back:
     motion: down-and-back
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 12
       style: lead
@@ -85,10 +76,7 @@ figures:
   ones-outside-and-back:
     motion: outside-and-back
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 16
     description: Ones separate, walk down the outside past the twos, turn alone and return.
@@ -97,10 +85,7 @@ figures:
   half-poussette:
     motion: half-poussette
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
     defaults:
       counts: 6
@@ -140,10 +125,7 @@ figures:
   ones-cross-and-cast:
     motion: cross-and-cast
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - three-couple-proper
     defaults:
       counts: 6
@@ -163,10 +145,7 @@ figures:
   ones-two-hand-turn:
     extends: partner-two-hand-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       with: top
     parameters:
@@ -188,10 +167,7 @@ figures:
   ones-cross:
     extends: partners-cross
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       with: top
     parameters:
@@ -209,10 +185,7 @@ figures:
   ones-turn-single:
     motion: turn-single
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 4
       direction: right
@@ -228,10 +201,7 @@ figures:
   ones-half-figure-eight:
     motion: half-figure-eight
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 8
       who: top
@@ -290,13 +260,9 @@ figures:
   ones-right-hand-turn:
     extends: ones-two-hand-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - triple-minor-proper
     defaults:
-      direction: right
       hands: right
     parameters:
       direction:
@@ -310,7 +276,6 @@ figures:
   twos-right-hand-turn:
     extends: twos-two-hand-turn
     defaults:
-      direction: right
       hands: right
     parameters:
       direction:
@@ -338,10 +303,7 @@ figures:
   ones-back-to-back:
     extends: partner-back-to-back
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       with: top
     parameters:
@@ -352,10 +314,7 @@ figures:
   twos-back-to-back:
     extends: partner-back-to-back
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       with: bottom
     parameters:
@@ -387,10 +346,7 @@ figures:
   ones-balance:
     extends: partner-balance
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       with: top
     parameters:
@@ -401,10 +357,7 @@ figures:
   ones-swing:
     extends: partner-swing
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       with: top
     parameters:
@@ -415,10 +368,7 @@ figures:
   ones-down-the-center:
     motion: down-the-center
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 12
       who: top
@@ -432,10 +382,7 @@ figures:
   diamond-down-the-center:
     motion: diamond-down-the-center
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 12
     description: >-
@@ -447,10 +394,7 @@ figures:
   hand-cast-off:
     motion: hand-cast-off
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 4
     description: >-

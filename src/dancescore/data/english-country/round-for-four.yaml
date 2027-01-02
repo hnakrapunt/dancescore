@@ -120,7 +120,6 @@ figures:
           - corner
     description: >-
       Side left with whoever stands next to you in the next place, and carry on past into theirs.
-    call: "Side left and change places"
     teaching: >-
       Side left with this one and carry on past into their place.
   beside-arm-right:
@@ -180,7 +179,6 @@ figures:
           - corner
     description: >-
       Arm left with whoever stands next to you, once and a half, into each other's places.
-    call: "Arm left and change places"
     teaching: >-
       Hook left elbows with this one and go round once and a half, into their place.
   arches-and-cast:

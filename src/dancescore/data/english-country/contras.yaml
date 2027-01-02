@@ -72,10 +72,7 @@ figures:
   ones-turn-to-a-wave:
     motion: turn-to-a-wave
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 4
     description: >-
@@ -86,10 +83,7 @@ figures:
   wave-balance:
     motion: wave-balance
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 4
     description: >-
@@ -100,10 +94,7 @@ figures:
   wave-neighbors-turn:
     motion: wave-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 8
       with: neighbor
@@ -120,10 +111,7 @@ figures:
   wave-ones-turn:
     motion: wave-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 4
       with: partner
@@ -140,10 +128,7 @@ figures:
   wave-ones-swing:
     motion: wave-swing
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 8
     description: >-
@@ -154,10 +139,7 @@ figures:
   ones-down-the-center-as-couples:
     motion: couples-down-the-center
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 12
     description: >-

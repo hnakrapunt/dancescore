@@ -2,7 +2,6 @@
 format: dancescore/0.1
 title: Virginia Reel
 formation: longways-proper
-couples: 4
 repeats: couples
 tempo: 120
 tune: https://hnakrapunt.github.io/dancescore/tunes/virginia-reel.mid

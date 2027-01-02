@@ -7,10 +7,7 @@ figures:
     description: First diagonal trades places by the right shoulder.
     motion: corner-cross
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 6
       corners: first
@@ -35,10 +32,7 @@ figures:
     description: Top left and bottom right turn with two hands.
     motion: corner-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 8
       corners: first
@@ -64,10 +58,7 @@ figures:
     description: First corners set forward and fall back.
     motion: corner-set
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 8
       corners: first
@@ -169,10 +160,7 @@ figures:
   first-corners-round-neighbor:
     motion: round-neighbor
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
     defaults:
       counts: 6
       corners: first
@@ -201,10 +189,7 @@ figures:
   women-allemande-right:
     extends: partner-right-hand-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - couples-facing-couples
     defaults:
       with: women
@@ -218,10 +203,7 @@ figures:
   women-allemande-left:
     extends: partner-left-hand-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - couples-facing-couples
     defaults:
       with: women
@@ -235,10 +217,7 @@ figures:
   women-do-si-do:
     extends: partner-do-si-do
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - couples-facing-couples
     defaults:
       with: women
@@ -252,10 +231,7 @@ figures:
   men-allemande-right:
     extends: partner-right-hand-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - couples-facing-couples
     defaults:
       with: men
@@ -269,10 +245,7 @@ figures:
   men-allemande-left:
     extends: partner-left-hand-turn
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - couples-facing-couples
     defaults:
       with: men
@@ -286,10 +259,7 @@ figures:
   men-do-si-do:
     extends: partner-do-si-do
     formations:
-      - two-couple-proper
-      - two-couple-improper
-      - duple-minor-proper
-      - duple-minor-improper
+      - hands-four
       - couples-facing-couples
     defaults:
       with: men

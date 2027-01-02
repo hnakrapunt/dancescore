@@ -3889,9 +3889,7 @@ definitions:
   ones-half-figure-eight:
     type: string
     const: ones-half-figure-eight
-    description: >-
-      The ones cross through the twos and go round them to each other's place. `who` says
-      where the ones are.
+    description: The ones cross through the twos and go round them to each other's place. `who` says where the ones are.
   ones-half-figure-eight-with:
     type: object
     properties:
@@ -3956,15 +3954,11 @@ definitions:
     required:
       - ones-half-figure-eight
     additionalProperties: false
-    description: >-
-      The ones cross through the twos and go round them to each other's place. `who` says
-      where the ones are.
+    description: The ones cross through the twos and go round them to each other's place. `who` says where the ones are.
   twos-half-figure-eight:
     type: string
     const: twos-half-figure-eight
-    description: >-
-      The twos cross through the ones and go round them to each other's place. `who` says
-      where the twos are.
+    description: The twos cross through the ones and go round them to each other's place. `who` says where the twos are.
   twos-half-figure-eight-with:
     type: object
     properties:
@@ -4029,9 +4023,7 @@ definitions:
     required:
       - twos-half-figure-eight
     additionalProperties: false
-    description: >-
-      The twos cross through the ones and go round them to each other's place. `who` says
-      where the twos are.
+    description: The twos cross through the ones and go round them to each other's place. `who` says where the twos are.
   twos-cast-ones-lead:
     type: string
     const: twos-cast-ones-lead
@@ -4901,9 +4893,8 @@ definitions:
   ones-down-the-center:
     type: string
     const: ones-down-the-center
-    description: >-
-      The ones walk down the middle, turn alone and come back up it, into a line of four
-      between the twos at the top. Follow it with hand-cast-off. `who` says where the ones are.
+    description: The ones walk down the middle, turn alone and come back up it, into a line of four between the twos at 
+      the top. Follow it with hand-cast-off. `who` says where the ones are.
   ones-down-the-center-with:
     type: object
     properties:
@@ -4955,16 +4946,13 @@ definitions:
     required:
       - ones-down-the-center
     additionalProperties: false
-    description: >-
-      The ones walk down the middle, turn alone and come back up it, into a line of four
-      between the twos at the top. Follow it with hand-cast-off. `who` says where the ones are.
+    description: The ones walk down the middle, turn alone and come back up it, into a line of four between the twos at 
+      the top. Follow it with hand-cast-off. `who` says where the ones are.
   diamond-down-the-center:
     type: string
     const: diamond-down-the-center
-    description: >-
-      From a diamond, the two at the sides walk down the middle, turn alone and come back up it,
-      while the two in the middle spin out to the sides. They finish in a line of four at the
-      top. Follow it with hand-cast-off.
+    description: From a diamond, the two at the sides walk down the middle, turn alone and come back up it, while the 
+      two in the middle spin out to the sides. They finish in a line of four at the top. Follow it with hand-cast-off.
   diamond-down-the-center-with:
     type: object
     properties:
@@ -5006,16 +4994,13 @@ definitions:
     required:
       - diamond-down-the-center
     additionalProperties: false
-    description: >-
-      From a diamond, the two at the sides walk down the middle, turn alone and come back up it,
-      while the two in the middle spin out to the sides. They finish in a line of four at the
-      top. Follow it with hand-cast-off.
+    description: From a diamond, the two at the sides walk down the middle, turn alone and come back up it, while the 
+      two in the middle spin out to the sides. They finish in a line of four at the top. Follow it with hand-cast-off.
   hand-cast-off:
     type: string
     const: hand-cast-off
-    description: >-
-      From a line of four facing up, each pair turns out as one. The middles finish in second
-      place, below the dancers they turned with.
+    description: From a line of four facing up, each pair turns out as one. The middles finish in second place, below 
+      the dancers they turned with.
   hand-cast-off-with:
     type: object
     properties:
@@ -5057,9 +5042,8 @@ definitions:
     required:
       - hand-cast-off
     additionalProperties: false
-    description: >-
-      From a line of four facing up, each pair turns out as one. The middles finish in second
-      place, below the dancers they turned with.
+    description: From a line of four facing up, each pair turns out as one. The middles finish in second place, below 
+      the dancers they turned with.
   first-corners-cross:
     type: string
     const: first-corners-cross
@@ -5779,9 +5763,8 @@ definitions:
   first-corners-round-neighbor:
     type: string
     const: first-corners-round-neighbor
-    description: >-
-      The first man casts down round the second man and comes up the middle to place, while
-      the second woman goes up the middle and casts down round the first woman.
+    description: The first man casts down round the second man and comes up the middle to place, while the second woman 
+      goes up the middle and casts down round the first woman.
   first-corners-round-neighbor-with:
     type: object
     properties:
@@ -5831,15 +5814,13 @@ definitions:
     required:
       - first-corners-round-neighbor
     additionalProperties: false
-    description: >-
-      The first man casts down round the second man and comes up the middle to place, while
-      the second woman goes up the middle and casts down round the first woman.
+    description: The first man casts down round the second man and comes up the middle to place, while the second woman 
+      goes up the middle and casts down round the first woman.
   second-corners-round-neighbor:
     type: string
     const: second-corners-round-neighbor
-    description: >-
-      The first woman casts down round the second woman and comes up the middle to place,
-      while the second man goes up the middle and casts down round the first man.
+    description: The first woman casts down round the second woman and comes up the middle to place, while the second 
+      man goes up the middle and casts down round the first man.
   second-corners-round-neighbor-with:
     type: object
     properties:
@@ -5889,9 +5870,8 @@ definitions:
     required:
       - second-corners-round-neighbor
     additionalProperties: false
-    description: >-
-      The first woman casts down round the second woman and comes up the middle to place,
-      while the second man goes up the middle and casts down round the first man.
+    description: The first woman casts down round the second woman and comes up the middle to place, while the second 
+      man goes up the middle and casts down round the first man.
   women-allemande-right:
     type: string
     const: women-allemande-right
@@ -6389,9 +6369,8 @@ definitions:
   contra-corners:
     type: string
     const: contra-corners
-    description: >-
-      From below the twos, or from a long wave, the ones turn each other by the right, first corner by the left, each other
-      again and second corner. Corners may be in the next set.
+    description: From below the twos, or from a long wave, the ones turn each other by the right, first corner by the 
+      left, each other again and second corner. Corners may be in the next set.
   contra-corners-with:
     type: object
     properties:
@@ -6433,14 +6412,13 @@ definitions:
     required:
       - contra-corners
     additionalProperties: false
-    description: >-
-      From below the twos, or from a long wave, the ones turn each other by the right, first corner by the left, each other
-      again and second corner. Corners may be in the next set.
+    description: From below the twos, or from a long wave, the ones turn each other by the right, first corner by the 
+      left, each other again and second corner. Corners may be in the next set.
   ones-cross-and-cast-to-a-wave:
     type: string
     const: ones-cross-and-cast-to-a-wave
-    description: >-
-      The ones pull by, cast below the twos, cross up between them and cast round them again into one long wave down the middle.
+    description: The ones pull by, cast below the twos, cross up between them and cast round them again into one long 
+      wave down the middle.
   ones-cross-and-cast-to-a-wave-with:
     type: object
     properties:
@@ -6482,13 +6460,12 @@ definitions:
     required:
       - ones-cross-and-cast-to-a-wave
     additionalProperties: false
-    description: >-
-      The ones pull by, cast below the twos, cross up between them and cast round them again into one long wave down the middle.
+    description: The ones pull by, cast below the twos, cross up between them and cast round them again into one long 
+      wave down the middle.
   long-wave-balance:
     type: string
     const: long-wave-balance
-    description: >-
-      The ones balance forward and back in a long wave down the middle.
+    description: The ones balance forward and back in a long wave down the middle.
   long-wave-balance-with:
     type: object
     properties:
@@ -6530,13 +6507,11 @@ definitions:
     required:
       - long-wave-balance
     additionalProperties: false
-    description: >-
-      The ones balance forward and back in a long wave down the middle.
+    description: The ones balance forward and back in a long wave down the middle.
   long-wave-slide-right:
     type: string
     const: long-wave-slide-right
-    description: >-
-      Partners in a long wave slide right past each other, turning once round alone.
+    description: Partners in a long wave slide right past each other, turning once round alone.
   long-wave-slide-right-with:
     type: object
     properties:
@@ -6586,13 +6561,11 @@ definitions:
     required:
       - long-wave-slide-right
     additionalProperties: false
-    description: >-
-      Partners in a long wave slide right past each other, turning once round alone.
+    description: Partners in a long wave slide right past each other, turning once round alone.
   long-wave-slide-left:
     type: string
     const: long-wave-slide-left
-    description: >-
-      Partners in a long wave slide left back past each other, turning once round alone.
+    description: Partners in a long wave slide left back past each other, turning once round alone.
   long-wave-slide-left-with:
     type: object
     properties:
@@ -6642,13 +6615,11 @@ definitions:
     required:
       - long-wave-slide-left
     additionalProperties: false
-    description: >-
-      Partners in a long wave slide left back past each other, turning once round alone.
+    description: Partners in a long wave slide left back past each other, turning once round alone.
   ones-turn-to-a-wave:
     type: string
     const: ones-turn-to-a-wave
-    description: >-
-      The ones turn by the right hand into the middle of a wave of four, and the twos take their left hands.
+    description: The ones turn by the right hand into the middle of a wave of four, and the twos take their left hands.
   ones-turn-to-a-wave-with:
     type: object
     properties:
@@ -6690,13 +6661,11 @@ definitions:
     required:
       - ones-turn-to-a-wave
     additionalProperties: false
-    description: >-
-      The ones turn by the right hand into the middle of a wave of four, and the twos take their left hands.
+    description: The ones turn by the right hand into the middle of a wave of four, and the twos take their left hands.
   wave-balance:
     type: string
     const: wave-balance
-    description: >-
-      All four balance forward and back in a wave across the set.
+    description: All four balance forward and back in a wave across the set.
   wave-balance-with:
     type: object
     properties:
@@ -6738,13 +6707,11 @@ definitions:
     required:
       - wave-balance
     additionalProperties: false
-    description: >-
-      All four balance forward and back in a wave across the set.
+    description: All four balance forward and back in a wave across the set.
   wave-neighbors-turn:
     type: string
     const: wave-neighbors-turn
-    description: >-
-      From a wave, those at each end of it turn by the left hand, back to the same wave.
+    description: From a wave, those at each end of it turn by the left hand, back to the same wave.
   wave-neighbors-turn-with:
     type: object
     properties:
@@ -6800,13 +6767,11 @@ definitions:
     required:
       - wave-neighbors-turn
     additionalProperties: false
-    description: >-
-      From a wave, those at each end of it turn by the left hand, back to the same wave.
+    description: From a wave, those at each end of it turn by the left hand, back to the same wave.
   wave-ones-turn:
     type: string
     const: wave-ones-turn
-    description: >-
-      From a wave, the ones turn by the right hand in the middle, back to the same wave.
+    description: From a wave, the ones turn by the right hand in the middle, back to the same wave.
   wave-ones-turn-with:
     type: object
     properties:
@@ -6862,13 +6827,11 @@ definitions:
     required:
       - wave-ones-turn
     additionalProperties: false
-    description: >-
-      From a wave, the ones turn by the right hand in the middle, back to the same wave.
+    description: From a wave, the ones turn by the right hand in the middle, back to the same wave.
   wave-ones-swing:
     type: string
     const: wave-ones-swing
-    description: >-
-      From a wave, the ones swing in the middle and finish side by side facing down.
+    description: From a wave, the ones swing in the middle and finish side by side facing down.
   wave-ones-swing-with:
     type: object
     properties:
@@ -6910,14 +6873,12 @@ definitions:
     required:
       - wave-ones-swing
     additionalProperties: false
-    description: >-
-      From a wave, the ones swing in the middle and finish side by side facing down.
+    description: From a wave, the ones swing in the middle and finish side by side facing down.
   ones-down-the-center-as-couples:
     type: string
     const: ones-down-the-center-as-couples
-    description: >-
-      From the middle, the ones lead down, turn as a couple and lead back up into a line of four between the twos. Follow
-      it with hand-cast-off.
+    description: From the middle, the ones lead down, turn as a couple and lead back up into a line of four between the 
+      twos. Follow it with hand-cast-off.
   ones-down-the-center-as-couples-with:
     type: object
     properties:
@@ -6959,15 +6920,13 @@ definitions:
     required:
       - ones-down-the-center-as-couples
     additionalProperties: false
-    description: >-
-      From the middle, the ones lead down, turn as a couple and lead back up into a line of four between the twos. Follow
-      it with hand-cast-off.
+    description: From the middle, the ones lead down, turn as a couple and lead back up into a line of four between the 
+      twos. Follow it with hand-cast-off.
   ones-turn-into-lines:
     type: string
     const: ones-turn-into-lines
-    description: >-
-      The ones, in second place, turn three quarters by the right hand and fall back, one between the twos and one between
-      the threes.
+    description: The ones, in second place, turn three quarters by the right hand and fall back, one between the twos 
+      and one between the threes.
   ones-turn-into-lines-with:
     type: object
     properties:
@@ -7009,14 +6968,12 @@ definitions:
     required:
       - ones-turn-into-lines
     additionalProperties: false
-    description: >-
-      The ones, in second place, turn three quarters by the right hand and fall back, one between the twos and one between
-      the threes.
+    description: The ones, in second place, turn three quarters by the right hand and fall back, one between the twos 
+      and one between the threes.
   lines-of-three-along-the-set:
     type: string
     const: lines-of-three-along-the-set
-    description: >-
-      The line of three above and the one below go forward and back along the set.
+    description: The line of three above and the one below go forward and back along the set.
   lines-of-three-along-the-set-with:
     type: object
     properties:
@@ -7063,13 +7020,11 @@ definitions:
     required:
       - lines-of-three-along-the-set
     additionalProperties: false
-    description: >-
-      The line of three above and the one below go forward and back along the set.
+    description: The line of three above and the one below go forward and back along the set.
   ones-turn-from-lines:
     type: string
     const: ones-turn-from-lines
-    description: >-
-      The ones turn three quarters by the right hand from the lines of three, out to second place.
+    description: The ones turn three quarters by the right hand from the lines of three, out to second place.
   ones-turn-from-lines-with:
     type: object
     properties:
@@ -7111,13 +7066,11 @@ definitions:
     required:
       - ones-turn-from-lines
     additionalProperties: false
-    description: >-
-      The ones turn three quarters by the right hand from the lines of three, out to second place.
+    description: The ones turn three quarters by the right hand from the lines of three, out to second place.
   lines-of-three-across-the-set:
     type: string
     const: lines-of-three-across-the-set
-    description: >-
-      The lines on each side go forward and back across the set.
+    description: The lines on each side go forward and back across the set.
   lines-of-three-across-the-set-with:
     type: object
     properties:
@@ -7164,8 +7117,7 @@ definitions:
     required:
       - lines-of-three-across-the-set
     additionalProperties: false
-    description: >-
-      The lines on each side go forward and back across the set.
+    description: The lines on each side go forward and back across the set.
   circle-left:
     type: string
     const: circle-left
@@ -8175,9 +8127,8 @@ definitions:
   fall-into-line:
     type: string
     const: fall-into-line
-    description: >-
-      The couple below go back to back up the middle while the couple above fall back to the
-      ends, making a line of four that faces up.
+    description: The couple below go back to back up the middle while the couple above fall back to the ends, making a 
+      line of four that faces up.
   fall-into-line-with:
     type: object
     properties:
@@ -8219,15 +8170,13 @@ definitions:
     required:
       - fall-into-line
     additionalProperties: false
-    description: >-
-      The couple below go back to back up the middle while the couple above fall back to the
-      ends, making a line of four that faces up.
+    description: The couple below go back to back up the middle while the couple above fall back to the ends, making a 
+      line of four that faces up.
   line-up-and-back:
     type: string
     const: line-up-and-back
-    description: >-
-      The line of four leads up and falls back. The ends hand the middles up to the top and
-      fall back below them.
+    description: The line of four leads up and falls back. The ends hand the middles up to the top and fall back below 
+      them.
   line-up-and-back-with:
     type: object
     properties:
@@ -8269,15 +8218,13 @@ definitions:
     required:
       - line-up-and-back
     additionalProperties: false
-    description: >-
-      The line of four leads up and falls back. The ends hand the middles up to the top and
-      fall back below them.
+    description: The line of four leads up and falls back. The ends hand the middles up to the top and fall back below 
+      them.
   waltz-round:
     type: string
     const: waltz-round
-    description: >-
-      Each couple takes a ballroom hold and waltzes once round the other couple,
-      counterclockwise, finishing in their own place on each other's side.
+    description: Each couple takes a ballroom hold and waltzes once round the other couple, counterclockwise, finishing 
+      in their own place on each other's side.
   waltz-round-with:
     type: object
     properties:
@@ -8338,15 +8285,12 @@ definitions:
     required:
       - waltz-round
     additionalProperties: false
-    description: >-
-      Each couple takes a ballroom hold and waltzes once round the other couple,
-      counterclockwise, finishing in their own place on each other's side.
+    description: Each couple takes a ballroom hold and waltzes once round the other couple, counterclockwise, finishing 
+      in their own place on each other's side.
   waltz-on:
     type: string
     const: waltz-on
-    description: >-
-      Each couple takes a ballroom hold and waltzes halfway round the other, on to meet the
-      next couple.
+    description: Each couple takes a ballroom hold and waltzes halfway round the other, on to meet the next couple.
   waltz-on-with:
     type: object
     properties:
@@ -8407,15 +8351,12 @@ definitions:
     required:
       - waltz-on
     additionalProperties: false
-    description: >-
-      Each couple takes a ballroom hold and waltzes halfway round the other, on to meet the
-      next couple.
+    description: Each couple takes a ballroom hold and waltzes halfway round the other, on to meet the next couple.
   hey-for-four:
     type: string
     const: hey-for-four
-    description: >-
-      All four weave across the set and back, passing in the middle and at the sides by
-      turns, until everyone is home. `first` says who starts by passing in the middle.
+    description: All four weave across the set and back, passing in the middle and at the sides by turns, until everyone
+      is home. `first` says who starts by passing in the middle.
   hey-for-four-with:
     type: object
     properties:
@@ -8468,15 +8409,13 @@ definitions:
     required:
       - hey-for-four
     additionalProperties: false
-    description: >-
-      All four weave across the set and back, passing in the middle and at the sides by
-      turns, until everyone is home. `first` says who starts by passing in the middle.
+    description: All four weave across the set and back, passing in the middle and at the sides by turns, until everyone
+      is home. `first` says who starts by passing in the middle.
   half-hey-for-four:
     type: string
     const: half-hey-for-four
-    description: >-
-      Half a hey for four, which leaves everyone across the set in the place diagonally
-      opposite. `first` says who starts by passing in the middle.
+    description: Half a hey for four, which leaves everyone across the set in the place diagonally opposite. `first` 
+      says who starts by passing in the middle.
   half-hey-for-four-with:
     type: object
     properties:
@@ -8529,9 +8468,8 @@ definitions:
     required:
       - half-hey-for-four
     additionalProperties: false
-    description: >-
-      Half a hey for four, which leaves everyone across the set in the place diagonally
-      opposite. `first` says who starts by passing in the middle.
+    description: Half a hey for four, which leaves everyone across the set in the place diagonally opposite. `first` 
+      says who starts by passing in the middle.
   half-circle-right:
     type: string
     const: half-circle-right
@@ -8893,9 +8831,8 @@ definitions:
   into-a-diamond:
     type: string
     const: into-a-diamond
-    description: >-
-      The top couple each turn over the right shoulder into the middle of the set, one below the
-      other, as the couple below come up to make the sides of a diamond.
+    description: The top couple each turn over the right shoulder into the middle of the set, one below the other, as 
+      the couple below come up to make the sides of a diamond.
   into-a-diamond-with:
     type: object
     properties:
@@ -8937,9 +8874,8 @@ definitions:
     required:
       - into-a-diamond
     additionalProperties: false
-    description: >-
-      The top couple each turn over the right shoulder into the middle of the set, one below the
-      other, as the couple below come up to make the sides of a diamond.
+    description: The top couple each turn over the right shoulder into the middle of the set, one below the other, as 
+      the couple below come up to make the sides of a diamond.
   couples-forward-and-back:
     type: string
     const: couples-forward-and-back
@@ -9096,8 +9032,7 @@ definitions:
   opposite-set:
     type: string
     const: opposite-set
-    description: >-
-      Set to the one you face in the other couple, right then left.
+    description: Set to the one you face in the other couple, right then left.
   opposite-set-with:
     type: object
     properties:
@@ -9155,13 +9090,11 @@ definitions:
     required:
       - opposite-set
     additionalProperties: false
-    description: >-
-      Set to the one you face in the other couple, right then left.
+    description: Set to the one you face in the other couple, right then left.
   lead-partner-out-and-back:
     type: string
     const: lead-partner-out-and-back
-    description: >-
-      Each leads their partner away from the other couple, changes hands and leads back.
+    description: Each leads their partner away from the other couple, changes hands and leads back.
   lead-partner-out-and-back-with:
     type: object
     properties:
@@ -9211,13 +9144,11 @@ definitions:
     required:
       - lead-partner-out-and-back
     additionalProperties: false
-    description: >-
-      Each leads their partner away from the other couple, changes hands and leads back.
+    description: Each leads their partner away from the other couple, changes hands and leads back.
   lead-opposite-out-and-back:
     type: string
     const: lead-opposite-out-and-back
-    description: >-
-      Each leads their opposite out to the side, changes hands and leads back.
+    description: Each leads their opposite out to the side, changes hands and leads back.
   lead-opposite-out-and-back-with:
     type: object
     properties:
@@ -9267,8 +9198,7 @@ definitions:
     required:
       - lead-opposite-out-and-back
     additionalProperties: false
-    description: >-
-      Each leads their opposite out to the side, changes hands and leads back.
+    description: Each leads their opposite out to the side, changes hands and leads back.
   long-lines-forward-and-back:
     type: string
     const: long-lines-forward-and-back
@@ -9539,10 +9469,9 @@ definitions:
   reel-the-set:
     type: string
     const: reel-the-set
-    description: >-
-      Top couple reels to the foot, right elbow to partner and left elbow to each dancer down
-      the lines. It takes four counts a turn, so 28 counts for four couples and 8 more for each
-      further couple. Follow it with sashay-back.
+    description: Top couple reels to the foot, right elbow to partner and left elbow to each dancer down the lines. It 
+      takes four counts a turn, so 28 counts for four couples and 8 more for each further couple. Follow it with 
+      sashay-back.
   reel-the-set-with:
     type: object
     properties:
@@ -9586,17 +9515,15 @@ definitions:
     required:
       - reel-the-set
     additionalProperties: false
-    description: >-
-      Top couple reels to the foot, right elbow to partner and left elbow to each dancer down
-      the lines. It takes four counts a turn, so 28 counts for four couples and 8 more for each
-      further couple. Follow it with sashay-back.
+    description: Top couple reels to the foot, right elbow to partner and left elbow to each dancer down the lines. It 
+      takes four counts a turn, so 28 counts for four couples and 8 more for each further couple. Follow it with 
+      sashay-back.
   cast-off-and-arch:
     type: string
     const: cast-off-and-arch
-    description: >-
-      Top couple leads each line down the outside and arches at the foot. The others come up
-      through the arch, each couple a place higher. A longer set takes longer at the same walk:
-      24 counts for four couples and 4 more for each further couple.
+    description: 'Top couple leads each line down the outside and arches at the foot. The others come up through the arch,
+      each couple a place higher. A longer set takes longer at the same walk: 24 counts for four couples and 4 more for each
+      further couple.'
   cast-off-and-arch-with:
     type: object
     properties:
@@ -9640,17 +9567,14 @@ definitions:
     required:
       - cast-off-and-arch
     additionalProperties: false
-    description: >-
-      Top couple leads each line down the outside and arches at the foot. The others come up
-      through the arch, each couple a place higher. A longer set takes longer at the same walk:
-      24 counts for four couples and 4 more for each further couple.
+    description: 'Top couple leads each line down the outside and arches at the foot. The others come up through the arch,
+      each couple a place higher. A longer set takes longer at the same walk: 24 counts for four couples and 4 more for each
+      further couple.'
   dip-and-dive:
     type: string
     const: dip-and-dive
-    description: >-
-      Couples take inside hands, the top couple facing down and the rest up. They pass by
-      turns under an arch and over, each couple turning at the end of the set to come back,
-      until all are home.
+    description: Couples take inside hands, the top couple facing down and the rest up. They pass by turns under an arch
+      and over, each couple turning at the end of the set to come back, until all are home.
   dip-and-dive-with:
     type: object
     properties:
@@ -9692,16 +9616,13 @@ definitions:
     required:
       - dip-and-dive
     additionalProperties: false
-    description: >-
-      Couples take inside hands, the top couple facing down and the rest up. They pass by
-      turns under an arch and over, each couple turning at the end of the set to come back,
-      until all are home.
+    description: Couples take inside hands, the top couple facing down and the rest up. They pass by turns under an arch
+      and over, each couple turning at the end of the set to come back, until all are home.
   mirror-hey:
     type: string
     const: mirror-hey
-    description: >-
-      A hey for three on each side at once, the two lines mirroring each other: the ones go
-      down the middle as the twos come up the outside and the threes up the middle.
+    description: 'A hey for three on each side at once, the two lines mirroring each other: the ones go down the middle as
+      the twos come up the outside and the threes up the middle.'
   mirror-hey-with:
     type: object
     properties:
@@ -9763,9 +9684,8 @@ definitions:
     required:
       - mirror-hey
     additionalProperties: false
-    description: >-
-      A hey for three on each side at once, the two lines mirroring each other: the ones go
-      down the middle as the twos come up the outside and the threes up the middle.
+    description: 'A hey for three on each side at once, the two lines mirroring each other: the ones go down the middle as
+      the twos come up the outside and the threes up the middle.'
   half-hey-on-the-sides:
     type: string
     const: half-hey-on-the-sides
@@ -9910,8 +9830,7 @@ definitions:
   couples-slip-up-in-turn:
     type: string
     const: couples-slip-up-in-turn
-    description: >-
-      Each couple in turn, from the top, takes both hands and slips up the room.
+    description: Each couple in turn, from the top, takes both hands and slips up the room.
   couples-slip-up-in-turn-with:
     type: object
     properties:
@@ -9961,13 +9880,11 @@ definitions:
     required:
       - couples-slip-up-in-turn
     additionalProperties: false
-    description: >-
-      Each couple in turn, from the top, takes both hands and slips up the room.
+    description: Each couple in turn, from the top, takes both hands and slips up the room.
   couples-slip-down-in-turn:
     type: string
     const: couples-slip-down-in-turn
-    description: >-
-      Each couple in turn, from the bottom, takes both hands and slips down the room.
+    description: Each couple in turn, from the bottom, takes both hands and slips down the room.
   couples-slip-down-in-turn-with:
     type: object
     properties:
@@ -10017,13 +9934,12 @@ definitions:
     required:
       - couples-slip-down-in-turn
     additionalProperties: false
-    description: >-
-      Each couple in turn, from the bottom, takes both hands and slips down the room.
+    description: Each couple in turn, from the bottom, takes both hands and slips down the room.
   corners-change-in-turn:
     type: string
     const: corners-change-in-turn
-    description: >-
-      The man at the top and the woman at the bottom change places, then the other two corners, then the middle couple.
+    description: The man at the top and the woman at the bottom change places, then the other two corners, then the 
+      middle couple.
   corners-change-in-turn-with:
     type: object
     properties:
@@ -10065,13 +9981,12 @@ definitions:
     required:
       - corners-change-in-turn
     additionalProperties: false
-    description: >-
-      The man at the top and the woman at the bottom change places, then the other two corners, then the middle couple.
+    description: The man at the top and the woman at the bottom change places, then the other two corners, then the 
+      middle couple.
   men-hey:
     type: string
     const: men-hey
-    description: >-
-      The three men dance a hey along their own line.
+    description: The three men dance a hey along their own line.
   men-hey-with:
     type: object
     properties:
@@ -10121,13 +10036,11 @@ definitions:
     required:
       - men-hey
     additionalProperties: false
-    description: >-
-      The three men dance a hey along their own line.
+    description: The three men dance a hey along their own line.
   women-hey:
     type: string
     const: women-hey
-    description: >-
-      The three women dance a hey along their own line.
+    description: The three women dance a hey along their own line.
   women-hey-with:
     type: object
     properties:
@@ -10177,8 +10090,7 @@ definitions:
     required:
       - women-hey
     additionalProperties: false
-    description: >-
-      The three women dance a hey along their own line.
+    description: The three women dance a hey along their own line.
   double-left:
     type: string
     const: double-left
@@ -10736,9 +10648,8 @@ definitions:
   chain-and-turn:
     type: string
     const: chain-and-turn
-    description: >-
-      Partners turn halfway by the right hand, turn the next halfway by the left, and turn
-      the one after with both hands. That one is the new partner.
+    description: Partners turn halfway by the right hand, turn the next halfway by the left, and turn the one after with
+      both hands. That one is the new partner.
   chain-and-turn-with:
     type: object
     properties:
@@ -10780,9 +10691,8 @@ definitions:
     required:
       - chain-and-turn
     additionalProperties: false
-    description: >-
-      Partners turn halfway by the right hand, turn the next halfway by the left, and turn
-      the one after with both hands. That one is the new partner.
+    description: Partners turn halfway by the right hand, turn the next halfway by the left, and turn the one after with
+      both hands. That one is the new partner.
   into-the-middle-and-back:
     type: string
     const: into-the-middle-and-back
@@ -11212,8 +11122,7 @@ definitions:
   singles-in-and-back:
     type: string
     const: singles-in-and-back
-    description: >-
-      Hands joined in a ring, two singles into the middle and a double back.
+    description: Hands joined in a ring, two singles into the middle and a double back.
   singles-in-and-back-with:
     type: object
     properties:
@@ -11260,13 +11169,11 @@ definitions:
     required:
       - singles-in-and-back
     additionalProperties: false
-    description: >-
-      Hands joined in a ring, two singles into the middle and a double back.
+    description: Hands joined in a ring, two singles into the middle and a double back.
   beside-set:
     type: string
     const: beside-set
-    description: >-
-      Set to whoever is beside you in the same place, right then left.
+    description: Set to whoever is beside you in the same place, right then left.
   beside-set-with:
     type: object
     properties:
@@ -11324,13 +11231,11 @@ definitions:
     required:
       - beside-set
     additionalProperties: false
-    description: >-
-      Set to whoever is beside you in the same place, right then left.
+    description: Set to whoever is beside you in the same place, right then left.
   corner-set:
     type: string
     const: corner-set
-    description: >-
-      Set to the corner, whoever stands next to you in the next place, right then left.
+    description: Set to the corner, whoever stands next to you in the next place, right then left.
   corner-set-with:
     type: object
     properties:
@@ -11388,14 +11293,12 @@ definitions:
     required:
       - corner-set
     additionalProperties: false
-    description: >-
-      Set to the corner, whoever stands next to you in the next place, right then left.
+    description: Set to the corner, whoever stands next to you in the next place, right then left.
   men-star-women-ring:
     type: string
     const: men-star-women-ring
-    description: >-
-      The men go left hands across in the middle while the women go round outside to the left, until partners meet half way
-      round.
+    description: The men go left hands across in the middle while the women go round outside to the left, until partners
+      meet half way round.
   men-star-women-ring-with:
     type: object
     properties:
@@ -11445,15 +11348,13 @@ definitions:
     required:
       - men-star-women-ring
     additionalProperties: false
-    description: >-
-      The men go left hands across in the middle while the women go round outside to the left, until partners meet half way
-      round.
+    description: The men go left hands across in the middle while the women go round outside to the left, until partners
+      meet half way round.
   women-star-men-ring:
     type: string
     const: women-star-men-ring
-    description: >-
-      The women go right hands across in the middle while the men go round outside to the right, until partners meet half
-      way round.
+    description: The women go right hands across in the middle while the men go round outside to the right, until 
+      partners meet half way round.
   women-star-men-ring-with:
     type: object
     properties:
@@ -11503,14 +11404,12 @@ definitions:
     required:
       - women-star-men-ring
     additionalProperties: false
-    description: >-
-      The women go right hands across in the middle while the men go round outside to the right, until partners meet half
-      way round.
+    description: The women go right hands across in the middle while the men go round outside to the right, until 
+      partners meet half way round.
   beside-side-right:
     type: string
     const: beside-side-right
-    description: >-
-      Side right with whoever is beside you in the same place.
+    description: Side right with whoever is beside you in the same place.
   beside-side-right-with:
     type: object
     properties:
@@ -11576,13 +11475,11 @@ definitions:
     required:
       - beside-side-right
     additionalProperties: false
-    description: >-
-      Side right with whoever is beside you in the same place.
+    description: Side right with whoever is beside you in the same place.
   corner-side-right:
     type: string
     const: corner-side-right
-    description: >-
-      Side right with whoever stands next to you in the next place.
+    description: Side right with whoever stands next to you in the next place.
   corner-side-right-with:
     type: object
     properties:
@@ -11648,13 +11545,11 @@ definitions:
     required:
       - corner-side-right
     additionalProperties: false
-    description: >-
-      Side right with whoever stands next to you in the next place.
+    description: Side right with whoever stands next to you in the next place.
   beside-side-left-and-change:
     type: string
     const: beside-side-left-and-change
-    description: >-
-      Side left with whoever is beside you in the same place, and carry on past into each other's places.
+    description: Side left with whoever is beside you in the same place, and carry on past into each other's places.
   beside-side-left-and-change-with:
     type: object
     properties:
@@ -11720,13 +11615,11 @@ definitions:
     required:
       - beside-side-left-and-change
     additionalProperties: false
-    description: >-
-      Side left with whoever is beside you in the same place, and carry on past into each other's places.
+    description: Side left with whoever is beside you in the same place, and carry on past into each other's places.
   corner-side-left-and-change:
     type: string
     const: corner-side-left-and-change
-    description: >-
-      Side left with whoever stands next to you in the next place, and carry on past into theirs.
+    description: Side left with whoever stands next to you in the next place, and carry on past into theirs.
   corner-side-left-and-change-with:
     type: object
     properties:
@@ -11792,13 +11685,11 @@ definitions:
     required:
       - corner-side-left-and-change
     additionalProperties: false
-    description: >-
-      Side left with whoever stands next to you in the next place, and carry on past into theirs.
+    description: Side left with whoever stands next to you in the next place, and carry on past into theirs.
   beside-arm-right:
     type: string
     const: beside-arm-right
-    description: >-
-      Arm right with whoever is beside you in the same place.
+    description: Arm right with whoever is beside you in the same place.
   beside-arm-right-with:
     type: object
     properties:
@@ -11884,13 +11775,11 @@ definitions:
     required:
       - beside-arm-right
     additionalProperties: false
-    description: >-
-      Arm right with whoever is beside you in the same place.
+    description: Arm right with whoever is beside you in the same place.
   corner-arm-right:
     type: string
     const: corner-arm-right
-    description: >-
-      Arm right with whoever stands next to you in the next place.
+    description: Arm right with whoever stands next to you in the next place.
   corner-arm-right-with:
     type: object
     properties:
@@ -11976,13 +11865,11 @@ definitions:
     required:
       - corner-arm-right
     additionalProperties: false
-    description: >-
-      Arm right with whoever stands next to you in the next place.
+    description: Arm right with whoever stands next to you in the next place.
   beside-arm-left-and-change:
     type: string
     const: beside-arm-left-and-change
-    description: >-
-      Arm left with whoever is beside you, once and a half, into each other's places.
+    description: Arm left with whoever is beside you, once and a half, into each other's places.
   beside-arm-left-and-change-with:
     type: object
     properties:
@@ -12071,13 +11958,11 @@ definitions:
     required:
       - beside-arm-left-and-change
     additionalProperties: false
-    description: >-
-      Arm left with whoever is beside you, once and a half, into each other's places.
+    description: Arm left with whoever is beside you, once and a half, into each other's places.
   corner-arm-left-and-change:
     type: string
     const: corner-arm-left-and-change
-    description: >-
-      Arm left with whoever stands next to you, once and a half, into each other's places.
+    description: Arm left with whoever stands next to you, once and a half, into each other's places.
   corner-arm-left-and-change-with:
     type: object
     properties:
@@ -12166,14 +12051,12 @@ definitions:
     required:
       - corner-arm-left-and-change
     additionalProperties: false
-    description: >-
-      Arm left with whoever stands next to you, once and a half, into each other's places.
+    description: Arm left with whoever stands next to you, once and a half, into each other's places.
   arches-and-cast:
     type: string
     const: arches-and-cast
-    description: >-
-      Two facing pairs lead in and out again to make arches. The others cast round behind, meet, come in under the arches
-      and fall back to place.
+    description: Two facing pairs lead in and out again to make arches. The others cast round behind, meet, come in 
+      under the arches and fall back to place.
   arches-and-cast-with:
     type: object
     properties:
@@ -12220,14 +12103,12 @@ definitions:
     required:
       - arches-and-cast
     additionalProperties: false
-    description: >-
-      Two facing pairs lead in and out again to make arches. The others cast round behind, meet, come in under the arches
-      and fall back to place.
+    description: Two facing pairs lead in and out again to make arches. The others cast round behind, meet, come in 
+      under the arches and fall back to place.
   lines-of-four-fall-back:
     type: string
     const: lines-of-four-fall-back
-    description: >-
-      Two facing couples take hands with their corners in lines of four, which fall back and come forward.
+    description: Two facing couples take hands with their corners in lines of four, which fall back and come forward.
   lines-of-four-fall-back-with:
     type: object
     properties:
@@ -12274,13 +12155,11 @@ definitions:
     required:
       - lines-of-four-fall-back
     additionalProperties: false
-    description: >-
-      Two facing couples take hands with their corners in lines of four, which fall back and come forward.
+    description: Two facing couples take hands with their corners in lines of four, which fall back and come forward.
   lines-of-four-cross:
     type: string
     const: lines-of-four-cross
-    description: >-
-      From lines of four, all cross by the right shoulder to the place of the one they face.
+    description: From lines of four, all cross by the right shoulder to the place of the one they face.
   lines-of-four-cross-with:
     type: object
     properties:
@@ -12327,8 +12206,7 @@ definitions:
     required:
       - lines-of-four-cross
     additionalProperties: false
-    description: >-
-      From lines of four, all cross by the right shoulder to the place of the one they face.
+    description: From lines of four, all cross by the right shoulder to the place of the one they face.
   set-on-the-right:
     type: string
     const: set-on-the-right

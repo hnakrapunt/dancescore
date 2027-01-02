@@ -146,7 +146,7 @@ movements:
         enum:
           - left
           - right
-      who: &who
+      who:
         enum:
           - all
           - top
@@ -1912,7 +1912,7 @@ movements:
       who: *alike
     set: couples-ring
     settle: false
-    let: &meeting
+    let:
       # How near the middle they meet: shoulder to shoulder, or as far as four steps go.
       meeting(ring): >-
         max(inner_ring(couples), ring - 150)
@@ -2040,7 +2040,7 @@ movements:
     icon: set
     set: contra-corners
     in-place: true
-    require: &in-a-wave
+    require:
       - each: true
         that: wave is not False
         else: Needs the ones in a long wave down the middle
@@ -2050,7 +2050,7 @@ movements:
         facing: -side * 90
       - who: corners
         facing: -side * 90
-    hands: &long-wave
+    hands:
       # A right hand to one neighbor in the wave and a left to the other.
       - who: active
         with: partner
@@ -2120,7 +2120,7 @@ movements:
     dancers:
       - at: home + (0, (1 if place % 2 == 0 else -1) * 10 * sin(2 * pi * u))
         facing: 180 * (1 - place % 2)
-    hands: &wave
+    hands:
       - who: middles
         with: partner
         give:
@@ -2428,7 +2428,7 @@ movements:
     parameters:
       who: *alike
     set: round-for-four
-    require: &all-beside
+    require:
       - each: true
         that: role_of('beside') != role
         else: Needs a man and a woman side by side in each place

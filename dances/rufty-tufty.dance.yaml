@@ -4,7 +4,6 @@ title: Rufty Tufty
 formation: two-couples-facing
 couples: 2
 repeats: 1
-tempo: 112
 tune: https://hnakrapunt.github.io/dancescore/tunes/rufty-tufty.mid
 source:
   url: https://playforddances.com/dances/rufty-tufty/
@@ -17,14 +16,14 @@ sections:
       - couples-forward-and-back
   - label: 1B
     counts: 16
-    sequence:
+    sequence: &second
       - opposite-set
       - turn-single-right
       - opposite-set
       - turn-single-right
   - label: 1C
     counts: 24
-    sequence:
+    sequence: &third
       - lead-partner-out-and-back
       - turn-single-right
       - lead-opposite-out-and-back
@@ -36,18 +35,10 @@ sections:
       - side-left
   - label: 2B
     counts: 16
-    sequence:
-      - opposite-set
-      - turn-single-right
-      - opposite-set
-      - turn-single-right
+    sequence: *second
   - label: 2C
     counts: 24
-    sequence:
-      - lead-partner-out-and-back
-      - turn-single-right
-      - lead-opposite-out-and-back
-      - turn-single-right
+    sequence: *third
   - label: 3A
     counts: 16
     sequence:
@@ -55,15 +46,7 @@ sections:
       - partner-left-elbow-swing
   - label: 3B
     counts: 16
-    sequence:
-      - opposite-set
-      - turn-single-right
-      - opposite-set
-      - turn-single-right
+    sequence: *second
   - label: 3C
     counts: 24
-    sequence:
-      - lead-partner-out-and-back
-      - turn-single-right
-      - lead-opposite-out-and-back
-      - turn-single-right
+    sequence: *third

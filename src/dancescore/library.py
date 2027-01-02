@@ -151,7 +151,7 @@ RULES = {
         "minItems": 1,
         "uniqueItems": True,
         "items": {"type": "string"},
-        "description": "The formations this figure can be danced in.",
+        "description": "The formations this figure can be danced in, or families of them.",
     },
     "fewest": {
         "type": "integer",
@@ -403,6 +403,14 @@ LIBRARY_SCHEMA = {
             "patternProperties": {IDENTIFIER: MOVEMENT_SCHEMA},
             "additionalProperties": False,
         },
+        "families": {
+            "type": "object",
+            "description": "Names for several formations at once, for figures to list.",
+            "patternProperties": {
+                IDENTIFIER: {"type": "array", "minItems": 1, "items": {"type": "string"}}
+            },
+            "additionalProperties": False,
+        },
         "settings": {
             "type": "object",
             "description": "The words for a setting of a move, where a move is listed with what "
@@ -444,7 +452,7 @@ def builtin_library():
     library = Library.__new__(Library)
     library.ids = []
     library.geometry = {"constants": {}, "functions": {}, "movements": {}}
-    for kind in ("raw", "figures", "formations", "ends", "icons", "settings"):
+    for kind in ("raw", "figures", "families", "formations", "ends", "icons", "settings"):
         setattr(library, kind, {})
     library.add({name: packaged(name) for name in BUILTIN})
     return library
@@ -513,6 +521,7 @@ class Library:
             if {field for _, field, _, _ in Said().parse(words) if field is not None} != {name}:
                 raise DanceError(message("library.setting-words", name=name))
             self.settings[name] = words
+        self.families |= new("families", self.families, "library.duplicate-formation")
         self.icons |= new("icons", self.icons, "library.duplicate-icon")
         self.raw |= new("figures", self.raw, "library.duplicate-move")
 
@@ -550,6 +559,9 @@ class Library:
             raise DanceError(message("library.cyclic-extends", names=" -> ".join([*stack, name])))
         own = deepcopy(self.raw[name])
         parent = own.pop("extends", None)
+        if "formations" in own:
+            families = [self.families.get(name, [name]) for name in own["formations"]]
+            own["formations"] = list(dict.fromkeys(chain.from_iterable(families)))
         result = deepcopy(self._resolve(parent, [*stack, name])) if parent else {}
         for key, value in own.items():
             if key in ("defaults", "parameters"):

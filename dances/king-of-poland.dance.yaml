@@ -2,7 +2,6 @@
 format: dancescore/0.1
 title: King of Poland
 formation: duple-minor-improper
-tempo: 112
 tune: https://hnakrapunt.github.io/dancescore/tunes/king-of-poland.mid
 source:
   url: https://www.upadouble.info/dance.php?id=KingOfPoland

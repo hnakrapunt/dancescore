@@ -11,6 +11,16 @@ const svg=$('floor');
 const host=window.frameElement?.id==='player'?parent:window;
 const loader=host.document.getElementById('loading');
 const prefs=new URLSearchParams(host.location.search);
+// The arrows, Home and End go along the items of a menu, and round from one end to the other.
+/** @param {()=>Found[]} itemsOf */
+const goAlong=itemsOf=>event=>{
+  const items=itemsOf(),index=items.indexOf(/** @type {Found} */(document.activeElement));
+  const forward=(index+1)%items.length,back=(index+items.length-1)%items.length;
+  const jump={ArrowDown:forward,ArrowUp:back,ArrowRight:forward,ArrowLeft:back,Home:0,End:items.length-1};
+  if(!Object.hasOwn(jump,event.key))return;
+  event.preventDefault();
+  items[jump[event.key]].focus();
+};
 function choiceMenu(id,initial,change,{above=false}={}){
   const trigger=$(id),menu=$(trigger.getAttribute('popovertarget'));
   const items=[...menu.querySelectorAll('button')];
@@ -54,14 +64,7 @@ function choiceMenu(id,initial,change,{above=false}={}){
     event.preventDefault();
     menu.showPopover({source:trigger});
   });
-  menu.addEventListener('keydown',event=>{
-    const index=items.indexOf(/** @type {Found} */(document.activeElement));
-    const forward=(index+1)%items.length,back=(index+items.length-1)%items.length;
-    const jump={ArrowDown:forward,ArrowUp:back,ArrowRight:forward,ArrowLeft:back,Home:0,End:items.length-1};
-    if(!Object.hasOwn(jump,event.key))return;
-    event.preventDefault();
-    items[jump[event.key]].focus();
-  });
+  menu.addEventListener('keydown',goAlong(()=>items));
   menu.addEventListener('focusout',event=>{
     if(event.relatedTarget && !menu.contains(/** @type {Node} */(event.relatedTarget)) && menu.matches(':popover-open'))menu.hidePopover();
   });

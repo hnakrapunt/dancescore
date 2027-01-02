@@ -2,7 +2,6 @@
 format: dancescore/0.1
 title: Jefferson's Reel
 formation: duple-minor-proper
-couples: 4
 tempo: 120
 tune: https://hnakrapunt.github.io/dancescore/tunes/jeffersons-reel.mid
 source:

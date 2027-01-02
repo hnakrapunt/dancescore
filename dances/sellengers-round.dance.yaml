@@ -4,7 +4,6 @@ title: Sellenger's Round
 formation: circle
 couples: 6
 repeats: 1
-tempo: 112
 tune: https://hnakrapunt.github.io/dancescore/tunes/sellengers-round.mid
 source:
   url: https://playforddances.com/dances/sellengers-round/
@@ -19,7 +18,7 @@ sections:
       - all-circle-right
   - label: 1B
     counts: 32
-    sequence:
+    sequence: &chorus
       - singles-in-and-back
       - partner-set
       - turn-single-right
@@ -33,13 +32,7 @@ sections:
       - into-the-middle-and-back
   - label: 2B
     counts: 32
-    sequence:
-      - singles-in-and-back
-      - partner-set
-      - turn-single-right
-      - singles-in-and-back
-      - partner-set
-      - turn-single-right
+    sequence: *chorus
   - label: 3A
     counts: 16
     sequence:
@@ -47,13 +40,7 @@ sections:
       - side-left
   - label: 3B
     counts: 32
-    sequence:
-      - singles-in-and-back
-      - partner-set
-      - turn-single-right
-      - singles-in-and-back
-      - partner-set
-      - turn-single-right
+    sequence: *chorus
   - label: 4A
     counts: 16
     sequence:
@@ -61,10 +48,4 @@ sections:
       - partner-left-elbow-swing
   - label: 4B
     counts: 32
-    sequence:
-      - singles-in-and-back
-      - partner-set
-      - turn-single-right
-      - singles-in-and-back
-      - partner-set
-      - turn-single-right
+    sequence: *chorus

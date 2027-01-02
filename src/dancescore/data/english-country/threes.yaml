@@ -63,7 +63,6 @@ figures:
       with:
         enum:
           - left-partner
-    call: And turn
     teaching: Middles, two-hand turn the partner on your left once round.
   reel-of-three:
     description: Each line of three dances a figure of eight along its own line.

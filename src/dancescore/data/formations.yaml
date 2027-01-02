@@ -10,6 +10,13 @@ functions:
   # woman can pass inside at once.
   circle_ring(couples): >-
     max(50 / sin(pi / (2 * couples)), PASS_INSIDE + ABREAST / 2 / sin(pi / couples))
+# Formations that go by one name where a figure lists those it is danced in.
+families:
+  hands-four:
+    - two-couple-proper
+    - two-couple-improper
+    - duple-minor-proper
+    - duple-minor-improper
 formations:
   duple-minor-improper:
     description: Progressive longways; the ones cross over.
@@ -220,7 +227,7 @@ formations:
     group: Set dances
     label: Couples facing
     couples: 2
-    sets: &facing
+    sets:
       - square
       - ring
       - partner
