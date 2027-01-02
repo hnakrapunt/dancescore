@@ -6,18 +6,17 @@ from bisect import bisect_left
 from copy import deepcopy
 from dataclasses import dataclass, field
 from functools import partial
-from math import atan2, ceil, dist, pi
+from itertools import combinations
+from math import atan2, ceil, dist, hypot, pi
 from pathlib import Path
-
-from jsonschema import Draft7Validator
 
 from .errors import placed
 from .geometry import angle_to, ease, rotate, swell, unhurried
-from .library import DanceError, Library, load_yaml, say
+from .library import CALL_LEAD, DanceError, library_of, load_yaml, say
 from .messages import message
 from .movement import V, close, movement_frames, work_out
 from .paths import followers
-from .schema import REPEATS, dance_schema
+from .schema import REPEATS, dance_validator
 
 # The most a dancer turns in a count, in degrees: half a turn takes three quarters of a count.
 TURN = 240
@@ -83,9 +82,9 @@ def compile_source(path, loader, samples=8, draft=False):
     library_paths = document.get("libraries", [])
     if not isinstance(library_paths, list) or any(not isinstance(p, str) for p in library_paths):
         raise DanceError(message("dance.libraries-not-a-list", path=path))
-    library = Library([path.parent / p for p in library_paths], loader=loader)
+    library = library_of([path.parent / p for p in library_paths], loader)
     errors = sorted(
-        Draft7Validator(dance_schema(library)).iter_errors(document),
+        dance_validator(library).iter_errors(document),
         key=lambda e: len(e.absolute_path),
         reverse=True,
     )
@@ -441,7 +440,7 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
                 lead = params.get("lead", calling.get("lead"))
                 if lead is None:
                     # Add whole counts for longer prompts without anticipating the previous move.
-                    lead = min(library.call_lead["maximum"], max(2, ceil(spoken_counts + margin)))
+                    lead = min(CALL_LEAD["maximum"], max(2, ceil(spoken_counts + margin)))
                     if cues:
                         available = int(start - cues[-1]["action-start"] - margin)
                         lead = min(lead, max(2, available))
@@ -474,17 +473,15 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
     # Nobody turns in an instant: a figure that ends by facing a new way turns to it in time.
     begun = {round(event["start"], 6) for event in events}
     opening = {k + 1 for k, frame in enumerate(frames) if round(frame["count"], 6) in begun}
+    beside = [set() for _ in dancers]
+    for k, frame in enumerate(frames):
+        for (i, (ax, ay, _)), (j, (bx, by, _)) in combinations(enumerate(frame["poses"]), 2):
+            if abs(ax - bx) < BESIDE and abs(ay - by) < BESIDE and hypot(ax - bx, ay - by) < BESIDE:
+                beside[i].add(k)
+                beside[j].add(k)
     for i in range(len(dancers)):
-        beside = {
-            k
-            for k, frame in enumerate(frames)
-            if any(
-                j != i and dist(pose[:2], frame["poses"][i][:2]) < BESIDE
-                for j, pose in enumerate(frame["poses"])
-            )
-        }
         calm = unhurried(
-            [frame["poses"][i][2] for frame in frames], opening, TURN / samples, beside
+            [frame["poses"][i][2] for frame in frames], opening, TURN / samples, beside[i]
         )
         for frame, facing in zip(frames, calm):
             frame["poses"][i][2] = facing
@@ -535,13 +532,15 @@ def compile_document(document, library, samples=8, paths=True, draft=False):
 
 def normalise_angles(data):
     """Unwind each dancer's facing so a player can interpolate it without spinning the long way."""
-    data = deepcopy(data)
-    previous = data["frames"][0]["poses"]
-    for frame in data["frames"][1:]:
-        for i, p in enumerate(frame["poses"]):
-            p[2] = previous[i][2] + ((p[2] - previous[i][2] + 180) % 360 - 180)
-        previous = frame["poses"]
-    return data
+    previous, *_ = [frame["poses"] for frame in data["frames"]]
+    frames = []
+    for frame in data["frames"]:
+        previous = [
+            [x, y, before + ((facing - before + 180) % 360 - 180)]
+            for (x, y, facing), (*_, before) in zip(frame["poses"], previous)
+        ]
+        frames.append({**frame, "poses": previous})
+    return {**data, "frames": frames}
 
 
 def figure_paths(data):

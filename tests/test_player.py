@@ -3509,7 +3509,17 @@ def test_tunes_are_in_the_order_of_their_titles_wherever_they_are_chosen(built):
     }
     files = {title: f"{k}.mid" for k, title in enumerate(counts)}
     library = {
-        f"https://tunes.example/{file}": {"title": title, "file": file}
+        f"https://tunes.example/{file}": {
+            "title": title,
+            "file": file,
+            "measure": {
+                "bar": 3 if title == "Waltz" else 4,
+                "beats": counts[title],
+                "lead": 0,
+                "pace": 120,
+                "halves": title != "Waltz",
+            },
+        }
         for title, file in files.items()
     }
     served = {

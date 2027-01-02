@@ -7,6 +7,7 @@ they face, and rules for the hands they hold. Nothing here knows any particular 
 
 import ast
 import keyword
+from functools import lru_cache
 from itertools import pairwise
 from math import (
     atan2,
@@ -1047,7 +1048,23 @@ def _constants(specs):
 
 
 def movement_frames(movement, params, initial, dancers, groups, samples=8):
-    """The sampled poses and hands of one dancing of a movement."""
+    """The sampled poses and hands of one dancing of a movement, for the caller to change."""
+    frames = _danced(
+        movement,
+        tuple(params.items()),
+        tuple(map(tuple, initial)),
+        tuple(tuple(dancer.items()) for dancer in dancers),
+        tuple(map(tuple, groups)),
+        samples,
+    )
+    return [{**frame, "poses": [pose[:] for pose in frame["poses"]]} for frame in frames]
+
+
+# Kept by where it begins, so that an edit to a dance works out only the moves it changes.
+@lru_cache(maxsize=256)
+def _danced(movement, params, initial, dancers, groups, samples):
+    params, dancers = dict(params), [dict(dancer) for dancer in dancers]
+    initial, groups = ([list(each) for each in several] for several in (initial, groups))
     scene = Scene(movement, params, initial, dancers, groups)
     counts = params["counts"]
     frame_count = max(2, ceil(counts * samples))

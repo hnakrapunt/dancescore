@@ -4,7 +4,7 @@ import functools
 import json
 import re
 import string
-from copy import deepcopy
+from copy import copy, deepcopy
 from importlib.resources import files
 from itertools import accumulate, chain, product, repeat
 from pathlib import Path
@@ -133,6 +133,17 @@ BUILTIN = ("movements", "formations", *(f"english-country/{family}" for family i
 PLAIN_ICON = "move"
 # A call may be timed to a quarter of a count.
 CALL_LEAD = {"type": "number", "minimum": 1, "maximum": 16, "multipleOf": 0.25}
+# Dancing is counted in whole counts.
+STEPS = {"type": "number", "minimum": 1, "multipleOf": 1, "maximum": 256}
+# A figure can take longer in a longer set, so its counts can depend on the set's size.
+COUNTS = {
+    "anyOf": [STEPS, PER_COUPLE],
+    "description": "Whole dancing counts, or so many for each couple in the set.",
+}
+FILLING = {
+    "anyOf": [STEPS, PER_COUPLE, FILL],
+    "description": "Whole dancing counts, so many for each couple in the set, or what is left of a phrase.",
+}
 # Where and when a figure may be danced. An alias inherits these with everything else.
 RULES = {
     "formations": {
@@ -415,12 +426,11 @@ LIBRARY_SCHEMA = {
 }
 
 
-@functools.cache
-def builtin(name):
-    """A library every dance has, read once."""
-    data = load_yaml(str(files("dancescore").joinpath(f"data/{name}.yaml")))
-    checked_library().validate(data)
-    return data
+def packaged(name):
+    """A file of the package's own data. The app carries each as JSON, which is YAML too and far
+    quicker to read."""
+    text = files("dancescore").joinpath(f"data/{name}.yaml").read_text(encoding="utf-8")
+    return json.loads(text if text.startswith("{") else json.dumps(parse_yaml(text, name)))
 
 
 @functools.cache
@@ -429,99 +439,82 @@ def checked_library():
 
 
 @functools.cache
-def builtin_movements():
-    """The movements of the built-in libraries, compiled once."""
-    data = [builtin(name) for name in BUILTIN]
-    return compile_movements(
-        **{
-            kind: {name: value for library in data for name, value in library.get(kind, {}).items()}
-            for kind in ("constants", "functions", "movements")
-        }
-    )
+def builtin_library():
+    """What every dance has, worked out once. Any other library starts from a copy of it."""
+    library = Library.__new__(Library)
+    library.ids = []
+    library.geometry = {"constants": {}, "functions": {}, "movements": {}}
+    for kind in ("raw", "figures", "formations", "ends", "icons", "settings"):
+        setattr(library, kind, {})
+    library.add({name: packaged(name) for name in BUILTIN})
+    return library
+
+
+def library_of(paths, loader=load_yaml):
+    """The library of a dance that names these files, which for none is the same one each time."""
+    return Library(paths, loader=loader) if paths else builtin_library()
 
 
 class Library:
     def __init__(self, paths=(), *, loader=load_yaml):
-        self.raw = {}
-        self.figures = {}
-        self.ids = []
-        self.formations = {}
-        self.ends = {}
-        self.icons = {}
-        self.settings = {}
-        geometry = {"constants": {}, "functions": {}, "movements": {}}
-        own = 0
-        added = []
-        for path in [*BUILTIN, *paths]:
-            data = builtin(path) if path in BUILTIN else loader(path)
-            errors = [] if path in BUILTIN else list(checked_library().iter_errors(data))
-            if errors:
-                raise DanceError(errors[0].message, within=path)
-            if path not in BUILTIN:
-                added.append(data)
-            if data["id"] in self.ids:
-                raise DanceError(message("library.duplicate-id", name=data["id"]))
-            self.ids.append(data["id"])
-            for kind, known in geometry.items():
-                for name, definition in data.get(kind, {}).items():
-                    if name in known:
-                        raise DanceError(message("library.duplicate-name", kind=kind, name=name))
-                    known[name] = definition
-                    own += path not in BUILTIN
-            for name, definition in data.get("formations", {}).items():
-                if name in self.formations:
-                    raise DanceError(message("library.duplicate-formation", name=name))
-                self.formations[name] = {
-                    "unit": ["men", "women"],
-                    "units": "couples",
-                    "rounds": "home",
-                    "fewest": 1,
-                    "minor": 2,
-                    "waiting": "face-in",
-                    "lengthwise": False,
-                    **deepcopy(definition),
-                }
-                self.ends[name] = [
-                    (formula(rule["that"], f"{name}.ends"), rule["else"])
-                    for rule in definition["ends"]
-                ]
-            for name, words in data.get("settings", {}).items():
-                if name in self.settings:
-                    raise DanceError(message("library.duplicate-setting", name=name))
-                if {field for _, field, _, _ in Said().parse(words) if field is not None} != {name}:
-                    raise DanceError(message("library.setting-words", name=name))
-                self.settings[name] = words
-            for name, drawing in data.get("icons", {}).items():
-                if name in self.icons:
-                    raise DanceError(message("library.duplicate-icon", name=name))
-                self.icons[name] = drawing
-            for name, definition in data.get("figures", {}).items():
-                if name in self.raw:
-                    raise DanceError(message("library.duplicate-move", name=name))
-                self.raw[name] = deepcopy(definition)
-        self.movements, self.constants, self.context = (
-            compile_movements(**geometry) if own else builtin_movements()
-        )
-        self.call_lead = CALL_LEAD
-        # Dancing is counted in whole counts.
-        self.steps = {"type": "number", "minimum": 1, "multipleOf": 1, "maximum": 256}
-        # A figure can take longer in a longer set, so its counts can depend on the set's size.
-        self.counts = {
-            "anyOf": [self.steps, PER_COUPLE],
-            "description": "Whole dancing counts, or so many for each couple in the set.",
-        }
-        self.filling = {
-            "anyOf": [self.steps, PER_COUPLE, FILL],
-            "description": "Whole dancing counts, so many for each couple in the set, or what is left of a phrase.",
-        }
-        for name in self.raw:
+        known = vars(builtin_library())
+        self.__dict__ |= {kind: copy(value) for kind, value in known.items()}
+        self.geometry = {kind: dict(named) for kind, named in self.geometry.items()}
+        if paths:
+            self.add({path: loader(path) for path in paths})
+
+    def add(self, libraries):
+        """Take in the libraries read from these files, which build on those already here."""
+        for path, data in libraries.items():
+            if error := next(checked_library().iter_errors(data), None):
+                raise DanceError(error.message, within=path)
+            self._name(data)
+        if any(data.get(kind) for data in libraries.values() for kind in self.geometry):
+            self.movements, self.constants, self.context = compile_movements(**self.geometry)
+        added = [name for data in libraries.values() for name in data.get("figures", {})]
+        for name in added:
             self._resolve(name, [])
-        self._check_macros()
-        for name in chain.from_iterable(data.get("formations", {}) for data in added):
+        self._check_macros(added)
+        for name in chain.from_iterable(data.get("formations", {}) for data in libraries.values()):
             self._check_formation(name)
-        for name in self.figures:
+        for name in added:
             if self.icon(name) not in self.icons:
                 raise DanceError(message("library.unknown-icon", name=name, icon=self.icon(name)))
+
+    def _name(self, data):
+        """Enter what a library names, none of which may have been named before."""
+        if data["id"] in self.ids:
+            raise DanceError(message("library.duplicate-id", name=data["id"]))
+        self.ids.append(data["id"])
+
+        def new(kind, known, problem, /, **values):
+            for name, definition in data.get(kind, {}).items():
+                if name in known:
+                    raise DanceError(message(problem, name=name, **values))
+                yield name, definition
+
+        for kind, known in self.geometry.items():
+            known |= new(kind, known, "library.duplicate-name", kind=kind)
+        for name, definition in new("formations", self.formations, "library.duplicate-formation"):
+            self.formations[name] = {
+                "unit": ["men", "women"],
+                "units": "couples",
+                "rounds": "home",
+                "fewest": 1,
+                "minor": 2,
+                "waiting": "face-in",
+                "lengthwise": False,
+                **definition,
+            }
+            self.ends[name] = [
+                (formula(rule["that"], f"{name}.ends"), rule["else"]) for rule in definition["ends"]
+            ]
+        for name, words in new("settings", self.settings, "library.duplicate-setting"):
+            if {field for _, field, _, _ in Said().parse(words) if field is not None} != {name}:
+                raise DanceError(message("library.setting-words", name=name))
+            self.settings[name] = words
+        self.icons |= new("icons", self.icons, "library.duplicate-icon")
+        self.raw |= new("figures", self.raw, "library.duplicate-move")
 
     def worded(self, key, value):
         """A setting of a move in words, or None where the library has none for that value."""
@@ -712,7 +705,7 @@ class Library:
             ],
         }
 
-    def _check_macros(self):
+    def _check_macros(self, names):
         checked = set()
 
         def visit(name, stack):
@@ -727,7 +720,7 @@ class Library:
                 visit(child, [*stack, name])
             checked.add(name)
 
-        for name in self.figures:
+        for name in names:
             visit(name, [])
 
     def step(self, value):
@@ -747,7 +740,7 @@ class Library:
             schema = {
                 "type": "object",
                 "additionalProperties": False,
-                "properties": {"lead": self.call_lead} if "call" in figure else {},
+                "properties": {"lead": CALL_LEAD} if "call" in figure else {},
             }
             if not Draft7Validator(schema).is_valid(overrides):
                 raise DanceError(
@@ -759,7 +752,7 @@ class Library:
             schema = {
                 "type": "object",
                 "additionalProperties": False,
-                "properties": {**figure["parameters"], "lead": self.call_lead},
+                "properties": {**figure["parameters"], "lead": CALL_LEAD},
             }
             errors = list(Draft7Validator(schema).iter_errors(overrides))
             if errors:
@@ -775,7 +768,7 @@ class Library:
     def contract(self, motion):
         """The parameters every figure of a movement takes, its counts among them."""
         movement = self.movements[motion]
-        return {"counts": self.filling if movement.fills else self.counts, **movement.parameters}
+        return {"counts": FILLING if movement.fills else COUNTS, **movement.parameters}
 
     def amount(self, value, couples, where, schema, at=0):
         """A number as given, or for a set of this size: one for each couple, so many for each
@@ -840,7 +833,7 @@ class Library:
                 params = {**figure["defaults"], **overrides}
                 with placed("counts"):
                     params["counts"] = self.amount(
-                        params["counts"], couples, f"{name}.counts", self.steps, at
+                        params["counts"], couples, f"{name}.counts", STEPS, at
                     )
                 # A phrase that is already full has nothing left to fill.
                 if not params["counts"]:

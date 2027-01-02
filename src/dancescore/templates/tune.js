@@ -4,7 +4,7 @@
 // pick-up on, at the end of the tune, lead back to count one when the tune goes round again.
 const COUNT_ONE='Count one',PICK_UP='Pick-up';
 const compound=(beats,note)=>note>=8 && beats>3 && beats%3===0;
-// The notes of a standard MIDI file, timed in beats from its first whole bar, so the notes of
+// The notes of a standard MIDI file, with its `measure`, timed in beats from its first whole bar, so the notes of
 // an upbeat come before beat zero. Percussion is left out.
 function readTune(bytes,tempo){
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
@@ -72,12 +72,12 @@ function readTune(bytes,tempo){
   const [main]=[...lasting].reduce((best,next)=>next[1]>best[1]?next:best);
   const {tick:first,beats,note}=signatures.find(({beats,note})=>`${beats}/${note}`===main);
   const zero=first<division*4/note*beats?first:0;
-  // The beat is the signature's own note, and a dotted one in jig time. A tune written in two or
-  // four may be danced one step to two of those notes: the file's tempo tells which is nearer the dance.
-  let ticks=division*4/note*(compound(beats,note)?3:1);
-  const pace=6e7/(quarter??5e5)*division/ticks;
-  const far=scale=>Math.abs(Math.log(pace/scale/tempo));
-  if(beats%2===0 && !compound(beats,note) && far(2)<far(1))ticks*=2;
+  // The beat is the signature's own note, and a dotted one in jig time.
+  const jig=compound(beats,note),beat=division*4/note*(jig?3:1);
+  const beatOf=(name,otherwise)=>marked.has(name.toLowerCase())?(marked.get(name.toLowerCase())-zero)/beat:otherwise;
+  const measure={bar:jig?beats/3:beats,beats:(Math.max(...played.map(({end})=>end))-zero)/beat,lead:beatOf(COUNT_ONE,0),
+    pace:6e7/(quarter??5e5)*division/beat,halves:beats%2===0 && !jig};
+  const {steps,bar,lead,beats:lasts}=danced(measure,tempo),ticks=beat*steps;
   // A channel's volume setting scales its notes: 100, the usual setting, leaves them as they are.
   volumes.sort((a,b)=>a.tick-b.tick);
   const volume=({start,channel})=>volumes.findLast(set=>set.channel===channel && set.tick<=start)?.level??1;
@@ -91,9 +91,13 @@ function readTune(bytes,tempo){
   const notes=played.map(({start,end,channel,force,pitch})=>
     ({pitch,force:force*volume({start,channel}),start:(start-zero)/ticks,end:(end-zero)/ticks,bends:bent({start,end,channel})}))
     .sort((a,b)=>a.start-b.start);
-  const beatOf=(name,otherwise)=>marked.has(name.toLowerCase())?(marked.get(name.toLowerCase())-zero)/ticks:otherwise;
-  return {notes,beats:Math.max(...notes.map(({end})=>end)),bar:division*4/note*beats/ticks,
-    lead:beatOf(COUNT_ONE,0),again:beatOf(PICK_UP,Infinity),zero,ticks};
+  return {notes,beats:lasts,bar,lead,again:beatOf(PICK_UP,Infinity)/steps,zero,ticks,measure};
+}
+// A tune's measure at the tempo of a dance. One written in two or four may be danced one step to
+// two of its beats: its own pace tells which is nearer the dance.
+function danced({bar,beats,lead,pace,halves},tempo){
+  const far=steps=>Math.abs(Math.log(pace/steps/tempo)),steps=halves && far(2)<far(1)?2:1;
+  return {steps,bar:bar/steps,beats:beats/steps,lead:lead/steps};
 }
 // How many counts a tune lasts before it goes round again: whole bars from count one's beat.
 const periodOf=({bar,beats},lead)=>bar*Math.max(1,Math.ceil((beats-lead-.05)/bar));

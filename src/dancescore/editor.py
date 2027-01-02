@@ -11,10 +11,10 @@ from jsonschema import Draft7Validator
 from ruamel.yaml import YAML
 from ruamel.yaml.scalarstring import FoldedScalarString, LiteralScalarString
 
-from .library import DanceError, Library, parse_yaml
+from .library import DanceError, library_of, parse_yaml
 from .messages import message
 from .preview import check_selection, open_selection
-from .schema import dance_schema
+from .schema import dance_validator
 from .suggest import choices, finishes
 
 # The parts of a dance an editor sets with a single control.
@@ -92,7 +92,7 @@ def describe(library):
     """What these libraries allow: each formation and its size, each figure with the
     formations it is danced in and how each of its parameters is chosen, and the dance's own
     settings."""
-    schema = dance_schema(library)["properties"]
+    schema = dance_validator(library).schema["properties"]
     return {
         "formations": {
             name: {
@@ -146,7 +146,7 @@ def read(selected, name):
     """A dance from a selection of files, and what its libraries allow."""
     read_yaml = loader(selected)
     document = plain(read_yaml(Path(name)))
-    library = Library([Path(file) for file in document.get("libraries", [])], loader=read_yaml)
+    library = library_of([Path(file) for file in document.get("libraries", [])], read_yaml)
     # The comments that open the file are kept when it is written again.
     lines = selected[name].splitlines()
     head = [
@@ -200,7 +200,7 @@ def edit(request):
         if request.get("do") in ("choices", "finishes"):
             document = request["document"]
             libraries = [Path(file) for file in document.get("libraries", [])]
-            library = Library(libraries, loader=loader(request["files"]))
+            library = library_of(libraries, loader(request["files"]))
             if request["do"] == "finishes":
                 return {"ways": finishes(document, library)}
             options = dict(enumerate(request["options"])) if "options" in request else None

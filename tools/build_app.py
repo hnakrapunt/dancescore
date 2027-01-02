@@ -138,9 +138,10 @@ def prepare(path):
 
 
 def tune_library(folder):
-    """The library of tunes by address: the title of each, from the MIDI file itself, and its file."""
-    tunes = {}
-    for path in sorted(folder.glob("*.mid")):
+    """The library of tunes by address: the title of each, from the MIDI file itself, its file,
+    and its length and meter as the app's own reader finds them."""
+    tunes, paths = {}, sorted(folder.glob("*.mid"))
+    for path in paths:
         data = path.read_bytes()
         # The first track opens with the file's title, at most 127 bytes of it.
         title = re.match(rb"MThd\0\0\0\x06.{6}MTrk.{4}\0\xff\x03([\x01-\x7f])", data, re.DOTALL)
@@ -148,7 +149,28 @@ def tune_library(folder):
             raise ValueError(f"{path}: give it a title and count one with tools/mark_tune.mjs")
         name = data[title.end() : title.end() + title[1][0]].decode()
         tunes[TUNES + quote(path.name)] = {"title": name, "file": path.name}
-    return tunes
+    command = ["node", ROOT / "tools/measure_tunes.mjs", *paths]
+    measures = json.loads(subprocess.run(command, check=True, capture_output=True).stdout)
+    return {url: {**tune, "measure": measures[tune["file"]]} for url, tune in tunes.items()}
+
+
+def packed(frames):
+    """A dance's frames in a tenth of the room, for the website to send: each dancer's x, y and
+    facing by their changes from frame to frame, in hundredths, and the hands where they change."""
+
+    def changes(values):
+        whole = [round(100 * value) for value in values]
+        return [after - before for before, after in zip([0, *whole], whole)]
+
+    hands = [frame["hands"] for frame in frames]
+    return {
+        "counts": [frame["count"] for frame in frames],
+        "tracks": [
+            [changes(part) for part in zip(*track)]
+            for track in zip(*(frame["poses"] for frame in frames))
+        ],
+        "hands": [[k, now] for k, now in enumerate(hands) if not k or now != hands[k - 1]],
+    }
 
 
 def music(tunes, folder, dance):
@@ -182,7 +204,7 @@ def publish(worker, library, out, base="", browser=None):
     (site / "tunes").mkdir()
     for tune in tunes.values():
         shutil.copy(library / "tunes" / tune["file"], site / "tunes")
-    (site / "tunes/index.json").write_text(json.dumps(tunes, indent=2, ensure_ascii=False) + "\n")
+    (site / "tunes/index.json").write_text(json.dumps(tunes, ensure_ascii=False))
     catalog = {}
     sources = {}
     compiled_dances = {}
@@ -212,7 +234,11 @@ def publish(worker, library, out, base="", browser=None):
         if tune := music(tunes, library / "tunes", dance):
             dance["music"] = tune
         (compiled / f"{slug}.json").write_text(
-            json.dumps(answer, separators=(",", ":"), ensure_ascii=False)
+            json.dumps(
+                {**answer, "dance": {**dance, "frames": packed(dance["frames"])}},
+                separators=(",", ":"),
+                ensure_ascii=False,
+            )
         )
         compiled_dances[slug] = dance
         catalog[slug] = {
@@ -278,7 +304,7 @@ def publish(worker, library, out, base="", browser=None):
     output = out / "DanceScore.html"
     output.write_text(page(encode(worker)))
     shutil.copyfile(output, site / output.name)
-    (dances / "index.json").write_text(json.dumps(catalog, indent=2) + "\n")
+    (dances / "index.json").write_text(json.dumps(catalog, ensure_ascii=False))
     (site / "compiler.gz").write_bytes(worker)
     (site / "player.html").write_text(player)
     (site / "build.txt").write_text(version + "\n")
@@ -333,6 +359,11 @@ def build(library, out):
     lock["packages"] = packages
     bundle = io.BytesIO()
     with zipfile.ZipFile(bundle, "w") as app:
+
+        def carry(name, contents):
+            # Keep the cache key independent of the build time.
+            app.writestr(zipfile.ZipInfo("dancescore/" + name), contents)
+
         for name in (
             "__init__.py",
             "preview.py",
@@ -341,16 +372,17 @@ def build(library, out):
             "compiler.py",
             "errors.py",
             "messages.py",
-            "data/messages.yaml",
             "geometry.py",
             "movement.py",
             "paths.py",
             "library.py",
             "schema.py",
-            *(f"data/{name}.yaml" for name in BUILTIN),
         ):
-            # Keep the cache key independent of the build time.
-            app.writestr(zipfile.ZipInfo("dancescore/" + name), (SOURCE / name).read_bytes())
+            carry(name, (SOURCE / name).read_bytes())
+        # JSON is YAML too, and far quicker to read.
+        for name in ("messages", *BUILTIN):
+            data = load_yaml(SOURCE / f"data/{name}.yaml")
+            carry(f"data/{name}.yaml", json.dumps(data, ensure_ascii=False))
     scripts.extend(
         [
             f"const assets = {json.dumps(assets)};",

@@ -7,7 +7,7 @@ from math import cos, dist, pi, radians, sin
 from pathlib import Path
 
 from .compiler import compile_document, compile_file
-from .library import Library, load_yaml
+from .library import library_of, load_yaml
 from .messages import message
 from .paths import stubs
 
@@ -107,7 +107,7 @@ def problems(path):
     path = Path(path).resolve()
     result = compile_file(path)
     document = load_yaml(path)
-    library = Library([path.parent / name for name in document.get("libraries", [])])
+    library = library_of([path.parent / name for name in document.get("libraries", [])])
     found = [
         *result.warnings,
         *crowded(result.data),

@@ -1,7 +1,7 @@
 // The Tune key: another tune to dance to, for this listener and for anyone sent the link. The
 // dance itself keeps its own, which is the first choice here.
 const tuneKey=$('tune'),tuneDialog=/** @type {HTMLDialogElement} */($('tunes')),tuneSaid=$('tune-said');
-/** @type {{tunes:Record<string,{title:string,file:string}>,bytesOf:(url:string)=>Promise<Uint8Array>}|null} */
+/** @type {{tunes:Record<string,Shelved>,bytesOf:(url:string)=>Promise<Uint8Array>}|null} */
 let shelf=null;
 const tuneByName=$('tune-name');
 tuneByName.onclick=()=>tuneKey.click();
@@ -15,7 +15,7 @@ for(const clear of clears)clear.onclick=async()=>{
   if(tuneDialog.open)drawTunes();
 };
 const ownUrl=dance.tune??'';
-let playedUrl=ownUrl,fits={};
+let playedUrl=ownUrl;
 const tuneSlug=url=>shelf.tunes[url]?.file.replace(/\.midi?$/,'');
 const tuneTitle=url=>shelf.tunes[url]?.title??(url?fileOf(url):'');
 async function chooseTune(url){
@@ -70,7 +70,7 @@ function offerTunes(given){
   chooseTune(url).catch(error=>sayTune(message('player.tune-failed',{title:tuneTitle(url),reason:error.message})));
 }
 const rows=new Map();
-let choosing=false,measuring=false,unfolded=false;
+let choosing=false,unfolded=false;
 const moreRow=Object.assign(document.createElement('div'),{id:'tune-others',className:'others',role:'option'});
 const tunePicker=listPicker(tuneDialog,{
   draw:()=>{tuneSaid.textContent='';drawTunes();},
@@ -85,13 +85,19 @@ function rowOf(url){
     rows.set(url,row);
   }
   const row=rows.get(url),note=document.createElement('small');
-  note.textContent=[url===ownUrl && message('player.own-tune'),url && fits[url]?.noted].filter(Boolean).join(', ');
+  note.textContent=[url===ownUrl && message('player.own-tune'),url && fits(url).noted].filter(Boolean).join(', ');
   row.replaceChildren(tuneTitle(url),note);
   row.setAttribute('aria-selected',url===playedUrl);
   row.classList.toggle('warned',Boolean(wrong(url)));
   return row;
 }
-const wrong=url=>url===ownUrl?'':fits[url]?.warned??'';
+// The library says what each of its tunes comes to. One from elsewhere is known once it plays.
+/** @returns {ReturnType<typeof fitOf>} */
+function fits(url){
+  const known=shelf.tunes[url]?.measure,measured=known?danced(known,dance.tempo):url===playedUrl?tune:null;
+  return measured?fitOf(measured,measured.lead,{round:cycle,beat:dance['counts-per-bar']}):{};
+}
+const wrong=url=>url===ownUrl?'':fits(url).warned??'';
 function unfold(){
   unfolded=true;
   drawTunes();
@@ -99,23 +105,22 @@ function unfold(){
 }
 // Those that go with the dance are listed, led by its own. The rest are folded away until they are
 // asked for or searched for, and come under what is wrong with them, the nearest to fitting first.
-// Each group is in the order of its titles. Until the tunes are measured, none is known to go.
+// Each group is in the order of its titles.
 function drawTunes(){
   const typed=tunePicker.typed(),words=tunePicker.words(),begins=url=>plain(tuneTitle(url)).startsWith(words.join(' '))?0:1;
   const found=typed.includes('://')?[typed]:[...new Set([ownUrl,playedUrl,...Object.keys(shelf.tunes)])].filter(Boolean)
     .sort((a,b)=>Number(b===ownUrl)-Number(a===ownUrl) || byTitle(tuneTitle(a),tuneTitle(b)))
-    .filter(url=>words.every(word=>plain(tuneTitle(url)).includes(word)))
-    .filter(url=>!measuring || fits[url] || url===ownUrl || url===playedUrl || url===typed);
+    .filter(url=>words.every(word=>plain(tuneTitle(url)).includes(word)));
   if(words.length)found.sort((a,b)=>begins(a)-begins(b));
   const folded=unfolded || words.length || found.every(wrong)?[]:found.filter(url=>wrong(url) && url!==playedUrl);
   /** @type {[string,HTMLElement[]][]} */
   const groups=Object.entries(Object.groupBy(found.filter(url=>!folded.includes(url)),wrong))
-    .sort(([a,[one]],[b,[other]])=>Number(Boolean(a))-Number(Boolean(b)) || nearestFirst(fits[one]??{},fits[other]??{}))
+    .sort(([a,[one]],[b,[other]])=>Number(Boolean(a))-Number(Boolean(b)) || nearestFirst(fits(one),fits(other)))
     .map(([reason,urls])=>/** @type {[string,HTMLElement[]]} */([reason,urls.map(rowOf)]));
   moreRow.textContent=message('tune.others',{count:folded.length});
   const revealed=unfolded && !words.length?groups.find(([reason])=>reason)?.[1][0]:undefined;
   tunePicker.fill(folded.length?[...groups,['',[moreRow]]]:groups,
-    words.length?undefined:revealed??rows.get(playedUrl),measuring?message('tune.matching'):message('editor.no-choices'));
+    words.length?undefined:revealed??rows.get(playedUrl),message('editor.no-choices'));
 }
 async function pickTune(url){
   if(url && !isAddress(url)){tuneSaid.textContent=message('tune.not-https');return;}
@@ -133,17 +138,9 @@ async function pickTune(url){
     tuneSaid.textContent=whyNot(error);
   }
 }
-tuneKey.onclick=async()=>{
-  const {tunes,bytesOf}=shelf,ofDance={round:cycle,beat:dance['counts-per-bar']};
-  const unread=[...new Set([...Object.keys(tunes),playedUrl])].filter(url=>url && !fits[url]);
-  measuring=unread.length>0;
+tuneKey.onclick=()=>{
   unfolded=false;
   tunePicker.open();
-  if(!measuring)return;
-  const read=await Promise.all(unread.map(url=>bytesOf(url).then(bytes=>readTune(bytes,dance.tempo)).catch(()=>null)));
-  unread.forEach((url,k)=>{if(read[k])fits[url]=fitOf(read[k],read[k].lead,ofDance);});
-  measuring=false;
-  if(tuneDialog.open)drawTunes();
 };
 // Closing gives up a tune that is still being fetched.
 tuneDialog.onclose=()=>{

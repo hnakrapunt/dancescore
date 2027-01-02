@@ -33,15 +33,18 @@ def theme_css():
     return f"/*\n{licenses}\n*/\n{css}\n:root{{{couples}}}\n"
 
 
-def styled_template(name):
-    """A page with its styles, and with the files its `include` lines name in their places."""
+def styled_template(name, themed=True):
+    """A page with its styles, and with the files its `include` lines name in their places. The
+    app gives the player its own theme, so the two pages do not both carry it."""
     templates = files("dancescore").joinpath("templates")
     template = re.sub(
         r"^/\* include (\S+) \*/\n",
         lambda match: templates.joinpath(match[1]).read_text(),
         templates.joinpath(name).read_text(),
         flags=re.MULTILINE,
-    ).replace("/* __THEME__ */", theme_css(), 1)
+    )
+    if themed:
+        template = template.replace("/* __THEME__ */", theme_css(), 1)
     template = re.sub(r"<!-- message (\S+) -->", lambda match: message(match[1]), template)
     template = template.replace("__MESSAGES__", embedded_json(named_in(template)), 1)
     if "<!-- emblem -->" in template:
@@ -62,14 +65,15 @@ def embedded_json(value):
 
 
 @cache
-def _player():
-    return styled_template("player.html").replace("__PALETTE__", json.dumps(PALETTE), 1)
+def _player(themed):
+    return styled_template("player.html", themed).replace("__PALETTE__", json.dumps(PALETTE), 1)
 
 
 def player_page(dance=None):
-    """The player, one fixed page for every dance. The app hands it a compiled dance to show.
+    """The player, one fixed page for every dance. The app hands it a theme and a compiled dance.
 
     Given a dance, return a copy that stands alone and carries it, for tests and preview images.
     """
-    page = _player()
-    return page if dance is None else page.replace(ISLAND, ISLAND + embedded_json(dance), 1)
+    if dance is None:
+        return _player(themed=False)
+    return _player(themed=True).replace(ISLAND, ISLAND + embedded_json(dance), 1)

@@ -72,7 +72,7 @@ def leaders_of(frames, i, others):
                 if left[k] <= 2 * LANE:
                     break
                 x, y = track[k]
-                if dist((ox, oy), (x, y)) >= 1.5 * LANE:
+                if (x - ox) ** 2 + (y - oy) ** 2 >= (1.5 * LANE) ** 2:
                     continue
                 dx, dy = track[k + 1][0] - x, track[k + 1][1] - y
                 along = speed > 0.2 and dx * vx + dy * vy > 0.5 * speed * dist((0, 0), (dx, dy))

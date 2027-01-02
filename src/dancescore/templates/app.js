@@ -69,15 +69,16 @@ async function musicOf({tune,'lead-in':lead}){
 }
 const loading=$('loading');
 loading.oncancel=e=>e.preventDefault();
-// The player is one fixed page for every dance. The website fetches it once.
+// The player is one fixed page for every dance, with the look of this one. The website fetches it once.
 let playerPage;
 function loadPlayer() {
-  playerPage ??= hosted
+  playerPage ??= (hosted
     ? fetch(offline.dataset.player).then(response=>{
         if(!response.ok)throw Error(message('app.player-failed'));
         return response.text();
       })
-    : Promise.resolve(JSON.parse($('player-page').textContent));
+    : Promise.resolve(JSON.parse($('player-page').textContent)))
+    .then(page=>page.replace('/* __THEME__ */',()=>$('theme').textContent));
   playerPage.catch(()=>{playerPage=null;});
   return playerPage;
 }
@@ -386,6 +387,7 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
         if(response.status===404)throw unknown;
         if(!response.ok)throw Error(message('app.dance-failed',{status:response.status}));
         result=await response.json();
+        result.dance.frames=unpackFrames(result.dance.frames);
       }else{
         if(!Object.hasOwn(catalog,value))throw unknown;
         sources=Object.fromEntries(catalog[value].files.map(file=>[file,embedded.files[file]]));
@@ -413,6 +415,17 @@ async function openScore(key,value,title=catalog?.[value]?.title ?? ''){
   }finally{
     if(id===generation)stopLoading();
   }
+}
+// The frames of a dance as the build packs them: each dancer's x, y and facing by their changes
+// from frame to frame, in hundredths, and the hands where they change.
+function unpackFrames({counts,tracks,hands}){
+  const followed=changes=>{let at=0;return changes.map(change=>(at+=change)/100);};
+  const places=tracks.map(track=>track.map(followed)),holds=new Map(hands);
+  let held=[];
+  return counts.map((count,k)=>{
+    held=holds.get(k)??held;
+    return {count,poses:places.map(([x,y,facing])=>[x[k],y[k],facing[k]]),hands:held};
+  });
 }
 // A small plan of the set as it stands at the start: squares for men, dots for women.
 function setGlyph(plan){

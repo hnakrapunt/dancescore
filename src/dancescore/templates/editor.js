@@ -176,14 +176,14 @@ document.addEventListener('pointerdown',({target})=>{
 // last, each with its reason, and one that is refused cannot be chosen. Others may be `noted`.
 // With `address`, any https address can be given too: it says the same of one, once it is checked,
 // and `turnedDown` hears why one that was typed and left cannot be used.
-// With `folds`, only those with nothing wrong are listed, until the rest are asked for or searched
-// for. It gives the words that ask for them, and those to show until the limits are known.
+// With `folds`, only those with nothing wrong are listed, until the rest are asked for, in the
+// words it gives, or searched for.
 /** @param {string[]} choices
     @param {string} shown
     @param {(choice:string)=>void} pick
     @param {{picture?:(choice:string)=>Node,limits?:()=>Promise<any>,name?:(choice:string)=>string,
     address?:(url:string)=>Promise<any>,turnedDown?:(why:string)=>void,
-    folds?:{others:(count:number)=>string,waiting:string}}} how */
+    folds?:(count:number)=>string}} how */
 function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDown,folds}={}){
   const input=make('input',{value:name(shown??''),spellcheck:false,autocomplete:'off'});
   // A list that scrolls would be a stop of its own for Tab, and be gone once it was reached.
@@ -196,7 +196,7 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
   input.setAttribute('aria-autocomplete','list');
   input.setAttribute('aria-expanded','false');
   list.setAttribute('role','listbox');
-  let found=[],at=-1,refused={},warned={},noted={},soon,waiting=Boolean(folds),unfolded=false,folded=0;
+  let found=[],at=-1,refused={},warned={},noted={},soon,unfolded=false,folded=0;
   const checked={},given=text=>address && /^[a-z]+:\/\/./i.test(text.trim())?text.trim():null;
   const check=url=>checked[url]?.done??(checked[url]={refused:message('tune.checking'),done:address(url).then(said=>(checked[url]={...said,done:Promise.resolve(said)}))}).done;
   const mark=()=>list.querySelectorAll('[role=option]').forEach((item,k)=>{
@@ -222,7 +222,6 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
       const reasons=new Set([...Object.keys(warned).filter(choice=>alike.includes(choice)),...alike].map(wrong));
       return [...reasons].flatMap(reason=>alike.filter(choice=>wrong(choice)===reason));
     });
-    if(waiting && !url)found=found.filter(choice=>choice===shown);
     const fitting=found.filter(choice=>!standing(choice) || choice===shown);
     const folding=folds && !url && !terms.length && !unfolded && found.some(choice=>!standing(choice));
     folded=folding?found.length-fitting.length:0;
@@ -240,11 +239,11 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
       return reason && (!k || wrong(found[k-1])!==reason)?[make('li',{className:`reason ${kind}`,role:'presentation',textContent:reason}),item]:[item];
     }));
     if(folded){
-      const more=make('li',{className:'others',role:'option',textContent:folds.others(folded)});
+      const more=make('li',{className:'others',role:'option',textContent:folds(folded)});
       more.onpointerdown=event=>{event.preventDefault();unfold();};
       list.append(more);
     }
-    if(!found.length)list.append(make('li',{className:'none',textContent:waiting?folds.waiting:message('editor.no-choices')}));
+    if(!found.length)list.append(make('li',{className:'none',textContent:message('editor.no-choices')}));
     if(address && !url)list.append(make('li',{className:'none',textContent:message('editor.paste-address')}));
     at=terms.length?0:found.indexOf(shown);
     list.hidden=false;
@@ -297,9 +296,8 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
     if(resting)return;
     open('');
     const said=await limits?.().catch(()=>null);
-    if(!said || said.error){if(!waiting)return;}
-    else ({refused={},warned={},noted={}}=said);
-    waiting=false;
+    if(!said || said.error)return;
+    ({refused={},warned={},noted={}}=said);
     // The list is put in its new order, unless it was closed or something in it is being chosen.
     if(!list.hidden)open(input.value===name(shown??'')?'':input.value);
   };
@@ -700,8 +698,8 @@ function setIn(document,key,value){
 /** What a tune comes to beside the dance.
     @returns {Promise<Measured>} */
 async function measure(url,given){
-  const {document:dance,allowed,round}=editing;
-  const tune=readTune(await bytesOf(url),dance.tempo??allowed.fields.tempo.default),lead=given??tune.lead;
+  const {document:dance,allowed,round,tunes}=editing,tempo=dance.tempo??allowed.fields.tempo.default;
+  const tune=tunes[url]?danced(tunes[url].measure,tempo):readTune(await bytesOf(url),tempo),lead=given??tune.lead;
   return {marked:tune.lead,lead,...fitOf(tune,lead,{round,beat:dance['counts-per-bar']??allowed.fields['counts-per-bar'].default})};
 }
 const checkTune=async url=>isAddress(url)?measure(url).catch(error=>({refused:whyNot(error)})):{refused:message('tune.not-https')};
@@ -724,7 +722,7 @@ function tuneField(){
     // The beats before count one belong to the tune they were given for.
     setField('lead-in',undefined);
     changed();
-  },{name,address:checkTune,folds:{others:count=>message('tune.others',{count}),waiting:message('tune.matching')},
+  },{name,address:checkTune,folds:count=>message('tune.others',{count}),
     limits:async()=>{
       const all=await Promise.all(known.map(async url=>[url,await checkTune(url)]));
       const by=kind=>Object.fromEntries(all.filter(([,said])=>said[kind]).sort(([,a],[,b])=>nearestFirst(a,b)).map(([url,said])=>[url,said[kind]]));

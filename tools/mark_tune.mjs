@@ -2,9 +2,8 @@
 // all the library needs to know of it:
 //   node tools/mark_tune.mjs <file.mid> <title> <beats before count one> <counts per minute of its dance>
 import {readFileSync,writeFileSync} from 'node:fs';
+import {readTune,COUNT_ONE} from './reader.mjs';
 
-const reader=readFileSync(new URL('../src/dancescore/templates/tune.js',import.meta.url),'utf8');
-const {readTune,COUNT_ONE}=new Function(reader+';return {readTune,COUNT_ONE};')();
 const [path,title,beats,tempo]=process.argv.slice(2);
 if(!(title && beats>=0 && tempo>0))throw new Error('Give a file, its title, its beats before count one, and the tempo of its dance.');
 if(Buffer.byteLength(title)>127)throw new Error('Give a title of at most 127 bytes.');

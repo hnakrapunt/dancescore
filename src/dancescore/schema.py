@@ -1,8 +1,11 @@
 """Generate editor and CLI validation from the same resolved library."""
 
 from copy import deepcopy
+from weakref import WeakKeyDictionary
 
-from .library import LIBRARY_SCHEMA, Library
+from jsonschema import Draft7Validator
+
+from .library import CALL_LEAD, LIBRARY_SCHEMA, STEPS, Library
 
 REPEATS = {"type": "integer", "minimum": 1, "maximum": 32}
 
@@ -17,6 +20,16 @@ def object_schema(properties, required=()):
     }
 
 
+# The validator of each library still in use, since working out its schema takes a while.
+_validators = WeakKeyDictionary()
+
+
+def dance_validator(library: Library):
+    if library not in _validators:
+        _validators[library] = Draft7Validator(dance_schema(library))
+    return _validators[library]
+
+
 def dance_schema(library: Library):
     variants = []
     for name, figure in library.figures.items():
@@ -26,7 +39,7 @@ def dance_schema(library: Library):
         # Anything with a call of its own can have that call timed.
         if "call" in figure:
             properties["lead"] = {
-                **library.call_lead,
+                **CALL_LEAD,
                 "description": "Start this call this many counts early, overriding calling.lead.",
             }
         params = object_schema(properties)
@@ -51,7 +64,7 @@ def dance_schema(library: Library):
         {
             "label": {"type": "string", "minLength": 1},
             "counts": {
-                **library.steps,
+                **STEPS,
                 "maximum": 4096,
                 "description": "The counts this section must come to. Left out where they vary with the set.",
             },
@@ -104,7 +117,7 @@ def dance_schema(library: Library):
                     "profile": {"enum": ["concise", "teaching"], "default": "concise"},
                     "fade-after": {"type": "integer", "minimum": 0, "maximum": 32, "default": 4},
                     "lead": {
-                        **library.call_lead,
+                        **CALL_LEAD,
                         "description": "Fixed counts before each movement. Omit for two counts with extra time for longer calls.",
                     },
                     "speech-rate": {

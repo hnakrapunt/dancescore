@@ -34,6 +34,12 @@ interface Window {
   dancescore: Player;
   webkitAudioContext?: typeof AudioContext;
 }
+// A tune of the library: its `measure` in beats of its own, as the build read it from the file.
+interface Shelved {
+  title: string;
+  file: string;
+  measure: {bar: number, beats: number, lead: number, pace: number, halves: boolean};
+}
 // What the player offers the page that opened it.
 interface Player {
   dance: Dance;
@@ -49,7 +55,7 @@ interface Player {
   // Whether a key was one of the player's.
   pressed(event: KeyboardEvent): boolean;
   offerKeys(keys: object[]): void;
-  offerTunes(shelf: {tunes: Record<string, {title: string, file: string}>, bytesOf(url: string): Promise<Uint8Array>} | null): void;
+  offerTunes(shelf: {tunes: Record<string, Shelved>, bytesOf(url: string): Promise<Uint8Array>} | null): void;
   offerSpec(read: () => Promise<{name: string, text: string}>): void;
 }
 // Filled in as the page is built.

@@ -7,7 +7,7 @@ import pytest
 from jsonschema import Draft7Validator
 
 from dancescore.editor import control, describe, edit
-from dancescore.library import DanceError, Library, parse_yaml
+from dancescore.library import FILLING, DanceError, Library, parse_yaml
 from dancescore.schema import dance_schema
 
 DANCES = Path(__file__).parent / "dances"
@@ -340,8 +340,7 @@ def test_the_lengths_of_a_figure_are_those_it_is_danced_in():
             danced = [params["counts"] for _, _, params, *_ in library.expand([figure], couples)]
             # A figure that fills a phrase has nothing left to fill at the start of a round.
             written = [
-                library.amount(length, couples, figure, library.filling)
-                for length in how["lengths"]
+                library.amount(length, couples, figure, FILLING) for length in how["lengths"]
             ]
             assert sum(written) == sum(danced), figure
 

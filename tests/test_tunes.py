@@ -18,7 +18,9 @@ def test_the_library_of_tunes_is_what_its_midi_files_say(tmp_path):
     path = tmp_path / "bluebird.mid"
     shutil.copy(ROOT / "tests/dances/tunes/orchard-air.mid", path)
     before = tune_library(tmp_path)[TUNES + "bluebird.mid"]
+    measure = before.pop("measure")
     assert before == {"title": "Orchard Air", "file": "bluebird.mid"}
+    assert measure == {"bar": 4, "beats": 32, "lead": 0, "pace": 120, "halves": True}
     # Marked again, the file has the new title alone.
     for title in ("A Long Name to Be Replaced", "L’Oiseau Gaspé"):
         command = ["node", ROOT / "tools/mark_tune.mjs", path, title, "4", "112"]
