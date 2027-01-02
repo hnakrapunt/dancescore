@@ -19,7 +19,7 @@ from urllib.parse import quote
 
 from dancescore.checks import problems
 from dancescore.library import BUILTIN, Library, load_yaml
-from dancescore.outputs import embedded_json, player_page, styled_template
+from dancescore.outputs import embedded_json, player_page, styled_template, theme_css
 from dancescore.preview import open_selection
 from dancescore.thumbnail import defining_moments, thumbnail
 
@@ -98,7 +98,7 @@ def preview_image(browser, site, slug, dance=None, count=0):
     """The picture a link to the site or to a dance shows: the emblem, or the dance's still."""
     page = browser.new_page(viewport=PREVIEW_VIEWPORT, color_scheme="dark", reduced_motion="reduce")
     try:
-        page.set_content(styled_template("share.html"))
+        page.set_content(styled_template("share.html", theme_css()))
         if dance:
             # The same still as the dance's library card, drawn to fill this wider frame.
             page.add_style_tag(
@@ -267,10 +267,19 @@ def publish(worker, library, out, base="", browser=None):
         if browser:
             preview_image(browser, site, slug, compiled_dances[slug], count)
 
-    shell = styled_template("app.html")
+    shell = styled_template("app.html", theme_css())
+    shutil.copytree(ROOT / "src/dancescore/templates/fonts", site / "fonts")
+    # The two nearly every page shows are asked for before its styles are read.
+    preloads = "".join(
+        f'<link rel="preload" href="fonts/{name}.woff2" as="font" type="font/woff2" crossorigin>'
+        for name in ("atkinson-latin", "fell-latin")
+    )
+    hosted = styled_template("app.html", theme_css(embedded=False)).replace(
+        '<link rel="icon"', f'{preloads}\n<link rel="icon"', 1
+    )
     player = player_page()
     # One id for everything a visitor runs. The site publishes it so open pages can tell they are old.
-    version = hashlib.sha256(worker + shell.encode() + player.encode()).hexdigest()[:16]
+    version = hashlib.sha256(worker + hosted.encode() + player.encode()).hexdigest()[:16]
 
     carried = {
         url: {**tune, "data": encode((library / "tunes" / tune["file"]).read_bytes())}
@@ -295,7 +304,7 @@ def publish(worker, library, out, base="", browser=None):
             if compiler
             else ""
         )
-        return shell.replace(
+        return (shell if compiler else hosted).replace(
             "<!-- offline -->",
             f'<script id="catalog" type="application/json">{data}</script>{embedded}'
             f'<script id="offline" type="application/octet-stream"{source}>{compiler}</script>',
