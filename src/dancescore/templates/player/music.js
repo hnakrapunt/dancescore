@@ -50,7 +50,8 @@ function playAhead(){
   }
   sung=Math.max(sung,ahead);
 }
-// The Music key, and U on the keyboard, mute and unmute the dance's tune. The dance's lead-in
+// The Mute key, and M on the keyboard, mute and unmute the dance's tune. The key is named by what
+// pressing it does, so it is not a switch that is pressed. The dance's lead-in
 // grows to hold the beats of the tune that come before count one. A listener who mutes the
 // music stays without it from dance to dance.
 const musicKey=$('music');
@@ -58,8 +59,10 @@ let lead=0,tuneName='',muted=false;
 try{muted=host.localStorage.getItem('dancescore.music')==='off';}catch{}
 function markMusic(){
   musicKey.disabled=!tune;
-  musicKey.setAttribute('aria-pressed',Boolean(tune)&&!muted);
+  musicKey.dataset.on=String(Boolean(tune)&&!muted);
+  musicKey.dataset.caption=tune&&muted?'Unmute':'Mute';
   musicKey.dataset.hint=tune?`${muted?'Unmute':'Mute'} ${tuneName}`:message('player.no-music');
+  musicKey.setAttribute('aria-label',musicKey.dataset.hint);
   bandstand.classList.toggle('empty',!tune);
   const atStart=time<=firstCount;
   firstCount=-Math.ceil(Math.max(dance['preroll-counts'],tune&&!muted?lead-tune.notes[0].start:0));

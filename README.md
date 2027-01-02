@@ -29,8 +29,8 @@ Open the [dance library](https://hnakrapunt.github.io/dancescore/), search, and 
 - **Edit:** **New dance** starts one, and **Edit a copy** on an open dance starts from that one, which stays as it is. The editor offers only figures that can be danced from where the dancers stand, shows the dance as you change it, and saves it as a file on your device.
 - **Share:** copy the address. It carries the speed, looping, paths and focus you chose. While you edit a copy of a dance, the address opens the editor on a fresh copy of the original, without your changes.
 - **Save:** a dance saves as a looping GIF or an MP4 video. Either is the same picture, whatever the player is showing: the whole set and the whole dance, with paths, dark, at double speed.
-- **Music:** choose a tune from the library in the editor, or paste the address of a MIDI file. A dance with a tune plays it, one beat to a count at the dance's pace. The Music key, or U, mutes it. The tune’s name under the title, the bandstand, or C, plays the dance to another tune without changing the dance, and the page's address then links to it with that tune.
-- **Keyboard:** the player and the editor both work from the keyboard. Press `?` for the keys, or `E` on an open dance to edit a copy.
+- **Music:** choose a tune from the library in the editor, or paste the address of a MIDI file. A dance with a tune plays it, one beat to a count at the dance's pace. The Mute key, or M, silences it. The tune’s name under the title, the bandstand, or C, plays the dance to another tune without changing the dance, and the page's address then links to it with that tune.
+- **Keyboard:** the player and the editor both work from the keyboard. Press `?` for the keys, `/` to choose a dance, `H` for the library page, or `E` on an open dance to edit a copy.
 - **Offline:** [`DanceScore.html`](https://hnakrapunt.github.io/dancescore/DanceScore.html) is the whole app in one file. Double-click it.
 
 The library’s dances are in [`dances/`](dances/), one file each. A file’s name is its address in the library.

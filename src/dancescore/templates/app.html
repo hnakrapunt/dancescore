@@ -218,6 +218,8 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
     background:var(--card);color:var(--muted);font-size:12px;line-height:1.35;cursor:default}
   #editor .chooser li.reason:first-child{margin-top:-4px;border-top:0}
   #editor .chooser li.reason.warned{color:var(--amber)}
+  #editor .tune li.warned:not(.reason,[aria-selected=true]){color:var(--muted)}
+  #editor .chooser li.others{color:var(--accent);font-weight:650}
   #editor .chooser li:is(.warned,.refused){scroll-margin-top:48px}
   #editor .what{margin:4px 4px 2px 26px;font-size:12.5px;line-height:1.35;color:var(--muted);opacity:1;text-align:left}
   #editor .move:not(.at) .what{display:none}
@@ -393,7 +395,7 @@ if(document.documentElement.dataset.score || /[?&](score|url|dance)=/.test(locat
   <input role="combobox" aria-expanded="true" aria-controls="switcher-list" aria-autocomplete="list" aria-label="Search dances, or paste a link to a dance spec" placeholder="Search or paste link" autocomplete="off" spellcheck="false">
   <p id="switcher-said" role="status"></p>
   <div id="switcher-list" role="listbox" aria-label="Dances" tabindex="-1"></div>
-  <a id="to-library">Go to library page</a>
+  <a id="to-library" aria-keyshortcuts="H">Go to library page</a>
 </dialog>
 <div id="work">
   <aside id="editor" hidden aria-label="Dance editor" tabindex="-1"></aside>

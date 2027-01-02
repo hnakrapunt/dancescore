@@ -4,7 +4,7 @@
 // Save keys and the menus they open. While a file is being made or waits to be shared, the
 // Save key shows in the sheet in place of the kinds, and the More key is lit.
 const moreKey=$('more'),moreMenu=$('more-menu');
-// Music and its tune stay together, with the beat, and loop with the paths.
+// Mute and the tune stay together, with the beat, and loop with the paths.
 const sound=['music','tune','metronome'].map($),view=['loop','paths'].map($);
 const [speedKey,speedMenu,saveKey,saveMenu]=['speed','speed-menu','export','export-menu'].map($);
 const keysKey=$('show-keys');

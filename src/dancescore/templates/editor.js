@@ -176,12 +176,15 @@ document.addEventListener('pointerdown',({target})=>{
 // last, each with its reason, and one that is refused cannot be chosen. Others may be `noted`.
 // With `address`, any https address can be given too: it says the same of one, once it is checked,
 // and `turnedDown` hears why one that was typed and left cannot be used.
+// With `folds`, only those with nothing wrong are listed, until the rest are asked for or searched
+// for. It gives the words that ask for them, and those to show until the limits are known.
 /** @param {string[]} choices
     @param {string} shown
     @param {(choice:string)=>void} pick
     @param {{picture?:(choice:string)=>Node,limits?:()=>Promise<any>,name?:(choice:string)=>string,
-    address?:(url:string)=>Promise<any>,turnedDown?:(why:string)=>void}} how */
-function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDown}={}){
+    address?:(url:string)=>Promise<any>,turnedDown?:(why:string)=>void,
+    folds?:{others:(count:number)=>string,waiting:string}}} how */
+function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDown,folds}={}){
   const input=make('input',{value:name(shown??''),spellcheck:false,autocomplete:'off'});
   // A list that scrolls would be a stop of its own for Tab, and be gone once it was reached.
   const list=make('ul',{hidden:true,tabIndex:-1});
@@ -193,7 +196,7 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
   input.setAttribute('aria-autocomplete','list');
   input.setAttribute('aria-expanded','false');
   list.setAttribute('role','listbox');
-  let found=[],at=-1,refused={},warned={},noted={},soon;
+  let found=[],at=-1,refused={},warned={},noted={},soon,waiting=Boolean(folds),unfolded=false,folded=0;
   const checked={},given=text=>address && /^[a-z]+:\/\/./i.test(text.trim())?text.trim():null;
   const check=url=>checked[url]?.done??(checked[url]={refused:message('tune.checking'),done:address(url).then(said=>(checked[url]={...said,done:Promise.resolve(said)}))}).done;
   const mark=()=>list.querySelectorAll('[role=option]').forEach((item,k)=>{
@@ -219,6 +222,11 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
       const reasons=new Set([...Object.keys(warned).filter(choice=>alike.includes(choice)),...alike].map(wrong));
       return [...reasons].flatMap(reason=>alike.filter(choice=>wrong(choice)===reason));
     });
+    if(waiting && !url)found=found.filter(choice=>choice===shown);
+    const fitting=found.filter(choice=>!standing(choice) || choice===shown);
+    const folding=folds && !url && !terms.length && !unfolded && found.some(choice=>!standing(choice));
+    folded=folding?found.length-fitting.length:0;
+    if(folding)found=fitting;
     list.replaceChildren(...found.flatMap((choice,k)=>{
       const {refused:no,noted:also}=of(choice),reason=wrong(choice),kind=['','warned','refused'][standing(choice)];
       const item=make('li',{className:kind},...(picture?[picture(choice)]:[]),
@@ -231,7 +239,12 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
       item.onpointerdown=event=>{event.preventDefault();choose(choice);};
       return reason && (!k || wrong(found[k-1])!==reason)?[make('li',{className:`reason ${kind}`,role:'presentation',textContent:reason}),item]:[item];
     }));
-    if(!found.length)list.append(make('li',{className:'none',textContent:message('editor.no-choices')}));
+    if(folded){
+      const more=make('li',{className:'others',role:'option',textContent:folds.others(folded)});
+      more.onpointerdown=event=>{event.preventDefault();unfold();};
+      list.append(more);
+    }
+    if(!found.length)list.append(make('li',{className:'none',textContent:waiting?folds.waiting:message('editor.no-choices')}));
     if(address && !url)list.append(make('li',{className:'none',textContent:message('editor.paste-address')}));
     at=terms.length?0:found.indexOf(shown);
     list.hidden=false;
@@ -239,8 +252,18 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
     mark();
     list.scrollIntoView({block:'nearest'});
   };
+  // The first of those that were folded away takes the mark.
+  const unfold=()=>{
+    unfolded=true;
+    const before=found.length;
+    open('');
+    at=before;
+    mark();
+    list.scrollTop=/** @type {HTMLElement} */(list.querySelector('.reason')).offsetTop;
+  };
   const close=()=>{
     list.hidden=true;
+    unfolded=false;
     input.setAttribute('aria-expanded','false');
     input.value=name(shown??'');
   };
@@ -274,8 +297,9 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
     if(resting)return;
     open('');
     const said=await limits?.().catch(()=>null);
-    if(!said || said.error)return;
-    ({refused={},warned={},noted={}}=said);
+    if(!said || said.error){if(!waiting)return;}
+    else ({refused={},warned={},noted={}}=said);
+    waiting=false;
     // The list is put in its new order, unless it was closed or something in it is being chosen.
     if(!list.hidden)open(input.value===name(shown??'')?'':input.value);
   };
@@ -302,11 +326,12 @@ function chooser(choices,shown,pick,{picture,limits,name=words,address,turnedDow
     if(key==='ArrowDown'||key==='ArrowUp'){
       event.preventDefault();
       if(list.hidden)return open('');
-      at=Math.min(found.length-1,Math.max(0,at+(key==='ArrowDown'?1:-1)));
+      at=Math.min(found.length-(folded?0:1),Math.max(0,at+(key==='ArrowDown'?1:-1)));
       mark();
     }else if(key==='Enter'&&!list.hidden){
       event.preventDefault();
       if(given(input.value))take(given(input.value));
+      else if(folded && at===found.length)unfold();
       else if(found[at]!==undefined)choose(found[at]);
     }else if(key==='Escape'&&!list.hidden){
       event.preventDefault();
@@ -409,7 +434,8 @@ function lineKeys(event){
 }
 const APPLE=/Mac|iPhone|iPad/.test(navigator.platform),withKey=key=>APPLE?`⌘${key}`:`Ctrl+${key}`;
 const REDO=APPLE?'⇧⌘Z':'Ctrl+Shift+Z',ALT=APPLE?'⌥':'Alt+';
-const EDIT_KEYS=[{keys:['e'],shown:'E',does:'Edit a copy',run:()=>editButton.click()}];
+const LIBRARY_KEY={keys:['h'],shown:'H',does:'Go to library page',run:()=>$('to-library').click()};
+const EDIT_KEYS=[{keys:['e'],shown:'E',does:'Edit a copy',run:()=>editButton.click()},LIBRARY_KEY];
 const LIST_KEYS=[
   {keys:['e'],shown:'E',does:'Switch between the list and the dance',run:switchSides},
   {shown:'↑ ↓ in the list',does:'Go along the moves'},
@@ -420,6 +446,7 @@ const LIST_KEYS=[
   {shown:'Esc in the list',does:'Close the open move'},
   {shown:withKey('Z'),does:`Undo, or redo with ${REDO}`},
   {shown:withKey('S'),does:'Save file'},
+  LIBRARY_KEY,
 ];
 // Whether an open dance can be edited, or is being, and the keys that go with it.
 // The player can play a dance to any tune of the library. One being edited has its tune in the editor.
@@ -430,7 +457,7 @@ async function offerTunes(page){
 }
 function offerEditing(){
   editButton.hidden=!opened || Boolean(editing);
-  frame.contentWindow.dancescore?.offerKeys(editing?LIST_KEYS:opened?EDIT_KEYS:[]);
+  frame.contentWindow.dancescore?.offerKeys(editing?LIST_KEYS:opened?EDIT_KEYS:[LIBRARY_KEY]);
   offerTunes(frame.contentWindow);
 }
 // Text being typed has the browser's own undo, until it is taken or is back to what it was. The
@@ -697,10 +724,10 @@ function tuneField(){
     // The beats before count one belong to the tune they were given for.
     setField('lead-in',undefined);
     changed();
-  },{name,address:checkTune,
+  },{name,address:checkTune,folds:{others:count=>message('tune.others',{count}),waiting:message('tune.matching')},
     limits:async()=>{
       const all=await Promise.all(known.map(async url=>[url,await checkTune(url)]));
-      const by=kind=>Object.fromEntries(all.filter(([,said])=>said[kind]).map(([url,said])=>[url,said[kind]]).sort(([,a],[,b])=>byTitle(a,b)));
+      const by=kind=>Object.fromEntries(all.filter(([,said])=>said[kind]).sort(([,a],[,b])=>nearestFirst(a,b)).map(([url,said])=>[url,said[kind]]));
       return {refused:by('refused'),warned:by('warned'),noted:by('noted')};
     },
     turnedDown:why=>{

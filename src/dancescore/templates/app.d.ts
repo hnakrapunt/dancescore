@@ -97,6 +97,7 @@ interface Measured {
   lead?: number;
   refused?: string;
   warned?: string;
+  clashes?: boolean;
   noted?: string;
 }
 interface Said {

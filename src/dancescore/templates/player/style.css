@@ -239,7 +239,7 @@ button:not(.instruction):active{scale:.94}
 #play:hover{background:color-mix(in srgb,var(--accent) 88%,var(--bg));color:var(--bg)}
 #play svg{width:28px;height:28px;fill:currentColor;stroke:none}
 #play[aria-label="Play"] .pause,#play[aria-label="Pause"] .play{display:none}
-button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
+button:is([aria-pressed="true"],[data-on="true"]){color:var(--accent);background:var(--wash)}
 /* Every control but Play is a key: a glyph over its name. A switch that is on takes the accent,
    and one that is off is struck through. */
 .bank>button{flex:none;display:flex;flex-direction:column;justify-content:center;gap:1px;width:var(--key);
@@ -247,7 +247,7 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 .bank>button::after{content:attr(data-caption)}
 .bank>button svg{width:21px;height:21px}
 .bank>button:disabled{opacity:.3;cursor:default;background:none;color:var(--muted)}
-.bank>button[aria-pressed="true"]{background:none}
+.bank>button:is([aria-pressed="true"],[data-on="true"]){background:none}
 .bank>button:not(:disabled):hover{background:var(--wash)}
 /* Where the strip is too narrow for every key at a thumb's width, the settings fold into the
    More key's sheet: the switches in a row, then the speeds and the kinds of file to save, each
@@ -273,7 +273,7 @@ button[aria-pressed="true"]{color:var(--accent);background:var(--wash)}
 .choice-menu.row button{flex:1 1 0;width:auto;min-width:0;height:44px;justify-content:center;gap:6px;padding:0}
 .choice-menu.row button[aria-checked="true"]::after{content:none}
 .off{display:none}
-button[aria-pressed="false"] .off{display:inline}
+button:is([aria-pressed="false"],[data-on="false"]) .off{display:inline}
 .off.cut{stroke:var(--control-surface,var(--bg));stroke-width:5.5}
 #speed span{height:21px;font:750 15px/21px var(--text);font-variant-numeric:tabular-nums}
 :is(#speed,#tune)[data-changed]{color:var(--accent)}

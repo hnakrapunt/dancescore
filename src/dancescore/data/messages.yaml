@@ -165,6 +165,8 @@ tune:
   laps: "{counts} counts, {laps}× per round"
   mismatch: "{counts} counts, round is {round}"
   lead-in: "{beats}-beat lead-in"
+  matching: Finding tunes that match this dance…
+  others: "Show {count} that don’t match"
 # The player.
 player:
   outdated: This can’t be danced yet. The list shows why.

@@ -1831,7 +1831,7 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             assert beats([(0, 96, 60, 9), (96, 96, 60, 0)], quarter=pace) == [[1, 2]]
 
             music = page.locator("#music")
-            expect(music).to_have_attribute("aria-pressed", "false")
+            expect(music).to_have_attribute("data-on", "false")
             page.evaluate("""() => {
                 window.sang = [];
                 window.heardAt = [];
@@ -1852,14 +1852,14 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
                     " tuneName = name; lead = beats; markMusic(); wakeSound(); }",
                     [data, name, lead],
                 )
-                expect(music).to_have_attribute("aria-pressed", "true")
+                expect(music).to_have_attribute("data-on", "true")
                 expect(music).to_have_attribute("data-hint", f"Mute {name}")
 
             # A dance without a tune has nothing to mute.
             expect(music).to_be_disabled()
             expect(music).to_have_attribute("data-hint", "This dance has no music")
-            page.keyboard.press("u")
-            expect(music).to_have_attribute("aria-pressed", "false")
+            page.keyboard.press("m")
+            expect(music).to_have_attribute("data-on", "false")
             # A tune shorter than the dance goes round again: here after its one bar of four.
             lead_in = page.evaluate("dancescore.first")
             assert lead_in > -6
@@ -1928,17 +1928,17 @@ def test_music_plays_a_midi_file_beat_for_count(tmp_path):
             assert page.evaluate("[dancescore.first, dancescore.time]") == [-6, -6]
             # One key mutes the music, which gives the dance its own lead-in back, and the same
             # key brings the tune and its lead-in back. So does the key on the screen.
-            page.keyboard.press("u")
-            expect(music).to_have_attribute("aria-pressed", "false")
+            page.keyboard.press("m")
+            expect(music).to_have_attribute("data-on", "false")
             assert page.evaluate("[dancescore.first, dancescore.time]") == [lead_in, lead_in]
             expect(music).to_have_attribute("data-hint", "Unmute short.mid")
-            page.keyboard.press("u")
-            expect(music).to_have_attribute("aria-pressed", "true")
+            page.keyboard.press("m")
+            expect(music).to_have_attribute("data-on", "true")
             assert page.evaluate("dancescore.first") == -6
             music.click()
-            expect(music).to_have_attribute("aria-pressed", "false")
+            expect(music).to_have_attribute("data-on", "false")
             music.click()
-            expect(music).to_have_attribute("aria-pressed", "true")
+            expect(music).to_have_attribute("data-on", "true")
 
             # A pick-up marked at the end of the tune leads into each time through but the first,
             # and is left out where the music is about to stop.
@@ -2236,7 +2236,7 @@ def test_keyboard_works_the_library_and_the_player(built):
             # The metronome ticks each count while the dance plays, and the bandstand lights.
             beat = player.locator("#metronome")
             expect(beat).to_have_attribute("aria-pressed", "false")
-            page.keyboard.press("m")
+            page.keyboard.press("b")
             expect(beat).to_have_attribute("aria-pressed", "true")
             page.keyboard.press("k")
             # The light fades within the beat, so both are looked for at once.
@@ -2250,7 +2250,7 @@ def test_keyboard_works_the_library_and_the_player(built):
                 == "0"
             )
             assert frame.evaluate("host.localStorage.getItem('dancescore.metronome')") == "1"
-            page.keyboard.press("m")
+            page.keyboard.press("b")
             expect(beat).to_have_attribute("aria-pressed", "false")
             # A key pressed with the focus outside the player still reaches it.
             page.evaluate("window.focus()")
@@ -2272,6 +2272,14 @@ def test_keyboard_works_the_library_and_the_player(built):
             page.keyboard.press("/")
             expect(page.locator("#switcher input")).to_be_focused()
             assert page.url == address
+            # There an H is a letter to search for. In the player it goes to the library page.
+            page.keyboard.press("h")
+            expect(page.locator("#switcher input")).to_have_value("h")
+            page.keyboard.press("Escape")
+            expect(page.locator("#switcher")).to_be_hidden()
+            page.keyboard.press("h")
+            expect(page.locator("#scores")).to_be_visible()
+            expect(page.locator("#player")).to_be_hidden()
         finally:
             browser.close()
 
@@ -2704,7 +2712,7 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
             page = context.new_page()
             page.goto((tmp_path / "index.html").as_uri())
             music = page.locator("#music")
-            expect(music).to_have_attribute("aria-pressed", "true")
+            expect(music).to_have_attribute("data-on", "true")
             expect(music).to_have_attribute("data-hint", "Mute Practice")
             # Its two lead-in beats sound before count one.
             assert page.evaluate("[lead, dancescore.first, dancescore.tune.notes.length]") == [
@@ -2716,13 +2724,13 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
             page.wait_for_function("dancescore.time > 0.5 && dancescore.sung > 0")
             page.keyboard.press("k")
             # A mute is remembered for the next dance, and so is its undoing.
-            page.keyboard.press("u")
-            expect(music).to_have_attribute("aria-pressed", "false")
+            page.keyboard.press("m")
+            expect(music).to_have_attribute("data-on", "false")
             page.reload()
             expect(music).to_have_attribute("data-hint", "Unmute Practice")
             assert page.evaluate("dancescore.first") == -2
-            page.keyboard.press("u")
-            expect(music).to_have_attribute("aria-pressed", "true")
+            page.keyboard.press("m")
+            expect(music).to_have_attribute("data-on", "true")
             # A tune given by its address is fetched as the dance opens.
             asked = []
 
@@ -2743,7 +2751,7 @@ def test_a_dance_plays_its_own_tune_until_muted(tmp_path):
             expect(page.locator("#export-status")).to_have_text(
                 "Could not play reel.mid: HTTP 404."
             )
-            expect(music).to_have_attribute("aria-pressed", "false")
+            expect(music).to_have_attribute("data-on", "false")
         finally:
             browser.close()
 
@@ -3376,10 +3384,11 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
             page.goto(address)
             expect(key).to_be_visible(timeout=90000)
             expect(music).to_be_disabled()
-            # The dance's own comes first, then those that go with it, then the rest and why.
+            # The dance's own comes first, then those that go with it. The rest are folded away,
+            # and come with what is wrong with them.
             key.click()
-            expect(items).to_have_text(["Orchard Air32 counts", "The Long Way"])
-            expect(dialog.locator("h3")).to_have_text("40 counts, round is 32")
+            expect(items).to_have_text(["Orchard Air32 counts", "Show 1 that don’t match"])
+            expect(dialog.locator("h3")).to_have_count(0)
             # Nothing is chosen, so there is nothing to clear.
             expect(dialog.locator("[aria-selected=true]")).to_have_count(0)
             expect(dialog.get_by_role("button", name="Clear")).to_be_hidden()
@@ -3387,6 +3396,10 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
             marked = dialog.locator("#tune-list .at")
             expect(marked).to_have_text("Orchard Air32 counts")
             page.keyboard.press("ArrowDown")
+            expect(marked).to_have_text("Show 1 that don’t match")
+            page.keyboard.press("Enter")
+            expect(items).to_have_text(["Orchard Air32 counts", "The Long Way"])
+            expect(dialog.locator("h3")).to_have_text("40 counts, round is 32")
             expect(marked).to_have_text("The Long Way")
             expect(search).to_be_focused()
             dialog.locator("h3").click()
@@ -3411,11 +3424,11 @@ def test_a_listener_chooses_another_tune_and_can_link_to_it(built, hosted):
             expect(player.locator("#speed")).to_have_text("2×")
             assert linked() == "the-long-way"
             # Choosing a tune turns muted music on, and the dance's own leaves the link.
-            page.keyboard.press("u")
-            expect(music).to_have_attribute("aria-pressed", "false")
+            page.keyboard.press("m")
+            expect(music).to_have_attribute("data-on", "false")
             page.keyboard.press("c")
             items.filter(has_text="Orchard Air").click()
-            expect(music).to_have_attribute("aria-pressed", "true")
+            expect(music).to_have_attribute("data-on", "true")
             expect(music).to_have_attribute("data-hint", "Mute Orchard Air")
             # The header names the tune, which opens the list, and clears it in one press.
             named = player.locator("#tune-name")
@@ -3492,6 +3505,7 @@ def test_tunes_are_in_the_order_of_their_titles_wherever_they_are_chosen(built):
         "The Back Way": 56,
         "Mill 10": 32,
         "Mill 9": 32,
+        "Waltz": 24,
     }
     files = {title: f"{k}.mid" for k, title in enumerate(counts)}
     library = {
@@ -3499,7 +3513,10 @@ def test_tunes_are_in_the_order_of_their_titles_wherever_they_are_chosen(built):
         for title, file in files.items()
     }
     served = {
-        file: midi([(k * 96, 96, 60, 0) for k in range(counts[title])])
+        file: midi(
+            [(k * 96, 96, 60, 0) for k in range(counts[title])],
+            signature=(3, 2) if title == "Waltz" else (4, 2),
+        )
         for title, file in files.items()
     }
 
@@ -3511,7 +3528,8 @@ def test_tunes_are_in_the_order_of_their_titles_wherever_they_are_chosen(built):
             route.fulfill(body=served[name])
 
     fitting = ["The Apple", "L'Avenue", "Étude", "Mill 9", "Mill 10", "Zigzag"]
-    everything = [*fitting, "Short Cut", "The Back Way", "The Long Way"]
+    everything = [*fitting, "Short Cut", "The Back Way", "The Long Way", "Waltz"]
+    others = "Show 4 that don’t match"
     first_line = "rows => rows.map(row => row.firstChild.textContent)"
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -3523,23 +3541,45 @@ def test_tunes_are_in_the_order_of_their_titles_wherever_they_are_chosen(built):
             player = page.frame_locator("#player")
             key, dialog = player.locator("#tune"), player.locator("#tunes")
             items, reasons = dialog.locator("#tune-list [role=option]"), dialog.locator("h3")
-            shortest_first = ["40 counts, round is 32", "56 counts, round is 32"]
+            # A tune in three goes against a dance in two, and is the furthest from fitting.
+            nearest_first = [
+                "40 counts, round is 32",
+                "56 counts, round is 32",
+                "24 counts in 3, round is 32 in 2",
+            ]
             expect(key).to_be_visible(timeout=90000)
             key.click()
-            expect(reasons).to_have_text(shortest_first)
+            expect(items.last).to_have_text(others)
+            assert items.evaluate_all(first_line) == [*fitting, others]
+            items.last.click()
+            expect(reasons).to_have_text(nearest_first)
             assert items.evaluate_all(first_line) == everything
             # The tune that is playing keeps its place.
             items.filter(has_text="Mill 9").click()
             expect(dialog).to_be_hidden()
             key.click()
             expect(dialog.locator("[aria-selected=true]")).to_contain_text("Mill 9")
-            assert items.evaluate_all(first_line) == everything
+            assert items.evaluate_all(first_line) == [*fitting, others]
+            # A search goes through them all, and one that is playing is never folded away.
+            page.keyboard.type("waltz")
+            expect(items).to_have_text(["Waltz"])
+            page.keyboard.press("Enter")
+            expect(dialog).to_be_hidden()
+            key.click()
+            expect(dialog.locator("[aria-selected=true]")).to_contain_text("Waltz")
+            expect(items.last).to_have_text("Show 3 that don’t match")
             # The editor lists them alike.
             page.goto(root + "orchard-lane?edit=1")
             page.wait_for_function("() => editing?.shown", timeout=90000)
             page.locator("#editor").get_by_label("Tune", exact=True).click()
-            expect(page.locator(".tune li.reason")).to_have_text(shortest_first)
             options = page.locator(".tune li[role=option]")
+            expect(options.last).to_have_text(others)
+            expect(options).to_have_count(len(fitting) + 1)
+            page.keyboard.press("ArrowUp")
+            options.last.click()
+            expect(page.locator(".tune li.at")).to_contain_text("Short Cut")
+            assert page.locator("#editor").evaluate("e => e.scrollTop") == 0
+            expect(page.locator(".tune li.reason")).to_have_text(nearest_first)
             assert (
                 options.evaluate_all(
                     "rows => rows.map(row => row.querySelector('span').firstChild.textContent)"
@@ -3587,16 +3627,13 @@ def test_a_tune_is_chosen_from_the_library_or_by_its_address(built, hosted):
             tune.click()
             assert editor.evaluate("e => [e.scrollWidth - e.clientWidth, e.scrollLeft]") == [0, 0]
             tune.press("Escape")
-            # Before it is chosen, each tune says how long it is, and those that do not fit
-            # come last with a warning.
+            # Before it is chosen, each tune says how long it is. Those that do not fit are folded
+            # away, and come with a warning.
             tune.click()
             options = editor.locator(".tune li[role=option]")
-            expect(options).to_contain_text(
-                [
-                    "Orchard Air32 counts",
-                    "The Long Way",
-                ]
-            )
+            expect(options).to_have_text(["Orchard Air32 counts", "Show 1 that don’t match"])
+            options.last.click()
+            expect(options).to_contain_text(["Orchard Air32 counts", "The Long Way"])
             expect(editor.locator(".tune li.reason")).to_have_text("40 counts, round is 32")
             # One that does not fit can still be chosen, and the warning stays in view.
             options.last.click()

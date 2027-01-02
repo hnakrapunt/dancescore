@@ -70,10 +70,11 @@ function offerTunes(given){
   chooseTune(url).catch(error=>sayTune(message('player.tune-failed',{title:tuneTitle(url),reason:error.message})));
 }
 const rows=new Map();
-let choosing=false;
+let choosing=false,measuring=false,unfolded=false;
+const moreRow=Object.assign(document.createElement('div'),{id:'tune-others',className:'others',role:'option'});
 const tunePicker=listPicker(tuneDialog,{
   draw:()=>{tuneSaid.textContent='';drawTunes();},
-  pick:row=>pickTune(row.dataset.url),
+  pick:row=>row===moreRow?unfold():pickTune(row.dataset.url),
 });
 function rowOf(url){
   if(!rows.has(url)){
@@ -87,19 +88,34 @@ function rowOf(url){
   note.textContent=[url===ownUrl && message('player.own-tune'),url && fits[url]?.noted].filter(Boolean).join(', ');
   row.replaceChildren(tuneTitle(url),note);
   row.setAttribute('aria-selected',url===playedUrl);
+  row.classList.toggle('warned',Boolean(wrong(url)));
   return row;
 }
-// Those that go with the dance come first, led by its own, and the rest under what is wrong with
-// them, the shortest first. Each group is in the order of its titles.
+const wrong=url=>url===ownUrl?'':fits[url]?.warned??'';
+function unfold(){
+  unfolded=true;
+  drawTunes();
+  tuneDialog.querySelector('h3')?.scrollIntoView({block:'start'});
+}
+// Those that go with the dance are listed, led by its own. The rest are folded away until they are
+// asked for or searched for, and come under what is wrong with them, the nearest to fitting first.
+// Each group is in the order of its titles. Until the tunes are measured, none is known to go.
 function drawTunes(){
   const typed=tunePicker.typed(),words=tunePicker.words(),begins=url=>plain(tuneTitle(url)).startsWith(words.join(' '))?0:1;
   const found=typed.includes('://')?[typed]:[...new Set([ownUrl,playedUrl,...Object.keys(shelf.tunes)])].filter(Boolean)
     .sort((a,b)=>Number(b===ownUrl)-Number(a===ownUrl) || byTitle(tuneTitle(a),tuneTitle(b)))
-    .filter(url=>words.every(word=>plain(tuneTitle(url)).includes(word)));
+    .filter(url=>words.every(word=>plain(tuneTitle(url)).includes(word)))
+    .filter(url=>!measuring || fits[url] || url===ownUrl || url===playedUrl || url===typed);
   if(words.length)found.sort((a,b)=>begins(a)-begins(b));
-  const wrong=url=>url===ownUrl?'':fits[url]?.warned??'';
-  const groups=Object.entries(Object.groupBy(found,wrong)).sort(([a],[b])=>byTitle(a,b));
-  tunePicker.fill(groups.map(([reason,urls])=>[reason,urls.map(rowOf)]),words.length?undefined:rows.get(playedUrl),message('editor.no-choices'));
+  const folded=unfolded || words.length || found.every(wrong)?[]:found.filter(url=>wrong(url) && url!==playedUrl);
+  /** @type {[string,HTMLElement[]][]} */
+  const groups=Object.entries(Object.groupBy(found.filter(url=>!folded.includes(url)),wrong))
+    .sort(([a,[one]],[b,[other]])=>Number(Boolean(a))-Number(Boolean(b)) || nearestFirst(fits[one]??{},fits[other]??{}))
+    .map(([reason,urls])=>/** @type {[string,HTMLElement[]]} */([reason,urls.map(rowOf)]));
+  moreRow.textContent=message('tune.others',{count:folded.length});
+  const revealed=unfolded && !words.length?groups.find(([reason])=>reason)?.[1][0]:undefined;
+  tunePicker.fill(folded.length?[...groups,['',[moreRow]]]:groups,
+    words.length?undefined:revealed??rows.get(playedUrl),measuring?message('tune.matching'):message('editor.no-choices'));
 }
 async function pickTune(url){
   if(url && !isAddress(url)){tuneSaid.textContent=message('tune.not-https');return;}
@@ -118,12 +134,15 @@ async function pickTune(url){
   }
 }
 tuneKey.onclick=async()=>{
-  tunePicker.open();
   const {tunes,bytesOf}=shelf,ofDance={round:cycle,beat:dance['counts-per-bar']};
   const unread=[...new Set([...Object.keys(tunes),playedUrl])].filter(url=>url && !fits[url]);
-  if(!unread.length)return;
+  measuring=unread.length>0;
+  unfolded=false;
+  tunePicker.open();
+  if(!measuring)return;
   const read=await Promise.all(unread.map(url=>bytesOf(url).then(bytes=>readTune(bytes,dance.tempo)).catch(()=>null)));
   unread.forEach((url,k)=>{if(read[k])fits[url]=fitOf(read[k],read[k].lead,ofDance);});
+  measuring=false;
   if(tuneDialog.open)drawTunes();
 };
 // Closing gives up a tune that is still being fetched.
